@@ -16,9 +16,9 @@ Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 20
 
 ![The page after a code swap](docs/page.png)
 
-## Check the main promise in five minutes
+## How to run
 
-You need Node 22.12 or newer. No wallet, no keys, no Rust.
+It takes about five minutes. You need Node 22.12 or newer. No wallet, no keys, no Rust.
 
 ```sh
 npm ci
