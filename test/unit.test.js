@@ -54,6 +54,8 @@ test("an unanswered attestation question is 'unknown', not 'no'", async () => {
   assert.equal(await hasAttestation("a/b", "00", answer(200, { attestations: [] })), false);
   assert.equal(await hasAttestation("a/b", "00", answer(404, {})), false);
   assert.equal(await hasAttestation("a/b", "00", answer(403, {})), null);
+  const notJson = async () => new Response("<html>", { status: 200 });
+  assert.equal(await hasAttestation("a/b", "00", notJson), null);
   const offline = async () => {
     throw new TypeError("offline");
   };

@@ -76,15 +76,14 @@ export function parseSourceRepo(value) {
  */
 export async function hasAttestation(repo, wasmHash, fetcher = fetch) {
   const url = `https://api.github.com/repos/${repo}/attestations/sha256:${wasmHash}`;
-  let response;
   try {
-    response = await fetcher(url, { headers: { accept: "application/vnd.github+json" } });
+    const response = await fetcher(url, { headers: { accept: "application/vnd.github+json" } });
+    if (response.status === 404) return false;
+    if (!response.ok) return null;
+    return (await response.json()).attestations.length > 0;
   } catch {
     return null;
   }
-  if (response.status === 404) return false;
-  if (!response.ok) return null;
-  return (await response.json()).attestations?.length > 0;
 }
 
 /** Everything the passport page shows about one contract. */

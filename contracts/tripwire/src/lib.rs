@@ -8,9 +8,12 @@ use soroban_sdk::{
     Address, BytesN, Env, Executable,
 };
 
-/// About 30 and 120 days at one ledger every 5 seconds.
-const TTL_THRESHOLD: u32 = 518_400;
-const TTL_EXTEND_TO: u32 = 2_073_600;
+/// One day at one ledger every 5 seconds.
+const DAY: u32 = 17_280;
+/// Each approval and guarded transfer keeps the entries alive for 120 days,
+/// but pays for an extension at most once a day.
+const TTL_EXTEND_TO: u32 = 120 * DAY;
+const TTL_THRESHOLD: u32 = TTL_EXTEND_TO - DAY;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]

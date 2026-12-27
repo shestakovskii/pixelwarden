@@ -21,9 +21,9 @@ if (!contracts.length || !contracts.every(StrKey.isValidContract) || !(seconds >
 const watcher = Watcher.forServer(new Testnet().server, {
   contracts,
   notify: async (change) => {
-    if (values.webhook) await postWebhook(values.webhook, change);
     const { contractId, before, after } = change;
     console.log(`${new Date().toISOString()} CODE CHANGED ${contractId}\n  ${before}\n  ${after}`);
+    if (values.webhook) await postWebhook(values.webhook, change);
   },
 });
 console.log(`Watching ${contracts.length} contract(s) every ${seconds} s. Stop with Ctrl+C.`);

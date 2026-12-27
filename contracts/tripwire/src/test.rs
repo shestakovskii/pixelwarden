@@ -3,9 +3,11 @@ extern crate std;
 
 use super::*;
 use soroban_sdk::{
-    testutils::{Address as _, Events as _, MockAuth, MockAuthInvoke},
+    testutils::{
+        storage::Persistent as _, Address as _, Events as _, Ledger as _, MockAuth, MockAuthInvoke,
+    },
     token::StellarAssetClient,
-    ContractExecutable, ContractExecutableRef, IntoVal, String,
+    ContractExecutable, ContractExecutableRef, Event as _, IntoVal, String,
 };
 
 mod till {
@@ -228,10 +230,40 @@ fn owner_signature_covers_exactly_this_transfer() {
 #[test]
 fn approve_and_revoke_publish_events() {
     let s = setup();
+    let (owner, target) = (s.owner.clone(), s.target.clone());
     s.approve();
-    assert_eq!(s.env.events().all().events().len(), 1);
-    s.tripwire.revoke(&s.owner, &s.target);
-    assert_eq!(s.env.events().all().events().len(), 1);
+    let approved = Approved {
+        owner: owner.clone(),
+        target: target.clone(),
+        wasm_hash: s.hash.clone(),
+    };
+    assert_eq!(
+        s.env.events().all(),
+        std::vec![approved.to_xdr(&s.env, &s.tripwire.address)]
+    );
+    s.tripwire.revoke(&owner, &target);
+    assert_eq!(
+        s.env.events().all(),
+        std::vec![Revoked { owner, target }.to_xdr(&s.env, &s.tripwire.address)]
+    );
+}
+
+#[test]
+fn approving_and_paying_keep_the_approval_alive() {
+    let s = setup();
+    let key = DataKey::Approval(s.owner.clone(), s.target.clone());
+    let days_left = || {
+        s.env.as_contract(&s.tripwire.address, || {
+            s.env.storage().persistent().get_ttl(&key) / DAY
+        })
+    };
+    s.approve();
+    assert_eq!(days_left(), 120);
+    s.env.ledger().with_mut(|l| l.sequence_number += 2 * DAY);
+    assert_eq!(days_left(), 118);
+    s.tripwire
+        .guarded_transfer(&s.owner, &s.token.address, &s.target, &1);
+    assert_eq!(days_left(), 120);
 }
 
 /// CAP-85: one owner can repoint many contracts at new code in one step,

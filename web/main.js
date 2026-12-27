@@ -145,12 +145,17 @@ async function readApproval(owner, contractId) {
   return { status: report.status[0], approved: report.approved && toHex(report.approved) };
 }
 
+let latestCheck = 0;
+
 $("check").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const thisCheck = ++latestCheck;
+  const outdated = () => thisCheck !== latestCheck;
   const form = new FormData(event.target);
   const contractId = form.get("contract").trim();
   const owner = form.get("owner").trim();
   const button = event.target.querySelector("button");
+  button.disabled = false;
   const fail = (message) => {
     $("passport").className = "";
     $("passport").replaceChildren(element("p", message, { class: "error" }));
@@ -167,11 +172,11 @@ $("check").addEventListener("submit", async (event) => {
       readPassport(testnet.server, contractId),
       owner ? readApproval(owner, contractId) : null,
     ]);
-    showPassport(passport, approval);
+    if (!outdated()) showPassport(passport, approval);
   } catch (error) {
-    fail(`Could not read this contract on testnet: ${error.message}`);
+    if (!outdated()) fail(`Could not read this contract on testnet: ${error.message}`);
   } finally {
-    button.disabled = false;
+    if (!outdated()) button.disabled = false;
   }
 });
 

@@ -23,8 +23,8 @@ npm ci
 npm run demo
 ```
 
-The script creates throwaway testnet accounts and plays the whole story in about a minute. Each step
-prints a transaction link. You should see:
+The script creates throwaway testnet accounts and plays the whole story in about a minute. Every
+transaction is printed with a link. You should see:
 
 1. A payer approves a shop contract and pays it 5 XLM. The payment arrives.
 2. The shop's admin swaps the code.
@@ -45,11 +45,11 @@ npm run web    # then open the address it prints
 
 | | |
 |---|---|
-| Tripwire contract | [`CA2N566NRPVPA56MAQXESG6ZJYDDIHPMRBXPG2L62FE6LNTTVTBX4KTU`](https://stellar.expert/explorer/testnet/contract/CA2N566NRPVPA56MAQXESG6ZJYDDIHPMRBXPG2L62FE6LNTTVTBX4KTU) |
-| Its code (SHA-256 of `wasm/tripwire.wasm`) | `4620ac7ee8cd534e85b6453fca572b1b7b4ec6704d2be6721ca5f3a7ce1ecbe8` |
-| Payment accepted | [`80469b5b…`](https://stellar.expert/explorer/testnet/tx/80469b5b9e6256c0092231cd947cdcb539c78941a522ff4cc13a464f8f3996ad) |
-| Code swapped | [`08f65b4e…`](https://stellar.expert/explorer/testnet/tx/08f65b4e533cc68ac056a26de6fc913b93ba0589b0a3938e5faccda6b7dd5d50) |
-| Payment refused | [`26e77ef1…`](https://stellar.expert/explorer/testnet/tx/26e77ef1ad18ea5bf4c894e021ab20d559b5a05aebb7c39241893b44528e9944) |
+| Tripwire contract | [`CCAOWXYZH6T4CX3LZ6R3P7XE6AJ5G63YM5NOUPZJKFIEEHSGU4PNGFX3`](https://stellar.expert/explorer/testnet/contract/CCAOWXYZH6T4CX3LZ6R3P7XE6AJ5G63YM5NOUPZJKFIEEHSGU4PNGFX3) |
+| Its code (SHA-256 of `wasm/tripwire.wasm`) | `64eb67cdd279419176e49772fda2375bd84cf655e9fe24f05466f5a72f010c92` |
+| Payment accepted | [`1e7367d5…`](https://stellar.expert/explorer/testnet/tx/1e7367d5bc517a21a800f438930b6a8e4d18d6df4ae7ace119df0e635e7f41f6) |
+| Code swapped | [`1831c921…`](https://stellar.expert/explorer/testnet/tx/1831c921588baf46d64755184353d3ced22a7fb86abc3939c76cf7b606d0b59f) |
+| Payment refused | [`901c03a7…`](https://stellar.expert/explorer/testnet/tx/901c03a74444ee6aed05f16cd894179750ad4bf102f122673ca625ee6ffda630) |
 
 ## How it works
 
@@ -87,7 +87,8 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 - The token contract is not checked. Tripwire looks only at the receiver.
 - The page shows whether GitHub has a build attestation for the code (SEP-55), but does not verify its
   signature.
-- Approvals are stored for about 120 days after the last use and may then have to be restored.
+- An approval is kept for about 120 days after it was last used. After that the network archives it,
+  and the next transaction has to restore it.
 - Nobody outside this project uses it yet.
 
 ## Similar work
