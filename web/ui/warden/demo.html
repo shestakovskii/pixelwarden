@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-palette="violet">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warden check page</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* The same colours as web/style.css. */
+      :root { --bg: #f4f6ff; --ink: #14152e; --brand-1: #2457f5; --brand-2: #8b37ee; --accent: #ff7452; --danger: #bd1230; }
+      [data-palette="teal"] { --bg: #eff8f9; --brand-1: #1c5ff0; --brand-2: #00917a; }
+      [data-theme="dark"] { --bg: #0c0d1f; --ink: #eef0ff; --brand-1: #5c8dff; --brand-2: #b46dff; --accent: #ff8263; --danger: #ff8a96; }
+      [data-theme="dark"][data-palette="teal"] { --bg: #06161d; --brand-1: #4b95ff; --brand-2: #2ee0b2; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 15px system-ui, sans-serif; }
+      #bar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+      #stage { width: min(100%, 720px); height: calc(100vh - 100px); min-height: 380px; margin: auto; }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <div id="stage"></div>
+    <script type="module">
+      import { createWarden } from "./warden.js";
+      const choices = {
+        theme: ["light", "dark"], palette: ["violet", "teal"], mode: ["hero", "background"],
+        hat: ["", "cap", "tophat", "beanie"], glasses: ["", "round", "visor"], earrings: ["", "studs", "hoops"],
+        scarf: ["", "knit"], suit: ["", "tuxedo", "space"], color: ["", "#19a974", "#ff7a4d", "#e6c229"],
+      };
+      const root = document.documentElement;
+      const bar = document.querySelector("#bar");
+      const warden = await createWarden(document.querySelector("#stage"));
+      window.secrets = 0;
+      warden.onSecret(() => window.secrets++);
+      function set(name, value) {
+        if (name === "theme" || name === "palette") {
+          root.dataset[name] = value;
+          dispatchEvent(new Event("pw:theme"));
+        } else if (name === "mode") warden.setMode(value);
+        else if (name === "color") warden.setColor(value || null);
+        else warden.setOutfit({ [name]: value || null });
+      }
+      for (const [name, values] of Object.entries(choices)) {
+        const label = document.createElement("label");
+        const select = document.createElement("select");
+        select.name = name;
+        select.append(...values.map((value) => new Option(value || "none", value)));
+        select.addEventListener("change", () => set(name, select.value));
+        label.append(name + " ", select);
+        bar.append(label);
+      }
+      for (const kind of ["tap", "ok", "refused"]) {
+        const button = document.createElement("button");
+        button.textContent = kind;
+        button.addEventListener("click", () => warden.react(kind));
+        bar.append(button);
+      }
+      Object.assign(window, { warden, set });
+    </script>
+  </body>
+</html>

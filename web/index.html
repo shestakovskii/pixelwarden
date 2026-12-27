@@ -1,79 +1,198 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-palette="violet">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tripwire: your approval ends when their code changes</title>
+    <title data-i18n="meta.title">PixelWarden: your approval ends when their code changes</title>
     <meta
       name="description"
-      content="Approve a Stellar contract once. If its owner swaps the code, transfers through Tripwire stop."
+      content="Approve a Stellar contract once. If its owner swaps the code, transfers through PixelWarden stop."
+      data-i18n-attr="content:meta.description"
     />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23fbfbfd'/><path d='M2 16h10m8 0h10' stroke='%23d92d20' stroke-width='4'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 10 10'><path fill='%235a4bf0' fill-rule='evenodd' d='M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1zM2 3h1v1H2zM5 3h1v1H5z'/></svg>" />
+    <script>
+      // Before the first paint, so the saved look does not flash. ui/settings.js owns these keys.
+      {
+        const look = document.documentElement.dataset;
+        const read = (name) => {
+          try {
+            return localStorage.getItem(`pixelwarden.${name}`);
+          } catch {
+            return null;
+          }
+        };
+        const theme = read("theme");
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        look.theme = ["light", "dark"].includes(theme) ? theme : dark ? "dark" : "light";
+        look.palette = read("palette") === "teal" ? "teal" : "violet";
+      }
+    </script>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header>
-      <strong class="brand">Tripwire</strong>
-      <span class="net">Stellar testnet prototype, not audited</span>
+    <!-- The guard. main.js toggles .is-background here; the plate follows by CSS (it must stay the next sibling). -->
+    <div id="warden" role="img" aria-label="A guard made of pixels who follows your pointer" data-i18n-attr="aria-label:warden.alt"></div>
+    <p id="plate">PixelWarden</p>
+
+    <header class="top">
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1zM2 3h1v1H2zM5 3h1v1H5z" /></svg>
+        <span>PixelWarden</span>
+      </a>
+
+      <!-- One element: an inline row on wide screens, a native popover on narrow ones. -->
+      <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
+        <a href="#product" data-i18n="nav.product">Product</a>
+        <a href="#resources" data-i18n="nav.resources">Resources</a>
+        <a href="#about" data-i18n="nav.about">About</a>
+        <span class="gap"></span>
+        <div class="lang">
+          <button id="lang-button" class="tool" type="button" title="Language" data-i18n-attr="title:nav.language" aria-controls="lang-menu" aria-expanded="false">
+            <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" alt="" width="20" height="15" />
+            <span>English</span>
+          </button>
+          <ul id="lang-menu" hidden></ul>
+        </div>
+        <button id="theme-toggle" class="tool" type="button" title="Light or dark theme" data-i18n-attr="title:nav.theme">
+          <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H5v1H4v3h1v1h3v1H7v1H6v1H3V8H2V7H1V6H0V3h1V2h1V1h1z" /></svg>
+          <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h3v3H3zM4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7z" /></svg>
+          <span class="tool-text" data-i18n="nav.theme">Light or dark theme</span>
+        </button>
+        <button id="palette-toggle" class="tool" type="button" title="Color palette" data-i18n-attr="title:nav.palette">
+          <svg class="swatch-icon" viewBox="0 0 9 9" aria-hidden="true"><path class="one" d="M0 0h4v4H0z" /><path class="two" d="M5 0h4v4H5zM0 5h4v4H0z" /><path class="three" d="M5 5h4v4H5z" /></svg>
+          <span class="tool-text" data-i18n="nav.palette">Color palette</span>
+        </button>
+        <button id="profile-open" class="tool" type="button" aria-haspopup="dialog" data-i18n="nav.profile">Profile</button>
+      </nav>
+
+      <a class="metal small" href="#story"><span data-i18n="nav.start">Start free</span></a>
+      <button id="menu-button" class="tool" type="button" popovertarget="menu">
+        <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z" /></svg>
+        <span class="sr-only" data-i18n="nav.menu">Menu</span>
+      </button>
     </header>
 
-    <main>
-      <section class="hero">
-        <h1>They swapped the code.<br />Your money stayed put.</h1>
-        <p class="lead">
-          On Stellar, the owner of a contract can replace its code while the address stays the same.
-          Approve a contract once, and Tripwire refuses your transfers to it the moment its code is
-          different.
-        </p>
+    <main id="top">
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <p class="badge" data-i18n="badge.testnet">Stellar testnet prototype, not audited</p>
+          <h1>
+            <span data-i18n="hero.title1">They swapped the code.</span>
+            <span data-i18n="hero.title2">Your money stayed put.</span>
+          </h1>
+          <p class="lead" data-i18n="hero.lead">On Stellar, the owner of a contract can replace its code while the address stays the same. Approve a contract once, and PixelWarden refuses your transfers to it the moment its code is different.</p>
+          <div class="actions">
+            <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
+            <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
+          </div>
+        </div>
       </section>
 
-      <section class="story" aria-labelledby="story-title">
+      <section class="card" id="story" aria-labelledby="story-title">
+        <div class="section-head">
+          <h2 id="story-title" data-i18n="story.title">See it happen</h2>
+          <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
+        </div>
         <div class="wire" id="wire" data-state="idle">
-          <span class="post">You</span>
-          <svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
-            <path class="taut" d="M0 30H600" />
-            <path class="snapped" d="M0 30H235C262 30 268 46 262 57M600 30H365C338 30 332 14 338 3" />
-          </svg>
-          <span class="post">Shop</span>
+          <span class="post" data-i18n="story.you">You</span>
+          <span class="beam" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="post" data-i18n="story.shop">Shop</span>
         </div>
         <p class="wire-label" id="wire-label" role="status"></p>
-
-        <div class="story-head">
-          <h2 id="story-title">See it happen</h2>
-          <button id="play" type="button">Run it live on testnet</button>
-        </div>
         <p class="note" id="story-note"></p>
         <ol id="steps"></ol>
       </section>
 
-      <section aria-labelledby="check-title">
-        <h2 id="check-title">Check a contract</h2>
-        <p class="note">Reads testnet directly. No wallet, no account, nothing is sent.</p>
+      <section class="card" id="check-contract" aria-labelledby="check-title">
+        <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
+        <p class="note" data-i18n="check.note">Reads testnet directly. No wallet, no account, nothing is sent.</p>
         <form id="check">
           <label>
-            Contract address
-            <input name="contract" required spellcheck="false" autocomplete="off" placeholder="C..." />
+            <span data-i18n="check.contract">Contract address</span>
+            <input name="contract" required spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
           </label>
           <label>
-            Payer address <span class="optional">optional, to compare with their approval</span>
-            <input name="owner" spellcheck="false" autocomplete="off" placeholder="G..." />
+            <span data-i18n="check.owner">Payer address</span>
+            <span class="optional" data-i18n="check.ownerHint">optional, to compare with their approval</span>
+            <input name="owner" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="G..." />
           </label>
-          <button type="submit">Check</button>
+          <button type="submit" data-i18n="check.submit">Check</button>
         </form>
         <p id="examples"></p>
         <div id="passport" aria-live="polite"></div>
       </section>
 
-      <section aria-labelledby="limits-title">
-        <h2 id="limits-title">What it does not do</h2>
+      <section class="world" id="network" aria-labelledby="map-title">
+        <div class="world-head">
+          <h2 id="map-title" data-i18n="map.title">Guarded by a network, not by our server</h2>
+          <p data-i18n="map.lead">Each lit square is a place where computers run the public Stellar network. The network itself compares the code, so there is no server of ours to trust or to break.</p>
+        </div>
+        <div id="map"></div>
+        <div class="world-foot">
+          <p class="note" id="map-source"></p>
+          <p class="note" data-i18n="map.privacy">Your dot comes from your browser's time zone. We do not look up your IP address, and nothing is sent.</p>
+        </div>
+      </section>
+
+      <section class="card" id="product" aria-labelledby="product-title">
+        <h2 id="product-title" data-i18n="product.title">How it protects you</h2>
+        <ol class="ways">
+          <li>
+            <h3 data-i18n="product.1.title">Approve once</h3>
+            <p data-i18n="product.1.text">You look at the code a contract runs and accept it. The exact fingerprint of that code is stored on Stellar.</p>
+          </li>
+          <li>
+            <h3 data-i18n="product.2.title">Pay as usual</h3>
+            <p data-i18n="product.2.text">Each transfer compares the fingerprint first. Tokens go straight from you to the contract and never stay with us.</p>
+          </li>
+          <li>
+            <h3 data-i18n="product.3.title">Stopped on a swap</h3>
+            <p data-i18n="product.3.text">If the code is different, the transfer fails and your money stays. You decide whether to accept the new code.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <ul class="limits">
-          <li>It protects only transfers sent through Tripwire. A direct transfer is not checked.</li>
-          <li>The same code does not mean safe code. You decide what to approve.</li>
-          <li>It does not bring back money you sent before the swap.</li>
-          <li>It compares code, not data. An admin can still change settings the code allows.</li>
+          <li data-i18n="limits.1">It protects only transfers sent through PixelWarden. A direct transfer is not checked.</li>
+          <li data-i18n="limits.2">The same code does not mean safe code. You decide what to approve.</li>
+          <li data-i18n="limits.3">It does not bring back money you sent before the swap.</li>
+          <li data-i18n="limits.4">It compares code, not data. An admin can still change settings the code allows.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="resources" aria-labelledby="resources-title">
+        <h2 id="resources-title" data-i18n="resources.title">Resources</h2>
+        <ul class="links">
+          <li><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a></li>
+          <li><a id="contract-link" href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-i18n="resources.contract">Our contract on testnet</a></li>
+          <li><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener" data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</a></li>
+          <li><a href="https://developers.stellar.org" target="_blank" rel="noopener" data-i18n="resources.docs">Stellar developer docs</a></li>
+        </ul>
+      </section>
+
+      <section class="card" id="about" aria-labelledby="about-title">
+        <h2 id="about-title" data-i18n="about.title">About</h2>
+        <p data-i18n="about.text">PixelWarden was built for Stellar Hacks: Full Orbit in December 2026. It is free and open source. The code, texts and translations were written with Claude (Anthropic), directed by the author.</p>
+        <h3 class="built-title" data-i18n="builton.title">Built on</h3>
+        <ul class="built">
+          <li>Stellar</li>
+          <li>Soroban</li>
+          <li>three.js</li>
+          <li>Paper Shaders</li>
         </ul>
       </section>
     </main>
+
+    <footer>
+      <span class="logo">PixelWarden</span>
+      <span data-i18n="badge.testnet">Stellar testnet prototype, not audited</span>
+      <span data-i18n="footer.license">MIT license</span>
+    </footer>
+
+    <dialog id="profile" data-i18n-attr="aria-label:profile.title" aria-label="Your profile"></dialog>
+    <p id="toast" role="status"></p>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

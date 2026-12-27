@@ -16,7 +16,7 @@ export function createMap(container, { onYou } = {}) {
     count,
     phase: (i * 2.4) % (Math.PI * 2),
   }));
-  const lines = you ? nearest(you, data.places, 3, 3, data.grid).map(([lon, lat]) => steps(youCell, project(lon, lat, data.grid))) : [];
+  const lines = you ? nearest(you, data.places, 3, 10, data.grid).map(([lon, lat]) => steps(youCell, project(lon, lat, data.grid))) : [];
 
   const root = document.createElement("div");
   root.style.cssText = "position:relative;width:100%";
@@ -143,6 +143,15 @@ export function createMap(container, { onYou } = {}) {
   function text() {
     canvas.setAttribute("aria-label", t("map.alt"));
     if (label) label.textContent = t("map.you");
+    placeLabel();
+  }
+
+  // Long labels are pushed back inside the map, so a phone does not scroll sideways.
+  function placeLabel() {
+    if (!label) return;
+    const { offsetLeft: left, offsetWidth: size } = label;
+    const shift = Math.max(-left, Math.min(0, root.clientWidth - left - size));
+    label.style.translate = `${shift}px 0`;
   }
 
   const resize = new ResizeObserver(([entry]) => {
@@ -152,6 +161,7 @@ export function createMap(container, { onYou } = {}) {
     canvas.width = width;
     canvas.height = height;
     if (width) paintLand();
+    placeLabel();
     update();
   });
   const onScreen = new IntersectionObserver(([entry]) => {
