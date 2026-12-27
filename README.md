@@ -12,7 +12,7 @@ treasuries. It works with ordinary accounts. The receiving contract does not hav
 
 Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026.
 
-**[Open the page](https://shestakovskii.github.io/tripwire-stellar/)** and press "Run it live on testnet". No wallet needed.
+**[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
 
 ![The page after a code swap](docs/page.png)
 
