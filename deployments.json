@@ -1,0 +1,7 @@
+{
+  "network": "testnet",
+  "tripwire": "CA2N566NRPVPA56MAQXESG6ZJYDDIHPMRBXPG2L62FE6LNTTVTBX4KTU",
+  "wasmHash": "4620ac7ee8cd534e85b6453fca572b1b7b4ec6704d2be6721ca5f3a7ce1ecbe8",
+  "uploadTx": "e9a868126adaf35e94ea90fcbd6667e7607ebc8da0cb70ec05e88ee8d79dbe87",
+  "deployTx": "e6e69e4183a42bb5ee83425a13f204fbd40bdf0cb9afde98deef55e4eaa5b9c3"
+}

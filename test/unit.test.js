@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
+import { Watcher, postWebhook } from "../src/watcher.js";
+
+const answer = (status, body) => async () => new Response(JSON.stringify(body), { status });
+
+test("hex survives a round trip and bad hex is rejected", () => {
+  assert.equal(toHex(fromHex("00ff10")), "00ff10");
+  assert.throws(() => fromHex("xyz"));
+});
+
+test("a contract error number becomes a name", () => {
+  assert.equal(tripwireErrorName("HostError: Error(Contract, #2)"), "CodeChanged");
+  assert.equal(tripwireErrorName("Error(Contract, #99)"), null);
+  assert.equal(tripwireErrorName("Error(Budget, ExceededLimit)"), null);
+});
+
+test("a busy server is asked again, other errors are not hidden", async () => {
+  let calls = 0;
+  const busyTwice = async () => {
+    if (++calls < 3) throw { code: -32004, message: "queue full" };
+    return "ok";
+  };
+  assert.equal(await retryBusy(busyTwice, { delay: 1 }), "ok");
+  assert.equal(calls, 3);
+
+  calls = 0;
+  const broken = async () => {
+    calls++;
+    throw new Error("bad request");
+  };
+  await assert.rejects(retryBusy(broken, { delay: 1 }), /bad request/);
+  assert.equal(calls, 1);
+});
+
+test("metadata is read from a real contract file", async () => {
+  const wasm = await readFile(new URL("../wasm/tripwire.wasm", import.meta.url));
+  const meta = await readMeta(wasm);
+  assert.match(meta.rssdkver, /^30\./);
+});
+
+test("only github repositories in the SEP-55 form are accepted", () => {
+  assert.equal(parseSourceRepo("github:stellar/soroban-examples"), "stellar/soroban-examples");
+  for (const bad of [undefined, "", "stellar/x", "github:a/b/c", "github:a/b?x=1"]) {
+    assert.equal(parseSourceRepo(bad), null);
+  }
+});
+
+test("an unanswered attestation question is 'unknown', not 'no'", async () => {
+  assert.equal(await hasAttestation("a/b", "00", answer(200, { attestations: [{}] })), true);
+  assert.equal(await hasAttestation("a/b", "00", answer(200, { attestations: [] })), false);
+  assert.equal(await hasAttestation("a/b", "00", answer(404, {})), false);
+  assert.equal(await hasAttestation("a/b", "00", answer(403, {})), null);
+  const offline = async () => {
+    throw new TypeError("offline");
+  };
+  assert.equal(await hasAttestation("a/b", "00", offline), null);
+});
+
+function watcherFor(hashes, notify) {
+  const read = async () => {
+    const next = hashes.shift();
+    if (next instanceof Error) throw next;
+    return { wasmHash: next };
+  };
+  return new Watcher({ contracts: ["C1"], notify, read, log: () => {} });
+}
+
+test("the watcher reports a change once and survives a network error", async () => {
+  const seen = [];
+  const watcher = watcherFor(["a", "a", new Error("offline"), "b", "b"], async (c) => seen.push(c));
+  for (let i = 0; i < 5; i++) await watcher.round();
+  assert.deepEqual(seen, [{ contractId: "C1", before: "a", after: "b" }]);
+});
+
+test("a change is reported again if the first delivery failed", async () => {
+  let deliveries = 0;
+  const watcher = watcherFor(["a", "b", "b", "b"], async () => {
+    if (++deliveries === 1) throw new Error("webhook is down");
+  });
+  for (let i = 0; i < 4; i++) await watcher.round();
+  assert.equal(deliveries, 2);
+});
+
+test("a webhook that answers with an error counts as a failed delivery", async () => {
+  const change = { contractId: "C1", before: "a", after: "b" };
+  await postWebhook("https://example.com", change, answer(200, {}));
+  await assert.rejects(postWebhook("https://example.com", change, answer(500, {})), /500/);
+});

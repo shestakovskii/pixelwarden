@@ -1,0 +1,264 @@
+:root {
+  --paper: #f4f1e8;
+  --ink: #1b1a17;
+  --soft: #5f5a4e;
+  --line: #cfc8b6;
+  --wire: #d8321b;
+  --ok: #1d6b45;
+  --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 18px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+header,
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding-top: 24px;
+}
+.brand {
+  font-size: 20px;
+}
+.net,
+.note,
+.optional {
+  color: var(--soft);
+  font-size: 16px;
+}
+h1 {
+  margin: 56px 0 20px;
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.015em;
+}
+.lead {
+  max-width: 38em;
+  margin: 0;
+  font-size: 20px;
+}
+section + section {
+  margin-top: 72px;
+}
+section.story {
+  margin-top: 44px;
+}
+main {
+  padding-bottom: 96px;
+}
+
+/* The wire between payer and shop */
+.wire {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.post {
+  padding: 14px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+.wire svg {
+  width: 100%;
+  height: 60px;
+  overflow: visible;
+}
+.wire path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.wire .taut {
+  stroke-dasharray: 4 6;
+}
+.wire .snapped {
+  display: none;
+}
+.wire[data-state="ok"] .taut {
+  stroke: var(--ok);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.wire[data-state="tripped"] .taut {
+  display: none;
+}
+.wire[data-state="tripped"] .snapped {
+  display: block;
+  stroke: var(--wire);
+  stroke-width: 5;
+}
+.wire-label {
+  min-height: 1.5em;
+  margin: 8px 0 40px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.story-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+button {
+  padding: 13px 22px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover {
+  background: #3a372f;
+}
+button:disabled {
+  background: var(--soft);
+  cursor: progress;
+}
+:focus-visible {
+  outline: 3px solid var(--wire);
+  outline-offset: 2px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+#steps {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+#steps li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+#steps li.refused {
+  color: var(--wire);
+  font-weight: 700;
+}
+#steps code {
+  grid-column: 1 / -1;
+}
+code {
+  color: var(--soft);
+  font: 15px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+button.example {
+  margin: 0 20px 0 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.error {
+  color: var(--wire);
+  font-weight: 700;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+label {
+  display: block;
+  font-weight: 700;
+}
+.optional {
+  font-weight: 400;
+}
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px;
+  border: 1px solid var(--soft);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 16px var(--mono);
+}
+form button {
+  justify-self: start;
+}
+#passport:not(:empty) {
+  margin-top: 24px;
+  padding: 24px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+#passport h3 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+#passport.tripped {
+  border-color: var(--wire);
+}
+#passport.tripped h3 {
+  color: var(--wire);
+}
+#passport.ok h3 {
+  color: var(--ok);
+}
+dl {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 10px 20px;
+  margin: 0;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.limits {
+  margin: 16px 0 0;
+  padding-left: 1.2em;
+}
+.limits li {
+  margin: 8px 0;
+}
+@media (max-width: 600px) {
+  h1 {
+    margin-top: 36px;
+  }
+  dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  dd {
+    margin-bottom: 12px;
+  }
+}

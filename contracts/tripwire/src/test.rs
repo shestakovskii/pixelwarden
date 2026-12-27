@@ -1,0 +1,277 @@
+//! Targets are the real Wasm files from `wasm/`, so a swap here is a real swap.
+extern crate std;
+
+use super::*;
+use soroban_sdk::{
+    testutils::{Address as _, Events as _, MockAuth, MockAuthInvoke},
+    token::StellarAssetClient,
+    ContractExecutable, ContractExecutableRef, IntoVal, String,
+};
+
+mod till {
+    soroban_sdk::contractimport!(file = "../../wasm/demo_till.wasm");
+}
+mod swapped {
+    soroban_sdk::contractimport!(file = "../../wasm/demo_till_swapped.wasm");
+}
+
+struct Setup {
+    env: Env,
+    tripwire: TripwireClient<'static>,
+    token: TokenClient<'static>,
+    owner: Address,
+    target: Address,
+    hash: BytesN<32>,
+}
+
+fn setup() -> Setup {
+    let env = Env::default();
+    env.mock_all_auths();
+    let owner = Address::generate(&env);
+    let admin = Address::generate(&env);
+    let asset = env.register_stellar_asset_contract_v2(admin.clone());
+    StellarAssetClient::new(&env, &asset.address()).mint(&owner, &1_000);
+    let target = env.register(till::WASM, (admin,));
+    Setup {
+        tripwire: TripwireClient::new(&env, &env.register(Tripwire, ())),
+        token: TokenClient::new(&env, &asset.address()),
+        hash: env.deployer().upload_contract_wasm(till::WASM),
+        owner,
+        target,
+        env,
+    }
+}
+
+impl Setup {
+    fn approve(&self) {
+        self.tripwire.approve(&self.owner, &self.target, &self.hash);
+    }
+
+    fn swap_code(&self) -> BytesN<32> {
+        let new_hash = self.env.deployer().upload_contract_wasm(swapped::WASM);
+        till::Client::new(&self.env, &self.target).upgrade(&new_hash);
+        new_hash
+    }
+
+    fn try_pay(&self, amount: i128) -> Result<(), Error> {
+        match self.tripwire.try_guarded_transfer(
+            &self.owner,
+            &self.token.address,
+            &self.target,
+            &amount,
+        ) {
+            Ok(_) => Ok(()),
+            Err(e) => Err(e.expect("a Tripwire error, not a host error")),
+        }
+    }
+
+    fn status(&self) -> Status {
+        self.tripwire.check(&self.owner, &self.target).status
+    }
+
+    fn balances(&self) -> (i128, i128) {
+        (
+            self.token.balance(&self.owner),
+            self.token.balance(&self.target),
+        )
+    }
+}
+
+#[test]
+fn full_story_pay_swap_refuse_reapprove() {
+    let s = setup();
+    s.approve();
+    assert_eq!(s.try_pay(100), Ok(()));
+    assert_eq!(s.balances(), (900, 100));
+
+    let new_hash = s.swap_code();
+    assert_eq!(s.try_pay(100), Err(Error::CodeChanged));
+    assert_eq!(s.balances(), (900, 100));
+
+    s.tripwire.approve(&s.owner, &s.target, &new_hash);
+    assert_eq!(s.try_pay(100), Ok(()));
+    assert_eq!(s.balances(), (800, 200));
+}
+
+#[test]
+fn check_reports_each_state() {
+    let s = setup();
+    let report = s.tripwire.check(&s.owner, &s.target);
+    assert_eq!(report.status, Status::NotApproved);
+    assert_eq!(report.approved, None);
+    assert_eq!(report.current, Some(s.hash.clone()));
+
+    s.approve();
+    assert_eq!(s.status(), Status::Unchanged);
+
+    let new_hash = s.swap_code();
+    let report = s.tripwire.check(&s.owner, &s.target);
+    assert_eq!(report.status, Status::Changed);
+    assert_eq!(report.approved, Some(s.hash.clone()));
+    assert_eq!(report.current, Some(new_hash));
+}
+
+#[test]
+fn transfer_without_approval_is_refused() {
+    let s = setup();
+    assert_eq!(s.try_pay(100), Err(Error::NotApproved));
+    assert_eq!(s.balances(), (1_000, 0));
+}
+
+#[test]
+fn revoked_approval_blocks_transfers() {
+    let s = setup();
+    s.approve();
+    s.tripwire.revoke(&s.owner, &s.target);
+    assert_eq!(s.try_pay(100), Err(Error::NotApproved));
+    assert_eq!(
+        s.tripwire.try_revoke(&s.owner, &s.target),
+        Err(Ok(Error::NotApproved))
+    );
+}
+
+#[test]
+fn approval_belongs_to_one_owner() {
+    let s = setup();
+    s.approve();
+    let other = Address::generate(&s.env);
+    assert_eq!(
+        s.tripwire.check(&other, &s.target).status,
+        Status::NotApproved
+    );
+}
+
+#[test]
+fn approving_code_that_is_not_running_is_refused() {
+    let s = setup();
+    s.swap_code();
+    assert_eq!(
+        s.tripwire.try_approve(&s.owner, &s.target, &s.hash),
+        Err(Ok(Error::UnexpectedCode))
+    );
+}
+
+#[test]
+fn only_wasm_contracts_can_be_approved() {
+    let s = setup();
+    for target in [s.token.address.clone(), Address::generate(&s.env)] {
+        assert_eq!(
+            s.tripwire.try_approve(&s.owner, &target, &s.hash),
+            Err(Ok(Error::NotWasmContract))
+        );
+    }
+}
+
+#[test]
+fn zero_and_negative_amounts_are_refused() {
+    let s = setup();
+    s.approve();
+    assert_eq!(s.try_pay(0), Err(Error::InvalidAmount));
+    assert_eq!(s.try_pay(-1), Err(Error::InvalidAmount));
+}
+
+#[test]
+fn a_failed_token_transfer_moves_nothing() {
+    let s = setup();
+    s.approve();
+    assert!(s
+        .tripwire
+        .try_guarded_transfer(&s.owner, &s.token.address, &s.target, &1_001)
+        .is_err());
+    assert_eq!(s.balances(), (1_000, 0));
+}
+
+#[test]
+fn every_change_needs_the_owner_signature() {
+    let s = setup();
+    s.approve();
+    s.env.set_auths(&[]);
+    assert!(s
+        .tripwire
+        .try_approve(&s.owner, &s.target, &s.hash)
+        .is_err());
+    assert!(s.tripwire.try_revoke(&s.owner, &s.target).is_err());
+    assert!(s
+        .tripwire
+        .try_guarded_transfer(&s.owner, &s.token.address, &s.target, &1)
+        .is_err());
+    // Reading needs no signature.
+    assert_eq!(s.status(), Status::Unchanged);
+}
+
+#[test]
+fn owner_signature_covers_exactly_this_transfer() {
+    let s = setup();
+    s.approve();
+    let args = (&s.owner, &s.token.address, &s.target, 100_i128).into_val(&s.env);
+    s.env.mock_auths(&[MockAuth {
+        address: &s.owner,
+        invoke: &MockAuthInvoke {
+            contract: &s.tripwire.address,
+            fn_name: "guarded_transfer",
+            args,
+            sub_invokes: &[MockAuthInvoke {
+                contract: &s.token.address,
+                fn_name: "transfer",
+                args: (&s.owner, &s.target, 100_i128).into_val(&s.env),
+                sub_invokes: &[],
+            }],
+        },
+    }]);
+    assert!(s
+        .tripwire
+        .try_guarded_transfer(&s.owner, &s.token.address, &s.target, &101)
+        .is_err());
+    assert_eq!(s.try_pay(100), Ok(()));
+}
+
+#[test]
+fn approve_and_revoke_publish_events() {
+    let s = setup();
+    s.approve();
+    assert_eq!(s.env.events().all().events().len(), 1);
+    s.tripwire.revoke(&s.owner, &s.target);
+    assert_eq!(s.env.events().all().events().len(), 1);
+}
+
+/// CAP-85: one owner can repoint many contracts at new code in one step,
+/// without touching the contracts themselves.
+#[contract]
+struct Fleet;
+
+#[contractimpl]
+impl Fleet {
+    pub fn publish(env: Env, tag: String, hash: BytesN<32>) {
+        env.executable_refs().set(&tag, &hash);
+    }
+
+    pub fn launch(env: Env, tag: String, admin: Address) -> Address {
+        env.deployer()
+            .with_current_contract([0u8; 32])
+            .deploy_contract(
+                ContractExecutable::ExternalRef(ContractExecutableRef {
+                    owner: env.current_contract_address(),
+                    tag,
+                }),
+                (admin,),
+            )
+    }
+}
+
+#[test]
+fn a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks() {
+    let mut s = setup();
+    let fleet = FleetClient::new(&s.env, &s.env.register(Fleet, ()));
+    let tag = String::from_str(&s.env, "till");
+    fleet.publish(&tag, &s.hash);
+    s.target = fleet.launch(&tag, &s.owner);
+    s.approve();
+    assert_eq!(s.try_pay(100), Ok(()));
+
+    fleet.publish(&tag, &s.env.deployer().upload_contract_wasm(swapped::WASM));
+    assert_eq!(s.try_pay(100), Err(Error::CodeChanged));
+    assert_eq!(s.balances(), (900, 100));
+
+    fleet.publish(&tag, &s.hash);
+    assert_eq!(s.try_pay(100), Ok(()));
+}

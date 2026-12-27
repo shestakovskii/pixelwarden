@@ -1,0 +1,160 @@
+import {
+  Account,
+  Address,
+  BASE_FEE,
+  Contract,
+  Networks,
+  Operation,
+  TransactionBuilder,
+  contract,
+  nativeToScVal,
+  rpc,
+  scValToNative,
+} from "@stellar/stellar-sdk";
+
+export const TESTNET = {
+  rpcUrl: "https://soroban-testnet.stellar.org",
+  passphrase: Networks.TESTNET,
+  explorer: "https://stellar.expert/explorer/testnet",
+};
+
+/** Error numbers of the Tripwire contract, see contracts/tripwire/src/lib.rs. */
+export const TRIPWIRE_ERRORS = {
+  1: "NotApproved",
+  2: "CodeChanged",
+  3: "NotWasmContract",
+  4: "UnexpectedCode",
+  5: "InvalidAmount",
+};
+
+export const args = {
+  address: (value) => new Address(value).toScVal(),
+  bytes: (value) => nativeToScVal(value, { type: "bytes" }),
+  i128: (value) => nativeToScVal(value, { type: "i128" }),
+};
+
+export const toHex = (bytes) =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+export function fromHex(hex) {
+  if (!/^([0-9a-f]{2})+$/i.test(hex)) throw new Error(`Not a hex string: ${hex}`);
+  return Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+}
+
+/** Why a sent transaction failed, taken from the ledger's diagnostic events. */
+export function failureReason(result) {
+  const events = result.diagnosticEventsXdr ?? [];
+  const codes = events
+    .flatMap(({ event }) => event.body.v0.topics)
+    .filter((topic) => topic.type === "scvError" && topic.error.type === "sceContract")
+    .map((topic) => TRIPWIRE_ERRORS[topic.error.contractCode]);
+  return codes.find(Boolean) ?? null;
+}
+
+/** Turns "Error(Contract, #2)" inside a simulation error into "CodeChanged". */
+export function tripwireErrorName(message) {
+  const code = /Error\(Contract, #(\d+)\)/.exec(message)?.[1];
+  return code ? (TRIPWIRE_ERRORS[code] ?? null) : null;
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** -32004: the public RPC server is busy. 429/503: rate limit or restart. */
+const isBusy = (error) => error?.code === -32004 || [429, 503].includes(error?.response?.status);
+
+/**
+ * Repeats a call while the public RPC server says it is busy. Use it only for
+ * calls that are safe to repeat; any other error is thrown at once.
+ */
+export async function retryBusy(action, { attempts = 6, delay = 1000 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await action();
+    } catch (error) {
+      if (!isBusy(error) || attempt === attempts) {
+        throw error instanceof Error
+          ? error
+          : new Error(`Stellar RPC: ${error?.message ?? JSON.stringify(error)}`);
+      }
+      await wait(delay * attempt);
+    }
+  }
+}
+
+export class Testnet {
+  constructor({ rpcUrl, passphrase } = TESTNET) {
+    this.server = new rpc.Server(rpcUrl);
+    this.passphrase = passphrase;
+  }
+
+  #build(account, operation) {
+    return new TransactionBuilder(account, {
+      fee: String(Number(BASE_FEE) * 100),
+      networkPassphrase: this.passphrase,
+    })
+      .addOperation(operation)
+      .setTimeout(180)
+      .build();
+  }
+
+  /** Simulates and signs, but does not send. Throws if the simulation fails. */
+  async sign(signer, operation) {
+    const account = await retryBusy(() => this.server.getAccount(signer.publicKey()));
+    const tx = this.#build(account, operation);
+    const prepared = await retryBusy(() => this.server.prepareTransaction(tx));
+    prepared.sign(signer);
+    return prepared;
+  }
+
+  /** Sends a signed transaction and waits for the ledger to accept or reject it. */
+  async submit(tx) {
+    // The ledger accepts one signed transaction once, so sending it again is safe.
+    let sent = await retryBusy(() => this.server.sendTransaction(tx));
+    for (let i = 1; sent.status === "TRY_AGAIN_LATER" && i <= 5; i++) {
+      await wait(1000 * i);
+      sent = await retryBusy(() => this.server.sendTransaction(tx));
+    }
+    if (sent.status !== "PENDING" && sent.status !== "DUPLICATE") {
+      throw new Error(`Transaction ${sent.hash} was not accepted: ${sent.status}`);
+    }
+    const result = await retryBusy(() =>
+      this.server.pollTransaction(sent.hash, { attempts: 40 }),
+    );
+    return { hash: sent.hash, status: result.status, result };
+  }
+
+  /** Signs, sends, and throws unless the transaction succeeds. */
+  async send(signer, operation) {
+    const outcome = await this.submit(await this.sign(signer, operation));
+    if (outcome.status !== "SUCCESS") {
+      throw new Error(`Transaction ${outcome.hash} ended with ${outcome.status}`);
+    }
+    return { hash: outcome.hash, value: outcome.result.returnValue };
+  }
+
+  /** Runs a call without sending anything. Needs no account and no key. */
+  async read(contractId, method, ...params) {
+    const nobody = new Account(contract.NULL_ACCOUNT, "0");
+    const tx = this.#build(nobody, new Contract(contractId).call(method, ...params));
+    const simulation = await retryBusy(() => this.server.simulateTransaction(tx));
+    if (rpc.Api.isSimulationError(simulation)) throw new Error(simulation.error);
+    return scValToNative(simulation.result.retval);
+  }
+
+  async uploadWasm(signer, wasm) {
+    const { hash, value } = await this.send(signer, Operation.uploadContractWasm({ wasm }));
+    return { hash, wasmHash: scValToNative(value) };
+  }
+
+  async deploy(signer, wasmHash, constructorArgs = []) {
+    const { hash, value } = await this.send(
+      signer,
+      Operation.createCustomContract({
+        address: new Address(signer.publicKey()),
+        wasmHash,
+        constructorArgs,
+      }),
+    );
+    return { hash, contractId: scValToNative(value) };
+  }
+}

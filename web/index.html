@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tripwire: your approval ends when their code changes</title>
+    <meta
+      name="description"
+      content="Approve a Stellar contract once. If its owner swaps the code, transfers through Tripwire stop."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f4f1e8'/><path d='M2 16h10m8 0h10' stroke='%23d8321b' stroke-width='4'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="brand">Tripwire</strong>
+      <span class="net">Stellar testnet prototype, not audited</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>They swapped the code.<br />Your money stayed put.</h1>
+        <p class="lead">
+          On Stellar, the owner of a contract can replace its code while the address stays the same.
+          Approve a contract once, and Tripwire refuses your transfers to it the moment its code is
+          different.
+        </p>
+      </section>
+
+      <section class="story" aria-labelledby="story-title">
+        <div class="wire" id="wire" data-state="idle">
+          <span class="post">You</span>
+          <svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+            <path class="taut" d="M0 30H600" />
+            <path class="snapped" d="M0 30H235C262 30 268 46 262 57M600 30H365C338 30 332 14 338 3" />
+          </svg>
+          <span class="post">Shop</span>
+        </div>
+        <p class="wire-label" id="wire-label" role="status"></p>
+
+        <div class="story-head">
+          <h2 id="story-title">See it happen</h2>
+          <button id="play" type="button">Run it live on testnet</button>
+        </div>
+        <p class="note" id="story-note"></p>
+        <ol id="steps"></ol>
+      </section>
+
+      <section aria-labelledby="check-title">
+        <h2 id="check-title">Check a contract</h2>
+        <p class="note">Reads testnet directly. No wallet, no account, nothing is sent.</p>
+        <form id="check">
+          <label>
+            Contract address
+            <input name="contract" required spellcheck="false" autocomplete="off" placeholder="C..." />
+          </label>
+          <label>
+            Payer address <span class="optional">optional, to compare with their approval</span>
+            <input name="owner" spellcheck="false" autocomplete="off" placeholder="G..." />
+          </label>
+          <button type="submit">Check</button>
+        </form>
+        <p id="examples"></p>
+        <div id="passport" aria-live="polite"></div>
+      </section>
+
+      <section aria-labelledby="limits-title">
+        <h2 id="limits-title">What it does not do</h2>
+        <ul class="limits">
+          <li>It protects only transfers sent through Tripwire. A direct transfer is not checked.</li>
+          <li>The same code does not mean safe code. You decide what to approve.</li>
+          <li>It does not bring back money you sent before the swap.</li>
+          <li>It compares code, not data. An admin can still change settings the code allows.</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
