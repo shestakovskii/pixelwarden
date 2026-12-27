@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-palette="violet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map demo</title>
+<style>
+  :root{--bg:#fbfbfd;--surface:#fff;--ink:#14121f;--soft:#5a5870;--brand-1:#3457d5;--brand-2:#7a3fd0;--accent:#e8603c;--mono:ui-monospace,monospace}
+  [data-theme=dark]{--bg:#0e0d18;--surface:#1a1830;--ink:#f1f0fa;--soft:#a5a2c4;--brand-1:#7c9bff;--brand-2:#b48aff;--accent:#ff8a65}
+  body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui}
+  #map{max-width:1100px;margin:auto}
+</style>
+<div id="map"></div>
+<p id="out"></p>
+<script type="module">
+  // ?theme=dark switches the theme; a missing i18n module is reported here, not hidden.
+  document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light";
+  try {
+    const i18n = await import("../i18n/i18n.js");
+    await i18n.initLocale?.();
+    const { createMap } = await import("./map.js");
+    const map = createMap(document.querySelector("#map"), {
+      onYou: (x, y) => (document.body.dataset.you = `${Math.round(x)},${Math.round(y)}`),
+    });
+    document.querySelector("#out").textContent = JSON.stringify(map.stats);
+  } catch (error) {
+    document.querySelector("#out").textContent = `Demo failed: ${error.message}`;
+  }
+</script>
+</html>
