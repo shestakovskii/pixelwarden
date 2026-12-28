@@ -1,6 +1,7 @@
 import { TESTNET, Testnet } from "../src/network.js";
 import { readCode } from "../src/passport.js";
 import { tripwire } from "../deployments.json";
+import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
@@ -83,6 +84,7 @@ function translatePage(map) {
 
 await initLocale();
 initSettings();
+$("version").textContent = `v${version}`;
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 
 createProfile({

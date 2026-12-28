@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ProfileStore } from "../web/ui/profile/store.js";
+import { EVENTS, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
 
 function memory(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -58,4 +58,44 @@ test("the profile works when the browser refuses to store anything", () => {
   });
   store.watch("C1", "old");
   assert.equal(store.isWatched("C1"), true);
+});
+
+test("the history has every change once, also after the page was opened again", () => {
+  const storage = memory();
+  const now = () => new Date(2026, 11, 28, 23, 59);
+  const open = () => new ProfileStore(storage, now);
+  open().watch("C1", "old");
+  for (let i = 0; i < 3; i++) assert.equal(open().seen("C1", "new"), true);
+  const store = open();
+  store.checked();
+  assert.deepEqual(store.data.days["2026-12-28"], [1, 1]);
+  assert.deepEqual(store.data.events.map(({ kind }) => kind), ["change", "watch"]);
+  assert.equal(store.seen("C1", "third"), true);
+  assert.equal(store.data.days["2026-12-28"][1], 2);
+});
+
+test("old days and old events are forgotten", () => {
+  let today = new Date(2026, 9, 1);
+  const store = new ProfileStore(memory(), () => today);
+  store.checked();
+  today = new Date(2026, 11, 28);
+  store.checked();
+  assert.deepEqual(Object.keys(store.data.days), ["2026-12-28"]);
+  for (let i = 0; i < EVENTS + 5; i++) store.watch(`C${i}`, "a");
+  assert.equal(store.data.events.length, EVENTS);
+  assert.equal(store.data.events[0].id, `C${EVENTS + 4}`);
+});
+
+test("the calendar has every day once, across a clock change too", () => {
+  const days = lastDays(new Date(2026, 3, 5, 0, 30)).map(dayOf);
+  assert.equal(new Set(days).size, 35);
+  assert.equal(days.at(-1), "2026-04-05");
+});
+
+test("a profile from before the history still opens, and counts as set up", () => {
+  const saved = JSON.stringify({ contracts: [{ id: "C1", accepted: "a" }], days: { x: 1 }, events: [{ kind: "?" }] });
+  const store = new ProfileStore(memory({ "pixelwarden.profile": saved }));
+  assert.equal(store.started, true);
+  assert.deepEqual([store.data.days, store.data.events], [{}, []]);
+  assert.equal(new ProfileStore(memory()).started, false);
 });

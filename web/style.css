@@ -15,7 +15,7 @@
   --button: #2355e0;
   --rim: #a9c2ff;
   --danger: #ff6b6b;
-  --flowers: 0.5; /* how clear the flowers behind the page are */
+  --flowers: 0.35; /* how clear the flowers behind the page are */
   --neon: 0 0 6px color-mix(in srgb, var(--blue) 75%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 45%, transparent);
   --font: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --pixel-font: "Pixelify Sans", system-ui, sans-serif;
@@ -41,7 +41,7 @@
   --line: #d7d9de;
   --blue: #1f4fd8;
   --danger: #bd1230;
-  --flowers: 0.42;
+  --flowers: 0.29;
   --neon: 0 0 transparent;
 }
 

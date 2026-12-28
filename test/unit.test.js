@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
+import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
 import { Watcher, postWebhook } from "../src/watcher.js";
 
 const answer = (status, body) => async () => new Response(JSON.stringify(body), { status });
@@ -91,4 +92,15 @@ test("a webhook that answers with an error counts as a failed delivery", async (
   const change = { contractId: "C1", before: "a", after: "b" };
   await postWebhook("https://example.com", change, answer(200, {}));
   await assert.rejects(postWebhook("https://example.com", change, answer(500, {})), /500/);
+});
+
+test("a contract file gets the same fingerprint that the network keeps", async () => {
+  const wasm = await readFile(new URL("../wasm/tripwire.wasm", import.meta.url));
+  assert.equal(await fingerprint(new Blob([wasm])), "64eb67cdd279419176e49772fda2375bd84cf655e9fe24f05466f5a72f010c92");
+});
+
+test("a file that cannot be a contract is refused", async () => {
+  await assert.rejects(fingerprint(new Blob(["<html></html>"])), { code: "notWasm" });
+  await assert.rejects(fingerprint(new Blob([])), { code: "notWasm" });
+  await assert.rejects(fingerprint(new Blob([new Uint8Array(LARGEST_WASM + 1)])), { code: "large" });
 });
