@@ -11,7 +11,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export const onGlobe = ([lon, lat]) => [
   Math.sin(lon * RAD) * Math.cos(lat * RAD), Math.sin(lat * RAD), Math.cos(lon * RAD) * Math.cos(lat * RAD),
 ];
-const angleOf = (a, b) => Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+export const angleOf = (a, b) => Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
 
 /** The point after this share of the shortest way from a to b, both on the unit globe. */
 export function along(a, b, share) {

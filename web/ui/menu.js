@@ -126,7 +126,7 @@ export function createMenu() {
     if (!open) return;
     event.preventDefault(); // on a narrow screen the menu around the panel stays
     toggle(open, false);
-    open.focus();
+    open.focus({ preventScroll: true });
   });
   for (const name of ["pw:locale", "resize"]) addEventListener(name, () => requestAnimationFrame(glide));
   choices.addEventListener("change", glide);

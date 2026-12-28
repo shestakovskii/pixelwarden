@@ -81,16 +81,18 @@ function distance([lon1, lat1], [lon2, lat2]) {
   return 2 * Math.asin(Math.sqrt(h));
 }
 
-/** The closest places that are far enough on the grid for a line to be visible. */
-export function nearest(from, places, limit = 3, minCells = 3, grid = GRID) {
-  const [c0, r0] = project(from[0], from[1], grid);
-  return places
-    .filter(([lon, lat]) => {
-      const [c, r] = project(lon, lat, grid);
-      return Math.abs(c - c0) + Math.abs(r - r0) >= minCells;
-    })
-    .sort((a, b) => distance(from, a) - distance(from, b))
-    .slice(0, limit);
+/** The closest places that are far enough on the grid for a line to be visible, and that far from each other too. */
+export function nearest(from, places, limit = 3, minCells = 3, grid = GRID, apart = 0) {
+  const cells = (a, b) => {
+    const [[c0, r0], [c1, r1]] = [project(a[0], a[1], grid), project(b[0], b[1], grid)];
+    return Math.abs(c0 - c1) + Math.abs(r0 - r1);
+  };
+  const found = [];
+  for (const place of places.toSorted((a, b) => distance(from, a) - distance(from, b))) {
+    if (found.length === limit) break;
+    if (cells(from, place) >= minCells && found.every((other) => cells(other, place) >= apart)) found.push(place);
+  }
+  return found;
 }
 
 /** Staircase of cells from a to b: every step moves one cell sideways or up/down. */

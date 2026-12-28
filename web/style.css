@@ -101,6 +101,7 @@ html {
 }
 body {
   margin: 0;
+  padding-top: var(--bar);
   color: var(--ink);
   font: 16px/1.7 var(--font);
   overflow-wrap: break-word;
@@ -287,9 +288,10 @@ button.example:hover {
 
 /* ---- Header ---- */
 
+/* Fixed, not sticky: the browser would scroll the page to every key in it that gets the focus. */
 .top {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -707,6 +709,21 @@ html:not([data-chapter="hero"]) #plate-hint,
 }
 
 /* ---- Transfers and signs over the Earth ---- */
+/* Drawn on the Earth, which needs a moment to gather. On a narrow page the words are there. */
+.ways {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ways.is-on {
+  opacity: 1;
+}
+[data-motion="on"] .ways {
+  transition: opacity 0.15s;
+}
+[data-motion="on"] .ways.is-on {
+  transition: opacity 0.7s 0.9s;
+}
 .flights {
   position: absolute;
   inset: 0;
@@ -1796,6 +1813,10 @@ footer {
 .is-profile #plate-hint {
   opacity: 0;
 }
+/* The flowers stay around him, but not under the words of the dialog. */
+.is-profile #garden {
+  mask-image: linear-gradient(90deg, transparent calc(var(--edge) + var(--column) + 24px), #000 calc(var(--edge) + var(--column) + 90px));
+}
 .dialog-head {
   display: flex;
   align-items: center;
@@ -2765,6 +2786,9 @@ label.switch {
   /* Below the hero he stands behind the words, so he is only a shadow there. */
   html:not([data-chapter="hero"], .is-profile) #warden {
     top: var(--bar);
+  }
+  .ways {
+    display: none;
   }
   html:not([data-chapter="hero"], .is-profile) #stage {
     opacity: 0.28;

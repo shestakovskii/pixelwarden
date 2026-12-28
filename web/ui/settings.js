@@ -62,7 +62,7 @@ function createLanguageMenu() {
         const choice = element("button", "", { type: "button", lang: code, "aria-current": String(code === current.code) });
         choice.append(pixelFlag(flag), element("span", name));
         choice.addEventListener("click", () => {
-          opener.focus();
+          opener.focus({ preventScroll: true }); // the bar is sticky: the browser would move the page to reach it
           // The list is made again in the new language, so the plate gets there first.
           setTimeout(() => setLocale(code), still.matches ? 0 : SLIDE);
         });

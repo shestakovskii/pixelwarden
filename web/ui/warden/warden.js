@@ -47,6 +47,7 @@ const NARROW = 860; // px: here he stands behind the words, except on the first 
 const APART = ["idle", "asleep", "portrait"];
 const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
 const BARE = 27; // the top of the picture when he wears no hat
+const ROUND = 0.3; // so much of the Earth, and it is still seen as a globe
 const HEAD_TOP = 26; // with the grains that hang over it
 const TOUCH_SLACK = 12; // px around a cube that still count as the cube
 const WHOLE_PAGE = "display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
@@ -374,8 +375,8 @@ export async function createWarden(container, {
       whole: clamp(whole.value, 0, 1),
       morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
     };
-    // The Earth wears no hat. And not while something is in the hand: the picture would slide under it.
-    const room = clothes.held ? crown.value : earth ? BARE : Math.max(clothes.height + 4, BARE);
+    // The Earth wears no hat, and it must not slide while it goes. Nor under something that is in the hand.
+    const room = clothes.held ? crown.value : earth || doing.globe > ROUND ? BARE : Math.max(clothes.height + 4, BARE);
     crown.step(room, seconds);
     place();
     tellTop(doing.globe);

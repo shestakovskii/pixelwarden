@@ -35,6 +35,7 @@ import { tintPage } from "./ui/tint.js";
 import { initSettings } from "./ui/settings.js";
 import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
+import { createWays } from "./ui/ways.js";
 
 function browserStorage() {
   try {
@@ -55,6 +56,7 @@ const testnet = new Testnet();
 const store = new ProfileStore(inStudio ? copyOf(browserStorage()) : browserStorage());
 let warden = null;
 let transfers = null;
+let ways = null;
 let headings = null;
 let showBackdrop = null;
 let running = 0; // live runs: the story and the rules may play at once
@@ -105,7 +107,9 @@ function tellWarden() {
   const away = mood === "garden" && !task();
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setAway(away);
-  transfers?.setActive(!task() && mood === "earth" ? "earth" : null);
+  const earth = !task() && mood === "earth";
+  transfers?.setActive(earth ? "earth" : null);
+  ways?.setActive(earth);
   if ($("plate").dataset.text === nameOnPlate()) return;
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
@@ -123,6 +127,7 @@ function translatePage(map) {
   document.title = t("meta.title");
   applyI18n(document);
   if (map) $("map-source").textContent = t("map.source", map.stats);
+  $("map-privacy").hidden = !map?.ways; // some time zones name no place
 }
 
 await initLocale();
@@ -229,7 +234,6 @@ if (map && warden?.hasPlanet) {
   const places = landOf(mapData.grid);
   transfers = createTransfers({
     fields: {
-
       // On a narrow page he stands behind the words, so they fly over the small map.
       earth: () => (innerWidth > 860 ? overGlobe($("stage"), warden.earthSpot, places) : overGlobe(map.root, map.spot, places)),
     },
@@ -237,6 +241,14 @@ if (map && warden?.hasPlanet) {
     onStop: openCatch,
     drawIcon: warden.drawIcon,
   });
+  if (map.ways) {
+    // His place on the page and a little more: a bow may rise over the edge of the globe.
+    const area = () => {
+      const { left, top, right, bottom } = $("warden").getBoundingClientRect();
+      return { left: left - 40, top: top - 40, width: right - left + 80, height: bottom - top + 40 };
+    };
+    ways = createWays({ host: $("stage"), area, spot: warden.earthSpot, ...map.ways });
+  }
 }
 dressWarden();
 tellWarden();
@@ -289,7 +301,10 @@ async function startWarden() {
     onPop: burst,
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
     onTaps: countDown,
-    onTurn: (lon, lat) => map?.setFacing(lon, lat),
+    onTurn: (lon, lat) => {
+      map?.setFacing(lon, lat);
+      ways?.turned();
+    },
   });
   warden = created;
   dressWarden();

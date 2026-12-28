@@ -29,8 +29,17 @@ export function createChapters({ onChapter }) {
   }
 
   let waiting = 0;
+  let layout = "";
   function measure() {
     waiting = 0;
+    // Another window or other texts: pages.js first puts the visitor back where he was, one frame later it is true again.
+    const now = `${innerWidth}:${innerHeight}:${document.documentElement.scrollHeight}`;
+    if (layout && layout !== now) {
+      layout = now;
+      later();
+      return;
+    }
+    layout = now;
     const line = innerHeight * 0.5;
     choose(chapters.findLast((chapter) => chapter.getBoundingClientRect().top <= line) ?? chapters[0]);
     // Anything that has come into the window is shown, also after a jump over several chapters.
