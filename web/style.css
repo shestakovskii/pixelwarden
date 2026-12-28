@@ -542,7 +542,7 @@ html:not([data-chapter="hero"]) #plate-hint {
 }
 .word-end canvas {
   position: absolute;
-  bottom: 0.48em;
+  bottom: calc(var(--letter) - 0.03em);
   left: -0.24em;
   translate: -50% 0;
   rotate: 9deg;
@@ -567,7 +567,7 @@ html:not([data-chapter="hero"]) #plate-hint {
 .is-holding .word-end:not(:has(canvas))::after {
   content: "";
   position: absolute;
-  bottom: 0.5em;
+  bottom: var(--letter);
   left: -0.6em;
   width: 0.7em;
   height: 0.34em;

@@ -6,6 +6,15 @@ import { ON_WORDS } from "./profile/things.js";
 const REACH = 90; // px between the hand and the end of a heading
 const HIGHEST = 0.5; // of the size of the letters
 const WIDEST = 1.05;
+const pen = document.createElement("canvas").getContext("2d");
+
+/** How high the last letter of a heading stands over the line, in sizes of the letters: a hat lies on it, not over it. */
+function topOf(heading) {
+  const letter = heading.textContent.match(/\p{L}(?=\P{L}*$)/u)?.[0] ?? "x";
+  const { fontWeight, fontFamily } = getComputedStyle(heading);
+  pen.font = `${fontWeight} 100px ${fontFamily}`;
+  return pen.measureText(letter).actualBoundingBoxAscent / 100;
+}
 
 /** sizeOf(slot, value): { width, height } in cubes; drawIcon(canvas, slot, value) paints a thing, filling the canvas. */
 export function createHeadings({ store, sizeOf, drawIcon }) {
@@ -42,6 +51,7 @@ export function createHeadings({ store, sizeOf, drawIcon }) {
       ends.get(heading.dataset.i18n)?.remove();
       const end = element("span", "", { class: "word-end", "aria-hidden": "true" });
       end.classList.toggle("after-dot", /[.!?]$/.test(heading.textContent)); // on the letter, not on the dot
+      end.style.setProperty("--letter", `${topOf(heading)}em`);
       heading.append(end);
       ends.set(heading.dataset.i18n, end);
     }
@@ -51,6 +61,7 @@ export function createHeadings({ store, sizeOf, drawIcon }) {
   store.addEventListener("change", render);
   window.addEventListener("pw:locale", renew);
   window.addEventListener("pw:theme", renew);
+  document.fonts.ready.then(renew); // the letters of the pixel font have other heights
   renew();
 
   return {
