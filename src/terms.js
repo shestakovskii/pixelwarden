@@ -1,0 +1,38 @@
+// What a payer has set for one contract besides its code: limits, and the next version accepted in advance.
+import { args, toHex } from "./network.js";
+
+/** 12345678n with 7 decimals is "1.2345678". Nothing is rounded. */
+export function formatAmount(units, decimals) {
+  const digits = String(units < 0n ? -units : units).padStart(decimals + 1, "0");
+  const whole = digits.slice(0, digits.length - decimals);
+  const rest = digits.slice(digits.length - decimals).replace(/0+$/, "");
+  return `${units < 0n ? "-" : ""}${whole}${rest && `.${rest}`}`;
+}
+
+/** The contract keeps seconds, and any number of them. Later than a calendar can say: the last day it knows. */
+const toDay = (seconds) => new Date(Math.min(Number(seconds) * 1000, 8.64e15)).toISOString().split("T")[0].replace(/^\+0*/, "");
+
+/** The name comes from the token itself, so it is kept short. The native token of Stellar calls itself "native". */
+async function readToken(testnet, token) {
+  const [symbol, decimals] = await Promise.all([testnet.read(token, "symbol"), testnet.read(token, "decimals")]);
+  return { symbol: symbol === "native" ? "XLM" : String(symbol).slice(0, 12), decimals: Number(decimals) };
+}
+
+/** { limits: { token, perPayment, perDay, spent, until } or null, next: { wasmHash, from } or null }. Amounts are texts such as "5 XLM". */
+export async function readTerms(testnet, tripwire, owner, target) {
+  const [limits, spent, next] = await testnet.read(tripwire, "terms", args.address(owner), args.address(target));
+  const seen = { limits: null, next: null };
+  if (next) seen.next = { wasmHash: toHex(next.wasm_hash), from: next.not_before > 0n ? toDay(next.not_before) : null };
+  if (limits) {
+    const { symbol, decimals } = await readToken(testnet, limits.token);
+    const amount = (units) => (units == null ? null : `${formatAmount(units, decimals)} ${symbol}`);
+    seen.limits = {
+      token: symbol,
+      perPayment: amount(limits.per_payment),
+      perDay: amount(limits.per_day),
+      spent: amount(spent),
+      until: limits.until == null ? null : toDay(limits.until),
+    };
+  }
+  return seen;
+}

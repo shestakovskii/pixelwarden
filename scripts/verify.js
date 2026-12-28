@@ -67,7 +67,7 @@ for (const [name, { steps }] of Object.entries({ story, rules })) {
     });
   }
 }
-for (const [name, status] of [["swapped", "Changed"], ["reapproved", "Unchanged"]]) {
+for (const [name, status] of [["swapped", "Changed"], ["reapproved", "Unchanged"], ["limits", "Unchanged"]]) {
   await claim(`the example "${name}" of the page is ${status}`, async () => {
     const { owner, contractId } = examples[name];
     return same((await testnet.read(tripwire, "check", args.address(owner), args.address(contractId))).status[0], status);

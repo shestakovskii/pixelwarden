@@ -137,6 +137,8 @@
         </div>
         <span class="neon-line" aria-hidden="true"></span>
         <p class="wire-label" id="wire-label" role="status"></p>
+        <h3 class="lanes-title" id="lanes-title" data-i18n="story.lanes">The same 5 XLM after the swap, three ways</h3>
+        <ul class="lanes" id="lanes" aria-labelledby="lanes-title"></ul>
         <p class="statuses" id="story-status"></p>
         <p class="note" id="story-note"></p>
         <a class="quiet onward" href="#story-steps" data-i18n="story.all">Every step and its transaction</a>
@@ -146,7 +148,7 @@
       <section class="chapter" data-mood="reading" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
         <p class="mark" aria-hidden="true"><b>01</b> <span data-i18n="story.title">See it happen</span></p>
         <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
-        <ol id="steps"></ol>
+        <ol class="run-steps" id="steps"></ol>
       </section>
 
       <section class="chapter" data-mood="scanning" id="check-contract" aria-labelledby="check-title">
@@ -210,6 +212,20 @@
             <p class="fact"><b>0</b> <span data-i18n="product.3.fact">admin keys: nobody can change our contract, us included</span></p>
           </li>
         </ol>
+      </section>
+
+      <!-- The second half of "How it protects you": the same number, one turn of the page further. -->
+      <section class="chapter" data-mood="reading" data-part-of="product" id="rules" aria-labelledby="rules-title">
+        <p class="mark" aria-hidden="true"><b>03</b> <span data-i18n="product.title">How it protects you</span></p>
+        <div class="section-head">
+          <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
+          <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
+        </div>
+        <p data-i18n="rules.lead">Set limits for a contract, call its functions with the same check, and accept its next version before it is there.</p>
+        <span class="neon-line" aria-hidden="true"></span>
+        <ol class="run-steps compact" id="rules-steps"></ol>
+        <p class="statuses" id="rules-status"></p>
+        <p class="note" id="rules-note"></p>
       </section>
 
       <section class="chapter" data-mood="earth" id="network" aria-labelledby="map-title">

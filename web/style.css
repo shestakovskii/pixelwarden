@@ -1037,13 +1037,49 @@ html {
   padding-inline: 0;
 }
 
+/* One payment on three ways: what became of it. */
+.lanes-title {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.lanes li {
+  --tone: var(--line);
+  padding: 8px 12px 10px;
+  border-top: 4px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--bg));
+  font-size: 13px;
+  line-height: 1.35;
+}
+.lanes .kept {
+  --tone: var(--blue);
+}
+.lanes .gone {
+  --tone: var(--danger);
+}
+.lanes b {
+  display: block;
+  color: var(--soft);
+  font-size: 17px;
+}
+.lanes :is(.kept, .gone) b {
+  color: var(--tone);
+}
+
 /* The steps hang on one line of squares. */
-#steps {
+.run-steps {
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
-#steps li {
+.run-steps li {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1052,7 +1088,7 @@ html {
   font-size: 15px;
   line-height: 1.55;
 }
-#steps li::before {
+.run-steps li::before {
   content: "";
   position: absolute;
   top: 6px;
@@ -1062,7 +1098,7 @@ html {
   background: var(--blue);
   box-shadow: var(--neon);
 }
-#steps li:not(:last-child)::after {
+.run-steps li:not(:last-child)::after {
   content: "";
   position: absolute;
   top: 24px;
@@ -1071,24 +1107,36 @@ html {
   width: 4px;
   background: linear-gradient(var(--line) 50%, transparent 0) 0 0 / 4px 8px;
 }
-#steps li.refused {
+.run-steps li.refused {
   color: var(--danger);
   font-weight: 700;
 }
-#steps li.refused::before {
+.run-steps li.refused::before {
   background: var(--danger);
   box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 60%, transparent);
 }
-#steps a {
+.run-steps a {
   font-size: 14px;
   font-weight: 400;
 }
-#steps code,
-#steps .statuses {
+.run-steps code,
+.run-steps .statuses {
   grid-column: 1 / -1;
 }
-#steps code {
+.run-steps code {
   font-size: 12px;
+}
+
+.section-head + p {
+  margin-top: 12px;
+}
+.run-steps.compact li {
+  padding-bottom: 9px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.run-steps.compact .statuses {
+  grid-column: 1;
 }
 
 /* ---- Statuses: a sign, what it is about, how it stands ---- */
@@ -1146,7 +1194,8 @@ html {
     opacity: 0.25;
   }
 }
-#story-status {
+#story-status,
+#rules-status {
   margin-bottom: 10px;
 }
 
@@ -1306,6 +1355,15 @@ dd {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+dd p {
+  margin: 2px 0 0;
+}
+.changes {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---- The network ---- */
@@ -2079,6 +2137,44 @@ label.switch {
   .mark {
     margin-bottom: 8px;
   }
+  .section-head {
+    gap: 10px 20px;
+  }
+  .section-head .metal {
+    padding: 11px 20px;
+    font-size: 15px;
+  }
+  .wire {
+    margin-top: 16px;
+  }
+  .figure canvas {
+    width: 114px;
+    height: 138px;
+  }
+  .figure svg {
+    width: 32px;
+  }
+  .wire-label {
+    margin: 12px 0;
+  }
+  .lanes {
+    margin-bottom: 14px;
+  }
+  .onward {
+    margin-top: 12px;
+  }
+  .run-steps {
+    margin-top: 12px;
+  }
+  .run-steps li {
+    padding-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .run-steps.compact li {
+    padding-bottom: 7px;
+    font-size: 13px;
+  }
   .chapter h2 + .ways {
     margin-top: 18px;
   }
@@ -2297,10 +2393,10 @@ label.switch {
     align-items: center;
     padding: 8px 12px;
   }
-  #steps li {
+  .run-steps li {
     grid-template-columns: minmax(0, 1fr);
   }
-  #steps a {
+  .run-steps a {
     justify-self: start;
   }
   .post {

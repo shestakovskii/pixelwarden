@@ -125,7 +125,8 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 ## Limits
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
-- Guarded calls work in the contract and in `npm run demo:vault`. The page does not offer them yet.
+- Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
+  both runs with throwaway accounts; it does not connect a wallet.
 - A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
   together be more than the limit.
 - With limits, a guarded call is measured by the payer's balance of the named token, and may not raise the

@@ -86,16 +86,17 @@ export async function hasAttestation(repo, wasmHash, fetcher = fetch) {
   }
 }
 
-/** Everything the passport page shows about one contract. */
+/** Everything the passport page shows about one contract, and the Wasm itself for whoever looks further. */
 export async function readPassport(server, contractId) {
   const code = await readCode(server, contractId);
-  if (!code.wasmHash) return { contractId, ...code, repo: null, attested: null };
+  if (!code.wasmHash) return { contractId, ...code, wasm: null, repo: null, attested: null };
   const wasm = await retryBusy(() => server.getContractWasmByHash(code.wasmHash, "hex"));
   const meta = await readMeta(wasm);
   const repo = parseSourceRepo(meta.source_repo);
   return {
     contractId,
     ...code,
+    wasm,
     repo,
     attested: repo ? await hasAttestation(repo, code.wasmHash) : false,
   };

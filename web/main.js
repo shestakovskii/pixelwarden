@@ -29,7 +29,7 @@ import { COLOURS, SLOTS, often, openThings } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { initSettings } from "./ui/settings.js";
-import { createStory } from "./ui/story-view.js";
+import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
 
 function browserStorage() {
@@ -45,7 +45,7 @@ const store = new ProfileStore(browserStorage());
 let warden = null;
 let transfers = null;
 let headings = null;
-let running = false;
+let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
 let guest = null; // the card of another warden that is open now: ours shows how that one looks
 
@@ -140,16 +140,18 @@ store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wa
 window.addEventListener("storage", ({ key }) => {
   if (key === KEY || key === null) store.reload();
 });
-createStory({
-  testnet,
-  tripwire,
-  onStep: ({ reason }) => warden?.react(reason ? "refused" : "ok"),
-  onDone: () => store.deed("ran"),
-  onRun: (now) => {
-    running = now;
-    tellWarden();
-  },
-});
+for (const create of [createStory, createRules]) {
+  create({
+    testnet,
+    tripwire,
+    onStep: ({ reason }) => warden?.react(reason ? "refused" : "ok"),
+    onDone: () => store.deed("ran"),
+    onRun: (now) => {
+      running += now ? 1 : -1;
+      tellWarden();
+    },
+  });
+}
 createCheck({
   testnet,
   tripwire,

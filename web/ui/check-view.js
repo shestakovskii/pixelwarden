@@ -1,28 +1,68 @@
 import { StrKey } from "@stellar/stellar-sdk";
 import { args, toHex } from "../../src/network.js";
+import { readHistory, readKeepers } from "../../src/history.js";
 import { readPassport } from "../../src/passport.js";
+import { readTerms } from "../../src/terms.js";
 import examples from "../examples.json";
-import { $, element, labelled } from "./dom.js";
+import { $, element, labelled, short } from "./dom.js";
 import { failure } from "./failure.js";
 import { createFileView } from "./file-view.js";
 import { t } from "./i18n/i18n.js";
 import { createMound } from "./mound.js";
+import { explorerLink } from "./run-view.js";
 import { status, statusRow } from "./status.js";
-import { explorerLink, fetchShownWasm } from "./story-view.js";
+import { fetchShownWasm } from "./story-view.js";
 
 const VERDICT = {
   Unchanged: { look: "ok", title: "passport.unchanged", sign: "ok", word: "status.same" },
   Changed: { look: "tripped", title: "passport.changed", sign: "bad", word: "status.changed" },
+  NextAccepted: { look: "ok", title: "passport.nextAccepted", sign: "ok", word: "status.next" },
   NotApproved: { look: "", title: "passport.notApproved", sign: "info", word: "status.notApproved" },
 };
 
 const SAME_FILE = { look: "ok", title: "passport.sameFile" };
 const OTHER_FILE = { look: "tripped", title: "passport.otherFile" };
 const FOUND = { look: "", title: "passport.found" };
+const SHOWN_CHANGES = 3;
 
 function sourceAnswer({ repo, attested }) {
   if (!repo) return "none";
   return attested === null ? "unknown" : attested ? "attested" : "missing";
+}
+
+/** What the payer allows besides the code, as sentences. */
+function limitTexts({ token, perPayment, perDay, spent, until }) {
+  return [
+    perPayment && t("passport.limit.payment", { amount: perPayment }),
+    perDay && t("passport.limit.day", { amount: perDay, spent }),
+    until && t("passport.limit.until", { day: until }),
+    t("passport.limit.token", { token }),
+  ].filter(Boolean);
+}
+
+function historyNodes({ since, changes }) {
+  const day = since.slice(0, 10);
+  if (!changes.length) return [t("passport.history.none", { day })];
+  const list = element("ul", "", { class: "changes" });
+  for (const { at, tx, undone } of changes.slice(0, SHOWN_CHANGES)) {
+    const item = element("li", `${at.slice(0, 16).replace("T", " ")} UTC `);
+    item.append(explorerLink(t("story.transaction"), `tx/${tx}`));
+    if (undone) item.append(` (${t("passport.history.undone")})`);
+    list.append(item);
+  }
+  return [t("passport.history.since", { day, count: changes.length }), list];
+}
+
+function keeperNodes({ replaceable, keepers }) {
+  if (!replaceable) return [t("passport.keepers.nobody")];
+  if (!keepers.length) return [t("passport.keepers.unknown")];
+  const nodes = keepers.flatMap(({ name, address, signatures }) => {
+    const line = element("p", `${name.slice(0, 40)}: `);
+    line.append(explorerLink(short(address), `${address.startsWith("C") ? "contract" : "account"}/${address}`));
+    if (signatures) line.append(". ", t("passport.keepers.signatures", { count: signatures }));
+    return line;
+  });
+  return [...nodes, element("p", t("passport.keepers.hint"), { class: "note" })];
 }
 
 /** The form that reads one contract and shows its passport. onRead(): a contract was read. onVerdict(good): there is something to compare, and the answer. */
@@ -58,11 +98,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     return statusRow(list);
   }
 
-  function passportNodes({ passport, approval }) {
+  function passportNodes({ passport, approval, terms, more }) {
     const list = element("dl");
-    const row = (key, value) => {
+    const row = (key, ...values) => {
       const cell = element("dd");
-      cell.append(value);
+      cell.append(...values);
       list.append(element("dt", t(key)), cell);
     };
     const title = element("h3", t(verdict().title));
@@ -74,12 +114,24 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     if (approval?.approved) row("passport.approved", element("code", approval.approved));
     if (file.hash) row("passport.file", element("code", file.hash));
     row("passport.source", t(`passport.source.${sourceAnswer(passport)}`, { repo: passport.repo }));
+    if (terms?.limits) row("passport.limits", limitTexts(terms.limits).join(" "));
+    if (terms?.next) {
+      const { wasmHash, from } = terms.next;
+      row("passport.next", element("code", wasmHash), element("p", from ? t("passport.next.from", { day: from }) : t("passport.next.any")));
+    }
+    // The ledger is asked about these after the rest is on the page.
+    for (const [name, nodes] of [["keepers", keeperNodes], ["history", historyNodes]]) {
+      if (name === "keepers" && passport.kind !== "wasm") continue; // there another contract decides, as "Type" says
+      const { answer, error } = more?.[name] ?? {};
+      if (error) row(`passport.${name}`, element("span", t(...error), { class: "error" }));
+      else row(`passport.${name}`, ...(answer ? nodes(answer) : [element("span", t("check.reading"), { class: "shimmer" })]));
+    }
     const watched = store.isWatched(passport.contractId);
     const watch = element("button", t(watched ? "check.saved" : "check.save"), { type: "button" });
     watch.disabled = watched;
     watch.addEventListener("click", () => {
       // The payer approved other code: he must not hear "Same code" about the one that replaced it.
-      store.watch(passport.contractId, passport.wasmHash, approval?.approved ?? undefined);
+      store.watch(passport.contractId, passport.wasmHash, approval?.accepted ?? undefined);
       onWatch();
     });
     return [title, statuses({ passport, approval }), list, watch];
@@ -124,7 +176,28 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       args.address(owner),
       args.address(contractId),
     );
-    return { status: report.status[0], approved: report.approved && toHex(report.approved) };
+    const [status] = report.status;
+    const approved = report.approved && toHex(report.approved);
+    // The next version counts as approved from the moment the payer accepts it.
+    return { status, approved, accepted: status === "NextAccepted" ? toHex(report.current) : approved };
+  }
+
+  /** A slow answer does not hold the passport, and one that does not come says so in its own line. */
+  function readMore({ contractId, wasm }, outdated) {
+    const add = (name, value) => {
+      if (outdated()) return;
+      shown = { ...shown, more: { ...shown.more, [name]: value } };
+      render();
+    };
+    for (const [name, asked] of [
+      ["keepers", readKeepers(testnet.server, contractId, wasm)],
+      ["history", readHistory(testnet.server, contractId)],
+    ]) {
+      asked.then(
+        (answer) => add(name, { answer }),
+        (error) => add(name, { error: failure("check.failed", error) }),
+      );
+    }
   }
 
   form.addEventListener("submit", async (event) => {
@@ -141,15 +214,17 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     submit.disabled = true;
     show({ reading: true });
     try {
-      const [passport, approval] = await Promise.all([
+      const [passport, approval, terms] = await Promise.all([
         readPassport(testnet.server, contractId),
         owner ? readApproval(owner, contractId) : null,
+        owner ? readTerms(testnet, tripwire, owner, contractId) : null,
       ]);
       if (outdated()) return;
-      if (approval?.approved && passport.wasmHash) {
-        store.compareWithApproved(contractId, approval.approved, passport.wasmHash);
+      if (approval?.accepted && passport.wasmHash) {
+        store.compareWithApproved(contractId, approval.accepted, passport.wasmHash);
       }
-      show({ passport, approval });
+      show({ passport, approval, terms });
+      if (passport.wasm) readMore(passport, outdated);
       onRead();
     } catch (error) {
       if (!outdated()) show({ error: failure("check.failed", error) });
@@ -184,6 +259,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   };
   example("swapped", examples.swapped, forgetShown);
   example("reapproved", examples.reapproved, forgetShown);
+  example("limits", examples.limits, forgetShown);
   example("file", examples.swapped, async () => {
     await file.read(new File([await fetchShownWasm()], "shop.wasm"));
     shownHash = file.hash;
