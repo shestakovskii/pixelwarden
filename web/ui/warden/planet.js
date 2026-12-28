@@ -58,6 +58,13 @@ export function createPlanet(longitude) {
     get facing() {
       return [wrap(-this.yaw) / RAD, tilt.value / RAD];
     },
+    /** A point of the unit globe as it is turned now: x to the right, y up, z to the visitor. The same as in the shader. */
+    turned([x, y, z]) {
+      const [cs, sn] = [Math.cos(this.yaw), Math.sin(this.yaw)];
+      const [ct, st] = [Math.cos(tilt.value), Math.sin(tilt.value)];
+      const near = z * cs - x * sn;
+      return [x * cs + z * sn, y * ct - near * st, y * st + near * ct];
+    },
     /** radius: of the globe on the page, so the ground stays under the hand. */
     grab(pointer, x, y, radius) {
       settle();

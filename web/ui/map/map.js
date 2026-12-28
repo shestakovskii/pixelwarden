@@ -224,6 +224,16 @@ export function createMap(container, { onYou } = {}) {
   if (dot) youOnScreen.observe(dot);
 
   return {
+    root,
+    canvas,
+    /** Where a point of the unit globe is on the map; height: above the ground, in radii of the Earth. */
+    spot([x, y, z], height) {
+      const { north, south } = data.grid;
+      const across = Math.atan2(x, z) / (2 * Math.PI) + 0.5;
+      const down = (north - (Math.asin(y) * 180) / Math.PI) / (north - south);
+      const { clientWidth, clientHeight } = canvas;
+      return { x: across * clientWidth, y: (down - height * 0.6) * clientHeight, front: true, facing: 1 };
+    },
     /** From now on a press or an arrow key turns the big Earth. */
     setSteer(turnTo) {
       steer = turnTo;

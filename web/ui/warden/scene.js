@@ -614,6 +614,7 @@ export function createScene(canvas, tones, world) {
       if (used) {
         Object.assign(used.userData, ownState());
         used.matrix.identity();
+        used.visible = true; // it may have shrunk to nothing before
         scene.add(used);
         return used;
       }

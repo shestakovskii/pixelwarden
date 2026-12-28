@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { GRID, addAliases, aggregate, lookupZone, nearest, parseCoord, parseZoneTab, project, steps } from "../web/ui/map/geo.js";
+import { GRID, addAliases, aggregate, landOf, lookupZone, nearest, parseCoord, parseZoneTab, project, steps } from "../web/ui/map/geo.js";
+import { along, chooseWay, onGlobe } from "../web/ui/flights.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../web/ui/map/${name}`, import.meta.url), "utf8"));
 
@@ -48,4 +49,16 @@ test("built data is consistent and anonymous", () => {
   for (const zone of ["Europe/Madrid", "America/New_York", "Asia/Shanghai", "Europe/Kiev", "Asia/Calcutta"])
     assert.ok(lookupZone(zone, zones), zone);
   assert.equal(lookupZone("UTC", zones), null);
+});
+
+test("transfers fly between two seen places of dry land", () => {
+  const land = landOf(json("data.json").grid);
+  assert.ok(land.length > 1000 && land.every(([lon, lat]) => Math.abs(lon) < 180 && lat < 84 && lat > -58));
+  const near = (a, b) => a.every((value, i) => Math.abs(value - b[i]) < 1e-9);
+  const [a, b] = [onGlobe([10, 50]), onGlobe([60, 20])];
+  assert.ok(near(along(a, b, 0), a) && near(along(a, b, 1), b) && near(along(a, a, 0.5), a));
+  assert.ok(Math.abs(Math.hypot(...along(a, b, 0.4)) - 1) < 1e-9);
+  const way = chooseWay(land, ([, , z]) => z > 0.3);
+  assert.ok(way.a[2] > 0.3 && way.b[2] > 0.3 && way.angle >= 0.45 && way.angle <= 1.5);
+  assert.equal(chooseWay(land, () => false), null);
 });

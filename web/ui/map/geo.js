@@ -17,6 +17,12 @@ export const unproject = (across, down, { north, south } = GRID) => [
   north - Math.min(1, Math.max(0, down)) * (north - south),
 ];
 
+/** The [longitude, latitude] of every cell with land. */
+export const landOf = ({ cells, ...grid }) =>
+  cells.flatMap((row, r) =>
+    [...row].flatMap((cell, c) => (cell === "1" ? [unproject((c + 0.5) / grid.cols, (r + 0.5) / grid.rows, grid)] : [])),
+  );
+
 /** ISO 6709 as used by the IANA tables (+4025-00341 or +404251-0740023) to [lon, lat]. */
 export function parseCoord(text) {
   const m = /^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/.exec(text);

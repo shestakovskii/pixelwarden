@@ -11,7 +11,7 @@ import { burst, initFx } from "./ui/fx/fx.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
-import { lookupZone } from "./ui/map/geo.js";
+import { landOf, lookupZone } from "./ui/map/geo.js";
 import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
@@ -19,11 +19,12 @@ import { notify, settleNotices } from "./ui/notices.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
-import { COLOURS, SLOTS } from "./ui/profile/things.js";
+import { COLOURS, SLOTS, openThings } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { initSettings } from "./ui/settings.js";
 import { createStory } from "./ui/story-view.js";
+import { createTransfers } from "./ui/transfers.js";
 
 function browserStorage() {
   try {
@@ -36,6 +37,7 @@ function browserStorage() {
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
+let transfers = null;
 let running = false;
 let mood = "idle";
 
@@ -75,6 +77,7 @@ function countDown(left) {
 function tellWarden() {
   warden?.setMood(mood);
   warden?.setTask(task());
+  transfers?.setActive(mood === "earth" && !task());
   if ($("plate").dataset.text === nameOnPlate()) return;
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
@@ -99,6 +102,8 @@ initSettings();
 $("version").textContent = `v${version}`;
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 
+// First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
+store.addEventListener("change", dressWarden);
 const readRunning = (id) => readCode(testnet.server, id);
 const profile = createProfile({ store, readCode: readRunning, onOpen: onDialog });
 const welcome = createWelcome({ store, readCode: readRunning, openProfile: profile.open, onOpen: onDialog });
@@ -108,13 +113,12 @@ $("start").addEventListener("click", (event) => {
   event.preventDefault();
   welcome.open();
 });
-store.addEventListener("won", ({ detail }) => {
-  for (const name of detail) {
-    const [slot, value] = name.split(".");
-    const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
-    notify("ok", () => t("wardrobe.won", { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear);
-  }
-});
+function offer(key, name) {
+  const [slot, value] = name.split(".");
+  const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
+  notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear);
+}
+store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wardrobe.won", name)));
 window.addEventListener("storage", ({ key }) => {
   if (key === KEY || key === null) store.reload();
 });
@@ -154,16 +158,36 @@ createChapters({
 });
 createPages();
 
-warden = await decorate("The warden", () => createWarden());
+await decorate("The warden", startWarden);
+if (map && warden) {
+  transfers = createTransfers({
+    // On a narrow page he stands behind the words, so they fly over the small map.
+    ground: () => (warden.hasPlanet && innerWidth > 860 ? { host: $("stage"), spot: warden.earthSpot } : { host: map.root, spot: map.spot }),
+    places: landOf(mapData.grid),
+    keys: map.canvas,
+    onStop: openCatch,
+    drawIcon: warden.drawIcon,
+  });
+}
 dressWarden();
 tellWarden();
-store.addEventListener("change", dressWarden);
 decode($("plate"));
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));
 }, 9000);
 
-async function createWarden() {
+/** A transfer or a sign was stopped. What it brings is a rare thing won with it, or one he does not wear now. */
+function openCatch(kind) {
+  const [won] = store.deed(kind === "sign" ? "signs" : "stopped");
+  if (won) return won.split(".");
+  const { deeds, outfit } = store.data;
+  const others = openThings(deeds).filter((name) => !Object.entries(outfit).some((worn) => worn.join(".") === name));
+  const name = others[Math.floor(Math.random() * others.length)];
+  offer(kind === "sign" ? "map.sign" : "map.stopped", name);
+  return name.split(".");
+}
+
+async function startWarden() {
   const { createWarden: create } = await import("./ui/warden/warden.js");
   const you = lookupZone(Intl.DateTimeFormat().resolvedOptions().timeZone, zones);
   const created = await create($("warden"), {
@@ -179,6 +203,8 @@ async function createWarden() {
     onTaps: countDown,
     onTurn: (lon, lat) => map?.setFacing(lon, lat),
   });
+  warden = created;
+  dressWarden();
   if (created.hasPlanet) map?.setSteer(created.turnTo);
   createWardrobe({ store, warden: created, portrait: profile.portrait });
   welcome.setWarden(created);
@@ -192,5 +218,4 @@ async function createWarden() {
     };
     store.dress(Object.fromEntries(Object.entries(SLOTS).map(pick)));
   });
-  return created;
 }

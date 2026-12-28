@@ -145,7 +145,7 @@ export class ProfileStore extends EventTarget {
     this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null });
   }
 
-  /** The visitor has done something that may bring a rare thing, see DEEDS. */
+  /** The visitor has done something that may bring a rare thing, see DEEDS. Gives back what it brought. */
   deed(name) {
     const before = openThings(this.data.deeds);
     this.data.deeds[name]++;
@@ -153,6 +153,7 @@ export class ProfileStore extends EventTarget {
     this.data.fresh.push(...won);
     this.#save();
     if (won.length) this.dispatchEvent(new CustomEvent("won", { detail: won }));
+    return won;
   }
 
   lookedAt() {

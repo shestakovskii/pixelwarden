@@ -15,9 +15,10 @@ function card(key, attributes) {
   const bar = element("span", "", { class: "thing-bar", "aria-hidden": "true" });
   node.append(canvas, labelled(key, { class: "thing-name" }), line, bar);
   /** done of need: how far he is; without it the thing is his. */
-  const progress = (done, need) => {
+  const progress = (done, need, locked) => {
     const missing = done < need;
-    node.setAttribute("aria-disabled", String(missing));
+    node.classList.toggle("is-missing", missing);
+    node.setAttribute("aria-disabled", String(missing || locked));
     bar.hidden = !missing;
     bar.style.setProperty("--done", done / need);
   };
@@ -78,10 +79,11 @@ export function createWardrobe({ store, warden, portrait: big }) {
       panel.hidden = !now;
     }
   }
-  list.addEventListener("keydown", ({ key }) => {
+  list.addEventListener("keydown", (event) => {
     const at = tabs.findIndex(({ tab }) => tab === document.activeElement);
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[key];
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
     if (at < 0 || to === undefined) return;
+    event.preventDefault(); // Home and End would scroll the dialog too
     const { tab } = tabs.at(to % tabs.length);
     show(tab);
     tab.focus();
@@ -133,29 +135,34 @@ export function createWardrobe({ store, warden, portrait: big }) {
     drawPortraits();
   }
   function write() {
-    const { deeds, outfit, colour, fresh, own } = store.data;
+    const { deeds, outfit, colour, fresh, own, locked: fixed } = store.data;
     for (const { slot, value, rarity, deed, need, node, line, progress } of things) {
       const open = isOpen(deeds, slot, value);
       const isNew = fresh.includes(nameOf(slot, value));
       node.setAttribute("aria-pressed", String(wears(slot, value)));
       node.classList.toggle("is-new", isNew);
-      progress(open ? 1 : deeds[deed], open ? 1 : need);
+      progress(open ? 1 : deeds[deed], open ? 1 : need, fixed);
       line.textContent = open
         ? [isNew && t("wardrobe.new"), t(`wardrobe.rarity.${rarity}`)].filter(Boolean).join(", ")
         : `${t(`wardrobe.how.${deed}`)}${need > 1 ? ` (${deeds[deed]}/${need})` : ""}`;
     }
-    for (const { name, node } of colours) node.setAttribute("aria-pressed", String(colour === name));
+    for (const { name, node, progress } of colours) {
+      node.setAttribute("aria-pressed", String(colour === name));
+      progress(1, 1, fixed);
+    }
     for (const { look, parts, node, line, progress } of looks) {
       const done = parts.filter(([slot, value]) => isOpen(deeds, slot, value)).length;
       node.setAttribute("aria-pressed", String(sameLook(outfit, look)));
-      progress(done, parts.length);
+      progress(done, parts.length, fixed);
       line.textContent = t("wardrobe.parts", { done, of: parts.length });
     }
     for (const { tab, slots } of tabs) tab.classList.toggle("is-new", fresh.some((name) => slots.includes(name.split(".")[0])));
-    locked.checked = store.data.locked;
-    root.classList.toggle("is-locked", store.data.locked);
-    keep.disabled = Boolean(own && sameLook(own.outfit, outfit) && own.colour === colour);
-    back.disabled = !own || keep.disabled || store.data.locked;
+    locked.checked = fixed;
+    root.classList.toggle("is-locked", fixed);
+    // Not `disabled`: the button that was just pressed would lose the focus.
+    const kept = Boolean(own && sameLook(own.outfit, outfit) && own.colour === colour);
+    keep.setAttribute("aria-disabled", String(kept));
+    back.setAttribute("aria-disabled", String(!own || kept || fixed));
   }
   let drawn = "";
   function change() {

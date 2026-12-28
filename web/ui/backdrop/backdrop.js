@@ -186,6 +186,7 @@ export async function startBackdrop(canvas) {
   }
   function update() {
     cancelAnimationFrame(frame);
+    if (still.matches) rings = []; // or the last one would stand on the page
     draw();
     if (!document.hidden && !still.matches) frame = requestAnimationFrame(tick);
   }

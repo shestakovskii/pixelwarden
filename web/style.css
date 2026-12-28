@@ -138,7 +138,8 @@ code {
   input {
     cursor: text;
   }
-  button:disabled {
+  button:disabled,
+  button.quiet[aria-disabled="true"] {
     cursor: var(--cursor, default);
   }
 }
@@ -527,6 +528,50 @@ html:not([data-chapter="hero"]) #plate-hint {
   50% {
     transform: translateY(2px);
   }
+}
+
+/* ---- Transfers and signs over the Earth ---- */
+.flights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flyer {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  font: 700 22px/1 var(--pixel-font);
+  cursor: var(--cursor-hand, pointer);
+  user-select: none;
+}
+.flyer svg {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--blue), var(--neon);
+}
+.flyer:hover svg {
+  background: var(--blue);
+}
+.flyer[data-kind="sign"] {
+  background: linear-gradient(var(--blue), var(--blue)) center / 28px 34px no-repeat, linear-gradient(var(--blue), var(--blue)) center / 34px 28px no-repeat;
+  color: var(--bg);
+}
+.flyer-gift {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
 }
 
 /* Empty space of the page lets taps through to the warden; its contents do not. */
@@ -1127,10 +1172,10 @@ dd {
 #map {
   width: 100%;
   min-height: 80px;
-  margin: 22px 0 16px;
+  margin: 14px 0 10px;
 }
 #map-hint {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   color: var(--ink);
 }
 .world-foot {
@@ -1629,11 +1674,11 @@ label.switch {
   box-shadow: inset 0 0 0 2px var(--blue), var(--neon);
 }
 /* Not his yet: only its shadow is seen. */
-.thing[aria-disabled="true"] {
+.thing.is-missing {
   background: repeating-linear-gradient(135deg, var(--surface) 0 6px, transparent 6px 12px);
   cursor: default;
 }
-.thing[aria-disabled="true"] canvas {
+.thing.is-missing canvas {
   filter: brightness(0) drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
 }
 .thing-bar {
@@ -1660,6 +1705,9 @@ label.switch {
 }
 #wardrobe .quiet {
   padding-inline: 0;
+}
+#wardrobe .quiet[aria-disabled="true"] {
+  opacity: 0.5;
 }
 /* The stage holds the pointer while it carries something. A rule for every element would restyle the whole page at each press. */
 .is-dragging #stage {

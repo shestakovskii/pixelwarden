@@ -523,6 +523,14 @@ export async function createWarden(container, {
       planet.turnTo(lon, lat);
       wake();
     },
+    /** Where a point of the unit globe is seen on the stage; height: above the ground, in radii. */
+    earthSpot(point, height) {
+      const [x, y, z] = planet.turned(point);
+      const { radius, ...middle } = view.planet;
+      const far = radius * (1 + height);
+      const seen = view.toPage({ x: middle.x + x * far, y: middle.y + y * far, z: middle.z + z * far });
+      return { x: seen.x, y: seen.y, front: z > 0 || Math.hypot(x, y) * (1 + height) > 1, facing: z };
+    },
     onSecret(callback) {
       onSecret = callback;
     },
