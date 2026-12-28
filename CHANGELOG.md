@@ -11,8 +11,8 @@ Contract, with a new address on testnet:
 
 Tools:
 
-- `npm run verify` compares the contract, its code, the examples, the recorded transactions and the published page with
-  what the README says, without keys.
+- `npm run verify` asks testnet, without keys, about the contract, its code, the examples of the page and the recorded
+  transactions. It also checks that the README and the published page name this contract.
 
 Page:
 

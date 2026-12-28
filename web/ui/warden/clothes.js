@@ -422,7 +422,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     return x - size * BOX * 0.7 < view.wordsEnd;
   }
 
-  /** A straight way from one side of the air to another. The left side runs through the words. */
+  /** A straight way from one side of the air to another. It may cross the words from side to side, but not go along them. */
   function plan(lane, time, quiet) {
     let { from, to, at } = lane;
     let [a, b] = ends(lane);
@@ -431,8 +431,10 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       const sides = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
       [from, to] = [[sides[0], between([0.12, 0.88])], [sides[1], between([0.12, 0.88])]];
       [a, b] = ends({ from, to });
-      if (!quiet) at = 0;
-      else {
+      if (!quiet) {
+        at = 0;
+        if ((from[0] > 1 && overWords(a)) || (to[0] > 1 && overWords(b))) continue; // below and above only next to them
+      } else {
         // When nothing moves, it is simply there: not behind him and not in front of the words.
         at = between([0.2, 0.8]);
         const { x, y } = view.toPage(place.lerpVectors(a, b, at));
@@ -446,7 +448,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
     box(lane, !fits ? null : lane.wanted ? ready(lane.wanted) : choose());
-    lane.wanted = null;
+    if (fits) lane.wanted = null;
   }
 
   /** Movement has just stopped: what is in front of the words then goes to another place, or it would stay there. */
@@ -479,7 +481,10 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     const seen = view.toPage(flight.place);
     const share = clamp((view.toWorld(seen.x, seen.y, BEHIND).x - left) / (right - left), 0.05, 0.95);
     lane.known = true;
-    lane.way = { from: [2, share], to: [Math.random() < 0.5 ? 3 : share < 0.5 ? 1 : 0, between([0.3, 0.8])], start: time - 5, pace: PACE[1] * 1.6, phase: Math.random() * 9 };
+    // From below the words it goes across them to the other side, not up along them.
+    const [below] = ends({ from: [2, share], to: [3, share] });
+    const to = overWords(below) ? [1, between([0.3, 0.8])] : Math.random() < 0.5 ? [3, between([0.65, 0.88])] : [share < 0.5 ? 1 : 0, between([0.3, 0.8])];
+    lane.way = { from: [2, share], to, start: time - 5, pace: PACE[1] * 1.6, phase: Math.random() * 9 };
     lane.grown = 1;
     lane.faint = 0;
     lane.glide = { start: performance.now(), place: flight.place.clone(), turn: flight.turn.clone(), size: item.size };
@@ -510,6 +515,11 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     clock = time;
     for (const lane of lanes) {
       lane.frame.visible = false;
+      if (!quiet && lane.way && !lane.item) {
+        // There was no room for it while nothing moved.
+        send(lane);
+        if (lane.wanted) lane.rest = 0;
+      }
       if (!lane.way) {
         lane.rest -= seconds;
         lane.radius = 0;

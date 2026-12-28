@@ -63,6 +63,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     nodes.list.style.minHeight = `${nodes.list.offsetHeight}px`;
     show({ steps: [], note: ["story.preparing"], button: "story.running", running: true, failed: false, live: true });
     onRun(true);
+    let cut = false; // it stopped on the way: the shorter list keeps the height, or the page would move now
     try {
       for await (const step of play()) {
         show({ steps: [...state.steps, step], note: ["story.live"] });
@@ -72,9 +73,10 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
       onDone();
     } catch (error) {
       const note = failure("story.failed", error);
+      cut = state.steps.length > 0;
       show({ note, failed: true, ...(!state.steps.length && record) }); // with nothing to show, the recorded run comes back
     } finally {
-      nodes.list.style.minHeight = "";
+      if (!cut) nodes.list.style.minHeight = "";
       show({ button: "story.again", running: false });
       onRun(false);
     }
