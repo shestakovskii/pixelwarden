@@ -1,5 +1,6 @@
 // One hidden WebGL canvas makes the metal; every visible .metal button gets a 2D copy of it as its rim.
-// Without WebGL the CSS gradient from style.css stays.
+// The frames of the page (.rim-line) are copies of the same metal, smaller and painted in turns.
+// Without WebGL the CSS gradients from style.css stay.
 
 import { createPace } from "../motion.js";
 
@@ -8,8 +9,20 @@ const WIDTH = 320;
 const HEIGHT = 80;
 const MAX_ACTIVE = 3;
 
+const FRAMES_AT_ONCE = 2; // however many frames there are, only so many are painted in one step
+const REST = 2; // and only in every second step
+const FINE = 4; // CSS pixels of a frame for one of its canvas: its line is thin and the metal is soft
+const MOST = 200; // canvas pixels along a side
+
+// What always has a moving frame, and what gets one while it is pointed at.
+const FRAMED = "#profile-open, .figure, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
+const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
+
 const rims = new Map(); // button -> { canvas, context }
 const visible = new Set();
+const frames = new Map(); // framed element -> { canvas, context }
+const framesSeen = new Set();
+let touched = null;
 
 function parse(color) {
   const context = document.createElement("canvas").getContext("2d");
@@ -77,6 +90,7 @@ export async function startMetal(reduced) {
 
   let clock = 4000;
   let last = 0;
+  let step = 0;
   const pace = createPace();
   let lost = false;
 
@@ -84,7 +98,7 @@ export async function startMetal(reduced) {
   // and its white is kept slightly tinted to stay visible on a light page.
   function copyTo({ canvas, context }) {
     const { width, height } = canvas;
-    if (!width) return;
+    if (!width || !height) return;
     const source = mount.canvasElement;
     const edge = source.height * 0.06;
     context.globalCompositeOperation = "source-over";
@@ -100,8 +114,27 @@ export async function startMetal(reduced) {
     context.fillRect(0, 0, width, height);
   }
 
-  function paint() {
-    if (lost || !visible.size) return;
+  const anySeen = () => visible.size + framesSeen.size > 0;
+
+  // Reading from the graphics card is the dear part, so the frames share one small copy in the memory of the computer.
+  const sheen = document.createElement("canvas");
+  [sheen.width, sheen.height] = [WIDTH / 2, HEIGHT / 2];
+  const shared = { canvas: sheen, context: sheen.getContext("2d", { willReadFrequently: true }) };
+
+  /** The next few frames in the row; those that were painted go to its end. */
+  function paintFrames(count) {
+    if (!framesSeen.size) return;
+    copyTo(shared);
+    for (const element of [...framesSeen].slice(0, count)) {
+      const { canvas, context } = frames.get(element);
+      if (canvas.width && canvas.height) context.drawImage(sheen, 0, 0, canvas.width, canvas.height);
+      framesSeen.delete(element);
+      framesSeen.add(element);
+    }
+  }
+
+  function paint(count) {
+    if (lost || !anySeen()) return;
     // The copy has to happen in the same task as the drawing: WebGL clears its buffer afterwards.
     mount.setFrame(clock);
     let left = MAX_ACTIVE;
@@ -109,26 +142,29 @@ export async function startMetal(reduced) {
       if (left-- === 0) break;
       copyTo(rims.get(button));
     }
+    if (count) paintFrames(count);
   }
+  const paintAll = () => paint(Infinity);
 
   function frame(time) {
     pace.next(frame, FRAME, time);
     clock += Math.min(time - last, 100);
     last = time;
-    paint();
+    paint(step++ % REST ? 0 : FRAMES_AT_ONCE);
   }
 
   // Paints once, and keeps going only if someone can see it and motion is welcome.
   function update() {
     pace.stop();
-    paint();
-    if (visible.size && !lost && !document.hidden && !reduced.matches) pace.next(frame);
+    paintAll();
+    if (anySeen() && !lost && !document.hidden && !reduced.matches) pace.next(frame);
   }
 
   const seen = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
-      if (isIntersecting && rims.has(target)) visible.add(target);
-      else visible.delete(target);
+      const [known, shown] = frames.has(target) ? [frames, framesSeen] : [rims, visible];
+      if (isIntersecting && known.has(target)) shown.add(target);
+      else shown.delete(target);
     }
     update();
   });
@@ -138,10 +174,60 @@ export async function startMetal(reduced) {
       target.width = Math.round(contentRect.width * scale);
       target.height = Math.round(contentRect.height * scale);
     }
-    paint();
+    paintAll();
+  });
+  const framesSized = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const canvas = frames.get(target)?.canvas;
+      if (!canvas) continue;
+      const [width, height] = [target.clientWidth, target.clientHeight];
+      canvas.width = Math.min(Math.ceil(width / FINE), MOST);
+      canvas.height = Math.min(Math.ceil(height / FINE), MOST);
+      // A sheet scrolls, its frame does not: style.css needs to know how high the window of it is.
+      canvas.style.setProperty("--high", `${height}px`);
+    }
+    paintAll();
   });
 
+  function unframe(element) {
+    seen.unobserve(element);
+    framesSized.unobserve(element);
+    framesSeen.delete(element);
+    frames.get(element).canvas.remove();
+    frames.delete(element);
+  }
+
+  function dressFrames() {
+    const wanted = new Set(document.querySelectorAll(FRAMED));
+    if (touched?.isConnected) wanted.add(touched);
+    for (const element of frames.keys()) if (!wanted.has(element)) unframe(element);
+    for (const element of wanted) {
+      let frame = frames.get(element);
+      if (!frame) {
+        const canvas = document.createElement("canvas");
+        canvas.className = "rim-line";
+        canvas.setAttribute("aria-hidden", "true");
+        frame = { canvas, context: canvas.getContext("2d", { willReadFrequently: true }) };
+        frames.set(element, frame);
+        framesSized.observe(element);
+        seen.observe(element);
+      }
+      if (frame.canvas.parentNode === element) continue;
+      // New content throws the canvas out; put it back.
+      if (element.matches(".sheet")) element.prepend(frame.canvas);
+      else element.append(frame.canvas);
+    }
+  }
+
+  function touch({ target }) {
+    const next = target.closest?.(TOUCHED) ?? null;
+    if (next === touched) return;
+    touched = next;
+    dressFrames();
+  }
+
   function dress() {
+    dressFrames();
     for (const [button, { canvas }] of rims) {
       if (button.isConnected) continue;
       seen.unobserve(button);
@@ -165,17 +251,22 @@ export async function startMetal(reduced) {
   }
 
   dress();
+  document.addEventListener("pointerover", touch);
+  document.addEventListener("focusin", touch);
   new MutationObserver(dress).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("visibilitychange", update);
   reduced.addEventListener("change", update);
   addEventListener("pw:theme", () => {
     colors = readPalette();
     mount.setUniforms(tints(colors));
-    paint();
+    paintAll();
   });
   mount.canvasElement.addEventListener("webglcontextlost", () => {
     lost = true;
     update();
-    for (const { canvas } of rims.values()) canvas.hidden = true;
+    document.removeEventListener("pointerover", touch);
+    document.removeEventListener("focusin", touch);
+    touched = null;
+    for (const { canvas } of [...rims.values(), ...frames.values()]) canvas.hidden = true;
   });
 }

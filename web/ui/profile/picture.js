@@ -9,7 +9,6 @@ const FIGURE = { x: 676, y: 40, width: 500, height: 584 };
 const LEFT = 60;
 const ROOM = 610; // px for the words
 const EDGE = 6; // px of the frame
-const LOGO = "M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z";
 const PIXELS = '"Pixelify Sans", system-ui, sans-serif';
 const MONO = '"JetBrains Mono Variable", Consolas, monospace';
 const ALL = Object.values(SLOTS).flat().length;
@@ -83,9 +82,12 @@ export function createPicture(paintFigure, { whole = false } = {}) {
 
     context.save();
     context.translate(LEFT, 52);
-    context.scale(4.5, 4.5);
-    context.fillStyle = lamp;
-    context.fill(new Path2D(LOGO));
+    context.scale(1.25, 1.25);
+    // The mark of the header, in the colours it has there.
+    for (const part of document.querySelectorAll(".logo path")) {
+      context.fillStyle = getComputedStyle(part).fill;
+      context.fill(new Path2D(part.getAttribute("d")));
+    }
     context.restore();
     context.textBaseline = "alphabetic";
     write("PixelWarden", 80, { size: 32, font: PIXELS, color: ink, x: LEFT + 52 });

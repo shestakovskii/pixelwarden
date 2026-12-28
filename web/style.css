@@ -18,6 +18,9 @@
   --button: var(--lamp-deep);
   --rim: color-mix(in srgb, var(--lamp) 50%, white);
   --danger: #ff6b6b;
+  /* Frames: the metal of the buttons, standing still. metal.js lays the moving one over it where it can. */
+  --metal: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
+  --metal-quiet: linear-gradient(100deg, var(--line), var(--soft) 30%, var(--line) 55%, var(--soft) 78%, var(--line));
   --flowers: 0.32; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
   --neon: 0 0 6px color-mix(in srgb, var(--blue) 75%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 45%, transparent);
@@ -289,7 +292,7 @@ dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
 }
 .metal::after {
   z-index: -3;
-  background: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
+  background: var(--metal);
 }
 .metal::before {
   content: "";
@@ -307,6 +310,59 @@ dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
 }
 .metal:disabled::before {
   background: color-mix(in srgb, var(--button) 55%, black);
+}
+
+/* A moving frame around something: the canvas of metal.js cut down to its edge. */
+canvas.rim-line.rim-line {
+  --out: 0px; /* how wide the border under it is */
+  position: absolute;
+  inset: calc(-1 * var(--out));
+  z-index: 0;
+  display: block;
+  width: calc(100% + 2 * var(--out));
+  height: calc(100% + 2 * var(--out));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  clip-path: polygon(
+    evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    2px 2px, calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - 2px), 2px calc(100% - 2px), 2px 2px
+  );
+  filter: none;
+  image-rendering: auto;
+  opacity: 1;
+  pointer-events: none;
+}
+canvas.rim-line[hidden],
+.tripped > canvas.rim-line,
+.wire[data-state="tripped"] #figure-shop > canvas.rim-line,
+.notice.bad > canvas.rim-line,
+.notice[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
+  display: none !important; /* red and the colours of rare things say something, the metal does not */
+}
+.figure > canvas.rim-line.rim-line,
+#own-file > canvas.rim-line.rim-line,
+#passport > canvas.rim-line.rim-line,
+.notice > canvas.rim-line.rim-line,
+:is(.thing, .looks li, .tabs button, .fit-row) > canvas.rim-line.rim-line {
+  --out: 2px;
+}
+#profile-open > canvas.rim-line.rim-line {
+  clip-path: none;
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px) calc(100% - 0.5px), transparent);
+}
+/* A sheet scrolls and its frame stays. */
+.sheet > canvas.rim-line.rim-line {
+  position: sticky;
+  inset: auto;
+  top: calc(-1 * var(--pad));
+  z-index: 2;
+  width: calc(100% + 2 * var(--pad));
+  height: var(--high);
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(var(--pad) - var(--high));
 }
 
 .quiet:disabled {
@@ -355,9 +411,28 @@ button.example:hover {
   text-decoration: none;
 }
 .logo svg {
-  width: 28px;
-  height: 28px;
-  color: var(--blue);
+  width: 32px;
+  height: 32px;
+  shape-rendering: crispEdges;
+  --lit: white;
+}
+[data-theme="light"] .logo svg {
+  --lit: var(--lamp);
+}
+.logo path {
+  fill: var(--lamp);
+}
+.logo path:nth-child(1) {
+  fill: color-mix(in srgb, var(--lamp) 30%, var(--lit));
+}
+.logo path:nth-child(2) {
+  fill: color-mix(in srgb, var(--lamp) 62%, var(--lit));
+}
+.logo path:nth-child(4) {
+  fill: color-mix(in srgb, var(--lamp) 38%, var(--lamp-deep));
+}
+.logo path:nth-child(5) {
+  fill: var(--lamp-deep);
 }
 #menu {
   display: flex;
@@ -585,7 +660,7 @@ button.example:hover {
   border-style: dashed;
   box-shadow: var(--neon);
 }
-#profile-open > * {
+#profile-open > :not(.rim-line) {
   display: block;
   width: 42px;
   height: 42px;
@@ -1133,6 +1208,7 @@ html {
   display: block;
   grid-row: 1;
   border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
   background: color-mix(in srgb, var(--blue) 10%, var(--bg));
 }
 .figure canvas {
@@ -1143,6 +1219,7 @@ html {
 /* A small house: this one is a company. */
 .figure svg {
   position: absolute;
+  z-index: 1;
   right: -2px;
   bottom: -2px;
   width: 40px;
@@ -1153,6 +1230,7 @@ html {
 }
 .wire[data-state="tripped"] #figure-shop {
   border-color: var(--danger);
+  border-image-source: none;
 }
 .wire[data-state="tripped"] #figure-shop svg {
   background: var(--danger);
@@ -1414,8 +1492,8 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px 3px 3px;
-  box-shadow: inset 0 0 0 2px var(--line);
+  padding: 1px 8px 1px 1px;
+  border: 2px solid; border-image: var(--metal-quiet) 1;
   color: var(--soft);
   font: 500 13px/1.4 var(--font);
 }
@@ -1483,11 +1561,18 @@ input:not([type="checkbox"], [type="file"]) {
   min-height: 48px;
   margin-top: 6px;
   padding: 10px 12px;
-  border: 2px solid var(--soft);
+  border: 2px solid transparent;
   border-radius: 0;
-  background: var(--bg);
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal-quiet) border-box;
   color: var(--ink);
   font: 16px var(--font);
+}
+input:not([type="checkbox"], [type="file"]):is(:hover, :focus) {
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal) border-box;
 }
 input::placeholder {
   color: var(--soft);
@@ -1513,23 +1598,17 @@ button.example {
   gap: 8px;
 }
 #own-file {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 18px;
   padding: 14px 16px;
-  border: 2px dashed var(--soft);
-}
-#own-file:hover,
-#own-file.is-over {
-  border-color: var(--blue);
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
 }
 #own-file.is-over,
 #own-file.is-filled {
   background: color-mix(in srgb, var(--blue) 14%, var(--bg));
-}
-#own-file.is-filled {
-  border-style: solid;
-  border-color: var(--blue);
 }
 #own-file:has(:focus-visible) {
   outline: 3px solid var(--blue);
@@ -1589,15 +1668,15 @@ button.example {
 }
 #passport:not(:empty) {
   margin-top: 20px;
+  position: relative;
   padding: 24px;
   border: 2px solid var(--soft);
+  border-image: var(--metal) 1;
   background: var(--bg);
-}
-#passport.ok {
-  border-color: var(--blue);
 }
 #passport.tripped {
   border-color: var(--danger);
+  border-image-source: none;
 }
 #passport.ok h3 {
   color: var(--blue);
@@ -1861,9 +1940,14 @@ footer {
   padding: var(--pad);
   overflow: auto;
   border: 2px solid var(--blue);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--bg) 88%, transparent) padding-box;
   color: var(--ink);
   overscroll-behavior: contain;
+}
+.sheet:has(> .rim-line:not([hidden])) {
+  border-color: transparent;
+  border-image-source: none;
 }
 .sheet::backdrop {
   background: none;
@@ -1917,13 +2001,14 @@ footer {
 .tabs.pages button {
   margin-bottom: -2px;
   padding: 12px 0;
-  border-bottom: 4px solid transparent;
-  box-shadow: none;
+  border: 0 solid transparent;
+  border-bottom-width: 4px;
+  border-image-source: none;
   font-size: 15px;
 }
 .tabs.pages button[aria-selected="true"] {
+  border-image-source: none;
   border-color: var(--blue);
-  box-shadow: none;
 }
 .contracts + .note {
   margin-top: 10px;
@@ -1943,6 +2028,7 @@ footer {
   width: 84px;
   height: 84px;
   border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
   background: color-mix(in srgb, var(--blue) 14%, var(--bg));
   image-rendering: pixelated;
 }
@@ -2084,15 +2170,15 @@ footer {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 14px 8px 6px;
-  box-shadow: inset 0 0 0 2px var(--line);
+  padding: 12px 6px 4px;
+  border: 2px solid; border-image: var(--metal-quiet) 1;
 }
 .looks li:hover {
-  box-shadow: inset 0 0 0 2px var(--soft);
+  border-image-source: var(--metal);
 }
 .looks li:has([aria-pressed="true"]) {
   background: color-mix(in srgb, var(--blue) 22%, var(--bg));
-  box-shadow: inset 0 0 0 2px var(--blue);
+  border-image-source: var(--metal);
 }
 .looks li:has(:focus-visible) {
   outline: 3px solid var(--blue);
@@ -2166,8 +2252,15 @@ label.switch {
   width: 52px;
   height: 28px;
   margin: 0;
-  border: 2px solid var(--soft);
-  background: var(--bg);
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal-quiet) border-box;
+}
+.switch input:hover {
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal) border-box;
 }
 .switch input::before {
   content: "";
@@ -2177,8 +2270,9 @@ label.switch {
   background: var(--soft);
 }
 .switch input:checked {
-  border-color: var(--blue);
-  background: var(--blue);
+  background:
+    linear-gradient(var(--blue), var(--blue)) padding-box,
+    var(--metal) border-box;
 }
 .switch input:checked::before {
   background: var(--surface);
@@ -2192,9 +2286,9 @@ label.switch {
 }
 .tabs button {
   position: relative;
-  padding: 8px 14px;
+  padding: 6px 12px;
+  border: 2px solid; border-image: var(--metal-quiet) 1;
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--line);
   color: var(--soft);
   font-size: 14px;
 }
@@ -2202,7 +2296,7 @@ label.switch {
   color: var(--ink);
 }
 .tabs button[aria-selected="true"] {
-  box-shadow: inset 0 0 0 2px var(--blue);
+  border-image-source: var(--metal);
   color: var(--ink);
 }
 /* Something in there was won and not looked at yet. */
@@ -2225,10 +2319,11 @@ label.switch {
   grid-template-columns: 96px 48px 48px 1fr 48px;
   align-items: center;
   gap: 0 12px;
+  position: relative;
   min-height: 60px;
-  padding-inline-start: 14px;
+  padding-inline-start: 12px;
+  border: 2px solid; border-image: var(--metal-quiet) 1;
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--line);
 }
 .fit-label {
   color: var(--soft);
@@ -2353,9 +2448,10 @@ label.switch {
   gap: 2px;
   width: 100%;
   height: 100%;
-  padding: 12px 8px 10px;
+  position: relative;
+  padding: 10px 6px 8px;
+  border: 2px solid; border-image: var(--metal-quiet) 1;
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--line);
   color: var(--ink);
   text-align: center;
 }
@@ -2378,17 +2474,19 @@ label.switch {
   line-height: 1.35;
 }
 .thing[data-rarity]:not([data-rarity="common"]) {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kind) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--kind) 45%, var(--line));
+  border-image-source: none;
 }
 .thing[data-rarity]:not([data-rarity="common"]) .thing-line {
   color: color-mix(in srgb, var(--kind) 65%, var(--ink));
 }
 .thing:hover {
-  box-shadow: inset 0 0 0 2px var(--soft);
+  border-image: var(--metal) 1;
 }
 .thing[aria-pressed="true"] {
   background: color-mix(in srgb, var(--blue) 28%, var(--bg));
-  box-shadow: inset 0 0 0 2px var(--blue), var(--neon);
+  border-image: var(--metal) 1;
+  box-shadow: var(--neon);
 }
 /* Not his yet: only its shadow is seen. */
 .thing.is-missing {
@@ -2490,6 +2588,7 @@ label.switch {
   gap: 4px 14px;
   padding: 12px 6px 12px 14px;
   border: 2px solid var(--tone);
+  border-image: var(--metal) 1;
   background: var(--bg);
   color: var(--ink);
   font-size: 15px;
@@ -2514,6 +2613,10 @@ label.switch {
   height: 52px;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
+}
+.notice.bad,
+.notice[data-rarity]:not([data-rarity="common"]) {
+  border-image-source: none;
 }
 .notice:has(.notice-thing)[data-rarity]:not([data-rarity="common"]) {
   --tone: var(--kind);
@@ -2926,7 +3029,7 @@ label.switch {
     width: 44px;
     height: 44px;
   }
-  #profile-open > * {
+  #profile-open > :not(.rim-line) {
     width: 38px;
     height: 38px;
   }
@@ -3029,6 +3132,14 @@ label.switch {
   .metal,
   .panel {
     border: 2px solid;
+  }
+  *,
+  .sheet:has(> .rim-line) {
+    border-image-source: none !important;
+  }
+  .sheet,
+  input {
+    border-color: CanvasText !important;
   }
   .metal > canvas,
   .metal::before,
