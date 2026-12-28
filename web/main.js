@@ -5,6 +5,7 @@ import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
+import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
 import { burst, initFx } from "./ui/fx/fx.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -14,9 +15,11 @@ import { lookupZone } from "./ui/map/geo.js";
 import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
+import { notify, settleNotices } from "./ui/notices.js";
 import { createProfile } from "./ui/profile/profile.js";
-import { ProfileStore, SLOTS } from "./ui/profile/store.js";
+import { KEY, ProfileStore, SLOTS } from "./ui/profile/store.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
+import { createWelcome } from "./ui/profile/welcome.js";
 import { initSettings } from "./ui/settings.js";
 import { createStory } from "./ui/story-view.js";
 
@@ -33,13 +36,6 @@ const store = new ProfileStore(browserStorage());
 let warden = null;
 let running = false;
 let mood = "idle";
-
-let toastTimer;
-function announce(message) {
-  $("toast").textContent = message;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($("toast").textContent = ""), 6000);
-}
 
 /** The page is complete without its decoration, so a failure there must not stop it. */
 async function decorate(name, start) {
@@ -70,10 +66,17 @@ function countDown(left) {
   setLetters($("plate"), left ? `${left}...` : "!");
 }
 
-/** An open profile and a live run matter more than the place on the page. */
+/** An open dialog and a live run matter more than the place on the page. */
 function tellWarden() {
   warden?.setMood(mood);
-  warden?.setTask($("profile").open ? "portrait" : running ? "working" : null);
+  warden?.setTask(document.querySelector("dialog[open]") ? "portrait" : running ? "working" : null);
+}
+
+/** Both dialogs stand where the words are, so the words step back and he stays in sight. */
+function onDialog() {
+  document.documentElement.classList.toggle("is-profile", Boolean(document.querySelector("dialog[open]")));
+  settleNotices();
+  tellWarden();
 }
 
 function translatePage(map) {
@@ -87,14 +90,17 @@ initSettings();
 $("version").textContent = `v${version}`;
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 
-createProfile({
-  store,
-  readCode: (id) => readCode(testnet.server, id),
-  announce,
-  onOpen: (open) => {
-    document.documentElement.classList.toggle("is-profile", open);
-    tellWarden();
-  },
+const readRunning = (id) => readCode(testnet.server, id);
+const profile = createProfile({ store, readCode: readRunning, onOpen: onDialog });
+const welcome = createWelcome({ store, readCode: readRunning, openProfile: profile.open, onOpen: onDialog });
+$("profile-open").addEventListener("click", () => (store.started ? profile.open() : welcome.open()));
+$("start").addEventListener("click", (event) => {
+  if (store.started) return; // he is set up already, so this leads to the story
+  event.preventDefault();
+  welcome.open();
+});
+window.addEventListener("storage", ({ key }) => {
+  if (key === KEY || key === null) store.reload();
 });
 createStory({
   testnet,
@@ -109,7 +115,8 @@ createCheck({
   testnet,
   tripwire,
   store,
-  onVerdict: (status) => warden?.react(status === "Changed" ? "refused" : "ok"),
+  onVerdict: (good) => warden?.react(good ? "ok" : "refused"),
+  onWatch: () => notify("ok", t("check.saved"), { label: t("notice.profile"), run: profile.open }),
 });
 
 const map = await decorate("The map", () =>
@@ -118,6 +125,7 @@ const map = await decorate("The map", () =>
 translatePage(map);
 window.addEventListener("pw:locale", () => translatePage(map));
 await decorate("The effects", initFx);
+decorate("The gradients", startDither);
 decorate("The flowers", () => startBackdrop($("backdrop")));
 createChapters({
   onChapter: (chapter) => {
@@ -148,9 +156,10 @@ async function createWarden() {
     onPop: burst,
     onTaps: countDown,
   });
-  createWardrobe({ store, warden: created });
+  createWardrobe({ store, warden: created, portrait: profile.portrait });
+  welcome.setWarden(created);
   created.onSecret(() => {
-    announce(t("wardrobe.found"));
+    notify("info", t("wardrobe.found"));
     created.rain();
     for (const [slot, values] of Object.entries(SLOTS)) {
       store.wear(slot, values[Math.floor(Math.random() * values.length)]);

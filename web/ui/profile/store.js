@@ -11,7 +11,7 @@ export const EVENTS = 30;
 
 const KINDS = ["watch", "change", "accept", "unwatch"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const KEY = "pixelwarden.profile";
+export const KEY = "pixelwarden.profile";
 const noOutfit = () => Object.fromEntries(Object.keys(SLOTS).map((slot) => [slot, null]));
 const empty = () => ({
   since: null, // the day the warden was set up
@@ -78,13 +78,15 @@ export class ProfileStore extends EventTarget {
     super();
     this.#storage = storage;
     this.#now = now;
-    let saved = null;
-    try {
-      saved = JSON.parse(storage?.getItem(KEY) ?? "null");
-    } catch {
-      // Unreadable data: start with an empty profile.
-    }
-    this.data = clean(saved);
+    this.data = this.#load();
+  }
+
+  /** Another tab saved the profile. Without this, the next save here would undo what was done there. */
+  reload() {
+    const seen = new Map(this.data.contracts.map(({ id, now }) => [id, now]));
+    this.data = this.#load();
+    for (const entry of this.data.contracts) entry.now = seen.get(entry.id) ?? null;
+    this.dispatchEvent(new Event("change"));
   }
 
   /** False until he was set up here, or used in any other way. */
@@ -94,10 +96,12 @@ export class ProfileStore extends EventTarget {
   }
 
   start() {
-    if (!this.data.since) this.update({ since: dayOf(this.#now()) });
+    if (!this.started) this.update({});
   }
 
+  /** The first thing done in the profile is the day he was set up. */
   update(changes) {
+    if (!this.started) this.data.since = dayOf(this.#now());
     Object.assign(this.data, changes);
     this.#save();
   }
@@ -156,6 +160,14 @@ export class ProfileStore extends EventTarget {
     entry.accepted = entry.now;
     this.#note("accept", id);
     this.#save();
+  }
+
+  #load() {
+    try {
+      return clean(JSON.parse(this.#storage?.getItem(KEY) ?? "null"));
+    } catch {
+      return empty(); // unreadable data
+    }
   }
 
   #today() {

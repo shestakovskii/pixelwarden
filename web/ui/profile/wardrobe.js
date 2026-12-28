@@ -5,7 +5,8 @@ import { SLOTS } from "./store.js";
 
 const ICON = 44; // px
 
-export function createWardrobe({ store, warden }) {
+/** portrait: the canvas of the profile's head, painted together with the round button. */
+export function createWardrobe({ store, warden, portrait: big }) {
   const root = $("wardrobe");
   const things = Object.entries(SLOTS).flatMap(([slot, values]) =>
     values.map((value) => {
@@ -34,19 +35,23 @@ export function createWardrobe({ store, warden }) {
   const portrait = element("canvas", "", { "aria-hidden": "true", width: 84, height: 84 });
   $("profile-open").replaceChildren(portrait);
 
+  function drawPortraits() {
+    warden.drawPortrait(portrait);
+    warden.drawPortrait(big);
+  }
   function paint() {
     const size = Math.round(ICON * Math.min(devicePixelRatio || 1, 2));
     for (const { slot, value, canvas } of things) {
       canvas.width = canvas.height = size;
       warden.drawIcon(canvas, slot, value);
     }
-    warden.drawPortrait(portrait);
+    drawPortraits();
   }
   function mark() {
     for (const { slot, value, button } of things) {
       button.setAttribute("aria-pressed", String(store.data.outfit[slot] === value));
     }
-    warden.drawPortrait(portrait);
+    drawPortraits();
   }
   store.addEventListener("change", mark);
   window.addEventListener("pw:theme", paint);

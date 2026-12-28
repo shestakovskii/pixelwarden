@@ -157,14 +157,14 @@ button,
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
 main button:not(.metal, .quiet, .example),
-dialog button:not(.quiet),
+dialog button:not(.quiet, .close),
 .metal {
   position: relative;
   isolation: isolate;
   color: var(--bg);
 }
 main button:not(.metal, .quiet, .example)::before,
-dialog button:not(.quiet)::before {
+dialog button:not(.quiet, .close)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -173,10 +173,11 @@ dialog button:not(.quiet)::before {
   background: var(--ink);
 }
 main button:not(.metal, .quiet, .example):hover::before,
-dialog button:not(.quiet):hover::before {
+dialog button:not(.quiet, .close):hover::before {
   background: var(--soft);
 }
-main button:not(.metal):disabled::before {
+main button:not(.metal):disabled::before,
+dialog button:disabled::before {
   background: var(--soft);
 }
 
@@ -860,9 +861,71 @@ html {
   font-size: 14px;
   font-weight: 400;
 }
-#steps code {
+#steps code,
+#steps .statuses {
   grid-column: 1 / -1;
+}
+#steps code {
   font-size: 12px;
+}
+
+/* ---- Statuses: a sign, what it is about, how it stands ---- */
+
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.status {
+  --tone: var(--soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 3px;
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--soft);
+  font: 500 13px/1.4 var(--font);
+}
+.status b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--tone);
+  color: var(--bg);
+}
+.sign svg {
+  width: 18px;
+  height: 18px;
+  shape-rendering: crispEdges;
+}
+.status.ok,
+.status.live,
+.notice.ok {
+  --tone: var(--blue);
+}
+.status.bad,
+.notice.bad {
+  --tone: var(--danger);
+}
+.status.bad b {
+  color: var(--danger);
+}
+[data-motion="on"] .status.live svg {
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes blink {
+  to {
+    opacity: 0.25;
+  }
+}
+#story-status {
+  margin-bottom: 10px;
 }
 
 /* ---- Forms and the passport ---- */
@@ -880,7 +943,7 @@ label .optional,
 label .note {
   font-weight: 400;
 }
-input:not([type="checkbox"]) {
+input:not([type="checkbox"], [type="file"]) {
   display: block;
   width: 100%;
   min-height: 48px;
@@ -909,6 +972,86 @@ button.example {
   padding: 9px 0;
   font-weight: 400;
   text-align: start;
+}
+/* A pixel folder that takes the visitor's own .wasm. The sheet comes out when a file is near. */
+.own-file {
+  display: grid;
+  gap: 8px;
+}
+#own-file {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 16px;
+  border: 2px dashed var(--soft);
+}
+#own-file:hover,
+#own-file.is-over {
+  border-color: var(--blue);
+}
+#own-file.is-over,
+#own-file.is-filled {
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+}
+#own-file.is-filled {
+  border-style: solid;
+  border-color: var(--blue);
+}
+#own-file:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#own-file .optional {
+  display: block;
+}
+#own-file svg {
+  flex: none;
+  width: 64px;
+  height: 60px;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+.folder-back {
+  fill: color-mix(in srgb, var(--blue) 45%, var(--bg));
+}
+.folder-front {
+  fill: var(--blue);
+}
+.sheet-page {
+  fill: var(--ink);
+}
+.sheet-lines {
+  fill: var(--soft);
+}
+[class^="sheet-"],
+.folder-front {
+  transition: translate 0.3s steps(4);
+}
+#own-file:hover [class^="sheet-"],
+#own-file.is-filled [class^="sheet-"] {
+  translate: 0 -3px;
+}
+#own-file.is-over [class^="sheet-"] {
+  translate: 0 -6px;
+}
+#own-file.is-over .folder-front {
+  translate: 0 1px;
+}
+#own-file-answer:empty {
+  display: none;
+}
+#own-file-answer code {
+  display: block;
+}
+#own-file-clear {
+  padding-inline: 0;
+}
+#mound {
+  width: 100%;
+  height: 44px;
+}
+#passport .statuses {
+  margin-top: 14px;
 }
 #passport:not(:empty) {
   margin-top: 20px;
@@ -957,38 +1100,51 @@ dd {
 }
 
 /* ---- How, limits, resources, about ---- */
-
 .ways {
   display: grid;
-  gap: 24px;
-  margin: 28px 0 0;
+  gap: 16px;
+  margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: way;
 }
 .chapter h2 + .ways {
   margin-top: 28px;
 }
 .ways li {
-  position: relative;
-  padding-inline-start: 72px;
-  counter-increment: way;
-}
-.ways li::before {
-  content: counter(way);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 48px;
-  height: 48px;
-  clip-path: var(--steps);
-  background: var(--blue);
-  color: var(--bg);
-  font: 800 20px/48px var(--font);
-  text-align: center;
+  padding: 20px 24px;
 }
 .ways p {
   margin-top: 4px;
+}
+.ways .fact {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* A card over a gradient made of squares. dither.js draws it. */
+[data-dither] {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.dither {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.24;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.fact b,
+.cards b {
+  color: var(--blue);
+  font: 800 34px/1.1 var(--font); /* the pixel font's 2 reads as an 8 */
 }
 .limits,
 .links {
@@ -1045,10 +1201,10 @@ footer .logo {
   color: var(--ink);
 }
 
-/* ---- Profile and messages ---- */
+/* ---- Profile, setting up, messages ---- */
 
 /* It stands where the words were, so he stays in sight and can be dressed. */
-#profile {
+.sheet {
   top: calc(var(--bar) + 4px);
   bottom: 20px;
   left: calc(var(--edge) - 28px);
@@ -1064,7 +1220,7 @@ footer .logo {
   color: var(--ink);
   overscroll-behavior: contain;
 }
-#profile::backdrop {
+.sheet::backdrop {
   background: none;
 }
 .is-profile main,
@@ -1077,17 +1233,210 @@ footer .logo {
   justify-content: space-between;
   gap: 16px;
 }
-.dialog-head h2 {
+.dialog-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.sheet h2 {
   font-size: 36px;
 }
 .dialog-head .quiet {
+  align-self: flex-start;
   margin-inline-end: -18px;
 }
-#profile h3 {
+.sheet h3 {
+  margin-top: 28px;
+}
+.sheet > label {
   margin-top: 24px;
 }
-#profile > label {
-  margin-top: 20px;
+.local {
+  margin-top: 24px;
+}
+.portrait {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border: 2px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+  image-rendering: pixelated;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.cards .bad b {
+  color: var(--danger);
+}
+.calendar {
+  margin-top: 12px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+.days b {
+  color: var(--soft);
+  font-weight: 500;
+}
+.days i {
+  padding: 9px 0;
+  font-style: normal;
+}
+.shade-0 {
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--soft);
+}
+.shade-1 {
+  background: color-mix(in srgb, var(--blue) 22%, var(--bg));
+}
+.shade-2 {
+  background: color-mix(in srgb, var(--blue) 42%, var(--bg));
+}
+.shade-3 {
+  background: var(--button);
+  color: #ffffff;
+}
+.calendar .changed {
+  background: var(--danger);
+  color: var(--bg);
+  font-weight: 700;
+}
+.calendar .changed::after {
+  content: "!";
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 18px;
+  height: 18px;
+  font: 700 13px/18px var(--font);
+  text-align: center;
+}
+.events {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.events th {
+  color: var(--soft);
+  font-weight: 500;
+  text-align: start;
+}
+.events th,
+.events td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.steps-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.steps-done i {
+  width: 28px;
+  height: 10px;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+.steps-done i.on {
+  background: var(--blue);
+  box-shadow: none;
+}
+#welcome h2 {
+  margin: 22px 0 10px;
+  outline: none;
+}
+.step {
+  display: grid;
+  gap: 12px;
+}
+.step .quiet {
+  padding-inline: 0;
+}
+.step .error:empty {
+  display: none;
+}
+.looks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The whole card is the button; the button itself keeps the name and the state. */
+.looks li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 8px 6px;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.looks li:hover {
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+.looks li:has([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--blue) 22%, var(--bg));
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.looks li:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#welcome .looks button {
+  position: static;
+  justify-self: center;
+  outline: none;
+  color: var(--ink);
+}
+#welcome .looks button::before {
+  z-index: 0;
+  clip-path: none;
+  background: none;
+}
+.duty {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+.duty > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.duty b {
+  font: 700 28px/1.1 var(--pixel-font);
 }
 label .note {
   display: block;
@@ -1109,29 +1458,8 @@ label .note {
 .watched code {
   color: var(--ink);
 }
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.watched .status {
   margin-inline-end: auto;
-  color: var(--soft);
-  font-weight: 700;
-}
-.state::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  background: currentColor;
-}
-.watched.same .state {
-  color: var(--blue);
-}
-.watched.changed .state {
-  color: var(--danger);
-}
-.watched.waiting .state::before {
-  background: none;
-  box-shadow: inset 0 0 0 2px currentColor;
 }
 .watched .quiet {
   padding-inline: 0;
@@ -1208,23 +1536,90 @@ label.switch {
   user-select: none;
 }
 
-#toast {
+#notices {
   position: fixed;
   z-index: 20;
+  right: 24px;
   bottom: 24px;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 14px 22px;
-  transform: translateX(-50%);
-  clip-path: var(--steps);
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 700;
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--bar) - 32px);
+  overflow: auto;
   pointer-events: none;
 }
-#toast:empty {
-  visibility: hidden;
+.notice {
+  --tone: var(--soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 6px 12px 14px;
+  border: 2px solid var(--tone);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  pointer-events: auto;
+}
+[data-motion="on"] .notice {
+  animation: arrive 0.3s steps(6);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.notice p {
+  min-width: 0;
+}
+.notice .quiet {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  padding: 4px 0;
+}
+#profile .notice .quiet {
+  display: none; /* it would open what is open */
+}
+.close {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  width: 44px;
+  padding: 0;
+  color: var(--soft);
+}
+.close:hover {
+  color: var(--ink);
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+  shape-rendering: crispEdges;
+  vertical-align: middle;
+}
+/* How long it stays. An alarm has no such line. */
+.notice:not(.bad)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--tone);
+  transform-origin: left;
+  animation: stay var(--stay) linear forwards;
+}
+.notice.is-paused::after {
+  animation-play-state: paused;
+}
+@keyframes stay {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* ---- Narrow screens ---- */
@@ -1344,7 +1739,7 @@ label.switch {
   .is-profile #plate {
     opacity: 0;
   }
-  #profile {
+  .sheet {
     top: auto;
     bottom: 0;
     left: 0;
@@ -1363,8 +1758,14 @@ label.switch {
   dd {
     margin-bottom: 12px;
   }
-  .ways li {
-    padding-inline-start: 62px;
+  #notices {
+    right: 12px;
+    bottom: 12px;
+  }
+  /* An open dialog fills the lower part of a phone, so the messages come from the top. */
+  dialog #notices {
+    top: 12px;
+    bottom: auto;
   }
 }
 @media (max-width: 480px) {
@@ -1394,6 +1795,52 @@ label.switch {
     width: 38px;
     height: 38px;
   }
+  .cards {
+    gap: 8px;
+  }
+  .cards li {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+  .cards b,
+  .fact b {
+    font-size: 28px;
+  }
+  .portrait {
+    width: 60px;
+    height: 60px;
+  }
+  .dialog-head {
+    gap: 12px;
+  }
+  .sheet h2 {
+    font-size: 28px;
+  }
+  .days {
+    gap: 2px;
+  }
+  #own-file {
+    gap: 12px;
+    padding: 12px;
+  }
+  .ways li {
+    padding: 16px;
+  }
+  /* Three columns do not fit: the time goes above what happened. */
+  .events thead {
+    display: none;
+  }
+  .events tr {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--line);
+  }
+  .events td {
+    padding: 0;
+    border: 0;
+  }
 }
 
 @media (forced-colors: active) {
@@ -1408,12 +1855,16 @@ label.switch {
     display: none;
   }
   .beam i,
-  .state::before,
   .limits li::before,
+  .sign,
+  .calendar i,
+  .steps-done i,
+  #own-file svg,
   #rail a::before {
     forced-color-adjust: none;
   }
-  #wardrobe li button[aria-pressed="true"] {
+  #wardrobe li button[aria-pressed="true"],
+  .looks li:has([aria-pressed="true"]) {
     outline: 3px solid Highlight;
   }
 }

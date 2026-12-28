@@ -99,3 +99,31 @@ test("a profile from before the history still opens, and counts as set up", () =
   assert.deepEqual([store.data.days, store.data.events], [{}, []]);
   assert.equal(new ProfileStore(memory()).started, false);
 });
+
+test("the first thing done in the profile is the day the warden was set up", () => {
+  const now = () => new Date(2026, 11, 28);
+  const left = new ProfileStore(memory(), now);
+  left.start();
+  assert.deepEqual([left.started, left.data.since], [true, "2026-12-28"]);
+  const watching = new ProfileStore(memory(), now);
+  watching.watch("C1", "a");
+  assert.equal(watching.data.since, "2026-12-28");
+  const old = memory({ "pixelwarden.profile": JSON.stringify({ contracts: [{ id: "C1", accepted: "a" }] }) });
+  const known = new ProfileStore(old, now);
+  known.start();
+  known.update({ plate: "Shop" });
+  assert.equal(known.data.since, null); // that day is not known
+});
+
+test("two tabs do not undo each other", () => {
+  const storage = memory();
+  const [one, two] = [new ProfileStore(storage), new ProfileStore(storage)];
+  one.watch("C1", "a");
+  two.reload(); // the page calls this on the "storage" event
+  two.watch("C2", "b");
+  one.reload();
+  one.checked();
+  const { contracts } = new ProfileStore(storage).data;
+  assert.deepEqual(contracts.map(({ id }) => id), ["C1", "C2"]);
+  assert.equal(one.data.contracts[0].now, "a"); // what is known of a contract is kept
+});

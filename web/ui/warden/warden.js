@@ -117,9 +117,9 @@ export async function createWarden(container, {
   let flat = view ? null : createSpare();
 
   // --- Looks ---
-  const pieces = () =>
-    SLOTS.filter((slot) => outfit[slot]).toReversed().map((slot) =>
-      model.parts[`${slot}.${outfit[slot]}`].filter((cube) => cube.ring !== (outfit.scarf ? RING : UNDER_RING)),
+  const pieces = (look = outfit) =>
+    SLOTS.filter((slot) => look[slot]).toReversed().map((slot) =>
+      model.parts[`${slot}.${look[slot]}`].filter((cube) => cube.ring !== (look.scarf ? RING : UNDER_RING)),
     );
   let dressed = false;
   function dress() {
@@ -469,11 +469,11 @@ export async function createWarden(container, {
       clothes?.rain();
       wake();
     },
-    /** He, small and from the front, for the round button of the profile. */
-    drawPortrait(target) {
+    /** He, small and from the front. look: other clothes than he wears now, by slot. */
+    drawPortrait(target, look = outfit) {
       const portrait = createFlat(target, { portrait: true });
       portrait.resize(target.width, target.height);
-      portrait.setPieces(pieces());
+      portrait.setPieces(pieces(look));
       portrait.setPalette(readPalette(container, model.tones));
     },
     drawIcon(target, slot, value) {

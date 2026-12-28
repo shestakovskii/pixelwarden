@@ -5,6 +5,7 @@ import reviewedUrl from "../../wasm/demo_till.wasm?url";
 import replacementUrl from "../../wasm/demo_till_swapped.wasm?url";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
+import { status, statusRow } from "./status.js";
 
 const WIRE = {
   approved: ["ok", "approved"],
@@ -25,6 +26,9 @@ async function fetchBytes(url) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+/** The code that the demo shop shows its customers. */
+export const fetchShownWasm = () => fetchBytes(reviewedUrl);
+
 function stepItem(step) {
   const item = element("li");
   item.append(element("span", t(`story.step.${step.id}`)));
@@ -32,7 +36,7 @@ function stepItem(step) {
   if (step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
   if (step.reason) {
     item.className = "refused";
-    item.append(element("code", t("story.error", { reason: step.reason })));
+    item.append(statusRow([status("bad", t("story.refused"), step.reason)]));
   }
   return item;
 }
@@ -46,6 +50,7 @@ export function createStory({ testnet, tripwire, onStep, onRun }) {
     note: ["story.recorded", { day }],
     button: "story.run",
     running: false,
+    live: false,
   };
 
   function render() {
@@ -53,6 +58,9 @@ export function createStory({ testnet, tripwire, onStep, onRun }) {
     $("wire").dataset.state = wire;
     $("wire-label").textContent = t(`story.wire.${label}`);
     $("steps").replaceChildren(...state.steps.map(stepItem));
+    $("story-status").replaceChildren(
+      status(state.live ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
+    );
     $("story-note").textContent = t(...state.note);
     $("story-note").classList.toggle("error", state.note[0] === "story.failed");
     // The label is a span inside the button: the metal rim lives next to it.
@@ -76,6 +84,7 @@ export function createStory({ testnet, tripwire, onStep, onRun }) {
       note: ["story.preparing"],
       button: "story.running",
       running: true,
+      live: true,
     });
     onRun(true);
     try {

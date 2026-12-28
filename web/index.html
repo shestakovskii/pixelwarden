@@ -84,7 +84,7 @@
         </div>
       </nav>
 
-      <a class="metal small" href="#story"><span data-i18n="nav.start">Start free</span></a>
+      <a id="start" class="metal small" href="#story"><span data-i18n="nav.start">Start free</span></a>
       <button id="profile-open" type="button" aria-haspopup="dialog" title="Profile" data-i18n-attr="title:nav.profile;aria-label:nav.profile">
         <svg viewBox="-1 -1 10 10" aria-hidden="true"><path fill="currentColor" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z" /></svg>
       </button>
@@ -124,6 +124,7 @@
         </div>
         <span class="neon-line" aria-hidden="true"></span>
         <p class="wire-label" id="wire-label" role="status"></p>
+        <p class="statuses" id="story-status"></p>
         <p class="note" id="story-note"></p>
         <ol id="steps"></ol>
       </section>
@@ -142,6 +143,24 @@
             <span class="optional" data-i18n="check.ownerHint">optional, to compare with their approval</span>
             <input name="owner" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="G..." />
           </label>
+          <div class="own-file">
+            <label id="own-file">
+              <input class="sr-only" type="file" accept=".wasm,application/wasm" />
+              <svg viewBox="0 0 16 15" aria-hidden="true">
+                <path class="folder-back" d="M0 3h6v1h1v1h9v9H0z" />
+                <path class="sheet-page" d="M3 5h10v9H3z" />
+                <path class="sheet-lines" d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z" />
+                <path class="folder-front" d="M0 8h16v7H0z" />
+              </svg>
+              <span>
+                <span data-i18n="file.title">Your own copy of the code</span>
+                <span class="optional" data-i18n="file.hint">optional. Drop the .wasm you built or reviewed here, or press to choose it. It stays on your computer.</span>
+              </span>
+            </label>
+            <div id="own-file-answer" aria-live="polite"></div>
+            <button id="own-file-clear" class="quiet" type="button" data-i18n="file.clear" hidden>Remove the file</button>
+          </div>
+          <canvas id="mound" aria-hidden="true"></canvas>
           <div class="submit">
             <button type="submit" data-i18n="check.submit">Check</button>
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -155,17 +174,20 @@
         <p class="mark" aria-hidden="true"><b>03</b> <span data-i18n="nav.product">Product</span></p>
         <h2 id="product-title" data-i18n="product.title">How it protects you</h2>
         <ol class="ways">
-          <li>
+          <li data-dither>
             <h3 data-i18n="product.1.title">Approve once</h3>
             <p data-i18n="product.1.text">You look at the code a contract runs and accept it. The exact fingerprint of that code is stored on Stellar.</p>
+            <p class="fact"><b>≈120</b> <span data-i18n="product.1.fact">days an approval is kept after its last use</span></p>
           </li>
-          <li>
+          <li data-dither>
             <h3 data-i18n="product.2.title">Pay as usual</h3>
             <p data-i18n="product.2.text">Each transfer compares the fingerprint first. Tokens go straight from you to the contract and never stay with us.</p>
+            <p class="fact"><b>0</b> <span data-i18n="product.2.fact">tokens held by our contract, at any moment</span></p>
           </li>
-          <li>
+          <li data-dither>
             <h3 data-i18n="product.3.title">Stopped on a swap</h3>
             <p data-i18n="product.3.text">If the code is different, the transfer fails and your money stays. You decide whether to accept the new code.</p>
+            <p class="fact"><b>0</b> <span data-i18n="product.3.fact">admin keys: nobody can change our contract, us included</span></p>
           </li>
         </ol>
       </section>
@@ -226,8 +248,8 @@
       <span id="version"></span>
     </footer>
 
-    <dialog id="profile" data-i18n-attr="aria-label:profile.title" aria-label="Your profile"></dialog>
-    <p id="toast" role="status"></p>
+    <dialog id="profile" class="sheet" data-i18n-attr="aria-label:profile.title" aria-label="Your profile"></dialog>
+    <dialog id="welcome" class="sheet" aria-labelledby="welcome-title"></dialog>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

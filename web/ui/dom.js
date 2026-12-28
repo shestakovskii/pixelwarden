@@ -7,6 +7,20 @@ export function element(tag, text = "", attributes = {}) {
   return node;
 }
 
+/** An element whose text comes from the language files: applyI18n fills it in. */
+export function labelled(key, attributes = {}, tag = "span") {
+  return element(tag, "", { "data-i18n": key, ...attributes });
+}
+
+export function button(key, onClick, attributes = {}) {
+  const node = labelled(key, { type: "button", ...attributes }, "button");
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+/** Enough of a contract address to tell it from another. */
+export const short = (id) => `${id.slice(0, 6)}…${id.slice(-6)}`;
+
 /** A picture made of squares, in the colour of the text around it. */
 export function pixels(path, size = 9) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
