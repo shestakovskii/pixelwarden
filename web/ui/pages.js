@@ -1,17 +1,18 @@
 // One notch of the wheel turns one page. A chapter taller than the window first scrolls to its end,
 // and only a new movement turns it. Fingers scroll the page as usual.
 import { still } from "./motion.js";
+import { COME, LEAVE, createTurns } from "./turns.js";
 
 const NOTCH = 30; // px: a mouse wheel moves in big steps, a touchpad in small ones...
 const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
-const LEAVE = 190; // ms, as in style.css
 const REST = 620; // ms from one turn to the next
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
 export function createPages() {
   const root = document.documentElement;
   const chapters = [...document.querySelectorAll("[data-mood]")];
+  const turns = createTurns();
   let busyUntil = 0;
   let aim = 0; // where the scrolling inside a chapter is going
   let last = { time: 0, dir: 0, size: 0 };
@@ -32,10 +33,12 @@ export function createPages() {
   }
   const indexAt = (all, y) => Math.max(0, all.findLastIndex(({ start }) => start <= y + innerHeight / 2));
 
-  /** The old page leaves, `jump` scrolls while nothing is seen, the new page comes in from the other side. */
-  function turn(dir, jump) {
+  /** The old page leaves, `jump` scrolls while nothing is seen, then the new page comes, in the way that is its own. */
+  function turn(dir, goal, jump) {
     clearTimeout(timer);
+    turns.stop();
     sum = 0;
+    goal.classList.add("is-seen"); // it comes in once, not piece by piece on top of that
     if (still.matches) {
       busyUntil = performance.now() + REST / 2;
       root.dataset.turn = "jump";
@@ -44,13 +47,17 @@ export function createPages() {
       return;
     }
     busyUntil = performance.now() + REST;
-    root.style.setProperty("--turn", dir);
+    const way = turns.way(chapters.indexOf(goal));
     root.dataset.turn = "leave";
+    turns.leave(way, chapters[indexAt(places(), scrollY)], dir);
     timer = setTimeout(() => {
       root.dataset.turn = "jump";
       jump();
-      root.getBoundingClientRect(); // the start of the arrival has to be painted without a transition
-      timer = setTimeout(() => delete root.dataset.turn, 30);
+      turns.come(way, goal, dir);
+      timer = setTimeout(() => {
+        turns.stop();
+        delete root.dataset.turn;
+      }, COME);
     }, LEAVE);
   }
 
@@ -58,7 +65,7 @@ export function createPages() {
     const all = places();
     const next = indexAt(all, scrollY) + dir;
     if (!all[next]) return false;
-    turn(dir, () => scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" }));
+    turn(dir, chapters[next], () => scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" }));
     return true;
   }
 
@@ -117,7 +124,7 @@ export function createPages() {
     if (!goal) return;
     event.preventDefault();
     const dir = goal.getBoundingClientRect().top < 0 ? -1 : 1;
-    turn(dir, () => {
+    turn(dir, goal.closest("[data-mood]") ?? chapters[0], () => {
       if (location.hash === link.hash) goal.scrollIntoView({ behavior: "instant" });
       else location.hash = link.hash;
     });

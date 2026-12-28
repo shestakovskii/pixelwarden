@@ -732,25 +732,24 @@ html {
   transition-delay: 0.16s;
 }
 
-/* Turning a page (pages.js): the old one leaves, the new one comes in from the other side. */
-main {
-  transition:
-    opacity 0.34s,
-    translate 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* Turning a page: pages.js says when, turns.js how. */
 [data-turn] {
   scroll-behavior: auto;
 }
-[data-turn="leave"] main {
-  opacity: 0;
-  translate: 0 calc(var(--turn, 1) * -70px);
-  transition-duration: 0.18s;
-  transition-timing-function: ease-in;
+[data-turn] :is(main, footer) {
+  overflow-x: clip;
 }
-[data-motion="on"][data-turn="jump"] main {
-  opacity: 0;
-  translate: 0 calc(var(--turn, 1) * 70px);
+[data-motion="on"][data-turn] .chapter > * {
   transition: none;
+}
+#turn-line {
+  position: fixed;
+  z-index: 1;
+  top: -2px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
+  box-shadow: var(--neon);
+  pointer-events: none;
 }
 
 #rail {
@@ -932,18 +931,19 @@ main {
 }
 .wire[data-state="tripped"] .beam i:nth-child(2)::after {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  width: 8px;
-  height: 8px;
+  top: 9px;
+  left: 9px;
+  width: 6px;
+  height: 6px;
   background: var(--bg);
   box-shadow:
-    8px 8px var(--bg),
-    16px 16px var(--bg),
+    6px 6px var(--bg),
+    12px 12px var(--bg),
+    18px 18px var(--bg),
     24px 24px var(--bg),
     24px 0 var(--bg),
-    16px 8px var(--bg),
-    8px 16px var(--bg),
+    18px 6px var(--bg),
+    6px 18px var(--bg),
     0 24px var(--bg);
   content: "";
 }
