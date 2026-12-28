@@ -81,7 +81,7 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
 export const STORY_TEXT = {
   ready: "A shop's contract goes live, and a payer gets a test account.",
   approved: "The payer reviews the shop's code and approves it once.",
-  paid: "The payer sends 5 XLM through Tripwire. It arrives.",
+  paid: "The payer sends 5 XLM through PixelWarden. It arrives.",
   swapped: "The shop's admin swaps the code. The address stays the same.",
   refused: "A payment signed before the swap reaches the ledger and is refused. No money moves.",
   refusedEarly: "A new payment is refused before it is even sent.",

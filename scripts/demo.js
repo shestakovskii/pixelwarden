@@ -12,14 +12,14 @@ const options = {
   replacementWasm: await readFile(file("wasm/demo_till_swapped.wasm")),
 };
 
-console.log(`Tripwire ${tripwire}\nPreparing throwaway testnet accounts (about 20 seconds)...`);
+console.log(`PixelWarden contract ${tripwire}\nPreparing throwaway testnet accounts (about 20 seconds)...`);
 const steps = [];
 for await (const step of playStory(testnet, options)) {
   steps.push(step);
   console.log(`\n${steps.length}. ${STORY_TEXT[step.id]}`);
   if (step.target) console.log(`   shop ${step.target}`);
   if (step.wasmHash) console.log(`   code ${step.wasmHash}`);
-  if (step.reason) console.log(`   Tripwire error: ${step.reason}`);
+  if (step.reason) console.log(`   Contract error: ${step.reason}`);
   if (step.tx) console.log(`   ${TESTNET.explorer}/tx/${step.tx}`);
 }
 console.log("\nAll checks passed.");
