@@ -12,6 +12,7 @@ const NAMES = {
     wipe: "Линия стирает", gate: "Ворота", blinds: "Жалюзи", stairs: "Лестница", pixels: "Квадратики", slide: "Сдвиг вверх", sideways: "Сдвиг вбок",
     colour: "У каждого цвета своё",
   }],
+  menu: ["Меню вверху", { glide: "Плашка скользит", wide: "Во всю ширину", list: "Короткий список" }],
   notice: ["Уведомление о вещи", { picture: "Картинка слева", big: "Большая картинка", words: "Только слова" }],
   wardrobe: ["Гардероб в профиле", { fitting: "Примерочная", shelves: "Полки", grid: "Сетка" }],
 };
@@ -56,6 +57,11 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   }
   const show = {
     turn,
+    menu() {
+      const opener = document.querySelector("#menu .opener");
+      document.querySelector("dialog[open]")?.close();
+      if (opener.getAttribute("aria-expanded") === "false") opener.click();
+    },
     notice: () => tellWorn(pick(everyThing).name),
     wardrobe: () => openProfile("wardrobe"),
   };

@@ -1,14 +1,7 @@
 // The page is a row of chapters. The one in the middle of the window sets what the warden does.
 import { $, element } from "./dom.js";
+import { markEntry } from "./menu.js";
 import { still } from "./motion.js";
-
-/** The entry of the header menus where the visitor is now. Nothing: no entry leads here. */
-export function markEntry(entry) {
-  for (const link of document.querySelectorAll("#menu .panel a[href^='#']")) {
-    if (link === entry) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
-  }
-}
 
 export function createChapters({ onChapter }) {
   const chapters = [...document.querySelectorAll("[data-mood]")];
@@ -32,7 +25,7 @@ export function createChapters({ onChapter }) {
     const links = [...document.querySelectorAll("#menu .panel a[href^='#']")];
     // An entry may lead to a part of a chapter: it stays marked after it was chosen.
     const part = links.find(({ hash }) => hash === location.hash && chapter.contains(document.querySelector(hash)));
-    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf ?? chapter.id}`));
+    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.id}`) ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf}`));
     onChapter(chapter);
   }
 

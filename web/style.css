@@ -322,8 +322,8 @@ button.example:hover {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 8px;
-  position: static;
+  gap: 4px;
+  position: relative;
   width: auto;
   height: auto;
   margin: 0;
@@ -360,12 +360,34 @@ button.example:hover {
   clip-path: var(--steps);
   background: transparent;
 }
-.tool:hover::before,
+.tool:not(#menu .drop:not(.lang) > *):hover::before,
 .panel a:hover::before,
 .panel button:hover::before {
   background: color-mix(in srgb, var(--blue) 24%, var(--bg));
 }
-.opener[aria-expanded="true"]::before {
+/* One plate for the whole row of menus: it glides from entry to entry and is a line under the place of now. */
+.glide {
+  position: absolute;
+  inset: 2px auto 2px 0;
+  z-index: -1;
+  width: 0;
+  clip-path: var(--steps);
+  background: color-mix(in srgb, var(--blue) 24%, var(--bg));
+}
+[data-motion="on"] .glide {
+  transition: translate 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), width 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), clip-path 0.16s, background-color 0.16s;
+}
+.glide[data-state="open"] {
+  background: var(--button);
+}
+.glide[data-state="here"] {
+  clip-path: inset(calc(100% - 4px) 12px 0);
+  background: var(--blue);
+}
+.glide[data-state=""] {
+  visibility: hidden;
+}
+.lang .opener[aria-expanded="true"]::before {
   background: var(--button);
 }
 .opener[aria-expanded="true"] {
@@ -402,6 +424,22 @@ button.example:hover {
 }
 .drop {
   position: relative;
+}
+/* So the pointer never leaves the menu on its way down. */
+.drop:has(> .panel:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+[data-motion="on"] .panel:not([hidden]) {
+  animation: panel-in 0.18s steps(5);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
 }
 .panel {
   position: absolute;
@@ -449,7 +487,25 @@ button.example:hover {
   text-decoration: none;
   white-space: nowrap;
 }
-.panel [aria-current="true"] {
+/* A number of a page, or an arrow out of this one; the name, and what is there. */
+.panel a > b {
+  flex: none;
+  align-self: start;
+  min-width: 26px;
+  color: var(--blue);
+  font: 800 18px/1.1 var(--font);
+}
+.panel a > span > * {
+  display: block;
+}
+.panel small {
+  margin-top: 1px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+.panel [aria-current="true"],
+.panel [aria-current="true"] :is(b, small) {
   color: #ffffff;
 }
 .panel [aria-current="true"]::before,
@@ -743,15 +799,22 @@ html {
 .mark {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin-bottom: 14px;
-  color: var(--soft);
-  font-size: 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .mark b {
   color: var(--blue);
-  font: 800 18px/1 var(--font);
+  font: 800 34px/0.8 var(--font);
   text-shadow: var(--neon);
+}
+.mark i {
+  margin-inline-end: 6px;
+  color: var(--soft);
+  font: 500 16px/1 var(--font);
 }
 .mark::after {
   content: "";
@@ -1522,25 +1585,61 @@ dd p {
   list-style: none;
 }
 
-/* ---- The last page: links, legal texts, the garden ---- */
+/* ---- The last two pages: he over a black strip with the links, then the garden ---- */
 
-footer.chapter {
+footer {
   position: relative;
   z-index: 1;
+  pointer-events: none;
+}
+#contact {
   justify-content: start;
   width: 100%;
-  padding: calc(var(--bar) + 7svh) var(--edge) calc(var(--garden) - 20px);
-  --garden: clamp(170px, 34svh, 380px);
-  pointer-events: none;
+  padding-bottom: 0;
 }
 .foot {
   width: var(--column);
+  margin: auto var(--edge);
+}
+.foot .actions {
+  margin-top: 26px;
+}
+.chapter > .strip {
+  position: relative;
+  margin-top: 24px;
+  padding: 26px var(--edge) 18px;
+  background: var(--bg);
+}
+/* It ends in loose squares, as the bar at the top does. */
+.strip::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 0 / 8px 4px;
+}
+#garden-page {
+  position: relative;
+  justify-content: start;
+  align-items: start;
+  width: 100%;
+  padding: calc(var(--bar) + 7svh) var(--edge) var(--garden);
+  --garden: clamp(220px, 52svh, 620px);
+}
+#garden-page h2 {
+  max-width: var(--column);
+}
+#garden-page .quiet {
+  padding-inline: 0;
+}
+#garden-page .quiet svg {
+  width: 13px;
+  height: 13px;
 }
 .foot-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 24px 28px;
-  margin-top: 22px;
+  gap: 20px 28px;
 }
 .foot-links nav {
   display: grid;
@@ -1573,15 +1672,8 @@ footer.chapter {
   color: var(--soft);
   font-size: 14px;
 }
-.foot-end .quiet {
-  margin-inline-start: auto;
-  padding-inline: 0;
-}
-.foot-end svg {
-  width: 13px;
-  height: 13px;
-}
-footer.chapter > #garden {
+
+#garden-page > #garden {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -1621,7 +1713,8 @@ footer.chapter > #garden {
   background: none;
 }
 .is-profile main,
-.is-profile .foot,
+.is-profile #contact > *,
+.is-profile #garden-page > :not(#garden),
 .is-profile #rail,
 .is-profile #plate-hint {
   opacity: 0;
@@ -2330,6 +2423,46 @@ label.switch {
 
 /* ---- Narrow screens ---- */
 
+/* The looks of the menu, see choices.js. Glide is the one above. */
+@media (min-width: 1101px) {
+  #menu .panel {
+    min-width: 350px;
+  }
+  #menu .lang .panel {
+    min-width: 260px;
+  }
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel {
+    position: fixed;
+    top: var(--bar);
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 18px;
+    padding: 24px var(--edge) 30px;
+    border-bottom: 2px solid var(--blue);
+    background: var(--bg);
+  }
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel[hidden],
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel::before,
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel::after,
+  [data-menu-style="list"] #menu .panel small {
+    display: none;
+  }
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel a {
+    padding-block: 14px;
+    font-size: 16px;
+    white-space: normal;
+  }
+  [data-menu-style="wide"] .drop:not(.lang):has(> .panel:not([hidden]))::after {
+    height: 20px;
+  }
+  [data-menu-style="list"] #menu .panel {
+    min-width: 220px;
+  }
+  [data-menu-style="list"] #menu .panel a {
+    padding-block: 6px;
+  }
+}
 @media (min-width: 1101px) {
   .tool-text {
     position: absolute;
@@ -2402,9 +2535,8 @@ label.switch {
     width: min(100%, 60svh);
     margin-block: 10px 6px;
   }
-  footer.chapter {
-    padding-top: calc(var(--bar) + 2svh);
-    --garden: clamp(170px, 30svh, 380px);
+  .mark b {
+    font-size: 28px;
   }
 }
 /* A low window, such as a small laptop with a zoomed page: the first button stays in sight. */
@@ -2471,8 +2603,15 @@ label.switch {
   .panel button {
     white-space: normal;
   }
-  .gap.first {
+  .glide,
+  .drop::after {
     display: none;
+  }
+  .opener:hover::before {
+    background: color-mix(in srgb, var(--blue) 24%, var(--bg));
+  }
+  .opener[aria-expanded="true"]::before {
+    background: var(--button);
   }
   .gap {
     flex: none;

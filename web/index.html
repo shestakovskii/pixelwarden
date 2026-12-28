@@ -48,31 +48,67 @@
 
       <!-- One element: an inline row on wide screens, a native popover on narrow ones. -->
       <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
-        <span class="gap first"></span>
         <div class="drop">
           <button class="tool opener" type="button" aria-controls="product-menu" aria-expanded="false" data-i18n="nav.product">Product</button>
           <div class="panel" id="product-menu" hidden>
-            <a href="#story"><span data-i18n="story.title">See it happen</span></a>
-            <a href="#check-contract"><span data-i18n="check.title">Check a contract</span></a>
-            <a href="#product"><span data-i18n="product.title">How it protects you</span></a>
-            <a href="#network"><span data-i18n="nav.network">The network</span></a>
-            <a href="#limits"><span data-i18n="limits.title">What it does not do</span></a>
+            <a href="#story">
+              <b aria-hidden="true">01</b>
+              <span><span data-i18n="story.title">See it happen</span><small data-i18n="nav.story.note">The attack and the stop, live on testnet</small></span>
+            </a>
+            <a href="#check-contract">
+              <b aria-hidden="true">02</b>
+              <span><span data-i18n="check.title">Check a contract</span><small data-i18n="nav.check.note">What code it runs and who can change it</small></span>
+            </a>
+            <a href="#product">
+              <b aria-hidden="true">03</b>
+              <span><span data-i18n="product.title">How it protects you</span><small data-i18n="nav.product.note">One approval, then every transfer is compared</small></span>
+            </a>
+            <a href="#rules">
+              <b aria-hidden="true">03</b>
+              <span><span data-i18n="rules.title">Your own rules</span><small data-i18n="nav.rules.note">Limits, function calls, the next version</small></span>
+            </a>
+            <a href="#network">
+              <b aria-hidden="true">04</b>
+              <span><span data-i18n="nav.network">The network</span><small data-i18n="nav.network.note">The computers that compare the code</small></span>
+            </a>
+            <a href="#limits">
+              <b aria-hidden="true">05</b>
+              <span><span data-i18n="limits.title">What it does not do</span><small data-i18n="nav.limits.note">What stays your own decision</small></span>
+            </a>
           </div>
         </div>
         <div class="drop">
           <button class="tool opener" type="button" aria-controls="resources-menu" aria-expanded="false" data-i18n="nav.resources">Resources</button>
           <div class="panel" id="resources-menu" hidden>
-            <a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener"><span data-i18n="resources.source">Source code and instructions</span></a>
-            <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-contract><span data-i18n="resources.contract">Our contract on testnet</span></a>
-            <a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener"><span data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</span></a>
-            <a href="https://developers.stellar.org" target="_blank" rel="noopener"><span data-i18n="resources.docs">Stellar developer docs</span></a>
+            <a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener">
+              <b aria-hidden="true">↗</b>
+              <span><span data-i18n="resources.source">Source code and instructions</span><small data-i18n="nav.source.note">The contract, this page and their tests on GitHub</small></span>
+            </a>
+            <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-contract>
+              <b aria-hidden="true">↗</b>
+              <span><span data-i18n="resources.contract">Our contract on testnet</span><small data-i18n="nav.contract.note">Its address and its calls on Stellar Expert</small></span>
+            </a>
+            <a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener">
+              <b aria-hidden="true">↗</b>
+              <span><span data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</span><small data-i18n="nav.cap.note">The rule of the network we rely on</small></span>
+            </a>
+            <a href="https://developers.stellar.org" target="_blank" rel="noopener">
+              <b aria-hidden="true">↗</b>
+              <span><span data-i18n="resources.docs">Stellar developer docs</span><small data-i18n="nav.docs.note">How contracts work on Stellar</small></span>
+            </a>
           </div>
         </div>
         <div class="drop">
           <button class="tool opener" type="button" aria-controls="about-menu" aria-expanded="false" data-i18n="nav.about">About</button>
           <div class="panel" id="about-menu" hidden>
-            <a href="#about"><span data-i18n="nav.us">About us</span></a>
-            <a href="#built"><span data-i18n="builton.title">Built on</span></a>
+            <a href="#about">
+              <b aria-hidden="true">07</b>
+              <span><span data-i18n="nav.us">About us</span><small data-i18n="nav.us.note">What it was made for, and with what help</small></span>
+            </a>
+            <a href="#built">
+              <b aria-hidden="true">07</b>
+              <span><span data-i18n="builton.title">Built on</span><small data-i18n="nav.built.note">The open source under it</small></span>
+            </a>
           </div>
         </div>
         <span class="gap"></span>
@@ -120,7 +156,7 @@
       </section>
 
       <section class="chapter" data-mood="listening" id="story" aria-labelledby="story-title">
-        <p class="mark" aria-hidden="true"><b>01</b> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <div class="section-head">
           <h2 id="story-title" data-i18n="story.title">See it happen</h2>
           <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
@@ -153,13 +189,13 @@
 
       <!-- The second half of the story: the same number, one turn of the page further. -->
       <section class="chapter" data-mood="reading" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
-        <p class="mark" aria-hidden="true"><b>01</b> <span data-i18n="story.title">See it happen</span></p>
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 08</i> <span data-i18n="story.title">See it happen</span></p>
         <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
         <ol class="run-steps" id="steps"></ol>
       </section>
 
       <section class="chapter" data-mood="scanning" id="check-contract" aria-labelledby="check-title">
-        <p class="mark" aria-hidden="true"><b>02</b> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
         <p class="note" data-i18n="check.note">Reads testnet directly. No wallet, no account, nothing is sent.</p>
         <form id="check">
@@ -200,7 +236,7 @@
       </section>
 
       <section class="chapter" data-mood="guarding" id="product" aria-labelledby="product-title">
-        <p class="mark" aria-hidden="true"><b>03</b> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="product-title" data-i18n="product.title">How it protects you</h2>
         <ol class="ways">
           <li data-dither>
@@ -223,7 +259,7 @@
 
       <!-- The second half of "How it protects you": the same number, one turn of the page further. -->
       <section class="chapter" data-mood="reading" data-part-of="product" id="rules" aria-labelledby="rules-title">
-        <p class="mark" aria-hidden="true"><b>03</b> <span data-i18n="product.title">How it protects you</span></p>
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 08</i> <span data-i18n="product.title">How it protects you</span></p>
         <div class="section-head">
           <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
           <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
@@ -236,7 +272,7 @@
       </section>
 
       <section class="chapter" data-mood="earth" id="network" aria-labelledby="map-title">
-        <p class="mark" aria-hidden="true"><b>04</b> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>04</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <div class="world-head">
           <h2 id="map-title" data-i18n="map.title">Guarded by a network, not by our server</h2>
           <p data-i18n="map.lead">Each lit square is a place where computers run the public Stellar network. The network itself compares the code, so there is no server of ours to trust or to break.</p>
@@ -249,7 +285,7 @@
       </section>
 
       <section class="chapter" data-mood="fading" id="limits" aria-labelledby="limits-title">
-        <p class="mark" aria-hidden="true"><b>05</b> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <ul class="limits">
           <li data-i18n="limits.1">It protects only transfers sent through PixelWarden. A direct transfer is not checked.</li>
@@ -260,7 +296,7 @@
       </section>
 
       <section class="chapter" data-mood="reading" id="resources" aria-labelledby="resources-title">
-        <p class="mark" aria-hidden="true"><b>06</b> <span data-i18n="nav.resources">Resources</span></p>
+        <p class="mark" aria-hidden="true"><b>06</b><i>/ 08</i> <span data-i18n="nav.resources">Resources</span></p>
         <h2 id="resources-title" data-i18n="resources.title">Resources</h2>
         <ul class="links">
           <li><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a></li>
@@ -271,7 +307,7 @@
       </section>
 
       <section class="chapter" data-mood="speaking" id="about" aria-labelledby="about-title">
-        <p class="mark" aria-hidden="true"><b>07</b> <span data-i18n="nav.about">About</span></p>
+        <p class="mark" aria-hidden="true"><b>07</b><i>/ 08</i> <span data-i18n="nav.about">About</span></p>
         <h2 id="about-title" data-i18n="about.title">About</h2>
         <p data-i18n="about.text">PixelWarden was built for Stellar Hacks: Full Orbit in December 2026. It is free and open source. The code, texts and translations were written with Claude (Anthropic), directed by the author.</p>
         <h3 class="built-title" id="built" data-i18n="builton.title">Built on</h3>
@@ -284,10 +320,17 @@
       </section>
     </main>
 
-    <footer class="chapter" data-mood="speaking" id="contact" aria-labelledby="footer-title">
-      <div class="foot">
-        <p class="mark" aria-hidden="true"><b>08</b> <span>PixelWarden</span></p>
-        <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>
+    <footer>
+      <section class="chapter" data-mood="speaking" id="contact" aria-labelledby="footer-title">
+        <div class="foot">
+          <p class="mark" aria-hidden="true"><b>08</b><i>/ 08</i> <span>PixelWarden</span></p>
+          <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>
+          <div class="actions">
+            <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
+            <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
+          </div>
+        </div>
+        <div class="strip">
         <div class="foot-links">
           <nav aria-labelledby="foot-product">
             <h3 id="foot-product" data-i18n="nav.product">Product</h3>
@@ -302,6 +345,11 @@
             <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-contract data-i18n="resources.contract">Our contract on testnet</a>
             <a href="https://developers.stellar.org" target="_blank" rel="noopener" data-i18n="resources.docs">Stellar developer docs</a>
           </nav>
+          <nav aria-labelledby="foot-about">
+            <h3 id="foot-about" data-i18n="nav.about">About</h3>
+            <a href="#about" data-i18n="nav.us">About us</a>
+            <a href="#built" data-i18n="builton.title">Built on</a>
+          </nav>
           <nav aria-labelledby="foot-legal">
             <h3 id="foot-legal" data-i18n="footer.legal">Support and legal</h3>
             <a href="https://github.com/shestakovskii/pixelwarden/issues" target="_blank" rel="noopener" data-i18n="footer.support">Ask or report a problem</a>
@@ -314,10 +362,15 @@
         <div class="foot-end">
           <span>© 2026 PixelWarden <span id="version"></span></span>
           <span data-i18n="badge.testnet">Stellar testnet prototype, not audited</span>
-          <a class="quiet" href="#top"><span data-i18n="footer.up">Back to top</span> <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1H6v5H3V4H1V3h1V2h1V1h1z" /></svg></a>
         </div>
-      </div>
-      <canvas id="garden" aria-hidden="true"></canvas>
+        </div>
+      </section>
+      <!-- One turn of the page further: only the garden, and he stands in it. -->
+      <section class="chapter" data-mood="speaking" data-part-of="contact" id="garden-page" aria-labelledby="garden-title">
+        <h2 id="garden-title" data-i18n="garden.title">That is all. Thank you for looking.</h2>
+        <a class="quiet" href="#top"><span data-i18n="footer.up">Back to top</span> <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1H6v5H3V4H1V3h1V2h1V1h1z" /></svg></a>
+        <canvas id="garden" aria-hidden="true"></canvas>
+      </section>
     </footer>
 
     <dialog id="profile" class="sheet" data-i18n-attr="aria-label:profile.title" aria-label="Your profile"></dialog>
