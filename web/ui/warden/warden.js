@@ -683,14 +683,15 @@ export async function createWarden(container, {
     },
     /**
      * The same, but as fine as he is on the page and as large as the canvas is; painted over what is there.
-     * Without 3D it is made of squares.
+     * Without 3D it is made of squares. yaw: where he looks, 0 is straight ahead; without it a little to the side.
      */
-    paintPicture(target, look, light = colour) {
+    paintPicture(target, look, light = colour, yaw = null) {
       const context = target.getContext("2d");
       const width = Math.round(target.width);
       if (view && !flat) {
         const { things, highest } = clothes.modelsOf(look);
-        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, whole: isWhole(look) ? 1 : 0 }, highest, ring: !look.scarf });
+        const gaze = yaw === null ? {} : { head: [yaw, 0, 0], body: [yaw * 0.35, 0, 0] };
+        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest, ring: !look.scarf });
         return;
       }
       const small = new OffscreenCanvas(100, Math.round((100 * target.height) / width));
