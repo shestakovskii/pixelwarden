@@ -40,10 +40,12 @@ export function createPages({ onTurn = () => {} } = {}) {
   /** Texts of another language, another window: heights change, but the visitor stays where he was. */
   const layout = () => `${root.clientWidth}:${root.scrollHeight}`;
   function remember() {
-    if (root.dataset.turn || (stand && stand.layout !== layout())) return;
+    if (root.dataset.turn) return;
     const all = places();
+    // Not before keepPlace() has seen the new layout, unless the chapter is still where it was: then it is he who scrolls.
+    if (stand && stand.layout !== layout() && (stand.width !== root.clientWidth || stand.start !== all[stand.index].start)) return;
     const index = indexAt(all, scrollY);
-    stand = { index, offset: scrollY - all[index].start, layout: layout() };
+    stand = { index, start: all[index].start, offset: scrollY - all[index].start, width: root.clientWidth, layout: layout() };
   }
   function keepPlace() {
     if (root.dataset.turn) return; // the turn ends at the right place by itself, see settle()
@@ -51,8 +53,10 @@ export function createPages({ onTurn = () => {} } = {}) {
     if (stand && stand.layout !== now) {
       const { start, end } = places()[stand.index];
       // On the way between two chapters he stays between them.
-      scrollTo({ top: stand.offset > 0 ? start + Math.min(stand.offset, Math.max(end - start, innerHeight / 2 - 1)) : start + stand.offset, behavior: "instant" });
-      stand.layout = now;
+      const last = start + Math.max(end - start, innerHeight / 2 - 1);
+      // The chapter is where it was and only grew: whoever scrolls in it now, such as to an answer, is not called back.
+      if (start !== stand.start || scrollY > last) scrollTo({ top: Math.min(start + stand.offset, last), behavior: "instant" });
+      Object.assign(stand, { start, width: root.clientWidth, layout: now });
     }
     remember();
   }

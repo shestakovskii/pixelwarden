@@ -157,7 +157,7 @@
   "map.title": "Bewacht von einem Netzwerk, nicht von unserem Server",
   "map.lead": "Jedes leuchtende Quadrat ist ein Ort, an dem Computer das öffentliche Stellar-Netzwerk betreiben. Das Netzwerk vergleicht den Code selbst. Es gibt also keinen Server von uns, dem du vertrauen musst oder der ausfallen kann.",
   "map.you": "Deine Region",
-  "map.privacy": "Region aus der Zeitzone deines Browsers, Linien zu den nächsten Knoten. Keine IP-Abfrage, nichts wird gesendet.",
+  "map.privacy": "Region aus der Zeitzone deines Browsers, Linien zu Knoten in der Umgebung. Keine IP-Abfrage, nichts wird gesendet.",
   "map.source": "Aktive Knoten: {nodes}. Orte: {places}. Momentaufnahme des öffentlichen Netzwerks vom {day}, Daten von Radar. Dieser Prototyp läuft im Testnet.",
   "map.alt": "Pixel-Weltkarte mit den Orten, an denen Stellar-Knoten laufen",
   "map.turn": "Drücke auf die Karte oder ziehe den Planeten, um ihn zu drehen, oder nimm auf der Karte die Pfeiltasten. Ab und zu fliegt eine Überweisung vorbei: Drücke auf sie oder auf Enter, um sie zu stoppen. Sie ist gezeichnet, keine echte Zahlung.",

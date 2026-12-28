@@ -157,7 +157,7 @@
   "map.title": "Guardado por uma rede, não pelo nosso servidor",
   "map.lead": "Cada quadrado aceso é um local onde há computadores a manter a rede pública da Stellar. A própria rede compara o código, por isso não há um servidor nosso em que confiar ou que possa falhar.",
   "map.you": "A sua região",
-  "map.privacy": "A sua região vem do fuso horário do navegador; as linhas levam aos nós mais próximos. Não procuramos o seu IP e nada é enviado.",
+  "map.privacy": "A sua região vem do fuso horário do navegador; as linhas levam a nós à volta dela. Não procuramos o seu IP e nada é enviado.",
   "map.source": "Nós ativos: {nodes}. Locais: {places}. Retrato da rede pública de {day}, dados do Radar. Este protótipo funciona na testnet.",
   "map.alt": "Mapa do mundo em píxeis com os locais onde funcionam nós da Stellar",
   "map.turn": "Toque no mapa ou arraste o planeta para girá-lo, ou use as setas do teclado no mapa. De vez em quando passa uma transferência: toque nela, ou prima Enter, para a parar. É um desenho, não um pagamento real.",

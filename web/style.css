@@ -763,18 +763,18 @@ html[data-away] #plate i::after {
 
 /* ---- Transfers and signs over the Earth ---- */
 /* Drawn on the Earth, which needs a moment to gather. On a narrow page the words are there. */
-.ways {
+.earth-ways {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.ways.is-on {
+.earth-ways.is-on {
   opacity: 1;
 }
-[data-motion="on"] .ways {
+[data-motion="on"] .earth-ways {
   transition: opacity 0.15s;
 }
-[data-motion="on"] .ways.is-on {
+[data-motion="on"] .earth-ways.is-on {
   transition: opacity 0.7s 0.9s;
 }
 .flights {
@@ -2840,7 +2840,7 @@ label.switch {
   html:not([data-chapter="hero"], .is-profile) #warden {
     top: var(--bar);
   }
-  .ways {
+  .earth-ways {
     display: none;
   }
   html:not([data-chapter="hero"], .is-profile) #stage {

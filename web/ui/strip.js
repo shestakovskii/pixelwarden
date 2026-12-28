@@ -6,7 +6,7 @@ export function keepAbove(strip, layer) {
   function measure() {
     const { top, bottom } = strip.getBoundingClientRect();
     // While a dialog is open the strip steps back with the other words, and he is there to be dressed.
-    const shown = bottom > 0 && top < innerHeight && !page.classList.contains("is-profile");
+    const shown = Math.round(bottom) > 0 && top < innerHeight && !page.classList.contains("is-profile");
     floor = shown ? Math.max(Math.round(top), 0) : innerHeight;
     const cut = shown ? `inset(0 0 ${innerHeight - floor}px 0)` : "";
     if (layer.style.clipPath !== cut) layer.style.clipPath = cut;

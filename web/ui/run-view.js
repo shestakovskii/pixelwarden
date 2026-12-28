@@ -35,6 +35,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
       item.append(statusRow([status("bad", t("story.refused"), step.reason)]));
     }
     item.classList.toggle("waiting", waits);
+    if (waits) item.setAttribute("aria-hidden", "true"); // read aloud it would sound as if it had happened
     return item;
   }
 

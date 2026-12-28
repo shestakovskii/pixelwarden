@@ -157,7 +157,7 @@
   "map.title": "Gardé par un réseau, pas par notre serveur",
   "map.lead": "Chaque carré allumé est un lieu où des ordinateurs font tourner le réseau public Stellar. Le réseau compare lui-même le code : aucun serveur à nous ne demande votre confiance ni ne peut tomber en panne.",
   "map.you": "Votre région",
-  "map.privacy": "Votre région vient du fuseau horaire du navigateur, les lignes mènent aux nœuds les plus proches. Aucune recherche d'IP, rien n'est envoyé.",
+  "map.privacy": "Votre région vient du fuseau horaire du navigateur, les lignes mènent à des nœuds alentour. Aucune recherche d'IP, rien n'est envoyé.",
   "map.source": "Nœuds actifs : {nodes}. Lieux : {places}. Aperçu du réseau public du {day}, données de Radar. Ce prototype fonctionne sur testnet.",
   "map.alt": "Carte du monde en pixels montrant les lieux où tournent des nœuds Stellar",
   "map.turn": "Appuyez sur la carte ou faites glisser la planète pour la tourner, ou utilisez les touches fléchées sur la carte. De temps en temps, un transfert passe : appuyez dessus, ou sur Entrée, pour l'arrêter. C'est un dessin, pas un vrai paiement.",

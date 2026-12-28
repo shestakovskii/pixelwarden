@@ -31,7 +31,7 @@ export function around([x, y, z], radius, count) {
  * spot(point, height): see flights.js. from: the region, to: the nodes, in degrees.
  */
 export function createWays({ host, area, spot, from, to }) {
-  const canvas = element("canvas", "", { class: "ways", "aria-hidden": "true" });
+  const canvas = element("canvas", "", { class: "earth-ways", "aria-hidden": "true" });
   const context = canvas.getContext("2d");
   host.append(canvas);
   const you = onGlobe(from);
@@ -105,7 +105,7 @@ export function createWays({ host, area, spot, from, to }) {
   }
   function update() {
     pace.stop();
-    if (!active) return;
+    if (!active || !canvas.getClientRects().length) return; // on a narrow page it is not shown
     draw(performance.now());
     if (!document.hidden && !still.matches) pace.next(tick);
   }

@@ -1,5 +1,20 @@
 # Changes
 
+## 0.0.5 (28 December 2026)
+
+The page only, the contract is the same:
+
+- The map and the globe show the region of the visitor's time zone, not a point, and ways to nodes around it. The time
+  zone stays in the browser.
+- The page asks much less of the computer: it draws fewer frames, and even fewer while nobody touches it.
+- The number of a page stands at the same place everywhere. A page in two parts says so, in the menu too.
+- Things that drift by no longer pass over the words, and they are gone while movement is paused.
+- Changing the language, the size of the window or a reload keeps the place on the page.
+- The backdrop stands still while pages turn, and the globe no longer sinks.
+- The warden: he follows the pointer evenly, a hat makes him smaller only a little, no scanning band over a hat. He is
+  not in the garden on the last page, and he never lies over the strip with the links.
+- Scroll bars and selected text in the style of the page.
+
 ## 0.0.4 (28 December 2026)
 
 Contract, with a new address on testnet:
