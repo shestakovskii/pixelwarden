@@ -1,5 +1,18 @@
 # Changes
 
+## 0.0.6 (29 December 2026)
+
+The page only, the contract is the same:
+
+- A lever on the first page: the visitor swaps the shop's code and sees the payment bounce. "Play it all" does it by
+  itself. Both play back the recorded testnet transactions, say so and link them.
+- In the live run the visitor gives the word for the swap. After 30 seconds it goes on by itself.
+- "It has happened before": three thefts by swapped code on other chains, each with its source, and what PixelWarden
+  would not have saved.
+- A logo: a shield with the warden cut out of it, in the header, on the tab and on the card of a warden.
+- The moving metal of the buttons is on the frames of cards, windows and messages too. Red and the colours of rare
+  things stay as they are.
+
 ## 0.0.5 (28 December 2026)
 
 The page only, the contract is the same:

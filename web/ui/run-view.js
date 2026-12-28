@@ -25,6 +25,8 @@ export async function fetchBytes(url) {
 export function createRun({ nodes, texts, codes = false, recorded, play, onShow, onStep, onDone, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
   const record = { steps: recorded.steps, live: false };
+  const aloud = element("p", "", { class: "sr-only", role: "status" });
+  nodes.note.after(aloud);
   let answer = null; // set while it is the visitor's turn
   let state = { ...record, note: ["story.recorded", { day }], button: "story.run", running: false, failed: false };
 
@@ -72,14 +74,20 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     return new Promise((resolve) => {
       let left = TURN;
       const timer = setInterval(() => (--left ? tell() : answer()), 1000);
-      const tell = () => show({ button, note: [note, { left }] });
+      // Only the note changes: a new list every second would take the focus from whoever reads a link in it.
+      const tell = () => {
+        state.note = [note, { left }];
+        nodes.note.textContent = t(...state.note);
+      };
       answer = () => {
         clearInterval(timer);
         answer = null;
+        aloud.textContent = "";
         show({ button: "story.running", note: ["story.live"] });
         resolve();
       };
-      tell();
+      show({ button, note: [note, { left }] });
+      aloud.textContent = t(note, { left }); // read aloud once, not every second
     });
   }
 

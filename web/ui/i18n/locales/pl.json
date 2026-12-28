@@ -51,7 +51,7 @@
   "story.recorded": "Nagrane w testnet: {day}. Każdy krok prowadzi do swojej transakcji. Naciśnij przycisk, aby powtórzyć to teraz na nowych kontach jednorazowych. Trwa to około minuty.",
   "story.preparing": "Na żywo. Najpierw powstają dwa konta jednorazowe, około 20 sekund.",
   "story.live": "Na żywo. Każdy krok zapala się po potwierdzeniu w rejestrze.",
-  "story.yourTurn": "Twoja kolej: naciśnij przycisk, a kod sklepu zostanie naprawdę podmieniony w testnet. Za {left} s stanie się to samo.",
+  "story.yourTurn": "Twoja kolej: naciśnij przycisk, a kod sklepu zostanie naprawdę podmieniony w testnet. Za {left} s nastąpi to automatycznie.",
   "story.done": "Gotowe. Te transakcje powstały przed chwilą w Twojej przeglądarce.",
   "story.failed": "Pokaz na żywo został przerwany: {reason}. Spróbuj ponownie.",
   "story.transaction": "transakcja",

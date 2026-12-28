@@ -340,6 +340,7 @@ canvas.rim-line[hidden],
 .tripped > canvas.rim-line,
 .wire[data-state="tripped"] #figure-shop > canvas.rim-line,
 .notice.bad > canvas.rim-line,
+.thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line,
 .notice[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
   display: none !important; /* red and the colours of rare things say something, the metal does not */
 }
@@ -2572,6 +2573,9 @@ label.switch {
 }
 .thing[data-rarity]:not([data-rarity="common"]) .thing-line {
   color: color-mix(in srgb, var(--kind) 65%, var(--ink));
+}
+.thing[data-rarity]:not([data-rarity="common"]):hover {
+  border-color: var(--kind);
 }
 .thing:hover {
   border-image: var(--metal) 1;
