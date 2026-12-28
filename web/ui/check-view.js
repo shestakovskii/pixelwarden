@@ -167,7 +167,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   /** In a low window the answer is below the button that asked for it. Whoever has gone elsewhere stays there. */
   function reveal() {
     const asked = submit.getBoundingClientRect();
-    if (asked.top < 0 || asked.bottom > innerHeight) return;
+    if (asked.top < 0 || asked.bottom > innerHeight || document.querySelector("dialog[open]")) return;
     const { top, bottom } = $("passport").getBoundingClientRect();
     const free = document.querySelector(".top").offsetHeight + 24;
     const down = Math.min(bottom + 24 - innerHeight, top - free);
