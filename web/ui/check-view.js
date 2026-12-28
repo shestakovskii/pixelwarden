@@ -164,15 +164,22 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     shown = result;
     answer();
   };
-  /** In a low window the answer is below the button that asked for it. Whoever has gone elsewhere stays there. */
+  /** In a low window the answer is below whatever asked for it. Whoever has gone elsewhere stays there. */
+  let askedAt = 0;
   function reveal() {
-    const asked = submit.getBoundingClientRect();
-    if (asked.top < 0 || asked.bottom > innerHeight || document.querySelector("dialog[open]")) return;
+    const chapter = form.closest("section").getBoundingClientRect();
+    const away = chapter.bottom < 0 || chapter.top > innerHeight || Math.abs(scrollY - askedAt) > innerHeight / 2;
+    if (away || document.querySelector("dialog[open]")) return;
     const { top, bottom } = $("passport").getBoundingClientRect();
     const free = document.querySelector(".top").offsetHeight + 24;
     const down = Math.min(bottom + 24 - innerHeight, top - free);
     if (down > 0) scrollBy({ top: down, behavior: still.matches ? "instant" : "smooth" });
   }
+
+  const refuse = (error) => {
+    show({ error });
+    reveal();
+  };
 
   const file = createFileView({
     onChange: () => {
@@ -218,9 +225,10 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     const contractId = form.elements.contract.value.trim();
     const owner = form.elements.owner.value.trim();
     submit.disabled = false;
-    if (!StrKey.isValidContract(contractId)) return show({ error: ["check.badContract"] });
+    askedAt = scrollY;
+    if (!StrKey.isValidContract(contractId)) return refuse(["check.badContract"]);
     if (owner && !StrKey.isValidEd25519PublicKey(owner) && !StrKey.isValidContract(owner)) {
-      return show({ error: ["check.badOwner"] });
+      return refuse(["check.badOwner"]);
     }
     submit.disabled = true;
     show({ reading: true });
@@ -240,7 +248,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       if (passport.wasm) readMore(passport, outdated);
       onRead();
     } catch (error) {
-      if (!outdated()) show({ error: failure("check.failed", error) });
+      if (!outdated()) refuse(failure("check.failed", error));
     } finally {
       if (!outdated()) submit.disabled = false;
     }
@@ -256,11 +264,12 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     button.addEventListener("click", async () => {
       form.elements.contract.value = contractId;
       form.elements.owner.value = owner;
+      askedAt = scrollY;
       try {
         await prepare();
         form.requestSubmit();
       } catch (error) {
-        show({ error: failure("check.failed", error) });
+        refuse(failure("check.failed", error));
       }
     });
     $("examples").append(button);
