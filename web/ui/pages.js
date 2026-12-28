@@ -85,7 +85,7 @@ export function createPages() {
     // A touchpad runs out by itself: after a turn only a clear push is a new wish. Notches of a mouse are all alike,
     // so there a new wish is a notch that does not belong to the same spin.
     const notch = size >= last.size && (size >= MOUSE || (size === last.size && size >= MOUSE / Math.max(devicePixelRatio, 1) - 1));
-    const again = (notch && gap > SPIN) || (size >= NOTCH && size > last.size * 1.6);
+    const again = (notch && gap > SPIN) || (size >= NOTCH && size > last.size * 1.6 && (last.size < MOUSE || gap > SPIN)); // a busy browser adds notches up
     last = { time: now, dir, size };
     if (now < busyUntil) return;
     const all = places();

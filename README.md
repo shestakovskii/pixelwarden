@@ -140,8 +140,13 @@ About the page:
 [Ancla](https://github.com/Psybre/Ancla) pins code inside a smart account,
 [Postern](https://github.com/ROHANROOSWELT/Postern) pins it for withdrawals from lending pools, and
 [Countersign](https://github.com/mdlog/countersign) lets a contract refuse its own unverified upgrades.
-PixelWarden covers a different person: someone with an ordinary account who pays into a contract. No code
-was taken from these projects.
+Others built in the same weeks also compare the code inside the transaction.
+[PinLock](https://github.com/aditi3175/PinLock) and [Fuenzer Lock](https://github.com/Yogs4R/fuenzer-lock)
+are libraries for the contract that pays. [Void If Altered](https://github.com/Driedsandwich/void-if-altered),
+[CODEPIN](https://github.com/karagozemin/CODEPIN), [Lever](https://github.com/leverwatch/lever) and
+[Linchpin](https://github.com/promise-paula/linchpin) tie a signed call to the code it was signed for.
+PixelWarden keeps a standing approval for someone with an ordinary account: approve the code once, and every
+later payment is compared with it until you approve another. No code was taken from these projects.
 
 ## Develop
 

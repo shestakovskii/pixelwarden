@@ -55,7 +55,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     if (field.under) field.host.prepend(canvas, button);
     else field.host.append(canvas, button);
     before = performance.now();
-    next();
+    step(before); // at once, or it would stand where the last one was
   }
 
   /** Nothing moves behind him while movement is off, so there a look now and then is enough. */
