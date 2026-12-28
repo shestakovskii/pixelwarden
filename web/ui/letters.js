@@ -1,0 +1,40 @@
+// Words made of single letters, so each one can move: the name plate and the headings.
+import { still } from "./motion.js";
+
+const NOISE = "#%&@*+=<>/x01";
+const pick = () => NOISE[Math.floor(Math.random() * NOISE.length)];
+
+/** Splits a text into letters that style.css can move one by one. Screen readers get the whole text. */
+export function setLetters(node, text) {
+  if (node.dataset.text === text) return;
+  node.dataset.text = text;
+  const shown = document.createElement("span");
+  shown.setAttribute("aria-hidden", "true");
+  [...text].forEach((letter, i) => {
+    const part = document.createElement("i");
+    part.textContent = letter === " " ? "\u00a0" : letter;
+    part.style.setProperty("--i", i);
+    shown.append(part);
+  });
+  const spoken = document.createElement("span");
+  spoken.className = "sr-only";
+  spoken.textContent = text;
+  node.replaceChildren(shown, spoken);
+}
+
+/** Shows random signs that settle into the right letters from left to right. */
+export function decode(node, duration = 620) {
+  const letters = [...node.querySelectorAll("i")];
+  const right = letters.map((letter) => letter.textContent);
+  if (still.matches || !letters.length) return;
+  const start = performance.now();
+  const step = (time) => {
+    const done = (time - start) / duration;
+    letters.forEach((letter, i) => {
+      const settled = done >= 1 || i / letters.length < done;
+      letter.textContent = settled || right[i] === "\u00a0" ? right[i] : pick();
+    });
+    if (done < 1 && node.isConnected && letters[0].isConnected) setTimeout(() => requestAnimationFrame(step), 40);
+  };
+  requestAnimationFrame(step);
+}

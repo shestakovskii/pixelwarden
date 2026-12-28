@@ -14,7 +14,6 @@ const empty = () => ({
   notify: false,
   plate: "",
   outfit: noOutfit(),
-  secret: false,
 });
 
 const text = (value) => (typeof value === "string" ? value : "");
@@ -29,7 +28,6 @@ function clean(saved) {
       .map(({ id, accepted }) => ({ id, accepted, now: null }));
   }
   profile.notify = saved.notify === true;
-  profile.secret = saved.secret === true;
   profile.plate = [...text(saved.plate)].slice(0, PLATE_LIMIT).join("");
   for (const [slot, values] of Object.entries(SLOTS)) {
     if (values.includes(saved.outfit?.[slot])) profile.outfit[slot] = saved.outfit[slot];

@@ -1,5 +1,7 @@
-// The warden's clothes as things: they pop onto him, can be pulled off, swing in the hand and fly away.
-import { Matrix4, Quaternion, Vector3 } from "three";
+// The warden's clothes as things: they drift by in cages of dots, can be caught and put on him,
+// pulled off, swung in the hand and thrown away.
+import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { slice } from "./figure.js";
 import { ON_HEAD, SLOTS } from "./model.js";
 
 const FALL = 230; // cubes per second squared
@@ -9,9 +11,24 @@ const ARM = 7; // the shortest pendulum, in cubes
 const POP = 520; // ms
 const RETURN = 170;
 const NEAR_HOME = 14;
-const NEAR_FROM_SHELF = 22;
+const NEAR_FROM_AIR = 24;
 const THROW = 130; // faster than this is a throw even close to him
 const LONGEST_FLIGHT = 6000;
+const GROW = 260; // ms: a caught thing takes its real size
+const BEHIND = -26; // the depth where things drift by
+const CAGE = 13; // cubes
+
+// Height, crossings per second, where the crossing starts, size, turning. One lane per slot, the rest are empty cages.
+const LANES = [
+  { y: 13, speed: 0.013, phase: 0.1, size: 1, spin: 0.5 },
+  { y: -6, speed: -0.017, phase: 0.9, size: 0.85, spin: -0.7 },
+  { y: -9, speed: 0.015, phase: 0.13, size: 0.8, spin: 0.6 },
+  { y: 17, speed: -0.012, phase: 0.86, size: 0.9, spin: 0.4 },
+  { y: -27, speed: -0.011, phase: 0.92, size: 1.05, spin: -0.4 },
+  { y: 5, speed: 0.021, phase: 0.27, size: 0.36, spin: 1.1 },
+  { y: 2, speed: -0.024, phase: 0.72, size: 0.3, spin: -1.3 },
+  { y: -30, speed: 0.019, phase: 0.95, size: 0.42, spin: 0.9 },
+];
 
 const AXIS = new Vector3(0, 0, 1);
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
@@ -26,6 +43,11 @@ export function createClothes({ view, parts, onWear, onPop }) {
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
   let falling = [];
   let held = null;
+  let hidden = false; // while he is the Earth there is nobody to dress
+  const lanes = LANES.map((lane, i) => ({
+    ...lane, slot: SLOTS[i] ?? null, item: null, last: -1, cage: view.addCage(), lap: null, radius: 0,
+    place: new Vector3(), from: 0,
+  }));
 
   function make(slot, value) {
     const cubes = parts[`${slot}.${value}`];
@@ -101,6 +123,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
   // --- The hand ---
   /** The worn cube under a point of the page, or null. */
   function hit(x, y, slack) {
+    if (hidden) return null;
     let best = null;
     const point = new Vector3();
     for (const slot of SLOTS) {
@@ -119,7 +142,21 @@ export function createClothes({ view, parts, onWear, onPop }) {
         }
       }
     }
-    return best;
+    return best ?? hitLane(x, y, slack);
+  }
+
+  /** A thing that drifts by, unless it is behind him just now. */
+  function hitLane(x, y, slack) {
+    const point = view.toWorld(x, y, 0);
+    if (point.y < 23 && Math.abs(point.x) < slice(Math.max(point.y, -57)).wide + 1) return null;
+    for (const lane of lanes) {
+      if (!lane.item || !lane.radius) continue;
+      const seen = view.toPage(lane.place);
+      if (Math.hypot(seen.x - x, seen.y - y) < lane.radius * seen.size + slack) {
+        return { item: lane.item, cell: lane.item.centre.clone(), depth: 20, lane };
+      }
+    }
+    return null;
   }
 
   function hold(item, cell, depth, pointer, x, y, near) {
@@ -143,16 +180,62 @@ export function createClothes({ view, parts, onWear, onPop }) {
   function grab(x, y, pointer, slack) {
     if (held) return false;
     const found = hit(x, y, slack);
-    if (found) hold(found.item, found.cell, found.depth, pointer, x, y, NEAR_HOME);
-    return Boolean(found);
+    if (!found) return false;
+    const { item, lane } = found;
+    hold(item, found.cell, found.depth, pointer, x, y, lane ? NEAR_FROM_AIR : NEAR_HOME);
+    if (lane) {
+      item.grow = { start: performance.now(), from: lane.radius / item.radius };
+      lane.item = null;
+      onPop(x, y); // the cage breaks
+    }
+    return true;
   }
 
-  /** Takes an item from the shelf; if he wears it, it comes off him. */
-  function take(slot, value, x, y, pointer) {
-    if (held) return;
-    const item = worn[slot]?.value === value ? worn[slot] : make(slot, value);
-    item.mesh.matrix.identity();
-    hold(item, item.centre.clone(), 20, pointer, x, y, NEAR_FROM_SHELF);
+  // --- What drifts by ---
+  /** The next thing of this kind that he does not wear, or nothing. */
+  function fill(lane) {
+    if (lane.item) view.removeCloth(lane.item.mesh);
+    lane.item = null;
+    const values = Object.keys(parts).filter((name) => name.startsWith(`${lane.slot}.`)).map((name) => name.split(".")[1]);
+    for (let i = 1; i <= values.length; i++) {
+      const next = (lane.last + i) % values.length;
+      if (values[next] === worn[lane.slot]?.value) continue;
+      lane.last = next;
+      lane.item = make(lane.slot, values[next]);
+      return;
+    }
+  }
+
+  const tilt = new Euler();
+  let first = null;
+  function drift(clock, seconds) {
+    const time = clock - (first ??= clock); // everything starts next to him, not behind him
+    const [left, right] = view.span(BEHIND);
+    for (const lane of lanes) {
+      const way = lane.phase + time * lane.speed;
+      const lap = Math.floor(way);
+      const share = way - lap;
+      const doubled = lane.item && worn[lane.slot]?.value === lane.item.value;
+      if (lane.slot && (lap !== lane.lap || doubled)) fill(lane);
+      lane.lap = lap;
+      // It appears from nothing at one side and is gone at the other. An empty cage shrinks away.
+      const near = Math.min(share, 1 - share);
+      const wanted = hidden || (lane.slot && !lane.item) ? 0 : clamp(near / 0.09, 0, 1);
+      lane.from += clamp(wanted - lane.from, -seconds * 3, seconds * 3);
+      const size = lane.from * lane.size;
+      lane.place.set(left + (right - left) * share, lane.y + Math.sin(time * 0.4 + lane.phase * 20) * 1.8, BEHIND);
+      lane.radius = size * CAGE * 0.62;
+      const turned = lane.phase * 9 + time * lane.spin * 0.5;
+      turn.setFromEuler(tilt.set(0.35 + Math.sin(turned * 0.7) * 0.25, turned, 0.12));
+      lane.cage.visible = size > 0.01;
+      lane.cage.matrix.compose(lane.place, turn, scale.setScalar(Math.max(size * CAGE, 0.001)));
+      lane.cage.matrixWorldNeedsUpdate = true;
+      if (!lane.item) continue;
+      const fit = (size * CAGE * 0.5) / lane.item.radius;
+      lane.item.mesh.visible = size > 0.01;
+      turn.setFromEuler(tilt.set(0.08, Math.sin(turned) * 0.8, Math.sin(turned * 0.6) * 0.12));
+      put(lane.item, lane.place, turn, lane.item.centre, scale.setScalar(Math.max(fit, 0.001)));
+    }
   }
 
   function move(x, y) {
@@ -221,7 +304,9 @@ export function createClothes({ view, parts, onWear, onPop }) {
       held.angle += (held.spin * seconds) / 2;
     }
     turn.setFromAxisAngle(AXIS, held.angle - held.first).multiply(held.turn);
-    put(item, next, turn, cell);
+    const grown = item.grow ? clamp((performance.now() - item.grow.start) / GROW, 0, 1) : 1;
+    if (grown === 1) item.grow = null;
+    put(item, next, turn, cell, scale.setScalar(item.grow ? item.grow.from + (1 - item.grow.from) * grown * (2 - grown) : 1));
   }
 
   function settle(item, time) {
@@ -270,13 +355,28 @@ export function createClothes({ view, parts, onWear, onPop }) {
   }
 
   return {
-    setOutfit, grab, take, move, letGo, hit,
+    setOutfit, grab, move, letGo, hit,
+    /** Every thing there is falls from the sky at once. */
+    rain() {
+      const [left, right] = view.span(0);
+      for (const name of Object.keys(parts)) {
+        const [slot, value] = name.split(".");
+        const item = make(slot, value);
+        const start = new Vector3(left + Math.random() * (right - left), 40 + Math.random() * 60, 24);
+        put(item, start, turn.identity(), item.centre);
+        drop(item, new Vector3((Math.random() - 0.5) * 20, 20, 0), (Math.random() - 0.5) * 5);
+      }
+    },
+    set hidden(value) {
+      hidden = value;
+    },
     /** Call after the pose has changed. */
     step(seconds, time, pose) {
       view.poseMatrix(pose, 1, home.head);
       view.poseMatrix(pose, 0, home.body);
       for (const slot of SLOTS) if (worn[slot] && worn[slot] !== held?.item) settle(worn[slot], time);
       if (held) swing(seconds);
+      drift(pose.time, seconds);
       falling = falling.filter((flight) => fly(flight, seconds, time));
     },
     get held() {
@@ -287,7 +387,10 @@ export function createClothes({ view, parts, onWear, onPop }) {
       return Boolean(held || falling.length || SLOTS.some((slot) => worn[slot]?.back));
     },
     get moving() {
-      return this.loose || SLOTS.some((slot) => worn[slot]?.pop);
+      return this.loose || SLOTS.some((slot) => worn[slot]?.pop) || lanes.some((lane) => {
+        const full = !hidden && (!lane.slot || lane.item);
+        return full ? lane.from === 0 : lane.from > 0;
+      });
     },
     get height() {
       return Math.max(0, ...SLOTS.map((slot) => (worn[slot] && worn[slot] !== held?.item ? worn[slot].top : 0)));

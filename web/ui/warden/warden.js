@@ -1,4 +1,5 @@
-// PixelWarden: a faceless guard made of squares who watches the pointer.
+// PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
+import { still } from "../motion.js";
 import { createFlat, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
@@ -12,9 +13,27 @@ const BODY_DELAY = 240;
 const REST = 6000;
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
 const WORD = "warden";
+const TAPS = 5;
+const SLEEPY = 60_000; // without a pointer or a key
+
+/** What he does in each part of the page. follow: how much he minds the pointer; look: where he turns by himself. */
+const MOODS = {
+  idle: {},
+  listening: { ripple: 0.35, follow: 0.7, look: [-0.45, -0.1] },
+  scanning: { scan: 1, follow: 0.35 },
+  earth: { globe: 1 },
+  guarding: { orbit: 1, follow: 0.8 },
+  fading: { scatter: 1, follow: 0.6, look: [0.4, 0.1] },
+  reading: { read: 1, follow: 0.3, look: [-0.35, -0.75] },
+  speaking: { ripple: 1, follow: 0.7 },
+  portrait: { halo: 1, follow: 0.55 },
+  working: { stream: 1, follow: 0.3, look: [0, 0.35] },
+  asleep: { sleep: 1, follow: 0, look: [0.25, -1] },
+};
+const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
 const TOUCH_SLACK = 12; // px around a cube that still count as the cube
-const AT_HOME = "display:block;width:100%;height:100%;transition:opacity .5s;pointer-events:none";
-const OVER_PAGE = "display:block;position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none";
+const WHOLE_PAGE = "display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+const IN_BOX = "display:block;width:100%;height:100%;pointer-events:none";
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
@@ -48,58 +67,66 @@ function hasWebGL() {
   }
 }
 
-function addCanvas(container) {
+function addCanvas(parent, style) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = AT_HOME;
-  container.append(canvas);
+  canvas.style.cssText = style;
+  parent.append(canvas);
   return canvas;
 }
 
 /**
+ * container: his place on the page. stage: the layer over the whole window that he and the things move in.
+ * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
  * outfit: what he wears from the start, by slot.
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
+ * onTaps(left): he was touched; that many touches are left until the secret.
  */
-export async function createWarden(container, { outfit: first = {}, onWear = () => {}, onPop = () => {} } = {}) {
+export async function createWarden(container, {
+  stage, world, longitude = 0, outfit: first = {}, onWear = () => {}, onPop = () => {}, onTaps = () => {},
+}) {
   const model = await loadModel();
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
   const events = new AbortController();
   const listen = (target, name, handler, extra) =>
     target.addEventListener(name, handler, { signal: events.signal, ...extra });
 
-  let mode = "hero";
   let onSecret = null;
-  let canvas = addCanvas(container);
+  let canvas = addCanvas(stage, WHOLE_PAGE);
   let view = null;
   let clothes = null;
   if (hasWebGL()) {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
-      view = createScene(canvas, model.tones.length);
+      view = createScene(canvas, model.tones.length, world);
       clothes = createClothes({ view, parts: model.parts, onWear, onPop });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
       canvas.remove();
-      canvas = addCanvas(container);
+      canvas = null;
     }
   }
   // The still picture: instead of 3D, or while the graphics driver has lost it.
-  let flat = view ? null : { canvas, view: createFlat(canvas) };
+  const createSpare = () => {
+    const spare = addCanvas(container, IN_BOX);
+    return { canvas: spare, view: createFlat(spare) };
+  };
+  if (!view) canvas?.remove();
+  let flat = view ? null : createSpare();
 
   // --- Looks ---
+  const pieces = () =>
+    SLOTS.filter((slot) => outfit[slot]).toReversed().map((slot) =>
+      model.parts[`${slot}.${outfit[slot]}`].filter((cube) => cube.ring !== (outfit.scarf ? RING : UNDER_RING)),
+    );
   let dressed = false;
   function dress() {
     // What he already wore when the page opened is simply there.
     clothes?.setOutfit(outfit, dressed && !flat);
     dressed = true;
-    flat?.view.setPieces(
-      SLOTS.filter((slot) => outfit[slot]).toReversed().map((slot) =>
-        model.parts[`${slot}.${outfit[slot]}`].filter((cube) => cube.ring !== (outfit.scarf ? RING : UNDER_RING)),
-      ),
-    );
+    flat?.view.setPieces(pieces());
   }
   function paint() {
     const palette = readPalette(container, model.tones);
@@ -107,29 +134,35 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     flat?.view.setPalette(palette);
   }
   const crown = new Spring(12); // the top of the picture: it makes room for tall hats
-  let overPage = false;
   function place() {
     const { left, top, width, height } = container.getBoundingClientRect();
     if (!width || !height) return;
     flat?.view.resize(width, height);
-    view?.place({ left, top, width, height }, overPage, crown.value);
+    view?.place({ left, top, width, height }, crown.value);
   }
   function measure() {
     place();
     wake();
   }
-  /** While a thing is in the hand or in the air, the picture covers the whole window. */
-  function spread(wanted) {
-    if (overPage === wanted) return;
-    overPage = wanted;
-    canvas.style.cssText = wanted ? OVER_PAGE : AT_HOME;
-    if (wanted) document.body.append(canvas);
-    else container.prepend(canvas);
-    fade();
+  /** A thing in the hand or in the air is above the words; the page under it still works. */
+  let raised = "";
+  function raise() {
+    const now = clothes.held ? "held" : clothes.loose ? "loose" : "";
+    if (now === raised) return;
+    raised = now;
+    stage.style.zIndex = now ? "10" : "";
+    stage.style.pointerEvents = now === "loose" ? "none" : "";
   }
-  // Only a little: the page dims and moves the container itself.
-  function fade() {
-    for (const shown of [canvas, flat?.canvas]) if (shown) shown.style.opacity = mode === "background" ? "0.75" : "1";
+
+  // --- What he is doing ---
+  let chapter = "idle";
+  let over = null; // set by something more important than the place on the page
+  const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 3.2 : 4.5)]));
+  const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
+  const moodName = () => over ?? (asleep() ? "asleep" : chapter);
+  function change() {
+    if (clothes) clothes.hidden = moodName() === "earth";
+    wake();
   }
 
   // --- Where to look ---
@@ -138,6 +171,7 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
   const body = { x: new Spring(6) };
   let trail = [{ time: 0, x: 0, y: 0 }]; // where he was asked to look, newest last
   let lastPointer = performance.now();
+  let lastSign = lastPointer; // the last pointer, key or scroll
   let nextGlance = 0;
 
   // x and y from -1 to 1; y above 0 = up.
@@ -162,7 +196,7 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
   function lookAt(clientX, clientY) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
     const head = headArea();
-    lastPointer = performance.now();
+    lastPointer = lastSign = performance.now();
     aim(
       Math.tanh((clientX - head.x) / (innerWidth * 0.38)),
       Math.tanh((head.y - clientY) / (innerHeight * 0.45)),
@@ -180,13 +214,12 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
   }
 
   // --- Drawing ---
-  const start = performance.now();
+  let clock = 20; // seconds of his own time; it stands still when movement is not wanted
   let frame = 0;
   let before = 0;
-  let onScreen = true;
 
   const wake = () => {
-    if (!frame && !flat && onScreen && !document.hidden && !events.signal.aborted) {
+    if (!frame && !flat && !document.hidden && !events.signal.aborted) {
       before = 0;
       frame = requestAnimationFrame(tick);
     }
@@ -194,20 +227,32 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
 
   function tick(time) {
     frame = 0;
-    if (!onScreen || document.hidden || flat || events.signal.aborted) return;
+    if (document.hidden || flat || events.signal.aborted) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
     const quiet = still.matches;
-    const calm = mode === "background" ? 0.55 : 1;
+    if (!quiet) clock += seconds;
+    const mood = MOODS[moodName()];
+    const follow = mood.follow ?? 1;
+    const own = mood.look ?? [0, 0];
+    const mix = (point) => ({ x: point.x * follow + own[0] * (1 - follow * 0.5), y: point.y * follow + own[1] * (1 - follow * 0.5) });
+    let changing = false;
+    const doing = {};
+    for (const name of EFFECTS) {
+      const wanted = mood[name] ?? 0;
+      if (quiet) Object.assign(effects[name], { value: wanted, speed: 0 });
+      doing[name] = clamp(effects[name].step(wanted, seconds), 0, 1);
+      changing ||= effects[name].moving(wanted);
+    }
 
-    if (!quiet && time - lastPointer > REST && time > nextGlance) {
+    if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST && time > nextGlance) {
       nextGlance = time + 1600 + Math.random() * 2200;
       const home = Math.random() < 0.3;
       aim(home ? 0 : Math.random() * 1.8 - 0.9, home ? 0 : Math.random() * 0.8 - 0.3, time);
     }
-    const now = trailAt(time);
-    const forHead = trailAt(time - HEAD_DELAY);
-    const forBody = trailAt(time - BODY_DELAY);
+    const now = mix(trailAt(time));
+    const forHead = mix(trailAt(time - HEAD_DELAY));
+    const forBody = mix(trailAt(time - BODY_DELAY));
     const lampX = lamp.x.step(now.x, seconds);
     const lampY = lamp.y.step(now.y, seconds);
     const headX = head.x.step(forHead.x, seconds);
@@ -234,13 +279,16 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
 
     const pose = {
       head: [
-        clamp(headX * YAW * calm + shake, -0.85, 0.85),
-        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) * calm + nod, -0.42, 0.32),
-        -headX * LEAN * calm,
+        clamp(headX * YAW + shake, -0.85, 0.85),
+        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) + nod + doing.sleep * 0.12, -0.42, 0.4),
+        -headX * LEAN + doing.sleep * 0.1,
       ],
-      body: [bodyX * 0.24 * calm, 0, 0],
+      body: [bodyX * 0.24, 0, 0],
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
-      breath: quiet ? 0 : Math.sin((time - start) / 1500) * 0.45 * calm,
+      breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45,
+      time: clock,
+      spin: -(longitude * Math.PI) / 180 + Math.sin(clock * 0.12) * 0.9, // home stays in sight
+      effects: doing,
       danger,
       wave,
       waveAt,
@@ -248,15 +296,15 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     // Not while something is in the hand: the picture would slide under it.
     const room = clothes.held ? crown.value : clothes.height + 4;
     crown.step(room, seconds);
-    spread(clothes.loose);
+    raise();
     place();
     clothes.step(seconds, time, pose);
     view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || clothes.moving || overPage || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      reaction || changing || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
-      head.x.moving(now.x) || head.y.moving(now.y) || body.x.moving(now.x);
+      head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     if (!quiet || busy) frame = requestAnimationFrame(tick);
   }
 
@@ -271,37 +319,39 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     const head = headArea();
     const dx = (x - head.x) / head.radius;
     const dy = (head.y - y) / head.radius;
-    if (Math.hypot(dx, dy / 1.25) > 1) return;
+    if (Math.hypot(dx, dy / 1.25) > 1 || moodName() === "earth") return;
     waveAt = [dx * 15, 5 + dy * 15, 14];
     react("tap");
     const time = performance.now();
     taps = [...taps.filter((tap) => time - tap < 3000), time];
-    if (taps.length >= 5) {
-      taps = [];
-      onSecret?.();
-    }
+    onTaps(TAPS - taps.length);
+    if (taps.length < TAPS) return;
+    taps = [];
+    onSecret?.();
   }
 
-  // --- Pulling clothes off, or taking them from the shelf ---
+  // --- Pulling clothes off, or catching what drifts by ---
   let from = null; // where the hand closed; null once it has moved away from there
   let pulled = false;
   const showHand = (shown) => document.documentElement.classList.toggle("is-dragging", shown);
-  listen(container, "pointerdown", (event) => {
+  listen(stage, "pointerdown", (event) => {
     pulled = false;
     if (!clothes || flat || event.button !== 0) return;
     const slack = event.pointerType === "touch" ? TOUCH_SLACK : 2;
     if (!clothes.grab(event.clientX, event.clientY, event.pointerId, slack)) return;
     from = [event.clientX, event.clientY];
-    container.setPointerCapture(event.pointerId);
+    stage.setPointerCapture(event.pointerId);
     showHand(true);
     wake();
   });
   // A finger on his hat pulls the hat; anywhere else it scrolls the page.
-  listen(container, "touchstart", (event) => {
+  listen(stage, "touchstart", (event) => {
     if (clothes?.held) event.preventDefault();
   }, { passive: false });
-  listen(container, "mousedown", (event) => {
-    if (clothes?.held) event.preventDefault(); // no text selection
+  // Quick clicks on him must not select the words next to him. The field that had the focus loses it, as usual.
+  listen(stage, "mousedown", (event) => {
+    event.preventDefault();
+    if (document.activeElement !== document.body) document.activeElement?.blur();
   });
   listen(window, "pointermove", (event) => {
     if (clothes?.held?.pointer === event.pointerId) {
@@ -311,8 +361,8 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
       }
       clothes.move(event.clientX, event.clientY);
       wake();
-    } else if (clothes && !flat && event.target === container) {
-      container.style.cursor = clothes.hit(event.clientX, event.clientY, 2) ? "grab" : "";
+    } else if (clothes && !flat && event.pointerType !== "touch" && stage.contains(event.target)) {
+      stage.classList.toggle("is-near", Boolean(clothes.hit(event.clientX, event.clientY, 2)));
     }
   }, { passive: true });
   function release(event, cancelled) {
@@ -335,13 +385,18 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     wake();
   });
 
-  listen(container, "click", (event) => {
+  listen(stage, "click", (event) => {
     if (!pulled) tapAt(event.clientX, event.clientY);
     pulled = false;
   });
 
   let typed = "";
+  listen(window, "scroll", () => {
+    lastSign = performance.now();
+    wake();
+  }, { passive: true });
   listen(window, "keydown", (event) => {
+    lastSign = performance.now();
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
     const want = WORD[typed.length];
@@ -364,22 +419,15 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
   listen(window, "resize", measure); // also fires when the zoom, and so the pixel ratio, changes
   const sizes = new ResizeObserver(measure);
   sizes.observe(container);
-  const sight = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    wake();
-  });
-  sight.observe(container);
 
   // If the graphics driver drops the picture, show the still one until it returns.
   if (view) {
     listen(canvas, "webglcontextlost", () => {
       clothes.stop();
       showHand(false);
-      spread(false);
+      raise();
       canvas.style.display = "none";
-      const spare = addCanvas(container);
-      flat = { canvas: spare, view: createFlat(spare) };
-      fade();
+      flat = createSpare();
       place();
       paint();
       dress();
@@ -401,22 +449,31 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     },
     lookAt,
     react,
-    setMode(next) {
-      mode = next === "background" ? "background" : "hero";
-      fade();
-      wake();
+    /** The part of the page the visitor is in: a name from MOODS. */
+    setMood(name) {
+      chapter = name in MOODS ? name : "idle";
+      change();
+    },
+    /** Something that matters more than the place on the page, or null when it is over. */
+    setTask(name) {
+      over = name in MOODS ? name : null;
+      change();
     },
     onSecret(callback) {
       onSecret = callback;
     },
-    /** Puts a thing from the shelf into the hand. False: there is no 3D, so nothing can be dragged. */
-    take(slot, value, event) {
-      if (!clothes || flat) return false;
-      from = null;
-      clothes.take(slot, value, event.clientX, event.clientY, event.pointerId);
-      showHand(true);
+    /** All his things fall from the sky. */
+    rain() {
+      if (flat) return;
+      clothes?.rain();
       wake();
-      return true;
+    },
+    /** He, small and from the front, for the round button of the profile. */
+    drawPortrait(target) {
+      const portrait = createFlat(target, { portrait: true });
+      portrait.resize(target.width, target.height);
+      portrait.setPieces(pieces());
+      portrait.setPalette(readPalette(container, model.tones));
     },
     drawIcon(target, slot, value) {
       const cubes = model.parts[`${slot}.${value}`];
@@ -427,10 +484,9 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
       events.abort();
       cancelAnimationFrame(frame);
       sizes.disconnect();
-      sight.disconnect();
       clothes?.stop();
       view?.destroy();
-      canvas.remove();
+      canvas?.remove();
       flat?.canvas.remove();
     },
   };

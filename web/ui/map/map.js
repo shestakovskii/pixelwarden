@@ -1,5 +1,6 @@
 // Pixel world map: land squares, places with public Stellar nodes, the visitor's rough dot.
 import { t } from "../i18n/i18n.js";
+import { still as reduced } from "../motion.js";
 import data from "./data.json";
 import zones from "./zones.json";
 import { lookupZone, nearest, project, steps } from "./geo.js";
@@ -38,14 +39,13 @@ export function createMap(container, { onYou } = {}) {
     const side = x > 65 ? `right:calc(${100 - x}% + 8px)` : `left:calc(${x}% + 8px)`;
     label.style.cssText =
       `position:absolute;${side};top:${y}%;transform:translateY(${up ? "35%" : "-135%"});white-space:nowrap;padding:1px 6px;` +
-      "background:var(--surface);color:var(--ink);border:2px solid var(--ink);font:13px/1.4 var(--pixel-font,var(--mono,monospace))";
+      "background:var(--bg);color:var(--ink);border:2px solid var(--ink);font:13px/1.4 var(--pixel-font,var(--mono,monospace))";
     root.append(dot, label);
   }
   container.append(root);
 
   const ctx = canvas.getContext("2d");
   const land = document.createElement("canvas");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let colors = {};
   let width = 0;
   let height = 0;
@@ -135,7 +135,7 @@ export function createMap(container, { onYou } = {}) {
       ink,
       soft: read("--soft", ink),
       blue: read("--blue", "#4c82ff"),
-      surface: read("--surface", "#0b0b0d"),
+      surface: read("--bg", "#000000"),
     };
     if (width) paintLand();
     update();

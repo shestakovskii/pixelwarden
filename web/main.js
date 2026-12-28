@@ -2,12 +2,20 @@ import { TESTNET, Testnet } from "../src/network.js";
 import { readCode } from "../src/passport.js";
 import { tripwire } from "../deployments.json";
 import { createCheck } from "./ui/check-view.js";
+import { startBackdrop } from "./ui/backdrop/backdrop.js";
+import { createChapters } from "./ui/chapters.js";
 import { $ } from "./ui/dom.js";
 import { burst, initFx } from "./ui/fx/fx.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
+import { decode, setLetters } from "./ui/letters.js";
+import mapData from "./ui/map/data.json";
+import { lookupZone } from "./ui/map/geo.js";
 import { createMap } from "./ui/map/map.js";
+import zones from "./ui/map/zones.json";
+import { still } from "./ui/motion.js";
 import { createProfile } from "./ui/profile/profile.js";
-import { ProfileStore } from "./ui/profile/store.js";
+import { ProfileStore, SLOTS } from "./ui/profile/store.js";
+import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { initSettings } from "./ui/settings.js";
 import { createStory } from "./ui/story-view.js";
 
@@ -22,7 +30,8 @@ function browserStorage() {
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
-let shelf = null;
+let running = false;
+let mood = "idle";
 
 let toastTimer;
 function announce(message) {
@@ -41,10 +50,29 @@ async function decorate(name, start) {
   }
 }
 
+const nameOnPlate = () => store.data.plate || "PixelWarden";
+
 function dressWarden() {
-  const { plate, outfit } = store.data;
-  $("plate").textContent = plate || "PixelWarden";
-  warden?.setOutfit(outfit);
+  setLetters($("plate"), nameOnPlate());
+  warden?.setOutfit(store.data.outfit);
+}
+
+// Whoever keeps touching him sees the plate count down to the secret.
+let plateTimer;
+function countDown(left) {
+  clearTimeout(plateTimer);
+  plateTimer = setTimeout(() => {
+    setLetters($("plate"), nameOnPlate());
+    decode($("plate"));
+  }, 1600);
+  if (left > 3) return;
+  setLetters($("plate"), left ? `${left}...` : "!");
+}
+
+/** An open profile and a live run matter more than the place on the page. */
+function tellWarden() {
+  warden?.setMood(mood);
+  warden?.setTask($("profile").open ? "portrait" : running ? "working" : null);
 }
 
 function translatePage(map) {
@@ -55,18 +83,25 @@ function translatePage(map) {
 
 await initLocale();
 initSettings();
-$("contract-link").href = `${TESTNET.explorer}/contract/${tripwire}`;
+for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 
 createProfile({
   store,
   readCode: (id) => readCode(testnet.server, id),
   announce,
-  onWardrobe: () => shelf?.open(),
+  onOpen: (open) => {
+    document.documentElement.classList.toggle("is-profile", open);
+    tellWarden();
+  },
 });
 createStory({
   testnet,
   tripwire,
   onStep: ({ reason }) => warden?.react(reason ? "refused" : "ok"),
+  onRun: (now) => {
+    running = now;
+    tellWarden();
+  },
 });
 createCheck({
   testnet,
@@ -81,36 +116,43 @@ const map = await decorate("The map", () =>
 translatePage(map);
 window.addEventListener("pw:locale", () => translatePage(map));
 await decorate("The effects", initFx);
+decorate("The flowers", () => startBackdrop($("backdrop")));
+createChapters({
+  onChapter: (chapter) => {
+    mood = chapter.dataset.mood;
+    document.documentElement.dataset.chapter = chapter.id;
+    tellWarden();
+  },
+});
 
 warden = await decorate("The warden", () => createWarden());
 dressWarden();
+tellWarden();
 store.addEventListener("change", dressWarden);
+decode($("plate"));
+setInterval(() => {
+  if (!document.hidden && !still.matches) decode($("plate"));
+}, 9000);
 
 async function createWarden() {
-  const [{ createWarden: create }, { createShelf }] = await Promise.all([
-    import("./ui/warden/warden.js"),
-    import("./ui/warden/shelf.js"),
-  ]);
+  const { createWarden: create } = await import("./ui/warden/warden.js");
+  const you = lookupZone(Intl.DateTimeFormat().resolvedOptions().timeZone, zones);
   const created = await create($("warden"), {
+    stage: $("stage"),
+    world: mapData,
+    longitude: you?.[0] ?? 0,
     outfit: store.data.outfit,
     onWear: (slot, value) => store.wear(slot, value),
     onPop: burst,
+    onTaps: countDown,
   });
-  shelf = createShelf({ store, warden: created });
+  createWardrobe({ store, warden: created });
   created.onSecret(() => {
-    if (!store.data.secret) {
-      store.update({ secret: true });
-      announce(t("wardrobe.found"));
+    announce(t("wardrobe.found"));
+    created.rain();
+    for (const [slot, values] of Object.entries(SLOTS)) {
+      store.wear(slot, values[Math.floor(Math.random() * values.length)]);
     }
-    shelf.open();
   });
-  // He steps aside once the next section has climbed to the middle of the screen.
-  new IntersectionObserver(
-    ([hero]) => {
-      created.setMode(hero.isIntersecting ? "hero" : "background");
-      $("warden").classList.toggle("is-background", !hero.isIntersecting);
-    },
-    { rootMargin: "-50% 0px 0px 0px" },
-  ).observe($("hero"));
   return created;
 }

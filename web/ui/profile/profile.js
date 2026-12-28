@@ -27,18 +27,19 @@ function contractRow(store, entry) {
 
 /**
  * Fills the profile dialog and keeps watching the saved contracts while the page is open.
- * onWardrobe: opens the secret wardrobe, once it has been found.
+ * onOpen(open): the profile was opened or closed.
  */
-export function createProfile({ store, readCode, announce, onWardrobe }) {
+export function createProfile({ store, readCode, announce, onOpen }) {
   const dialog = $("profile");
   const contracts = element("ul", "", { class: "contracts" });
-  const wardrobe = button("wardrobe.title", () => {
-    dialog.close();
-    onWardrobe();
-  });
-  const reset = button("profile.reset", () => store.resetWarden(), { class: "quiet" });
-  const wardenButtons = element("div", "", { class: "dialog-foot" });
-  wardenButtons.append(wardrobe, reset);
+  // wardrobe.js fills the list once the warden is there.
+  const wardrobe = element("section", "", { id: "wardrobe" });
+  wardrobe.hidden = true;
+  wardrobe.append(
+    labelled("wardrobe.title", {}, "h3"),
+    element("ul"),
+    button("profile.reset", () => store.resetWarden(), { class: "quiet" }),
+  );
 
   const plate = element("input", "", { name: "plate", maxlength: PLATE_LIMIT, autocomplete: "off" });
   plate.value = store.data.plate;
@@ -70,19 +71,18 @@ export function createProfile({ store, readCode, announce, onWardrobe }) {
   dialog.replaceChildren(
     head,
     labelled("profile.local", { class: "note" }, "p"),
+    plateLabel,
+    wardrobe,
     labelled("profile.contracts", {}, "h3"),
     contracts,
     notifyLabel,
     labelled("profile.notifyHint", { class: "note" }, "p"),
     blocked,
-    plateLabel,
-    wardenButtons,
   );
 
   function render() {
     const rows = store.data.contracts.map((entry) => contractRow(store, entry));
     contracts.replaceChildren(...(rows.length ? rows : [labelled("profile.empty", {}, "li")]));
-    wardenButtons.hidden = !store.data.secret;
     if (document.activeElement !== plate) plate.value = store.data.plate;
     applyI18n(dialog);
   }
@@ -113,7 +113,11 @@ export function createProfile({ store, readCode, announce, onWardrobe }) {
     setTimeout(watchForever, ROUND);
   }
 
-  $("profile-open").addEventListener("click", () => dialog.showModal());
+  $("profile-open").addEventListener("click", () => {
+    dialog.showModal();
+    onOpen(true);
+  });
+  dialog.addEventListener("close", () => onOpen(false));
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });

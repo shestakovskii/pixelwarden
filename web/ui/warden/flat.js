@@ -41,8 +41,8 @@ export function paintIcon(canvas, cubes, palette) {
   );
 }
 
-/** The whole warden, standing still. */
-export function createFlat(canvas) {
+/** The whole warden, standing still. portrait: a small round picture, so there is no need to fit him in full. */
+export function createFlat(canvas, { portrait = false } = {}) {
   const context = canvas.getContext("2d");
   let pieces = [];
   let palette;
@@ -50,12 +50,12 @@ export function createFlat(canvas) {
 
   function paint() {
     if (!palette) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = portrait ? 1 : Math.min(devicePixelRatio || 1, 2);
     const [width, height] = size.map((value) => Math.max(1, Math.round(value * ratio)));
     canvas.width = width;
     canvas.height = height;
-    const top = Math.max(27, ...pieces.flat().map((cube) => cube.y + 4));
-    const step = Math.max(1, Math.floor(Math.min(width / WIDTH, height / (top - BOTTOM))));
+    const top = portrait ? 40 : Math.max(27, ...pieces.flat().map((cube) => cube.y + 4));
+    const step = portrait ? 1 : Math.max(1, Math.floor(Math.min(width / WIDTH, height / (top - BOTTOM))));
     const middle = Math.round(width / 2);
     const zero = Math.round((height + (top + BOTTOM) * step) / 2);
     for (let y = 23; y > BOTTOM; y--) {
@@ -64,7 +64,7 @@ export function createFlat(canvas) {
         const noise = Math.abs(Math.sin(x * 12.99 + y * 78.23) * 43758.55) % 1;
         if (y - BOTTOM < noise * 12) continue;
         const rim = Math.min(Math.abs(x) / Math.max(wide, 1), 1) ** 7 * (0.4 + noise * 0.6);
-        context.fillStyle = css(between([0.02, 0.02, 0.03], x > 0 ? palette.blue : [0.95, 0.96, 1], Math.max(rim, noise * 0.06)));
+        context.fillStyle = css(between(palette.page, x > 0 ? palette.blue : palette.ink, Math.max(rim, noise * (portrait ? 0.5 : 0.22))));
         context.fillRect(middle + (x - 0.5) * step, zero - (y + 0.5) * step, step, step);
       }
     }

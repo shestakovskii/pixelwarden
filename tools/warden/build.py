@@ -150,9 +150,13 @@ visor = visor_shell | (grow(cranium, 1.8) & (np.abs(y - 1.5) <= 1) & (z <= 3) & 
 visor_tone = np.where((y == 6) | (y == -3) | (z <= 4), T["frame"], T["lens"])
 
 # --- Earrings -----------------------------------------------------------
-studs = (ax >= 12) & (ax <= 14) & (y >= -6) & (y <= -4) & (z >= -1) & (z <= 1)
-hoop_r = np.sqrt((ax - 14) ** 2 + (y + 10) ** 2)
-hoops = (hoop_r > 3.1) & (hoop_r < 4.5) & (np.abs(z) <= 0.5)
+# They hang where ears would be. A hoop is seen almost from its edge, like on a real ear.
+studs = (ax >= 13) & (ax <= 15) & (y >= -3) & (y <= -1) & (z >= -1) & (z <= 1)
+EDGE = np.radians(24)
+hoop_side = (ax - 14.2) * np.cos(EDGE) - z * np.sin(EDGE)
+hoop_along = (ax - 14.2) * np.sin(EDGE) + z * np.cos(EDGE)
+hoop_r = np.sqrt(hoop_along ** 2 + (y + 7) ** 2)
+hoops = (hoop_r > 3.9) & (hoop_r < 5.4) & (np.abs(hoop_side) <= 0.7)
 metal_tone = np.full(x.shape, T["metal"])
 
 # --- Scarf --------------------------------------------------------------

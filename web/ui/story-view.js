@@ -38,7 +38,7 @@ function stepItem(step) {
 }
 
 /** The story of one swap: first a recorded run, then a live one on request. */
-export function createStory({ testnet, tripwire, onStep }) {
+export function createStory({ testnet, tripwire, onStep, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
   let state = {
     steps: recorded.steps,
@@ -60,6 +60,8 @@ export function createStory({ testnet, tripwire, onStep }) {
     caption.dataset.i18n = state.button;
     caption.textContent = t(state.button);
     $("play").disabled = state.running;
+    $("story").classList.toggle("is-running", state.running);
+    $("story-note").classList.toggle("shimmer", state.running);
   }
 
   const show = (changes) => {
@@ -75,6 +77,7 @@ export function createStory({ testnet, tripwire, onStep }) {
       button: "story.running",
       running: true,
     });
+    onRun(true);
     try {
       const [reviewedWasm, replacementWasm] = await Promise.all(
         [reviewedUrl, replacementUrl].map(fetchBytes),
@@ -88,6 +91,7 @@ export function createStory({ testnet, tripwire, onStep }) {
       show({ note: ["story.failed", { reason: error.message }] });
     } finally {
       show({ button: "story.again", running: false });
+      onRun(false);
     }
   }
 

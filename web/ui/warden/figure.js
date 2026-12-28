@@ -1,4 +1,4 @@
-// The warden himself: one smooth faceless shape, described by its outline and covered with squares.
+// The warden himself: one smooth faceless shape, described by its outline and strewn with dust.
 
 /** Height, half width, back and front of the shape, from the crown down. Clothes are cut to the same numbers. */
 export const PROFILE = [
@@ -10,7 +10,6 @@ export const PROFILE = [
 ];
 const TOP = PROFILE[0][0];
 const END = PROFILE.at(-1)[0];
-const SPACING = 0.62;
 
 /** A smooth line through the points that never swings past them (Fritsch-Carlson). */
 function curve(points) {
@@ -44,47 +43,69 @@ export const slice = (y) => ({
   centre: centre(y),
 });
 
-const random = (seed) => {
-  const value = Math.sin(seed * 12.9898) * 43758.5453;
-  return value - Math.floor(value);
-};
+/** The same row of random numbers every time (mulberry32), so he looks the same after a reload. */
+export function dice(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-/** Squares on the surface: place, direction of the surface, a random number each. */
-export function dust() {
-  const places = [];
-  const normals = [];
-  const seeds = [];
-  const STEP = 0.02;
-  let y = TOP - 0.05;
-  while (y > END) {
-    const { wide, deep, centre: middle } = slice(y);
-    const above = slice(Math.min(y + STEP, TOP));
-    const below = slice(y - STEP);
-    const rate = (name) => (above[name] - below[name]) / (Math.min(y + STEP, TOP) - y + STEP);
-    const [dWide, dDeep, dMiddle] = [rate("wide"), rate("deep"), rate("centre")];
+/** Grains strewn evenly over the surface: place, direction of the surface, three random numbers each. */
+export function dust(count) {
+  const random = dice(28);
+  const places = new Float32Array(count * 3);
+  const normals = new Float32Array(count * 3);
+  const seeds = new Float32Array(count * 3);
+
+  // Thin rings from the crown down, and how much surface lies above each of them.
+  const STEP = 0.1;
+  const rings = [];
+  let area = 0;
+  for (let y = TOP - STEP / 2; y > END; y -= STEP) {
+    const here = slice(y);
+    const above = slice(Math.min(y + STEP / 2, TOP));
+    const below = slice(y - STEP / 2);
+    const rate = (name) => (above[name] - below[name]) / STEP;
+    const slope = { wide: rate("wide"), deep: rate("deep"), centre: rate("centre") };
+    const { wide, deep } = here;
     const around = Math.PI * (3 * (wide + deep) - Math.sqrt((3 * wide + deep) * (wide + 3 * deep)));
-    const count = Math.max(3, Math.round(around / SPACING));
-    const shift = random(y) * Math.PI * 2;
-    for (let i = 0; i < count; i++) {
-      const angle = shift + ((i + random(i + y * 7) * 0.6) / count) * Math.PI * 2;
-      const [c, s] = [Math.cos(angle), Math.sin(angle)];
-      const normal = [
-        c / wide,
-        -((c * c * dWide) / wide + (s * s * dDeep) / deep + (s * dMiddle) / deep),
-        s / deep,
-      ];
-      const length = Math.hypot(...normal);
-      if (normal[2] / length < -0.7) continue; // his back is never seen
-      places.push(c * wide, y, middle + s * deep);
-      normals.push(...normal.map((value) => value / length));
-      seeds.push(random(i * 3.7 + y * 91.3));
+    area += around * Math.hypot(1, Math.max(Math.abs(slope.wide), Math.abs(slope.deep)));
+    rings.push({ y, ...here, slope, area });
+  }
+
+  for (let i = 0; i < count; ) {
+    const want = random() * area;
+    let [low, high] = [0, rings.length - 1];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (rings[middle].area < want) low = middle + 1;
+      else high = middle;
     }
-    y -= SPACING / Math.hypot(1, Math.max(Math.abs(dWide), Math.abs(dDeep)));
+    const { y, wide, deep, centre: middle, slope } = rings[low];
+    const angle = random() * Math.PI * 2;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    // Flat ovals would get too many grains at their narrow ends.
+    if (random() * Math.max(wide, deep) > Math.hypot(wide * s, deep * c)) continue;
+    const normal = [
+      c / wide,
+      -((c * c * slope.wide) / wide + (s * s * slope.deep) / deep + (s * slope.centre) / deep),
+      s / deep,
+    ];
+    const length = Math.hypot(...normal);
+    if (normal[2] / length < -0.6) continue; // his back is never seen
+    places.set([c * wide, y + (random() - 0.5) * STEP, middle + s * deep], i * 3);
+    normals.set(normal.map((value) => value / length), i * 3);
+    seeds.set([random(), random(), random()], i * 3);
+    i++;
   }
   return { places, normals, seeds };
 }
 
-/** The dark solid under the squares: it hides everything behind him. */
+/** The plain solid under the grains: it hides what is behind him. */
 export function solid(sides = 56) {
   const places = [];
   const faces = [];
@@ -94,7 +115,7 @@ export function solid(sides = 56) {
     const { wide, deep, centre: middle } = slice(y);
     for (let i = 0; i < sides; i++) {
       const angle = (i / sides) * Math.PI * 2;
-      places.push(Math.cos(angle) * Math.max(wide - 0.3, 0), y, middle + Math.sin(angle) * Math.max(deep - 0.3, 0));
+      places.push(Math.cos(angle) * Math.max(wide - 0.4, 0), y, middle + Math.sin(angle) * Math.max(deep - 0.4, 0));
       if (row === 0) continue;
       const here = row * sides + i;
       const next = row * sides + ((i + 1) % sides);
@@ -102,4 +123,40 @@ export function solid(sides = 56) {
     }
   });
   return { places, faces };
+}
+
+/**
+ * Where the same grains go when he turns into the Earth: a point of the unit globe, and what it is
+ * (0 sea, 1 land, 2 a place with nodes of the network).
+ */
+export function globe(count, { grid, places }) {
+  const random = dice(7);
+  const spots = new Float32Array(count * 4);
+  const land = [];
+  for (let row = 0; row < grid.rows; row++) {
+    const lat = grid.north - ((row + 0.5) / grid.rows) * (grid.north - grid.south);
+    for (let col = 0; col < grid.cols; col++) if (grid.cells[row][col] === "1") land.push([row, col, Math.cos((lat * Math.PI) / 180)]);
+  }
+  const put = (i, lon, lat, kind) => {
+    const [a, b] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
+    spots.set([Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b), kind], i * 4);
+  };
+  for (let i = 0; i < count; i++) {
+    const kind = random();
+    if (kind < 0.07) {
+      const [lon, lat] = places[Math.floor(random() * places.length)];
+      const [away, angle] = [random() * 2.2, random() * Math.PI * 2];
+      put(i, lon + Math.cos(angle) * away, lat + Math.sin(angle) * away, 2);
+    } else if (kind < 0.72) {
+      let spot;
+      do spot = land[Math.floor(random() * land.length)];
+      while (random() > spot[2]); // cells near the poles are smaller
+      const lon = ((spot[1] + random()) / grid.cols) * 360 - 180;
+      const lat = grid.north - ((spot[0] + random()) / grid.rows) * (grid.north - grid.south);
+      put(i, lon, lat, 1);
+    } else {
+      put(i, random() * 360 - 180, (Math.asin(random() * 2 - 1) * 180) / Math.PI, 0);
+    }
+  }
+  return spots;
 }

@@ -1,5 +1,5 @@
 // Turns the page's CSS variables into the colours of the warden and his clothes.
-const FALLBACK = { "--blue": "#4c82ff", "--danger": "#ff6b6b" };
+const FALLBACK = { "--blue": "#4c82ff", "--danger": "#ff6b6b", "--ink": "#f2f3f5", "--bg": "#000000" };
 
 const mix = (a, b, share) => a.map((value, i) => value + (b[i] - value) * share);
 const WHITE = [1, 1, 1];
@@ -44,6 +44,9 @@ export function readPalette(element, tones) {
   return {
     blue,
     danger: read("--danger"),
+    ink: read("--ink"),
+    page: read("--bg"),
+    light: read("--bg")[0] > 0.5,
     shadow: tones.map((name) => pairs[name][0]),
     lit: tones.map((name) => pairs[name][1]),
   };

@@ -49,6 +49,12 @@ export function createCheck({ testnet, tripwire, store, onVerdict }) {
 
   function render() {
     if (!shown) return;
+    form.classList.toggle("is-busy", Boolean(shown.reading));
+    if (shown.reading) {
+      $("passport").className = "is-reading";
+      $("passport").replaceChildren(element("p", t("check.reading"), { class: "shimmer" }));
+      return;
+    }
     $("passport").className = shown.approval ? VERDICT[shown.approval.status][0] : "";
     $("passport").replaceChildren(
       ...(shown.error ? [element("p", t(...shown.error), { class: "error" })] : passportNodes(shown)),
@@ -82,6 +88,7 @@ export function createCheck({ testnet, tripwire, store, onVerdict }) {
       return show({ error: ["check.badOwner"] });
     }
     submit.disabled = true;
+    show({ reading: true });
     try {
       const [passport, approval] = await Promise.all([
         readPassport(testnet.server, contractId),

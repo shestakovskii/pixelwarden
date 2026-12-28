@@ -1,0 +1,47 @@
+// The page is a row of chapters. The one in the middle of the window sets what the warden does.
+import { $, element } from "./dom.js";
+import { still } from "./motion.js";
+
+export function createChapters({ onChapter }) {
+  const chapters = [...document.querySelectorAll("[data-mood]")];
+  const rail = $("rail");
+  const marks = chapters.map((chapter) => {
+    const title = chapter.querySelector("h1, h2");
+    const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": title.id });
+    rail.append(link);
+    return link;
+  });
+
+  let current = null;
+  function choose(chapter) {
+    if (!chapter || chapter === current) return;
+    current = chapter;
+    chapter.classList.add("is-seen");
+    chapters.forEach((other, i) => {
+      if (other === chapter) marks[i].setAttribute("aria-current", "true");
+      else marks[i].removeAttribute("aria-current");
+    });
+    for (const link of document.querySelectorAll("#menu .panel a[href^='#']")) {
+      if (link.hash === `#${chapter.id}`) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    onChapter(chapter);
+  }
+
+  let waiting = 0;
+  function measure() {
+    waiting = 0;
+    const line = innerHeight * 0.5;
+    choose(chapters.findLast((chapter) => chapter.getBoundingClientRect().top <= line) ?? chapters[0]);
+    // Anything that has come into the window is shown, also after a jump over several chapters.
+    for (const chapter of chapters) {
+      if (chapter.getBoundingClientRect().top < innerHeight * 0.85) chapter.classList.add("is-seen");
+    }
+  }
+  const later = () => (waiting ||= requestAnimationFrame(measure));
+  addEventListener("scroll", later, { passive: true });
+  addEventListener("resize", later);
+  still.addEventListener("change", later);
+  document.documentElement.classList.add("has-chapters");
+  measure();
+}

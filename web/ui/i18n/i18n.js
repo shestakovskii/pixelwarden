@@ -9,8 +9,6 @@ const flag = {
   de: new URL("../../../node_modules/flag-icons/flags/4x3/de.svg", import.meta.url).href,
   at: new URL("../../../node_modules/flag-icons/flags/4x3/at.svg", import.meta.url).href,
   pl: new URL("../../../node_modules/flag-icons/flags/4x3/pl.svg", import.meta.url).href,
-  cn: new URL("../../../node_modules/flag-icons/flags/4x3/cn.svg", import.meta.url).href,
-  tw: new URL("../../../node_modules/flag-icons/flags/4x3/tw.svg", import.meta.url).href,
 };
 
 export const LOCALES = [
@@ -21,8 +19,6 @@ export const LOCALES = [
   { code: "de", name: "Deutsch", flag: flag.de },
   { code: "de-AT", name: "Deutsch (Österreich)", flag: flag.at },
   { code: "pl", name: "Polski", flag: flag.pl },
-  { code: "zh-Hans", name: "简体中文", flag: flag.cn },
-  { code: "zh-Hant", name: "繁體中文", flag: flag.tw },
 ];
 
 const loaders = {
@@ -32,8 +28,6 @@ const loaders = {
   de: () => import("./locales/de.json", { with: { type: "json" } }),
   "de-AT": () => import("./locales/de-AT.json", { with: { type: "json" } }),
   pl: () => import("./locales/pl.json", { with: { type: "json" } }),
-  "zh-Hans": () => import("./locales/zh-Hans.json", { with: { type: "json" } }),
-  "zh-Hant": () => import("./locales/zh-Hant.json", { with: { type: "json" } }),
 };
 const parents = { "de-AT": "de" };
 const STORE = "pw:locale";

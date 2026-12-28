@@ -1,8 +1,8 @@
 // Decoration of the page: pixel cursor, press burst and the liquid-metal rim of .metal buttons.
 import { startCursor } from "./cursor.js";
+import { still as reduced } from "../motion.js";
 import { startMetal } from "./metal.js";
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const FLIGHT = 420; // ms
 const MAX_SQUARES = 64; // on screen at once, however fast someone clicks
 
@@ -67,7 +67,7 @@ function followHeroText() {
 function closeMenuOnChoice() {
   const menu = document.getElementById("menu");
   menu?.addEventListener("click", (event) => {
-    if (event.target.closest("a, #profile-open") && menu.matches(":popover-open")) menu.hidePopover();
+    if (event.target.closest("a") && menu.matches(":popover-open")) menu.hidePopover();
   });
 }
 
