@@ -59,7 +59,7 @@ export function createStory({ testnet, tripwire, onStep, onRun }) {
     $("wire-label").textContent = t(`story.wire.${label}`);
     $("steps").replaceChildren(...state.steps.map(stepItem));
     $("story-status").replaceChildren(
-      status(state.live ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
+      status(state.running ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
     );
     $("story-note").textContent = t(...state.note);
     $("story-note").classList.toggle("error", state.note[0] === "story.failed");

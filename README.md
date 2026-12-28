@@ -38,12 +38,23 @@ transaction is printed with a link. You should see:
 
 The script checks balances and the exact error code, and stops with an error if anything differs.
 
-The same story runs in the browser, together with a page that shows any testnet contract's code hash
-and compares it with a payer's approval:
+The same story runs in the browser:
 
 ```sh
 npm run web    # then open the address it prints
 ```
+
+The page can also
+
+- **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
+- **compare it with your own file**: drop the `.wasm` you built or reviewed. The browser computes its
+  SHA-256 and compares it with the hash on the ledger. The file is not uploaded anywhere;
+- **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
+  He checks every 30 seconds while the page is open and raises an alarm when the code changes. The
+  profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
+  stays in that browser.
+
+![The profile: watched contracts, numbers and a calendar of checks](docs/profile.png)
 
 ## On testnet
 

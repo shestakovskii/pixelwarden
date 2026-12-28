@@ -41,9 +41,12 @@ export function createFileView({ onChange }) {
     if (input.files[0]) read(input.files[0]);
     input.value = ""; // the same file can be chosen again after it was built anew
   });
-  clear.addEventListener("click", () => {
+  function remove() {
     latest++;
     show({});
+  }
+  clear.addEventListener("click", () => {
+    remove();
     input.focus();
   });
 
@@ -73,5 +76,6 @@ export function createFileView({ onChange }) {
       return state.hash;
     },
     read,
+    remove,
   };
 }

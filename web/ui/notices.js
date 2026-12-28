@@ -21,23 +21,26 @@ function startTimer(node, leave) {
   let left = STAY;
   let started = 0;
   let timer = 0;
+  // Nobody should have to read or press against the clock.
+  let held = 0; // by the pointer, by the focus, or by both
   const run = () => {
-    clearTimeout(timer);
     started = performance.now();
     timer = setTimeout(leave, left);
     node.classList.remove("is-paused");
   };
-  const pause = () => {
-    if (node.classList.contains("is-paused")) return;
+  const hold = () => {
+    if (held++) return;
     clearTimeout(timer);
     left = Math.max(left - (performance.now() - started), 1500);
     node.classList.add("is-paused");
   };
-  // Nobody should have to read or press against the clock.
-  node.addEventListener("pointerenter", pause);
-  node.addEventListener("pointerleave", run);
-  node.addEventListener("focusin", pause);
-  node.addEventListener("focusout", run);
+  const free = () => {
+    if (!--held) run();
+  };
+  node.addEventListener("pointerenter", hold);
+  node.addEventListener("pointerleave", free);
+  node.addEventListener("focusin", hold);
+  node.addEventListener("focusout", free);
   node.style.setProperty("--stay", `${STAY}ms`);
   run();
   return () => clearTimeout(timer);

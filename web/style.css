@@ -1106,12 +1106,18 @@ dd {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: way;
+}
+.ways h3::before {
+  content: counter(way) ". ";
+  color: var(--blue);
 }
 .chapter h2 + .ways {
   margin-top: 28px;
 }
 .ways li {
   padding: 20px 24px;
+  counter-increment: way;
 }
 .ways p {
   margin-top: 4px;
@@ -1602,7 +1608,7 @@ label.switch {
   vertical-align: middle;
 }
 /* How long it stays. An alarm has no such line. */
-.notice:not(.bad)::after {
+[data-motion="on"] .notice:not(.bad)::after {
   content: "";
   position: absolute;
   right: 0;
@@ -1613,7 +1619,7 @@ label.switch {
   transform-origin: left;
   animation: stay var(--stay) linear forwards;
 }
-.notice.is-paused::after {
+[data-motion="on"] .notice.is-paused::after {
   animation-play-state: paused;
 }
 @keyframes stay {

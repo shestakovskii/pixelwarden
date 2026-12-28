@@ -74,6 +74,13 @@ test("the history has every change once, also after the page was opened again", 
   assert.equal(store.data.days["2026-12-28"][1], 2);
 });
 
+test("the same swap done twice is in the history twice", () => {
+  const store = new ProfileStore(memory());
+  store.watch("C1", "old");
+  for (const code of ["new", "old", "new"]) store.seen("C1", code);
+  assert.deepEqual(store.data.events.map(({ kind }) => kind), ["change", "change", "watch"]);
+});
+
 test("old days and old events are forgotten", () => {
   let today = new Date(2026, 9, 1);
   const store = new ProfileStore(memory(), () => today);
@@ -126,4 +133,8 @@ test("two tabs do not undo each other", () => {
   const { contracts } = new ProfileStore(storage).data;
   assert.deepEqual(contracts.map(({ id }) => id), ["C1", "C2"]);
   assert.equal(one.data.contracts[0].now, "a"); // what is known of a contract is kept
+  const heard = [];
+  for (const name of ["change", "history"]) two.addEventListener(name, () => heard.push(name));
+  two.reload(); // only one more check: the lists on the page stay as they are
+  assert.deepEqual(heard, ["history"]);
 });

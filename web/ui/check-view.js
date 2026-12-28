@@ -15,9 +15,9 @@ const VERDICT = {
   NotApproved: { look: "", title: "passport.notApproved", sign: "info", word: "status.notApproved" },
 };
 
-// Without an approval the visitor's own file is the only thing to compare with; null: no file either.
-const FILE_TITLE = new Map([[true, "passport.sameFile"], [false, "passport.otherFile"], [null, "passport.found"]]);
-const FILE_LOOK = new Map([[true, "ok"], [false, "tripped"], [null, ""]]);
+const SAME_FILE = { look: "ok", title: "passport.sameFile" };
+const OTHER_FILE = { look: "tripped", title: "passport.otherFile" };
+const FOUND = { look: "", title: "passport.found" };
 
 function sourceAnswer({ repo, attested }) {
   if (!repo) return "none";
@@ -35,11 +35,12 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
   /** True, false, or null when there is no file or no code to compare it with. */
   const sameFile = () => (file.hash && shown?.passport?.wasmHash ? file.hash === shown.passport.wasmHash : null);
 
-  /** What the visitor learned: false when any comparison failed, null when nothing was compared. */
+  /** The title and the colour of the passport. Bad news goes first. */
   function verdict() {
-    const code = shown?.approval?.status;
-    const answers = [code === "Unchanged" ? true : code === "Changed" ? false : null, sameFile()];
-    return answers.includes(false) ? false : answers.includes(true) ? true : null;
+    const approval = shown.approval?.status;
+    if (approval !== "Changed" && sameFile() === false) return OTHER_FILE;
+    if (approval) return VERDICT[approval];
+    return sameFile() ? SAME_FILE : FOUND;
   }
 
   function statuses({ passport, approval }) {
@@ -63,7 +64,7 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
       cell.append(value);
       list.append(element("dt", t(key)), cell);
     };
-    const title = element("h3", t(approval ? VERDICT[approval.status].title : FILE_TITLE.get(sameFile())));
+    const title = element("h3", t(verdict().title));
     row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`));
     row("passport.type", t(`passport.kind.${passport.kind}`));
     if (!passport.wasmHash) return [title, list];
@@ -90,7 +91,7 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
       $("passport").replaceChildren(element("p", t("check.reading"), { class: "shimmer" }));
       return;
     }
-    $("passport").className = shown.approval ? VERDICT[shown.approval.status].look : FILE_LOOK.get(sameFile());
+    $("passport").className = shown.error ? "" : verdict().look;
     $("passport").replaceChildren(
       ...(shown.error ? [element("p", t(...shown.error), { class: "error" })] : passportNodes(shown)),
     );
@@ -99,9 +100,9 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
   /** The letters and the warden answer once per result, not on every repaint. */
   function answer() {
     render();
-    const good = verdict();
-    mound.set(shown.reading ? "busy" : shown.error || good === false ? "bad" : good ? "ok" : "rest");
-    if (good !== null) onVerdict(good);
+    const { look } = verdict();
+    mound.set(shown.reading ? "busy" : shown.error || look === "tripped" ? "bad" : look || "rest");
+    if (look) onVerdict(look === "ok");
   }
   const show = (result) => {
     shown = result;
@@ -155,7 +156,7 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
     mound.typed();
   });
 
-  function example(name, { contractId, owner }, prepare = async () => {}) {
+  function example(name, { contractId, owner }, prepare) {
     const button = labelled(`check.example.${name}`, { type: "button", class: "example" }, "button");
     button.addEventListener("click", async () => {
       form.elements.contract.value = contractId;
@@ -169,10 +170,17 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
     });
     $("examples").append(button);
   }
-  example("swapped", examples.swapped);
-  example("reapproved", examples.reapproved);
-  // The file this shop showed before it swapped its code.
-  example("file", examples.swapped, async () => file.read(new File([await fetchShownWasm()], "shop.wasm")));
+  // The file the shop showed before it swapped its code belongs to one example, not to the others.
+  let shownHash = null;
+  const forgetShown = async () => {
+    if (file.hash && file.hash === shownHash) file.remove();
+  };
+  example("swapped", examples.swapped, forgetShown);
+  example("reapproved", examples.reapproved, forgetShown);
+  example("file", examples.swapped, async () => {
+    await file.read(new File([await fetchShownWasm()], "shop.wasm"));
+    shownHash = file.hash;
+  });
 
   store.addEventListener("change", render);
   window.addEventListener("pw:locale", render);

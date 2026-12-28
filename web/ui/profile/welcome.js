@@ -56,6 +56,8 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
     contract.focus();
   }, { class: "quiet" });
   const error = element("p", "", { class: "error", id: "welcome-problem", role: "alert" });
+  const reading = labelled("check.reading", { class: "shimmer", role: "status" }, "p");
+  reading.hidden = true;
 
   // --- 4. He is on duty ---
   const portrait = picture();
@@ -71,7 +73,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   const steps = [
     { title: "welcome.name.title", text: "welcome.name.text", parts: [plateLabel], focus: plate },
     { title: "welcome.look.title", text: "welcome.look.text", parts: [looksList], focus: looks[0].choice },
-    { title: "welcome.contract.title", text: "welcome.contract.text", parts: [contractLabel, example, error], focus: contract },
+    { title: "welcome.contract.title", text: "welcome.contract.text", parts: [contractLabel, example, reading, error], focus: contract },
     { title: "welcome.done.title", text: "welcome.done.text", parts: [card] },
   ];
   const last = steps.length - 1;
@@ -141,6 +143,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
     else {
       try {
         const { wasmHash } = await readCode(id);
+        if (!dialog.open) return false; // left while the ledger was read
         if (wasmHash) store.watch(id, wasmHash);
         else problem = ["passport.kind.asset"];
       } catch (reason) {
@@ -156,11 +159,13 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
     if (steps[step].focus !== contract) return go(step + 1);
     problem = null;
     render();
-    next.disabled = back.disabled = true;
-    form.classList.add("is-busy");
+    const busy = (now) => {
+      next.disabled = back.disabled = now;
+      reading.hidden = !now;
+    };
+    busy(true);
     const good = await addContract();
-    next.disabled = back.disabled = false;
-    form.classList.remove("is-busy");
+    busy(false);
     if (!dialog.open) return;
     if (good) return go(last);
     render();

@@ -83,10 +83,12 @@ export class ProfileStore extends EventTarget {
 
   /** Another tab saved the profile. Without this, the next save here would undo what was done there. */
   reload() {
+    const withoutDays = () => JSON.stringify({ ...this.data, days: null });
+    const before = withoutDays();
     const seen = new Map(this.data.contracts.map(({ id, now }) => [id, now]));
     this.data = this.#load();
     for (const entry of this.data.contracts) entry.now = seen.get(entry.id) ?? null;
-    this.dispatchEvent(new Event("change"));
+    this.dispatchEvent(new Event(withoutDays() === before ? "history" : "change"));
   }
 
   /** False until he was set up here, or used in any other way. */
@@ -139,7 +141,8 @@ export class ProfileStore extends EventTarget {
     entry.now = wasmHash;
     const news = wasmHash !== entry.accepted;
     // The alert comes again after the page was opened anew, the history has every change once.
-    if (news && entry.noted !== wasmHash) {
+    if (!news) entry.noted = "";
+    else if (entry.noted !== wasmHash) {
       entry.noted = wasmHash;
       this.#today()[1]++;
       this.#note("change", id);
