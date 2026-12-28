@@ -671,6 +671,14 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       return seen[Math.floor(Math.random() * seen.length)] ?? null;
     },
     prepare: (name) => view.prepare(name, shapeOf(name), ORDER[name.split(".")[0]]),
+    /** These clothes for view.picture(), and how high they reach. */
+    modelsOf(look) {
+      const names = SLOTS.filter((slot) => look[slot]).map((slot) => ({ slot, name: `${slot}.${look[slot]}` }));
+      return {
+        things: names.map(({ slot, name }) => ({ name, shape: shapeOf(name), rank: ORDER[slot], onHead: ON_HEAD.has(slot) })),
+        highest: Math.max(0, ...names.map(({ name }) => measure(name).top)) + 4,
+      };
+    },
     /** Every thing there is falls from the sky at once. */
     rain() {
       const { left, right } = view.air(0);

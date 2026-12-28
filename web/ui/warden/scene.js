@@ -1,7 +1,7 @@
 // Draws the warden with three.js. He, his clothes and the air around him are all grains of dust.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
-  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
+  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { dice, dust, globe, solid } from "./figure.js";
 
@@ -18,6 +18,7 @@ const GRAINS = 60_000;
 const MOTES = 7_000;
 const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
 const FRAME_DOTS = 9; // along an edge of the box around it
+const FINE = 760; // px: a picture of him is drawn at least this high and then made smaller, or the grains would run together
 
 /** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
 export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
@@ -57,7 +58,7 @@ const poseShader = /* glsl */ `
 const dustVertex = /* glsl */ `
   attribute vec3 aSeed;
   attribute vec4 aSpot; // the same grain on the globe, and what it is there
-  uniform float uWave, uSpin, uTilt, uMorph, uClear;
+  uniform float uWave, uSpin, uTilt, uMorph, uClear, uWhole;
   uniform vec4 uMark; // the chosen place on the globe, and how bright it is
   uniform vec3 uWaveAt, uLamp;
   varying vec4 vColor;
@@ -146,9 +147,21 @@ const dustVertex = /* glsl */ `
       cold = max(cold, up);
     }
 
+    // Dressed in a whole set: a few grains rise from him like sparks, and his outline is softer and wider.
+    if (uWhole > 0.) {
+      float spark = step(0.982, aSeed.z) * uWhole;
+      float rise = fract(aSeed.x * 7. + uTime * 0.12 * (0.5 + aSeed.y));
+      place += normal * spark * rise * 9.;
+      place.y += spark * rise * 13.;
+      place.x += spark * sin(uTime * 0.9 + aSeed.x * 40.) * rise * 2.;
+      fade *= 1. - spark * rise * rise;
+      extra += spark * (0.75 + 0.25 * sin(uTime * 3. + aSeed.y * 50.));
+      cold = max(cold, spark);
+    }
+
     vec3 world = pose(place, share, rotation);
     vec3 toEye = normalize(cameraPosition - world);
-    float rim = pow(1. - clamp(dot(facing, toEye), 0., 1.), 2.3);
+    float rim = pow(1. - clamp(dot(facing, toEye), 0., 1.), 2.3 - uWhole * 0.6);
     float lamp = pow(clamp(dot(facing, uLamp), 0., 1.), 5.);
     float twinkle = 0.82 + 0.18 * sin(uTime * 2.2 + aSeed.y * 60.);
     float glow = (0.05 + rim * (0.12 + 1.05 * aSeed.x * aSeed.x) + lamp * 0.34 * aSeed.x) * twinkle + extra;
@@ -458,6 +471,7 @@ export function createScene(canvas, tones, world) {
     uDanger: { value: 0 },
     uLight: { value: 0 },
     uWave: { value: 0 },
+    uWhole: { value: 0 },
     uMorph: { value: 0 },
     uWaveAt: { value: new Vector3(0, 0, 16) },
     uLamp: { value: new Vector3(0, 0, 1) },
@@ -502,7 +516,7 @@ export function createScene(canvas, tones, world) {
   const bodyGeometry = new BufferGeometry();
   bodyGeometry.setAttribute("position", new BufferAttribute(new Float32Array(shape.places), 3));
   bodyGeometry.setIndex(shape.faces);
-  add(Mesh, bodyGeometry, shader(solidVertex, solidFragment, { transparent: true }), 1);
+  const his = [add(Mesh, bodyGeometry, shader(solidVertex, solidFragment, { transparent: true }), 1)];
 
   const count = innerWidth < 760 ? GRAINS / 2 : GRAINS;
   const specks = dust(count);
@@ -511,7 +525,7 @@ export function createScene(canvas, tones, world) {
   dustGeometry.setAttribute("normal", new BufferAttribute(specks.normals, 3));
   dustGeometry.setAttribute("aSeed", new BufferAttribute(specks.seeds, 3));
   dustGeometry.setAttribute("aSpot", new BufferAttribute(globe(count, world), 4));
-  add(Points, dustGeometry, shader(dustVertex, plainFragment, grains), 3);
+  his.push(add(Points, dustGeometry, shader(dustVertex, plainFragment, grains), 3));
 
   const core = add(Mesh, new SphereGeometry(PLANET.radius - 0.4, 64, 40), shader(coreVertex, coreFragment, { transparent: true }), 2);
   core.position.set(PLANET.x, PLANET.y, PLANET.z);
@@ -662,8 +676,90 @@ export function createScene(canvas, tones, world) {
     return pattern;
   }
 
+  function setPose(pose, ring) {
+    uniforms.uHead.value.set(...pose.head);
+    uniforms.uBody.value.set(...pose.body);
+    uniforms.uBreath.value = pose.breath;
+    uniforms.uTime.value = pose.time;
+    uniforms.uSpin.value = pose.spin;
+    uniforms.uTilt.value = pose.tilt;
+    uniforms.uClear.value = pose.seeThrough ? 1 : 0;
+    uniforms.uMark.value.set(...pose.mark);
+    uniforms.uDanger.value = pose.danger;
+    uniforms.uWave.value = pose.wave;
+    uniforms.uMorph.value = pose.morph;
+    uniforms.uWhole.value = pose.whole;
+    uniforms.uWaveAt.value.set(...pose.waveAt);
+    uniforms.uLamp.value.set(...pose.lamp).normalize();
+    uniforms.uRing.value = ring ? 1 : 0;
+    for (const name of EFFECTS) uniforms[name].value = pose.effects[name];
+  }
+
+  /** What the target holds, as a picture on a canvas of its own. The colours in it are already multiplied by their alpha. */
+  function readTarget(target, width, height) {
+    const raw = new Uint8Array(width * height * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, width, height, raw);
+    const image = new ImageData(width, height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const from = ((height - 1 - y) * width + x) * 4; // the first line is the lowest
+        const to = (y * width + x) * 4;
+        const alpha = raw[from + 3];
+        for (let i = 0; i < 3 && alpha; i++) image.data[to + i] = Math.min((raw[from + i] * 255) / alpha, 255);
+        image.data[to + 3] = alpha;
+      }
+    }
+    const canvas = new OffscreenCanvas(width, height);
+    canvas.getContext("2d").putImageData(image, 0, 0);
+    return canvas;
+  }
+
   return {
     planet: PLANET,
+    /**
+     * A still picture of him, painted into the context over what is there. things: { name, shape, rank, onHead } of all he
+     * wears there; palette: see setPalette; highest: the top of it. The page shows nothing of it.
+     */
+    picture(context, things, { palette, pose, highest, ring }) {
+      const { width: wide, height: high } = context.canvas;
+      const times = Math.max(1, FINE / high);
+      const [width, height] = [Math.round(wide * times), Math.round(high * times)];
+      const target = new WebGLRenderTarget(width, height, { samples: 4 });
+      const lens = new PerspectiveCamera(FOV, width / height, 10, 2000);
+      const away = Math.max((Math.max(highest, CROWN) - BOTTOM) / 2 / TAN, WIDTH / 2 / (TAN * lens.aspect)) + FRONT;
+      lens.position.set(0, BOTTOM + (away - FRONT) * TAN, away);
+
+      const lamps = [uniforms.uBlue, uniforms.uInk, uniforms.uPage, uniforms.uDangerColor].map(({ value }) => value);
+      const colours = [...lamps, ...uniforms.uShadow.value, ...uniforms.uLit.value];
+      const before = { colours: colours.map((color) => color.clone()), light: uniforms.uLight.value, pixels: uniforms.uPixels.value, wanted };
+      const others = scene.children.filter((part) => part.visible && !his.includes(part));
+      for (const part of others) part.visible = false;
+      const worn = things.map(({ name, shape, rank, onHead }) => {
+        const mesh = this.addCloth(name, shape, rank);
+        this.poseMatrix(pose, onHead ? 1 : 0, mesh.matrix);
+        mesh.matrixWorldNeedsUpdate = true;
+        return mesh;
+      });
+      this.setPalette(palette, true);
+      setPose(pose, ring);
+      uniforms.uPixels.value = height / (2 * TAN);
+      try {
+        renderer.setRenderTarget(target);
+        renderer.clear();
+        renderer.render(scene, lens);
+        context.imageSmoothingQuality = "high";
+        context.drawImage(readTarget(target, width, height), 0, 0, wide, high);
+      } finally {
+        renderer.setRenderTarget(null);
+        target.dispose();
+        for (const mesh of worn) this.removeCloth(mesh);
+        for (const part of others) part.visible = true;
+        colours.forEach((color, i) => color.copy(before.colours[i]));
+        uniforms.uLight.value = before.light;
+        uniforms.uPixels.value = before.pixels;
+        wanted = before.wanted;
+      }
+    },
     /** Gets a thing ready, so that the frame in which it is needed does not have to. */
     prepare: patternOf,
     /**
@@ -798,22 +894,8 @@ export function createScene(canvas, tones, world) {
         ));
     },
     draw(pose, ring) {
-      uniforms.uHead.value.set(...pose.head);
-      uniforms.uBody.value.set(...pose.body);
-      uniforms.uBreath.value = pose.breath;
-      uniforms.uTime.value = pose.time;
-      uniforms.uSpin.value = pose.spin;
-      uniforms.uTilt.value = pose.tilt;
-      uniforms.uClear.value = pose.seeThrough ? 1 : 0;
-      uniforms.uMark.value.set(...pose.mark);
+      setPose(pose, ring);
       core.visible = !pose.seeThrough && pose.effects.globe > 0.55;
-      uniforms.uDanger.value = pose.danger;
-      uniforms.uWave.value = pose.wave;
-      uniforms.uMorph.value = pose.morph;
-      uniforms.uWaveAt.value.set(...pose.waveAt);
-      uniforms.uLamp.value.set(...pose.lamp).normalize();
-      uniforms.uRing.value = ring ? 1 : 0;
-      for (const name of EFFECTS) uniforms[name].value = pose.effects[name];
       renderer.render(scene, camera);
     },
     destroy() {

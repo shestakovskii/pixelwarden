@@ -62,6 +62,12 @@ function addCanvas(parent, style) {
   return canvas;
 }
 
+/** How he stands in a picture. */
+const STILL = {
+  head: [-0.3, -0.04, 0.03], body: [-0.12, 0, 0], lamp: [-0.5, 0.35, 0.7], breath: 0, time: 20, spin: 0, tilt: 0, mark: [0, 0, 1, 0],
+  effects: Object.fromEntries(EFFECTS.map((name) => [name, 0])), danger: 0, wave: 0, waveAt: [0, 2, 16], morph: 0, whole: 0, seeThrough: false,
+};
+
 /**
  * container: his place on the page. stage: the layer over the whole window that he and the things move in.
  * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
@@ -74,10 +80,11 @@ function addCanvas(parent, style) {
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onTurn(longitude, latitude): the Earth shows this side now.
+ * isWhole(outfit): are these clothes a whole set? It changes him a little.
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
+  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, onTaps = () => {}, onTurn = () => {}, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -156,6 +163,7 @@ export async function createWarden(container, {
   // --- What he is doing ---
   let chapter = "idle";
   let over = null; // set by something more important than the place on the page
+  const whole = new Spring(4);
   const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 5.2 : 5.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
@@ -275,6 +283,11 @@ export async function createWarden(container, {
       changing ||= effects[name].moving(wanted);
     }
 
+    const complete = isWhole(outfit) ? 1 : 0;
+    if (quiet) Object.assign(whole, { value: complete, speed: 0 });
+    whole.step(complete, seconds);
+    changing ||= whole.moving(complete);
+
     if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
     const now = mix(trailAt(time));
     const forHead = mix(trailAt(time - HEAD_DELAY));
@@ -332,6 +345,7 @@ export async function createWarden(container, {
       danger,
       wave,
       waveAt,
+      whole: clamp(whole.value, 0, 1),
       morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
     };
     // Not while something is in the hand: the picture would slide under it.
@@ -585,6 +599,23 @@ export async function createWarden(container, {
       portrait.resize(target.width, target.height);
       portrait.setPieces(pieces(look));
       portrait.setPalette(paletteOf(light));
+    },
+    /**
+     * The same, but as fine as he is on the page and as large as the canvas is; painted over what is there.
+     * Without 3D it is made of squares.
+     */
+    paintPicture(target, look, light = colour) {
+      const context = target.getContext("2d");
+      const width = Math.round(target.width);
+      if (view && !flat) {
+        const { things, highest } = clothes.modelsOf(look);
+        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, whole: isWhole(look) ? 1 : 0 }, highest, ring: !look.scarf });
+        return;
+      }
+      const small = new OffscreenCanvas(100, Math.round((100 * target.height) / width));
+      this.drawPortrait(small, look, light);
+      context.imageSmoothingEnabled = false;
+      context.drawImage(small, 0, 0, target.width, target.height);
     },
     /** How many cubes a thing is wide and high. */
     sizeOf(slot, value) {

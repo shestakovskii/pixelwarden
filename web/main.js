@@ -25,7 +25,7 @@ import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
-import { COLOURS, SLOTS, often, openThings, rarityOf } from "./ui/profile/things.js";
+import { COLOURS, SLOTS, lookNamed, often, openThings, rarityOf } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { choices, inStudio } from "./ui/choices.js";
@@ -273,6 +273,7 @@ async function startWarden() {
     onDrop: (...drop) => Boolean(headings?.take(...drop)),
     seek: (...thing) => headings?.seek(...thing) ?? null,
     onPop: burst,
+    isWhole: (outfit) => Boolean(lookNamed(outfit)),
     onTaps: countDown,
     onTurn: (lon, lat) => map?.setFacing(lon, lat),
   });

@@ -9,16 +9,26 @@ export function createFigures({ store, warden }) {
   function write() {
     $("figure-you-name").textContent = store.data.plate || t("story.yours");
   }
+  function paint(id, { outfit, colour }) {
+    const canvas = $(id).querySelector("canvas");
+    canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    warden.paintPicture(canvas, outfit, colour);
+  }
+  // The profile changes often, his look seldom.
+  let drawn = "";
   function draw() {
-    warden.drawPortrait($("figure-you").querySelector("canvas"), store.data.outfit, store.data.colour);
     write();
+    const { outfit, colour } = store.data;
+    const look = JSON.stringify([outfit, colour]);
+    if (look === drawn) return;
+    drawn = look;
+    paint("figure-you", store.data);
   }
-  function drawCompany() {
-    warden.drawPortrait($("figure-shop").querySelector("canvas"), COMPANY.outfit, COMPANY.colour);
-  }
+  const drawCompany = () => paint("figure-shop", COMPANY);
   store.addEventListener("change", draw);
   window.addEventListener("pw:locale", write);
   window.addEventListener("pw:theme", () => {
+    drawn = "";
     draw();
     drawCompany();
   });

@@ -1011,7 +1011,6 @@ html {
   display: block;
   width: 152px;
   height: 184px;
-  image-rendering: pixelated;
 }
 /* A small house: this one is a company. */
 .figure svg {
