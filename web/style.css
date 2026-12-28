@@ -960,9 +960,16 @@ html {
   color: var(--blue);
 }
 
+/* The story goes on one page further. */
+.onward {
+  align-self: start;
+  margin-top: 22px;
+  padding-inline: 0;
+}
+
 /* The steps hang on one line of squares. */
 #steps {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1360,6 +1367,7 @@ footer .logo {
 
 /* It stands where the words were, so he stays in sight and can be dressed. */
 .sheet {
+  --pad: 28px;
   top: calc(var(--bar) + 4px);
   bottom: 20px;
   left: calc(var(--edge) - 28px);
@@ -1368,7 +1376,7 @@ footer .logo {
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 28px;
+  padding: var(--pad);
   overflow: auto;
   border: 2px solid var(--blue);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -1403,8 +1411,41 @@ footer .logo {
 .sheet h3 {
   margin-top: 28px;
 }
-.sheet > label {
+.sheet > label,
+.sheet > [role="tabpanel"] > label {
   margin-top: 24px;
+}
+/* The pages of the profile. The row stays in sight while a long page is scrolled. */
+.tabs.pages {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--pad));
+  gap: 0 26px;
+  margin: 20px calc(-1 * var(--pad)) 0;
+  padding: 0 var(--pad);
+  border-bottom: 2px solid var(--line);
+  background: var(--bg);
+}
+.tabs.pages button {
+  margin-bottom: -2px;
+  padding: 12px 0;
+  border-bottom: 4px solid transparent;
+  box-shadow: none;
+  font-size: 15px;
+}
+.tabs.pages button[aria-selected="true"] {
+  border-color: var(--blue);
+  box-shadow: none;
+}
+.contracts + .note {
+  margin-top: 10px;
+}
+.tabs.pages .is-new::after {
+  right: -10px;
+}
+.sheet > [role="tabpanel"] > :first-child,
+.sheet > [role="tabpanel"] > section > :first-child {
+  margin-top: 22px;
 }
 .local {
   margin-top: 24px;
@@ -2033,7 +2074,10 @@ label.switch {
     left: 0;
     width: 100%;
     height: 60dvh;
-    padding: 20px;
+    --pad: 20px;
+  }
+  .tabs.pages {
+    gap: 0 18px;
   }
   .chapter {
     min-height: 80svh;

@@ -2,6 +2,7 @@ import { $, button, element, labelled, short } from "../dom.js";
 import { applyI18n, getLocale, t } from "../i18n/i18n.js";
 import { notify } from "../notices.js";
 import { status } from "../status.js";
+import { createTabs } from "../tabs.js";
 import { createCalendar } from "./calendar.js";
 import { PLATE_LIMIT } from "./card.js";
 import { dayOf } from "./store.js";
@@ -100,7 +101,7 @@ export function createProfile({ store, readCode, onOpen }) {
   const alertsLabel = element("label", "", { class: "switch" });
   alertsLabel.append(alerts, labelled("profile.notify"));
 
-  // --- Name and clothes ---
+  // --- His name, his clothes, the way to others ---
   const plate = element("input", "", { name: "plate", maxlength: PLATE_LIMIT, autocomplete: "off" });
   plate.value = store.data.plate;
   plate.addEventListener("input", () => store.update({ plate: plate.value.trim() }));
@@ -108,7 +109,6 @@ export function createProfile({ store, readCode, onOpen }) {
   plateLabel.append(labelled("profile.plate"), plate, labelled("profile.plateHint", { class: "note" }));
   // wardrobe.js fills it once the warden is there.
   const wardrobe = element("section", "", { id: "wardrobe" });
-  wardrobe.hidden = true;
   const share = element("section", "", { id: "share" }); // share.js fills it
 
   // --- What happened ---
@@ -121,23 +121,35 @@ export function createProfile({ store, readCode, onOpen }) {
   eventsHead.append(columns);
   events.append(eventsHead, eventsBody);
 
-  dialog.replaceChildren(
-    head,
-    cards,
-    labelled("profile.contracts", {}, "h3"),
-    contracts,
-    basis,
-    alertsLabel,
-    labelled("profile.notifyHint", { class: "note" }, "p"),
-    blocked,
-    plateLabel,
-    wardrobe,
-    labelled("history.title", {}, "h3"),
-    calendar.node,
-    events,
-    share,
-    labelled("profile.local", { class: "note local" }, "p"),
-  );
+  // --- The useful things first, his clothes in a tab of their own ---
+  const pages = {
+    overview: [
+      plateLabel,
+      cards,
+      labelled("profile.contracts", {}, "h3"),
+      contracts,
+      basis,
+      alertsLabel,
+      labelled("profile.notifyHint", { class: "note" }, "p"),
+      blocked,
+    ],
+    history: [labelled("history.title", {}, "h3"), calendar.node, events],
+    wardrobe: [wardrobe],
+    share: [share],
+  };
+  const panels = Object.entries(pages).map(([page, parts]) => {
+    const panel = element("div");
+    panel.append(...parts);
+    return [page, { panel, key: `profile.tab.${page}` }];
+  });
+  let sawClothes = false;
+  const { list, show, tabs } = createTabs(Object.fromEntries(panels), {
+    label: "profile.title",
+    onShow: (page) => (sawClothes ||= page === "wardrobe"),
+  });
+  list.classList.add("pages");
+  tabs.wardrobe.hidden = true;
+  dialog.replaceChildren(head, list, ...panels.map(([, { panel }]) => panel), labelled("profile.local", { class: "note local" }, "p"));
 
   function renderNumbers() {
     const alarms = store.data.contracts.filter((entry) => stateOf(entry) === "changed").length;
@@ -164,6 +176,8 @@ export function createProfile({ store, readCode, onOpen }) {
 
   function open() {
     if (dialog.open) return;
+    show("overview");
+    dialog.scrollTop = 0;
     dialog.showModal();
     onOpen(true);
   }
@@ -198,7 +212,11 @@ export function createProfile({ store, readCode, onOpen }) {
     setTimeout(watchForever, ROUND);
   }
 
-  dialog.addEventListener("close", () => onOpen(false));
+  dialog.addEventListener("close", () => {
+    if (sawClothes) store.lookedAt(); // what has been seen is not new any more
+    sawClothes = false;
+    onOpen(false);
+  });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
@@ -207,5 +225,5 @@ export function createProfile({ store, readCode, onOpen }) {
   window.addEventListener("pw:locale", render);
   render();
   watchForever();
-  return { open, portrait };
+  return { open, portrait, wardrobeTab: tabs.wardrobe };
 }

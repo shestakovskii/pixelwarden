@@ -32,7 +32,7 @@ export function createChapters({ onChapter }) {
     const links = [...document.querySelectorAll("#menu .panel a[href^='#']")];
     // An entry may lead to a part of a chapter: it stays marked after it was chosen.
     const part = links.find(({ hash }) => hash === location.hash && chapter.contains(document.querySelector(hash)));
-    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.id}`));
+    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf ?? chapter.id}`));
     onChapter(chapter);
   }
 

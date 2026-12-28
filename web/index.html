@@ -127,6 +127,13 @@
         <p class="wire-label" id="wire-label" role="status"></p>
         <p class="statuses" id="story-status"></p>
         <p class="note" id="story-note"></p>
+        <a class="quiet onward" href="#story-steps" data-i18n="story.all">Every step and its transaction</a>
+      </section>
+
+      <!-- The second half of the story: the same number, one turn of the page further. -->
+      <section class="chapter" data-mood="reading" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
+        <p class="mark" aria-hidden="true"><b>01</b> <span data-i18n="story.title">See it happen</span></p>
+        <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
         <ol id="steps"></ol>
       </section>
 

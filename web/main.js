@@ -225,7 +225,7 @@ async function startWarden() {
   dressWarden();
   if (created.hasPlanet) map?.setSteer(created.turnTo);
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
-  createWardrobe({ store, warden: created, portrait: profile.portrait, headings: headings.keys });
+  createWardrobe({ store, warden: created, portrait: profile.portrait, entrance: profile.wardrobeTab, headings: headings.keys });
   welcome.setWarden(created);
   share.render(); // now the kept cards can be drawn
   created.onSecret(() => {

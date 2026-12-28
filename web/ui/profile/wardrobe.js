@@ -1,6 +1,7 @@
 // His wardrobe in the profile: things by kind, his colour and whole looks. Also the way to dress him without a mouse.
 import { $, button as labelledButton, element, labelled, pixels } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
+import { createTabs } from "../tabs.js";
 import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, sameLook, whole } from "./things.js";
 
 const ICON = 64; // px
@@ -25,8 +26,11 @@ function card(key, attributes) {
   return { node, canvas, line, progress };
 }
 
-/** headings: the keys of those that can wear something. portrait: the canvas of the profile's head, painted together with the round button. */
-export function createWardrobe({ store, warden, portrait: big, headings }) {
+/**
+ * headings: the keys of those that can wear something. portrait: the canvas of the profile's head, painted together
+ * with the round button. entrance: the tab of the profile that leads here; it is hidden until there is something to show.
+ */
+export function createWardrobe({ store, warden, portrait: big, entrance, headings }) {
   const root = $("wardrobe");
   const wears = (slot, value) => store.data.outfit[slot] === value;
 
@@ -57,37 +61,18 @@ export function createWardrobe({ store, warden, portrait: big, headings }) {
   });
 
   // --- The tabs ---
-  const list = element("div", "", { role: "tablist", class: "tabs", "data-i18n-attr": "aria-label:wardrobe.title" });
-  const tabs = Object.entries(TABS).map(([name, slots]) => {
-    const tab = labelled(`wardrobe.tab.${name}`, { type: "button", role: "tab", id: `tab-${name}`, "aria-controls": `panel-${name}` }, "button");
-    const panel = element("ul", "", { role: "tabpanel", id: `panel-${name}`, "aria-labelledby": `tab-${name}` });
+  const panelOf = (name, slots) => {
+    const panel = element("ul");
     const inside = name === "colours" ? colours : name === "looks" ? looks : things.filter(({ slot }) => slots.includes(slot));
     panel.append(...inside.map(({ node }) => {
       const item = element("li");
       item.append(node);
       return item;
     }));
-    tab.addEventListener("click", () => show(tab));
-    list.append(tab);
-    return { tab, panel, slots };
-  });
-  function show(chosen) {
-    for (const { tab, panel } of tabs) {
-      const now = tab === chosen;
-      tab.setAttribute("aria-selected", String(now));
-      tab.tabIndex = now ? 0 : -1;
-      panel.hidden = !now;
-    }
-  }
-  list.addEventListener("keydown", (event) => {
-    const at = tabs.findIndex(({ tab }) => tab === document.activeElement);
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
-    if (at < 0 || to === undefined) return;
-    event.preventDefault(); // Home and End would scroll the dialog too
-    const { tab } = tabs.at(to % tabs.length);
-    show(tab);
-    tab.focus();
-  });
+    return panel;
+  };
+  const panels = Object.entries(TABS).map(([name, slots]) => [name, { panel: panelOf(name, slots), key: `wardrobe.tab.${name}` }]);
+  const { list, tabs } = createTabs(Object.fromEntries(panels), { label: "wardrobe.title" });
 
   // --- The lock and his usual look ---
   const locked = element("input", "", { type: "checkbox", name: "locked", "aria-describedby": "lock-note" });
@@ -106,15 +91,13 @@ export function createWardrobe({ store, warden, portrait: big, headings }) {
   const foot = element("div", "", { class: "wardrobe-foot" });
   foot.append(keep, back, words, reset);
   root.replaceChildren(
-    labelled("wardrobe.title", {}, "h3"),
     list,
-    ...tabs.map(({ panel }) => panel),
+    ...panels.map(([, { panel }]) => panel),
     lock,
     labelled("wardrobe.lockNote", { class: "note", id: "lock-note" }, "p"),
     foot,
   );
-  root.hidden = false;
-  show(tabs[0].tab);
+  entrance.hidden = false;
 
   // The round button in the header is his portrait.
   const portrait = element("canvas", "", { "aria-hidden": "true", width: 84, height: 84 });
@@ -161,7 +144,10 @@ export function createWardrobe({ store, warden, portrait: big, headings }) {
       progress(done, parts.length, fixed);
       line.textContent = t("wardrobe.parts", { done, of: parts.length });
     }
-    for (const { tab, slots } of tabs) tab.classList.toggle("is-new", fresh.some((name) => slots.includes(name.split(".")[0])));
+    for (const [name, slots] of Object.entries(TABS)) {
+      tabs[name].classList.toggle("is-new", fresh.some((thing) => slots.includes(thing.split(".")[0])));
+    }
+    entrance.classList.toggle("is-new", fresh.length > 0);
     locked.checked = fixed;
     root.classList.toggle("is-locked", fixed);
     // Not `disabled`: the button that was just pressed would lose the focus.
@@ -182,8 +168,6 @@ export function createWardrobe({ store, warden, portrait: big, headings }) {
   store.addEventListener("change", change);
   window.addEventListener("pw:locale", write);
   window.addEventListener("pw:theme", paint);
-  // What has been seen is not new any more.
-  $("profile").addEventListener("close", () => store.lookedAt());
   applyI18n(root);
   change();
 }
