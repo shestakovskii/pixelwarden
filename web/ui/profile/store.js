@@ -1,24 +1,24 @@
+import { COLOURS, DEEDS, SLOTS, isOpen, openThings, whole } from "./things.js";
+
 export const PLATE_LIMIT = 16;
-export const SLOTS = {
-  hat: ["cap", "tophat", "beanie"],
-  glasses: ["round", "visor"],
-  earrings: ["studs", "hoops"],
-  scarf: ["knit"],
-  suit: ["tuxedo", "space"],
-};
 export const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
 
 const KINDS = ["watch", "change", "accept", "unwatch"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const KEY = "pixelwarden.profile";
-const noOutfit = () => Object.fromEntries(Object.keys(SLOTS).map((slot) => [slot, null]));
+const FIRST_COLOUR = Object.keys(COLOURS)[0];
 const empty = () => ({
   since: null, // the day the warden was set up
   contracts: [],
   notify: false,
   plate: "",
-  outfit: noOutfit(),
+  outfit: whole(),
+  colour: FIRST_COLOUR, // of the light on him
+  locked: false, // his clothes stay as they are
+  own: null, // { outfit, colour }: his usual look
+  deeds: Object.fromEntries(DEEDS.map((deed) => [deed, 0])), // what the visitor has done, see things.js
+  fresh: [], // names of things that were won and not looked at yet
   days: {}, // day -> [times the contracts were checked, changes seen]
   events: [], // newest first: { time, kind, id }
 });
@@ -39,6 +39,15 @@ export function lastDays(today, amount = DAYS) {
   );
 }
 
+/** The clothes and the colour, without what nobody knows or what is not his yet. */
+function cleanLook({ outfit, colour }, deeds) {
+  const known = Object.entries(SLOTS).map(([slot, values]) => {
+    const value = outfit?.[slot];
+    return [slot, values.includes(value) && isOpen(deeds, slot, value) ? value : null];
+  });
+  return { outfit: Object.fromEntries(known), colour: Object.hasOwn(COLOURS, colour) ? colour : FIRST_COLOUR };
+}
+
 /** Saved data can be old or edited by hand, so only known fields and values are kept. */
 function clean(saved) {
   const profile = empty();
@@ -51,9 +60,13 @@ function clean(saved) {
   }
   profile.notify = saved.notify === true;
   profile.plate = [...text(saved.plate)].slice(0, PLATE_LIMIT).join("");
-  for (const [slot, values] of Object.entries(SLOTS)) {
-    if (values.includes(saved.outfit?.[slot])) profile.outfit[slot] = saved.outfit[slot];
-  }
+  for (const deed of DEEDS) profile.deeds[deed] = count(saved.deeds?.[deed]);
+  // Profiles from before the rare things: whoever watches a contract has done that already.
+  if (profile.contracts.length) profile.deeds.watched ||= 1;
+  Object.assign(profile, cleanLook(saved, profile.deeds));
+  if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
+  profile.locked = saved.locked === true;
+  if (Array.isArray(saved.fresh)) profile.fresh = openThings(profile.deeds).filter((name) => saved.fresh.includes(name));
   for (const [day, entry] of Object.entries(saved.days ?? {})) {
     if (DAY.test(day) && Array.isArray(entry)) profile.days[day] = [count(entry[0]), count(entry[1])];
   }
@@ -68,7 +81,8 @@ function clean(saved) {
 
 /**
  * The profile of this browser: watched contracts, what happened to them and the look of the warden.
- * "change" tells about the profile, "history" only that the contracts were checked once more.
+ * "change" tells about the profile, "history" only that the contracts were checked once more,
+ * "won" (detail: names) that things have become his.
  */
 export class ProfileStore extends EventTarget {
   #storage;
@@ -93,8 +107,8 @@ export class ProfileStore extends EventTarget {
 
   /** False until he was set up here, or used in any other way. */
   get started() {
-    const { since, contracts, plate, outfit } = this.data;
-    return Boolean(since || contracts.length || plate || Object.values(outfit).some(Boolean));
+    const { since, contracts, plate, outfit, colour } = this.data;
+    return Boolean(since || contracts.length || plate || colour !== FIRST_COLOUR || Object.values(outfit).some(Boolean));
   }
 
   start() {
@@ -109,11 +123,46 @@ export class ProfileStore extends EventTarget {
   }
 
   wear(slot, value) {
-    this.update({ outfit: { ...this.data.outfit, [slot]: value } });
+    this.dress({ ...this.data.outfit, [slot]: value });
   }
 
+  /** Nothing happens while his clothes are locked. */
+  dress(outfit, colour = this.data.colour) {
+    if (!this.data.locked) this.update({ outfit: whole(outfit), colour });
+  }
+
+  /** From now on this is his usual look. */
+  keepLook() {
+    this.update({ own: { outfit: { ...this.data.outfit }, colour: this.data.colour } });
+  }
+
+  backToLook() {
+    if (this.data.own) this.dress(this.data.own.outfit, this.data.own.colour);
+  }
+
+  /** Name and look as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", outfit: noOutfit() });
+    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null });
+  }
+
+  /** The visitor has done something that may bring a rare thing, see DEEDS. */
+  deed(name) {
+    const before = openThings(this.data.deeds);
+    this.data.deeds[name]++;
+    const won = openThings(this.data.deeds).filter((thing) => !before.includes(thing));
+    this.data.fresh.push(...won);
+    this.#save();
+    if (won.length) this.dispatchEvent(new CustomEvent("won", { detail: won }));
+  }
+
+  lookedAt() {
+    if (!this.data.fresh.length) return;
+    this.data.fresh = [];
+    this.#save();
+  }
+
+  isOpen(name) {
+    return openThings(this.data.deeds).includes(name);
   }
 
   isWatched(id) {
@@ -126,6 +175,7 @@ export class ProfileStore extends EventTarget {
     this.update({
       contracts: [...this.data.contracts, { id, accepted: wasmHash, now: wasmHash, noted: "" }],
     });
+    this.deed("watched");
   }
 
   unwatch(id) {

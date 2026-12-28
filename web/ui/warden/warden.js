@@ -62,14 +62,15 @@ function addCanvas(parent, style) {
 /**
  * container: his place on the page. stage: the layer over the whole window that he and the things move in.
  * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
- * outfit: what he wears from the start, by slot.
+ * outfit: what he wears from the start, by slot. colours: the lights he can have, by name, see things.js.
+ * canHave(name): may this thing drift by?
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onTurn(longitude, latitude): the Earth shows this side now.
  */
 export async function createWarden(container, {
-  stage, world, longitude = 0, seeThrough = false, outfit: first = {},
+  stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true,
   onWear = () => {}, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
 }) {
   const model = await loadModel();
@@ -86,7 +87,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, onWear, onPop });
+      clothes = createClothes({ view, parts: model.parts, canHave, onWear, onPop });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
@@ -115,8 +116,10 @@ export async function createWarden(container, {
     flat?.view.setPieces(pieces());
   }
   let painted = false;
+  let colour = null; // the name of his light
+  const paletteOf = (name) => readPalette(container, model.tones, colours[name]);
   function paint() {
-    const palette = readPalette(container, model.tones);
+    const palette = paletteOf(colour);
     view?.setPalette(palette, !painted || still.matches || Boolean(flat));
     painted = true;
     flat?.view.setPalette(palette);
@@ -488,6 +491,16 @@ export async function createWarden(container, {
       showHand(Boolean(clothes?.held)); // a reset may have taken the thing out of the hand
       wake();
     },
+    setColour(name) {
+      if (name === colour) return;
+      colour = name;
+      paint();
+      wake();
+    },
+    /** While locked, nobody pulls anything off him or puts anything on him. */
+    setLocked(locked) {
+      if (clothes) clothes.locked = locked;
+    },
     lookAt,
     react,
     /** The part of the page the visitor is in: a name from MOODS. */
@@ -519,17 +532,17 @@ export async function createWarden(container, {
       clothes?.rain();
       wake();
     },
-    /** He, small and from the front. look: other clothes than he wears now, by slot. */
-    drawPortrait(target, look = outfit) {
+    /** He, small and from the front. look, light: other clothes, by slot, and another colour than now. */
+    drawPortrait(target, look = outfit, light = colour) {
       const portrait = createFlat(target, { portrait: true });
       portrait.resize(target.width, target.height);
       portrait.setPieces(pieces(look));
-      portrait.setPalette(readPalette(container, model.tones));
+      portrait.setPalette(paletteOf(light));
     },
     drawIcon(target, slot, value) {
       const cubes = model.parts[`${slot}.${value}`];
       // One earring, or both would be two dots far apart.
-      paintIcon(target, slot === "earrings" ? cubes.filter(({ x }) => x > 0) : cubes, readPalette(container, model.tones));
+      paintIcon(target, slot === "earrings" ? cubes.filter(({ x }) => x > 0) : cubes, paletteOf(colour));
     },
     destroy() {
       events.abort();

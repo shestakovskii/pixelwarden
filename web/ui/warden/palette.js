@@ -18,11 +18,12 @@ function parseColor(text) {
   return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
 }
 
-/** tones: for every tone name its shadow side and its light side. */
-export function readPalette(element, tones) {
+/** tones: for every tone name its shadow side and its light side. colour: [on black, on white] instead of the page's blue. */
+export function readPalette(element, tones, colour = null) {
   const style = getComputedStyle(element);
   const read = (name) => parseColor(style.getPropertyValue(name).trim()) ?? parseColor(FALLBACK[name]);
-  const blue = read("--blue");
+  const light = read("--bg")[0] > 0.5;
+  const blue = colour ? parseColor(colour[light ? 1 : 0]) : read("--blue");
   const deep = mix(blue, NIGHT, 0.55);
 
   const pairs = {
@@ -40,13 +41,14 @@ export function readPalette(element, tones) {
     space: [mix(ASH, WHITE, 0.3), WHITE],
     spaceTrim: [deep, blue],
     light: [mix(blue, WHITE, 0.7), WHITE],
+    gold: [[0.36, 0.2, 0.03], [1, 0.8, 0.34]],
   };
   return {
     blue,
     danger: read("--danger"),
     ink: read("--ink"),
     page: read("--bg"),
-    light: read("--bg")[0] > 0.5,
+    light,
     shadow: tones.map((name) => pairs[name][0]),
     lit: tones.map((name) => pairs[name][1]),
   };

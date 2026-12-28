@@ -23,7 +23,7 @@ LOWEST = -62  # below the edge of every picture
 # Tone numbers. web/ui/warden/palette.js gives them colours in the same order.
 TONES = [
     "badge", "hat", "hatBand", "frame", "lens", "metal", "scarf", "scarfStripe",
-    "tux", "satin", "shirt", "space", "spaceTrim", "light",
+    "tux", "satin", "shirt", "space", "spaceTrim", "light", "gold",
 ]
 T = {name: number for number, name in enumerate(TONES)}
 
@@ -132,6 +132,50 @@ beanie_tone = np.where((y // 3) % 2 == 0, T["scarf"], T["scarfStripe"])
 beanie_tone[y <= 15.5 + 0.2 * z] = T["scarf"]
 beanie_tone[pompom] = T["shirt"]
 
+# A crown: a band with spikes, open at the top, and a ball on every spike.
+SPIKES = 9
+wave = np.abs(((angle / (2 * np.pi) * SPIKES) % 1) * 2 - 1)  # 1 at a spike, 0 between two
+wide_ring = np.sqrt((x / 16.6) ** 2 + ((z + 1) / 17.8) ** 2)
+tall = 17 + 9 * wave ** 1.3
+royal = (wide_ring > 0.93 + (y - 12) * 0.002) & (wide_ring < 1.05 + (y - 12) * 0.004) & (y >= 10 + 0.2 * z) & (y <= tall + 0.1 * z)
+band = grow(cranium, 3.4) & ~grow(cranium, 1) & hat_line & (y <= 14 + 0.2 * z)
+gems = np.zeros_like(royal)
+for spike in range(SPIKES):
+    turn_ = (spike + 0.5) / SPIKES * 2 * np.pi
+    sx, sz = 16.8 * np.sin(turn_), 18 * np.cos(turn_) - 1
+    gems |= blob(sx, 26.5 + 0.1 * sz, sz, 1.7, 1.7, 1.7)
+stones = grow(cranium, 4.2) & hat_line & (np.abs(y - 12 - 0.2 * z) <= 1.3) & (wave < 0.3)
+royal |= band | gems | stones
+royal_tone = np.full(x.shape, T["gold"])
+royal_tone[gems] = T["light"]
+royal_tone[stones] = T["badge"]
+
+# A wizard's hat: a cone whose tip bends to the side, with stars on it.
+rise = np.clip((y - 9) / 37, 0, 1)
+bend = 9 * rise ** 2.2
+radius = 17.6 * (1 - rise) ** 0.85 + 0.6
+folds = 0.8 * np.sin(y * 0.9 + x * 0.12)
+cone = ((x - bend) ** 2 + ((z + 1) * 0.94) ** 2 <= np.clip(radius + folds, 0, 99) ** 2) & hat_line & (y <= 46)
+cone |= grow(cranium, 1.8) & hat_line & (y < 18)
+wizard = cone | ((wide <= 1.18) & ((y == top_brim_y) | (y == top_brim_y + 1)))
+wizard_tone = np.full(x.shape, T["scarf"])
+wizard_tone[cone & (y <= 15 + 0.18 * z)] = T["gold"]
+for star_x, star_y, size in ((-7, 23, 3.4), (5, 28, 2.6), (1, 35, 2.2), (9, 20, 2.2), (-1, 19, 1.6)):
+    away = np.abs(x - star_x) ** 0.7 + np.abs(y - star_y) ** 0.7
+    wizard_tone[cone & (z > 0) & (away <= size ** 0.7)] = T["gold"]
+
+# Headphones: a band over the head and two cups.
+over = np.sqrt((x / 17.4) ** 2 + ((y - 4) / 22) ** 2)
+phones_band = (over > 0.95) & (over < 1.07) & (y >= 3) & (np.abs(z + 1) <= 2.4)
+cups = blob(17, 0.5, -1, 3.6, 7.2, 6.6, 2.6, mirror=True)
+glow = blob(20.4, 0.5, -1, 1.2, 3.6, 3.4, mirror=True)
+rim_ = cups & (ax < 15.6)
+phones = phones_band | cups | glow
+phones_tone = np.full(x.shape, T["hat"])
+phones_tone[phones_band & (y > 20)] = T["satin"]
+phones_tone[rim_] = T["tux"]
+phones_tone[glow] = T["badge"]
+
 # --- Glasses ------------------------------------------------------------
 gap = np.sqrt((ax - 7) ** 2 + (y - 1) ** 2)
 rims = (gap > 4.6) & (gap < 6.1) & (z == 18)
@@ -148,6 +192,20 @@ visor_shell &= ~((ax <= 2) & (y < -1))
 visor = visor_shell | (grow(cranium, 1.8) & (np.abs(y - 1.5) <= 1) & (z <= 3) & (z > -3))
 visor_tone = np.where((y == 6) | (y == -3) | (z <= 4), T["frame"], T["lens"])
 
+# Sunglasses made of big pixels, two cubes each.
+px_, py_ = np.floor(ax / 2), np.floor((y + 4) / 2)
+lens = (px_ >= 1) & (px_ <= 6) & (py_ <= 3) & (py_ >= np.where(px_ == 1, 2, np.where(px_ == 6, 1, 0)))
+bar = (py_ == 3) & (px_ <= 7)
+pixel = (lens | bar) & (z >= 17) & (z <= 18)
+side = np.floor(x / 2)
+shine = lens & (((side == 2) & (py_ == 2)) | ((side == 3) & (py_ == 1)) | ((side == -5) & (py_ == 2)) | ((side == -4) & (py_ == 1)))
+pixel_arms = grow(head, 1.5) & ~head & (ax >= 11) & (y >= 2) & (y <= 3) & (z > -1) & (z < 15)
+pixel_arms |= (ax >= 13) & (ax <= 15) & (y >= 2) & (y <= 3) & (z >= 14) & (z <= 17)
+pixel |= pixel_arms
+pixel_tone = np.full(x.shape, T["lens"])
+pixel_tone[bar | pixel_arms] = T["badge"]
+pixel_tone[shine] = T["shirt"]
+
 # --- Earrings -----------------------------------------------------------
 # They hang where ears would be. A hoop is seen almost from its edge, like on a real ear.
 studs = (ax >= 13) & (ax <= 15) & (y >= -3) & (y <= -1) & (z >= -1) & (z <= 1)
@@ -157,6 +215,10 @@ hoop_along = (ax - 14.2) * np.sin(EDGE) + z * np.cos(EDGE)
 hoop_r = np.sqrt(hoop_along ** 2 + (y + 7) ** 2)
 hoops = (hoop_r > 3.9) & (hoop_r < 5.4) & (np.abs(hoop_side) <= 0.7)
 metal_tone = np.full(x.shape, T["metal"])
+
+stars = (np.abs(ax - 16.5) ** 0.62 + np.abs(y + 8) ** 0.62 <= 5.6 ** 0.62) & (np.abs(z - 1) <= 1)
+stars |= (np.abs(ax - 15.5) <= 0.6) & (y >= -4) & (y <= -1) & (np.abs(z - 1) <= 0.5)
+gold_tone = np.full(x.shape, T["gold"])
 
 # --- Scarf --------------------------------------------------------------
 tube = np.sqrt((x / 1.05) ** 2 + (z + 2) ** 2) - 11.5
@@ -169,6 +231,17 @@ knot = blob(-7, -28, 11, 5, 4.4, 4)
 scarf |= tail | knot
 turns = np.where(tail & ~knot, y, np.round(angle * 9 + y * 0.5))
 scarf_tone = np.where(turns % 6 < 2, T["scarfStripe"], T["scarf"])
+
+# A medal on a ribbon.
+lying = grow(torso, 3) & ~grow(torso, 1) & front
+ribbon = lying & (np.abs(ax - (y + 42) * 0.62) <= 2.2) & (y <= -28) & (y >= -42)
+ribbon |= grow(neck, 1.6) & ~neck & (y >= -29) & (y <= -26)
+round_ = np.sqrt(x ** 2 + (y + 44.5) ** 2)
+disc = grow(torso, 4.4) & ~grow(torso, 1) & front & (round_ <= 5.6)
+medal = ribbon | disc
+medal_tone = np.where(np.abs(ax - (y + 42) * 0.62) <= 0.8, T["scarfStripe"], T["scarf"])
+medal_tone[disc] = T["gold"]
+medal_tone[disc & (np.abs(x) ** 0.7 + np.abs(y + 44.5) ** 0.7 <= 3.2 ** 0.7)] = T["badge"]
 
 # --- Suits ---------------------------------------------------------------
 tuxedo = torso.copy()
@@ -251,11 +324,17 @@ parts = {
     "hat.cap": lined(pack(without(cap), cap_tone)),
     "hat.tophat": lined(pack(without(tophat), tophat_tone)),
     "hat.beanie": lined(pack(without(beanie), beanie_tone)),
+    "hat.headphones": pack(without(phones), phones_tone),
+    "hat.crown": pack(without(royal), royal_tone, inside=np.zeros_like(head)),
+    "hat.wizard": lined(pack(without(wizard), wizard_tone)),
     "glasses.round": pack(without(round_glasses), round_tone, thin=True),
     "glasses.visor": pack(without(visor), visor_tone, thin=True),
+    "glasses.pixel": pack(without(pixel), pixel_tone, thin=True),
+    "earrings.stars": pack(without(stars), gold_tone, thin=True),
     "earrings.studs": pack(without(studs), metal_tone, thin=True),
     "earrings.hoops": pack(without(hoops), metal_tone, thin=True),
     "scarf.knit": pack(without(scarf), scarf_tone, inside=neck | torso),
+    "scarf.medal": pack(without(medal), medal_tone, inside=neck | torso),
     "suit.tuxedo": pack(tuxedo & ~neck, tuxedo_tone, inside=neck),
     "suit.space": pack(space & ~neck, space_tone, inside=neck),
     "spaceRing": pack(locking & ~neck, ring_tone, inside=neck | space),

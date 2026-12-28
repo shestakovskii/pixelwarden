@@ -5,15 +5,9 @@ import { addDither } from "../dither.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { sinceText } from "./profile.js";
-import { PLATE_LIMIT, SLOTS } from "./store.js";
+import { PLATE_LIMIT } from "./store.js";
+import { LOOKS, isOpen, sameLook, whole } from "./things.js";
 
-const LOOKS = {
-  night: { hat: "beanie", scarf: "knit" },
-  street: { hat: "cap", earrings: "hoops" },
-  evening: { hat: "tophat", glasses: "round", suit: "tuxedo" },
-  space: { glasses: "visor", suit: "space" },
-};
-const whole = (look) => Object.fromEntries(Object.keys(SLOTS).map((slot) => [slot, look[slot] ?? null]));
 const picture = () => element("canvas", "", { class: "portrait", "aria-hidden": "true", width: 84, height: 84 });
 
 /** onOpen(open): the dialog was opened or closed. */
@@ -30,11 +24,12 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   plateLabel.append(labelled("profile.plate"), plate, labelled("profile.plateHint", { class: "note" }));
 
   // --- 2. The clothes ---
-  const looks = Object.entries(LOOKS).map(([name, look]) => {
+  const simple = Object.entries(LOOKS).filter(([, look]) => Object.entries(look).every((part) => isOpen({}, ...part)));
+  const looks = simple.map(([name, look]) => {
     const outfit = whole(look);
-    const wears = () => Object.keys(outfit).every((slot) => store.data.outfit[slot] === outfit[slot]);
+    const wears = () => sameLook(store.data.outfit, outfit);
     const canvas = picture();
-    const choice = button(`welcome.look.${name}`, () => store.update({ outfit: wears() ? whole({}) : { ...outfit } }), {
+    const choice = button(`welcome.look.${name}`, () => store.dress(wears() ? whole() : outfit), {
       "data-look": name,
     });
     const item = element("li");

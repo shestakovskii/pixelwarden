@@ -158,14 +158,14 @@ button,
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
 main button:not(.metal, .quiet, .example),
-dialog button:not(.quiet, .close),
+dialog button:not(.quiet, .close, .thing, [role="tab"]),
 .metal {
   position: relative;
   isolation: isolate;
   color: var(--bg);
 }
 main button:not(.metal, .quiet, .example)::before,
-dialog button:not(.quiet, .close)::before {
+dialog button:not(.quiet, .close, .thing, [role="tab"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -174,11 +174,11 @@ dialog button:not(.quiet, .close)::before {
   background: var(--ink);
 }
 main button:not(.metal, .quiet, .example):hover::before,
-dialog button:not(.quiet, .close):hover::before {
+dialog button:not(.quiet, .close, .thing, [role="tab"]):hover::before {
   background: var(--soft);
 }
 main button:not(.metal):disabled::before,
-dialog button:disabled::before {
+dialog button:not(.quiet, .thing):disabled::before {
   background: var(--soft);
 }
 
@@ -1543,35 +1543,120 @@ label.switch {
   background: var(--surface);
   transform: translateX(24px);
 }
-#wardrobe ul {
+.tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  margin-top: 12px;
+}
+.tabs button {
+  position: relative;
+  padding: 8px 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--soft);
+  font-size: 14px;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--blue);
+  color: var(--ink);
+}
+/* Something in there was won and not looked at yet. */
+.tabs .is-new::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: var(--blue);
+}
+#wardrobe ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
-#wardrobe li button {
-  display: block;
-  padding: 6px;
+.thing {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 8px 10px;
+  background: var(--surface);
   box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--ink);
+  text-align: center;
 }
-#wardrobe li button::before {
-  content: none;
+.thing canvas {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  image-rendering: pixelated;
+  /* An outline, so black things show on black and white ones on white. */
+  filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
 }
-#wardrobe li button:hover {
+.thing-name {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.thing-line {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.thing[data-rarity="rare"],
+.thing[data-rarity="secret"] {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 45%, var(--line));
+}
+.thing[data-rarity="rare"] .thing-line,
+.thing[data-rarity="secret"] .thing-line {
+  color: color-mix(in srgb, var(--blue) 60%, var(--ink));
+}
+.thing:hover {
   box-shadow: inset 0 0 0 2px var(--soft);
 }
-#wardrobe li button[aria-pressed="true"] {
+.thing[aria-pressed="true"] {
   background: color-mix(in srgb, var(--blue) 28%, var(--bg));
   box-shadow: inset 0 0 0 2px var(--blue), var(--neon);
 }
-#wardrobe canvas {
-  display: block;
-  width: 44px;
-  height: 44px;
-  /* An outline, so black things show on black and white ones on white. */
-  filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
+/* Not his yet: only its shadow is seen. */
+.thing[aria-disabled="true"] {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 6px, transparent 6px 12px);
+  cursor: default;
+}
+.thing[aria-disabled="true"] canvas {
+  filter: brightness(0) drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
+}
+.thing-bar {
+  width: 80%;
+  height: 4px;
+  margin-top: 6px;
+  background: linear-gradient(var(--blue) 0 0) 0 / calc(var(--done, 0) * 100%) 100% no-repeat var(--line);
+}
+#wardrobe .switch {
+  margin-top: 20px;
+}
+#wardrobe .switch svg {
+  width: 16px;
+  height: 16px;
+}
+.is-locked .thing:not([aria-pressed="true"]) {
+  opacity: 0.55;
+}
+.wardrobe-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 8px;
 }
 #wardrobe .quiet {
   padding-inline: 0;

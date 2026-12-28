@@ -138,3 +138,51 @@ test("two tabs do not undo each other", () => {
   two.reload(); // only one more check: the lists on the page stay as they are
   assert.deepEqual(heard, ["history"]);
 });
+
+test("rare things are won by deeds, once, and stay", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  const won = [];
+  store.addEventListener("won", ({ detail }) => won.push(...detail));
+  assert.equal(store.isOpen("hat.crown"), false);
+  for (let i = 0; i < 5; i++) store.deed("checked");
+  store.watch("C1", "a");
+  assert.deepEqual(won, ["hat.crown", "scarf.medal"]);
+  assert.deepEqual(new ProfileStore(storage).data.fresh, ["hat.crown", "scarf.medal"]);
+  store.wear("hat", "crown");
+  store.lookedAt();
+  const later = new ProfileStore(storage).data;
+  assert.deepEqual([later.outfit.hat, later.fresh], ["crown", []]);
+});
+
+test("what a visitor does on the page does not set the warden up", () => {
+  const store = new ProfileStore(memory());
+  store.deed("checked");
+  assert.equal(store.started, false);
+});
+
+test("locked clothes stay, and the usual look comes back", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  store.dress({ hat: "cap", scarf: "knit" }, "mint");
+  store.keepLook();
+  store.wear("hat", null);
+  store.update({ locked: true });
+  store.wear("hat", "beanie");
+  store.backToLook();
+  assert.deepEqual([store.data.outfit.hat, store.data.colour], [null, "mint"]);
+  store.update({ locked: false });
+  store.dress({}, "rose");
+  const again = new ProfileStore(storage);
+  again.backToLook();
+  assert.deepEqual([again.data.outfit.hat, again.data.outfit.scarf, again.data.colour], ["cap", "knit", "mint"]);
+  again.resetWarden();
+  assert.deepEqual([again.data.outfit.hat, again.data.colour, again.data.own], [null, "blue", null]);
+});
+
+test("a profile from before the rare things keeps its clothes and gets what it has earned", () => {
+  const saved = JSON.stringify({ contracts: [{ id: "C1", accepted: "a" }], outfit: { hat: "tophat", suit: "space" }, colour: "toString" });
+  const { data } = new ProfileStore(memory({ "pixelwarden.profile": saved }));
+  assert.deepEqual([data.outfit.hat, data.outfit.suit, data.colour, data.locked], ["tophat", "space", "blue", false]);
+  assert.equal(data.deeds.watched, 1);
+});

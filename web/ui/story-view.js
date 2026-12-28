@@ -42,7 +42,7 @@ function stepItem(step) {
 }
 
 /** The story of one swap: first a recorded run, then a live one on request. */
-export function createStory({ testnet, tripwire, onStep, onRun }) {
+export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
   let state = {
     steps: recorded.steps,
@@ -96,6 +96,7 @@ export function createStory({ testnet, tripwire, onStep, onRun }) {
         onStep(step);
       }
       show({ note: ["story.done"] });
+      onDone();
     } catch (error) {
       show({ note: ["story.failed", { reason: error.message }] });
     } finally {

@@ -50,7 +50,7 @@ function startTimer(node, leave) {
 }
 
 /**
- * kind: "info", "ok" or "bad" (an alarm). text: the arguments of t().
+ * kind: "info", "ok" or "bad" (an alarm). text: the arguments of t(), or a function that gives the words.
  * action: { label, run } (label: a key of t()) adds a button that also closes the message.
  */
 export function notify(kind, text, action = null) {
@@ -73,7 +73,7 @@ export function notify(kind, text, action = null) {
   close.addEventListener("click", leave);
   node.append(statusIcon(kind), words, ...(act ? [act] : []), close);
   const write = () => {
-    words.textContent = t(...text);
+    words.textContent = typeof text === "function" ? text() : t(...text);
     if (act) act.textContent = t(action.label);
     close.setAttribute("aria-label", t("notice.close"));
   };

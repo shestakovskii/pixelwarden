@@ -18,7 +18,8 @@ import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
-import { KEY, ProfileStore, SLOTS } from "./ui/profile/store.js";
+import { KEY, ProfileStore } from "./ui/profile/store.js";
+import { COLOURS, SLOTS } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { initSettings } from "./ui/settings.js";
@@ -55,6 +56,8 @@ const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "P
 function dressWarden() {
   setLetters($("plate"), nameOnPlate());
   warden?.setOutfit(store.data.outfit);
+  warden?.setColour(store.data.colour);
+  warden?.setLocked(store.data.locked);
 }
 
 // Whoever keeps touching him sees the plate count down to the secret.
@@ -105,6 +108,13 @@ $("start").addEventListener("click", (event) => {
   event.preventDefault();
   welcome.open();
 });
+store.addEventListener("won", ({ detail }) => {
+  for (const name of detail) {
+    const [slot, value] = name.split(".");
+    const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
+    notify("ok", () => t("wardrobe.won", { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear);
+  }
+});
 window.addEventListener("storage", ({ key }) => {
   if (key === KEY || key === null) store.reload();
 });
@@ -112,6 +122,7 @@ createStory({
   testnet,
   tripwire,
   onStep: ({ reason }) => warden?.react(reason ? "refused" : "ok"),
+  onDone: () => store.deed("ran"),
   onRun: (now) => {
     running = now;
     tellWarden();
@@ -122,6 +133,7 @@ createCheck({
   tripwire,
   store,
   onVerdict: (good) => warden?.react(good ? "ok" : "refused"),
+  onRead: () => store.deed("checked"),
   onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: profile.open }),
 });
 
@@ -160,6 +172,8 @@ async function createWarden() {
     longitude: you?.[0] ?? 0,
     seeThrough: new URLSearchParams(location.search).get("planet") === "clear",
     outfit: store.data.outfit,
+    colours: COLOURS,
+    canHave: (name) => store.isOpen(name),
     onWear: (slot, value) => store.wear(slot, value),
     onPop: burst,
     onTaps: countDown,
@@ -170,10 +184,13 @@ async function createWarden() {
   welcome.setWarden(created);
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);
+    store.deed("secret");
     created.rain();
-    for (const [slot, values] of Object.entries(SLOTS)) {
-      store.wear(slot, values[Math.floor(Math.random() * values.length)]);
-    }
+    const pick = ([slot, values]) => {
+      const open = values.filter((value) => store.isOpen(`${slot}.${value}`));
+      return [slot, open[Math.floor(Math.random() * open.length)]];
+    };
+    store.dress(Object.fromEntries(Object.entries(SLOTS).map(pick)));
   });
   return created;
 }

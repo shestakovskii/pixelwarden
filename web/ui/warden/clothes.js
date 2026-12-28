@@ -59,7 +59,7 @@ const ARC = {
  * view: the scene; parts: cubes by "slot.value"; onWear(slot, value or null): the visitor changed the
  * outfit by hand; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, onWear, onPop }) {
+export function createClothes({ view, parts, canHave, onWear, onPop }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -67,6 +67,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
   let leaving = []; // taken off by a button: they go to dust on him
   let held = null;
   let hovered = null;
+  let locked = false; // he keeps on what he wears
   let hidden = false; // while he is the Earth there is nobody to dress
   const lanes = LANES.map((lane) => ({
     ...lane, item: null, cage: view.addCage(), way: null, rest: 0, grown: 0, radius: 0, place: new Vector3(),
@@ -199,7 +200,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
     if (hidden) return null;
     let best = null;
     const point = new Vector3();
-    for (const slot of SLOTS) {
+    for (const slot of locked ? [] : SLOTS) {
       const item = worn[slot];
       if (!item || item === held?.item || item.flow) continue;
       const middle = view.toPage(point.copy(item.centre).applyMatrix4(item.mesh.matrix));
@@ -303,7 +304,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
     const place = view.toWorld(x, y, HAND_DEPTH);
     const speed = cancelled ? new Vector3() : speedOfHand();
     const target = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
-    const close = Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
+    const close = !locked && Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
     const wasWorn = worn[item.slot] === item;
     held = null;
     if (close || (cancelled && wasWorn)) {
@@ -331,7 +332,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
   function choose() {
     const busy = new Set(lanes.map(({ item }) => item && `${item.slot}.${item.value}`));
     for (const slot of SLOTS) if (worn[slot]) busy.add(`${slot}.${worn[slot].value}`);
-    const free = Object.keys(parts).filter((name) => !busy.has(name));
+    const free = Object.keys(parts).filter((name) => !busy.has(name) && canHave(name));
     if (!free.length) return null;
     const [slot, value] = free[Math.floor(Math.random() * free.length)].split(".");
     const item = make(slot, value);
@@ -496,7 +497,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
     /** Every thing there is falls from the sky at once. */
     rain() {
       const { left, right } = view.air(0);
-      for (const name of Object.keys(parts)) {
+      for (const name of Object.keys(parts).filter(canHave)) {
         const [slot, value] = name.split(".");
         const item = make(slot, value);
         item.size = item.hand;
@@ -504,6 +505,9 @@ export function createClothes({ view, parts, onWear, onPop }) {
         put(item, start, turn.identity(), item.centre, scale.setScalar(item.size));
         drop(item, new Vector3((Math.random() - 0.5) * 20, 20, 0), (Math.random() - 0.5) * 5);
       }
+    },
+    set locked(value) {
+      locked = value;
     },
     set hidden(value) {
       hidden = value;

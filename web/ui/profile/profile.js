@@ -91,14 +91,9 @@ export function createProfile({ store, readCode, onOpen }) {
   plate.addEventListener("input", () => store.update({ plate: plate.value.trim() }));
   const plateLabel = element("label");
   plateLabel.append(labelled("profile.plate"), plate, labelled("profile.plateHint", { class: "note" }));
-  // wardrobe.js fills the list once the warden is there.
+  // wardrobe.js fills it once the warden is there.
   const wardrobe = element("section", "", { id: "wardrobe" });
   wardrobe.hidden = true;
-  wardrobe.append(
-    labelled("wardrobe.title", {}, "h3"),
-    element("ul"),
-    button("profile.reset", () => store.resetWarden(), { class: "quiet" }),
-  );
 
   // --- What happened ---
   const calendar = createCalendar(store);

@@ -24,8 +24,8 @@ function sourceAnswer({ repo, attested }) {
   return attested === null ? "unknown" : attested ? "attested" : "missing";
 }
 
-/** The form that reads one contract and shows its passport. onVerdict(good): there is something to compare, and the answer. */
-export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
+/** The form that reads one contract and shows its passport. onRead(): a contract was read. onVerdict(good): there is something to compare, and the answer. */
+export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWatch }) {
   const form = $("check");
   const submit = form.querySelector("button[type=submit]");
   const mound = createMound($("mound"));
@@ -143,7 +143,9 @@ export function createCheck({ testnet, tripwire, store, onVerdict, onWatch }) {
         readPassport(testnet.server, contractId),
         owner ? readApproval(owner, contractId) : null,
       ]);
-      if (!outdated()) show({ passport, approval });
+      if (outdated()) return;
+      show({ passport, approval });
+      onRead();
     } catch (error) {
       if (!outdated()) show({ error: ["check.failed", { reason: error.message }] });
     } finally {
