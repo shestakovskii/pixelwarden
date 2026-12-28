@@ -8,13 +8,21 @@ export const COUNTRIES = `
   TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW
 `.trim().split(/\s+/);
 
-/** The code of a country of the list, or nothing. */
-export const cleanCountry = (value) => (COUNTRIES.includes(value) ? value : "");
-
 export const nameOfCountry = (code, locale) => (code ? new Intl.DisplayNames(locale, { type: "region" }).of(code) : "");
 
 /** Letters without their marks, so "Osterreich" finds "Österreich". */
 const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+const LANGUAGES = ["en", "de", "es", "fr", "pl", "pt"]; // of the page
+let codes = null; // plain name in any of them: code
+
+/** The code of a country of the list, or nothing. Before 0.0.6 people wrote the name by hand, so a whole name does too. */
+export function cleanCountry(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  if (COUNTRIES.includes(value)) return value;
+  codes ??= new Map(LANGUAGES.flatMap((locale) => COUNTRIES.map((code) => [plain(nameOfCountry(code, locale)), code])));
+  return codes.get(plain(value.trim())) ?? "";
+}
 
 /** [{ code, name }] in the order of the language; words: only those that fit, the ones that begin with it first. */
 export function findCountries(words, locale) {

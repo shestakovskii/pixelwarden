@@ -13,6 +13,11 @@ The page only, the contract is the same:
 - The moving metal of the buttons is on the frames of cards, windows and messages too. Red and the colours of rare
   things stay as they are.
 - "Check" has the metal rim too. While a file is carried over the page, the warden and the backdrop keep following it.
+- The country on a card is chosen from a list with a search and flags. A whole name written before stays.
+- While a payment runs, the two on the line look at each other.
+- A thing in the hand shows its place on the warden.
+- A link to the page shows a picture, and the tab and the home screen have the same shield.
+- A new theme or colour no longer stops the page: pictures are painted when they can be seen.
 
 ## 0.0.5 (28 December 2026)
 

@@ -1,6 +1,6 @@
 // Pictures are painted when somebody can see them. There are more than a hundred of them, most in closed windows, and a new
 // theme or light changes them all: painted at once they would stop the page for a third of a second.
-const waiting = new Map(); // canvas: how to paint it
+const waiting = new WeakMap(); // canvas: how to paint it
 const inSight = new WeakSet();
 
 const watcher = new IntersectionObserver((entries) => {

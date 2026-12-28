@@ -2688,11 +2688,11 @@ label.switch {
 #country-list li:hover {
   background: color-mix(in srgb, var(--blue) 22%, transparent);
 }
-#country-list [aria-selected="true"] {
+#country-list .is-chosen {
   color: var(--blue);
   font-weight: 700;
 }
-#country-list .is-at {
+#country-list li.is-at {
   background: var(--button);
   color: #ffffff;
 }

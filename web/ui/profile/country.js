@@ -1,7 +1,7 @@
 // The field where a country is chosen: type a part of its name, or walk through the list. Nothing else can be written there.
 import { element, flagOf, labelled } from "../dom.js";
 import { getLocale } from "../i18n/i18n.js";
-import { findCountries, nameOfCountry } from "./countries.js";
+import { cleanCountry, findCountries, nameOfCountry } from "./countries.js";
 
 /** onChoose(code or ""): another country was chosen. */
 export function createCountry(onChoose) {
@@ -48,9 +48,11 @@ export function createCountry(onChoose) {
   const isOpen = () => !list.hidden;
   function goTo(next) {
     list.children[at]?.classList.remove("is-at");
+    list.children[at]?.setAttribute("aria-selected", "false");
     at = next;
     const option = list.children[at];
     option?.classList.add("is-at");
+    option?.setAttribute("aria-selected", "true");
     option?.scrollIntoView({ block: "nearest" });
     if (option) input.setAttribute("aria-activedescendant", option.id);
     else input.removeAttribute("aria-activedescendant");
@@ -72,7 +74,7 @@ export function createCountry(onChoose) {
     if (document.activeElement !== input) return; // left meanwhile
     shown = findCountries(words, getLocale());
     list.replaceChildren(...shown.map(({ code, name }) => {
-      const option = element("li", "", { id: `country-${code}`, role: "option", "aria-selected": String(code === chosen) });
+      const option = element("li", "", { id: `country-${code}`, role: "option", "aria-selected": "false", class: code === chosen ? "is-chosen" : "" });
       option.append(pictureOf(code), element("span", name));
       option.addEventListener("click", () => choose(code));
       return option;
@@ -100,7 +102,7 @@ export function createCountry(onChoose) {
     if (step) {
       event.preventDefault();
       if (!isOpen()) open();
-      else goTo((at + step + shown.length) % shown.length);
+      else goTo((Math.max(at, step > 0 ? -1 : 0) + step + shown.length) % shown.length);
     } else if (event.key === "Enter" && isOpen()) {
       event.preventDefault();
       if (shown[at]) choose(shown[at].code);
@@ -110,11 +112,9 @@ export function createCountry(onChoose) {
       close();
     }
   });
-  // An empty field means no country; anything that was not chosen from the list is not kept.
+  // An empty field means no country, a whole name that country; anything else that was not chosen is not kept.
   input.addEventListener("blur", () => {
-    if (input.value.trim()) rest();
-    else choose("");
-    close();
+    choose(input.value.trim() ? cleanCountry(input.value) || chosen : "");
   });
   return { node, show };
 }

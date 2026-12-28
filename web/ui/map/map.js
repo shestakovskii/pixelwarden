@@ -242,11 +242,12 @@ export function createMap(container) {
     },
     /** The big Earth shows this place in its middle now; byHand: somebody has turned it there. */
     setFacing(lon, lat, byHand) {
+      const other = led !== byHand;
       led = byHand;
       const cell = project(lon, lat, data.grid);
       const same = facing && cell[0] === facing[0] && cell[1] === facing[1];
       facing = Object.assign(cell, { place: [lon, lat] });
-      if (!same && !pace.waiting && visible) draw(performance.now());
+      if ((!same || other) && !pace.waiting && visible) draw(performance.now());
     },
     stats: { nodes: data.nodes, places: data.places.length, day: data.day },
     destroy() {
