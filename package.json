@@ -1,6 +1,6 @@
 {
   "name": "pixelwarden",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Stops transfers to a Stellar contract whose code was replaced after you approved it",
   "license": "MIT",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "demo": "node scripts/demo.js",
+    "demo:vault": "node scripts/demo-vault.js",
     "watch": "node scripts/watch.js",
     "deploy": "node scripts/deploy.js",
     "test": "node --test",

@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-27T22:39:06.798Z",
-  "tripwire": "CCAOWXYZH6T4CX3LZ6R3P7XE6AJ5G63YM5NOUPZJKFIEEHSGU4PNGFX3",
+  "recordedAt": "2026-12-28T03:44:32.764Z",
+  "tripwire": "CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE",
   "steps": [
     {
       "id": "ready",
-      "tx": "b780a9020f284ba8bd1d27ca45ceef7e4aa55d9a0394357694bdb02882773f76",
-      "target": "CDED2NDGKRNXVQTHRJEOKUK3NETXCF2PMVWP72XIIOKLQOCSXK4J7II7",
-      "payer": "GCZH6XONDETEGVICAK43VCOW7WQVEFLUEFTPPL5BNGPF56VWICUG6NW7"
+      "tx": "2a31e32897fc1c4522139bc5c457395e9bab8bc1228da40af7727a710d4b0612",
+      "target": "CDBYRPITDCB5E3TT7VRZPLS3V6VUYSGUC4IM66HZJJONKKUJTNY3HGHR",
+      "payer": "GDVJD3ME3S7BOMH65K4RQLA7RN4LKIZM3YIWTGRV3LSNRNUXMUDKYUON"
     },
     {
       "id": "approved",
-      "tx": "410c0abe5f29963b3d467d3d67f6500e0ceb812cace9f6468b1bbceaebd1932f",
+      "tx": "a269103280dbaf91f3de997cfff204c637139a2b32909c5f7a750089acdc2f6b",
       "wasmHash": "30c39ca23904a280811b7b8c3bb41a802769c19f45af6dbdc71de3b2dce6ca1d"
     },
     {
       "id": "paid",
-      "tx": "1e7367d5bc517a21a800f438930b6a8e4d18d6df4ae7ace119df0e635e7f41f6"
+      "tx": "cfc3a8117cee564e9b9fc8070bf6562ab1189aacc4092e0b7638eba7225d0afd"
     },
     {
       "id": "swapped",
-      "tx": "1831c921588baf46d64755184353d3ced22a7fb86abc3939c76cf7b606d0b59f",
+      "tx": "eb4c171a793be5b72ed4745aa60a391dc42b1e745bef0ca2dcef984e5ae5757b",
       "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
     },
     {
       "id": "refused",
-      "tx": "901c03a74444ee6aed05f16cd894179750ad4bf102f122673ca625ee6ffda630",
+      "tx": "324e604655a2c5cabc5294497697f651325926c287f26ecb89ea984eb337dffe",
       "reason": "CodeChanged"
     },
     {
@@ -34,12 +34,12 @@
     },
     {
       "id": "reapproved",
-      "tx": "45e44aa08962ae118e45e638178a356efcac6483f6480643bb4e81eeadcf5695",
+      "tx": "e3e6b545b07f6a97dc51ac94d946dd70a478bdb8d4744c6f12080b142ccc832a",
       "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
     },
     {
       "id": "paidAgain",
-      "tx": "8f3d444d85d15ffe59115a73ff8bc7c8457f38c15beac390e1614b1206aa6902"
+      "tx": "947647a8d7f36d54bd38f8903d1121d4f9eaf7e67f7e88c90240ad2203751382"
     }
   ]
 }

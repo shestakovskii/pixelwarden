@@ -94,9 +94,11 @@ test("a webhook that answers with an error counts as a failed delivery", async (
   await assert.rejects(postWebhook("https://example.com", change, answer(500, {})), /500/);
 });
 
+const deployments = JSON.parse(await readFile(new URL("../deployments.json", import.meta.url), "utf8"));
+
 test("a contract file gets the same fingerprint that the network keeps", async () => {
   const wasm = await readFile(new URL("../wasm/tripwire.wasm", import.meta.url));
-  assert.equal(await fingerprint(new Blob([wasm])), "64eb67cdd279419176e49772fda2375bd84cf655e9fe24f05466f5a72f010c92");
+  assert.equal(await fingerprint(new Blob([wasm])), deployments.wasmHash);
 });
 
 test("a file that cannot be a contract is refused", async () => {

@@ -38,7 +38,15 @@ transaction is printed with a link. You should see:
 
 The script checks balances and the exact error code, and stops with an error if anything differs.
 
-The same story runs in the browser:
+Some contracts, such as vaults, credit only money that comes through their own function. The second
+script makes a guarded deposit into a demo vault, swaps the vault's code and shows that the next
+deposit is refused:
+
+```sh
+npm run demo:vault
+```
+
+The first story also runs in the browser:
 
 ```sh
 npm run web    # then open the address it prints
@@ -52,7 +60,10 @@ The page can also
 - **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
   He checks every 30 seconds while the page is open and raises an alarm when the code changes. The
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
-  stays in that browser.
+  stays in that browser. You can save the profile to a file and load it in another browser.
+
+The warden has a wardrobe. Some things are won by using the page, for example by checking contracts.
+Nothing is sold.
 
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
 
@@ -60,11 +71,14 @@ The page can also
 
 | | |
 |---|---|
-| PixelWarden contract | [`CCAOWXYZH6T4CX3LZ6R3P7XE6AJ5G63YM5NOUPZJKFIEEHSGU4PNGFX3`](https://stellar.expert/explorer/testnet/contract/CCAOWXYZH6T4CX3LZ6R3P7XE6AJ5G63YM5NOUPZJKFIEEHSGU4PNGFX3) |
-| Its code (SHA-256 of `wasm/tripwire.wasm`) | `64eb67cdd279419176e49772fda2375bd84cf655e9fe24f05466f5a72f010c92` |
-| Payment accepted | [`1e7367d5…`](https://stellar.expert/explorer/testnet/tx/1e7367d5bc517a21a800f438930b6a8e4d18d6df4ae7ace119df0e635e7f41f6) |
-| Code swapped | [`1831c921…`](https://stellar.expert/explorer/testnet/tx/1831c921588baf46d64755184353d3ced22a7fb86abc3939c76cf7b606d0b59f) |
-| Payment refused | [`901c03a7…`](https://stellar.expert/explorer/testnet/tx/901c03a74444ee6aed05f16cd894179750ad4bf102f122673ca625ee6ffda630) |
+| PixelWarden contract | [`CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE`](https://stellar.expert/explorer/testnet/contract/CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE) |
+| Its code (SHA-256 of `wasm/tripwire.wasm`) | `f85e0ef5142604859039957718af3d775e5a8dd6091e55f77ab3e5d335e28fbc` |
+| Payment accepted | [`cfc3a811…`](https://stellar.expert/explorer/testnet/tx/cfc3a8117cee564e9b9fc8070bf6562ab1189aacc4092e0b7638eba7225d0afd) |
+| Code swapped | [`eb4c171a…`](https://stellar.expert/explorer/testnet/tx/eb4c171a793be5b72ed4745aa60a391dc42b1e745bef0ca2dcef984e5ae5757b) |
+| Payment refused | [`324e6046…`](https://stellar.expert/explorer/testnet/tx/324e604655a2c5cabc5294497697f651325926c287f26ecb89ea984eb337dffe) |
+| Deposit into a vault accepted and credited | [`9dba6253…`](https://stellar.expert/explorer/testnet/tx/9dba625351c81f168c6e0f97a6d61821adda7b5f423473b0a2e6e8400b787a50) |
+| Vault's code swapped | [`5d18a5e4…`](https://stellar.expert/explorer/testnet/tx/5d18a5e4a7bea7a0a484943eb46e3adfa3d1ae480d7494d20404739359ff29c2) |
+| Deposit refused | [`6598c822…`](https://stellar.expert/explorer/testnet/tx/6598c822373ccd35dd2938b4c7c190a847fe071911fdea966f3055da8d8829f7) |
 
 ## How it works
 
@@ -72,6 +86,7 @@ The page can also
 |---|---|
 | `approve(owner, target, reviewed_hash)` | Stores the code hash the owner reviewed. Fails if the target runs anything else at that moment. |
 | `guarded_transfer(owner, token, target, amount)` | Reads the target's current hash. Moves the tokens straight from owner to target only if it matches. |
+| `guarded_call(owner, target, function, args)` | The same check, then calls a function of the target, for example `deposit` of a vault. The owner's signature covers exactly this call and the transfers inside it. If the target fails, the error is `TargetFailed`, so it cannot look like `CodeChanged`. |
 | `check(owner, target)` | Returns the approved hash, the current hash and a verdict. Free to call. |
 | `revoke(owner, target)` | Forgets the approval. |
 
@@ -92,9 +107,13 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 
 ## Limits
 
-- Only transfers sent through PixelWarden are protected. A direct transfer is not checked.
-- It makes plain transfers. It does not call functions such as `deposit` on the target, so it does not
-  yet fit vaults and lending pools that credit you only through their own function.
+- Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
+- Guarded calls work in the contract and in `npm run demo:vault`. The page does not offer them yet.
+- A guarded call was tried with our own demo vault only, not with a real vault or lending pool.
+- A token allowance that you gave the target earlier needs no new signature, so a target can spend it
+  whatever PixelWarden says.
+- Anyone can make PixelWarden call a target they approved. Never send tokens to PixelWarden itself or
+  give it rights in another contract.
 - The same hash does not mean the code is safe, and says nothing about the contract's stored data. An
   admin can still change settings that the approved code allows.
 - The hash is read during your transfer. If the target itself is higher up in the same call, it can
@@ -108,6 +127,8 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 
 About the page:
 
+- The transfers that fly over the globe are drawings, not payments. The page says so next to the map.
+- A warden's card that comes in a link is not checked by anyone. Its maker decides what it says.
 - Watched contracts are checked only while the page is open, and are remembered only in that browser.
 - The map is a snapshot of the public network from the date shown under it. This prototype itself runs
   on testnet. Your dot is guessed from the browser's time zone.
@@ -133,6 +154,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | Path | |
 |---|---|
 | `contracts/tripwire` | The contract and its tests |
+| `contracts/demo-vault` | The demo vault, which credits only its own `deposit` |
 | `contracts/demo-till`, `contracts/demo-till-swapped` | The demo shop before and after the swap |
 | `src` | Story, passport, watcher and network code shared by the scripts and the page |
 | `web` | The page. Static, no server |

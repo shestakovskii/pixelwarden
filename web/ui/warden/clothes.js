@@ -304,7 +304,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     const place = view.toWorld(x, y, HAND_DEPTH);
     const speed = cancelled ? new Vector3() : speedOfHand();
     const target = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
-    const close = !locked && Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
+    const close = !locked && !cancelled && Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
     const wasWorn = worn[item.slot] === item;
     held = null;
     if (close || (cancelled && wasWorn)) {
