@@ -3,6 +3,7 @@
   "meta.description": "Approve a Stellar contract once. If its owner swaps the code, transfers through PixelWarden stop.",
   "nav.product": "Product",
   "nav.resources": "Resources",
+  "nav.us": "About us",
   "nav.about": "About",
   "nav.network": "The network",
   "nav.profile": "Profile",

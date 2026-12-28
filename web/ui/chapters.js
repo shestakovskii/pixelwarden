@@ -2,6 +2,14 @@
 import { $, element } from "./dom.js";
 import { still } from "./motion.js";
 
+/** The entry of the header menus where the visitor is now. Nothing: no entry leads here. */
+export function markEntry(entry) {
+  for (const link of document.querySelectorAll("#menu .panel a[href^='#']")) {
+    if (link === entry) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}
+
 export function createChapters({ onChapter }) {
   const chapters = [...document.querySelectorAll("[data-mood]")];
   const rail = $("rail");
@@ -21,10 +29,10 @@ export function createChapters({ onChapter }) {
       if (other === chapter) marks[i].setAttribute("aria-current", "true");
       else marks[i].removeAttribute("aria-current");
     });
-    for (const link of document.querySelectorAll("#menu .panel a[href^='#']")) {
-      if (link.hash === `#${chapter.id}`) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    }
+    const links = [...document.querySelectorAll("#menu .panel a[href^='#']")];
+    // An entry may lead to a part of a chapter: it stays marked after it was chosen.
+    const part = links.find(({ hash }) => hash === location.hash && chapter.contains(document.querySelector(hash)));
+    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.id}`));
     onChapter(chapter);
   }
 

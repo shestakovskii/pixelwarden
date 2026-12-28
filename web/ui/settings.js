@@ -1,3 +1,4 @@
+import { markEntry } from "./chapters.js";
 import { $, element } from "./dom.js";
 import { LOCALES, getLocale, setLocale } from "./i18n/i18n.js";
 import { still } from "./motion.js";
@@ -38,6 +39,16 @@ function createMotionSwitch() {
   mark();
 }
 
+const SLIDE = 260; // ms
+
+/** The blue plate moves from the entry that was chosen before to the new one. */
+function slidePlate(from, to) {
+  if (from === to || still.matches) return 0;
+  const start = from ? `translateY(${from.getBoundingClientRect().top - to.getBoundingClientRect().top}px)` : "scaleX(0)";
+  to.animate([{ transform: start }, { transform: "none" }], { duration: SLIDE, easing: "steps(8)", pseudoElement: "::before" });
+  return SLIDE + 120;
+}
+
 /** Buttons of the header that open a panel under them. One at a time. */
 function createPanels() {
   const openers = [...document.querySelectorAll(".opener")];
@@ -55,7 +66,13 @@ function createPanels() {
       toggle(opener, panelOf(opener).hidden);
     });
     panelOf(opener).addEventListener("click", (event) => {
-      if (event.target.closest("a, button")) toggle(opener, false);
+      const entry = event.target.closest("a, button");
+      if (!entry) return;
+      if (entry.target === "_blank") return toggle(opener, false);
+      const before = panelOf(opener).querySelector("[aria-current='true']");
+      if (entry.matches("a")) markEntry(entry);
+      // Long enough to see where the plate went.
+      setTimeout(() => toggle(opener, false), slidePlate(before, entry));
     });
   }
   document.addEventListener("pointerdown", (event) => {
@@ -96,7 +113,9 @@ function createLanguageMenu() {
         choice.append(pixelFlag(flag), element("span", name));
         choice.addEventListener("click", () => {
           opener.focus();
-          setLocale(code);
+          for (const other of menu.querySelectorAll("button")) other.setAttribute("aria-current", String(other === choice));
+          // The list is made again in the new language, so the plate gets there first.
+          setTimeout(() => setLocale(code), still.matches ? 0 : SLIDE);
         });
         const item = element("li");
         item.append(choice);

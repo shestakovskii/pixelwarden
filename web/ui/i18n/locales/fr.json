@@ -3,6 +3,7 @@
   "meta.description": "Autorisez un contrat Stellar une seule fois. Si son propriétaire remplace le code, les transferts via PixelWarden s'arrêtent.",
   "nav.product": "Produit",
   "nav.resources": "Ressources",
+  "nav.us": "À propos de nous",
   "nav.about": "À propos",
   "nav.network": "Le réseau",
   "nav.profile": "Profil",

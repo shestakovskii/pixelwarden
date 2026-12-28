@@ -16,6 +16,7 @@ import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
+import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore, SLOTS } from "./ui/profile/store.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
@@ -134,6 +135,7 @@ createChapters({
     tellWarden();
   },
 });
+createPages();
 
 warden = await decorate("The warden", () => createWarden());
 dressWarden();

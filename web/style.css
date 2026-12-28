@@ -253,7 +253,16 @@ button.example:hover {
   gap: 14px;
   min-height: var(--bar);
   padding: 8px clamp(16px, 3vw, 56px);
-  background: linear-gradient(var(--bg) 55%, transparent);
+  background: var(--bg);
+}
+/* The bar ends in loose squares, so nothing behind it touches the words. */
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 0 / 8px 4px;
+  pointer-events: none;
 }
 .logo {
   display: inline-flex;
@@ -271,7 +280,7 @@ button.example:hover {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   position: static;
   width: auto;
   height: auto;
@@ -293,6 +302,7 @@ button.example:hover {
   justify-content: center;
   gap: 10px;
   min-width: 44px;
+  min-height: 44px;
   padding: 9px 13px;
   font-size: 14px;
   font-weight: 500;
@@ -623,6 +633,27 @@ html {
 }
 .chapter > :nth-child(n + 4) {
   transition-delay: 0.16s;
+}
+
+/* Turning a page (pages.js): the old one leaves, the new one comes in from the other side. */
+main {
+  transition:
+    opacity 0.34s,
+    translate 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-turn] {
+  scroll-behavior: auto;
+}
+[data-turn="leave"] main {
+  opacity: 0;
+  translate: 0 calc(var(--turn, 1) * -70px);
+  transition-duration: 0.18s;
+  transition-timing-function: ease-in;
+}
+[data-motion="on"][data-turn="jump"] main {
+  opacity: 0;
+  translate: 0 calc(var(--turn, 1) * 70px);
+  transition: none;
 }
 
 #rail {
@@ -1680,6 +1711,9 @@ label.switch {
   .panel a,
   .panel button {
     white-space: normal;
+  }
+  .gap.first {
+    display: none;
   }
   .gap {
     flex: none;
