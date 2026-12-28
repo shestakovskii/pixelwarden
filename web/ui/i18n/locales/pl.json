@@ -143,7 +143,7 @@
   "profile.changed": "Kod zmieniony",
   "profile.waiting": "Jeszcze nie sprawdzono",
   "profile.lost": "Brak odpowiedzi",
-  "profile.basis": "Porównujemy z kodem z chwili rozpoczęcia obserwacji albo, jeśli podano adres płacącego, z kodem, który on zatwierdził.",
+  "profile.basis": "Porównujemy z kodem z chwili rozpoczęcia obserwacji albo, jeśli podano adres płacącego, z kodem, który on zatwierdził. Po „Widzę tę zmianę”: z kodem, który wtedy widziano.",
   "profile.accept": "Widzę tę zmianę",
   "profile.notify": "Powiadom mnie o zmianie kodu",
   "profile.notifyHint": "Za darmo. Sprawdza co 30 sekund, gdy ta strona jest otwarta.",

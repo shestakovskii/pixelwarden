@@ -238,6 +238,19 @@ export class ProfileStore extends EventTarget {
     this.deed("watched");
   }
 
+  /**
+   * The payer has approved this code, and other code runs there now. If the contract is watched already, compare
+   * with the approved code from now on, unless the visitor has said about a change here that it was seen.
+   */
+  compareWithApproved(id, approved) {
+    const entry = this.data.contracts.find((candidate) => candidate.id === id);
+    const seen = this.data.events.some((event) => event.kind === "accept" && event.id === id);
+    if (!entry || seen || entry.accepted === approved) return;
+    entry.accepted = approved;
+    entry.noted = entry.now ?? "";
+    this.#save();
+  }
+
   unwatch(id) {
     if (!this.isWatched(id)) return;
     this.#note("unwatch", id);

@@ -143,7 +143,7 @@
   "profile.changed": "Código alterado",
   "profile.waiting": "Ainda não verificado",
   "profile.lost": "Sem resposta",
-  "profile.basis": "Comparado com o código do momento em que começou a vigiar ou, se indicou o endereço do pagador, com o código que ele autorizou.",
+  "profile.basis": "Comparado com o código do momento em que começou a vigiar ou, se indicou o endereço do pagador, com o código que ele autorizou. Depois de «Já vi a alteração»: com o código que viu nessa altura.",
   "profile.accept": "Já vi a alteração",
   "profile.notify": "Avisar-me quando o código mudar",
   "profile.notifyHint": "Grátis. Verifica a cada 30 segundos enquanto esta página estiver aberta.",

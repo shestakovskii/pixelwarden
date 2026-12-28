@@ -146,6 +146,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
         owner ? readApproval(owner, contractId) : null,
       ]);
       if (outdated()) return;
+      if (approval?.status === "Changed") store.compareWithApproved(contractId, approval.approved);
       show({ passport, approval });
       onRead();
     } catch (error) {

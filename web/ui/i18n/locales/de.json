@@ -143,7 +143,7 @@
   "profile.changed": "Code geändert",
   "profile.waiting": "Noch nicht geprüft",
   "profile.lost": "Keine Antwort",
-  "profile.basis": "Verglichen wird mit dem Code vom Beginn der Beobachtung oder, wenn du die Adresse des Zahlers angegeben hast, mit dem Code, den er freigegeben hat.",
+  "profile.basis": "Verglichen wird mit dem Code vom Beginn der Beobachtung oder, wenn du die Adresse des Zahlers angegeben hast, mit dem Code, den er freigegeben hat. Nach „Änderung gesehen“: mit dem Code, den du dabei gesehen hast.",
   "profile.accept": "Änderung gesehen",
   "profile.notify": "Bei Codeänderung benachrichtigen",
   "profile.notifyHint": "Gratis. Prüft alle 30 Sekunden, solange diese Seite offen ist.",

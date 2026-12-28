@@ -148,6 +148,18 @@ test("a contract that changed after the approval is watched as changed", () => {
   assert.equal(entry.accepted, "new");
 });
 
+test("a watched contract is compared with the approved code once that is known", () => {
+  const store = new ProfileStore(memory());
+  store.watch("C1", "new");
+  store.compareWithApproved("C1", "approved");
+  assert.equal(store.data.contracts[0].accepted, "approved");
+  store.accept("C1");
+  store.compareWithApproved("C1", "approved"); // the change was seen here, that stays
+  assert.equal(store.data.contracts[0].accepted, "new");
+  store.compareWithApproved("C2", "approved");
+  assert.equal(store.data.contracts.length, 1);
+});
+
 test("two tabs do not undo each other", () => {
   const storage = memory();
   const [one, two] = [new ProfileStore(storage), new ProfileStore(storage)];

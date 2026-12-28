@@ -7,6 +7,7 @@ import { PLATE_LIMIT } from "./card.js";
 import { dayOf } from "./store.js";
 
 const ROUND = 30_000;
+const PATIENCE = 20_000; // ms for one answer; after that nobody knows which code runs there
 const STATES = { waiting: "info", lost: "info", same: "ok", changed: "bad" };
 const EVENT_SIGNS = { watch: "info", change: "bad", accept: "ok", unwatch: "info" };
 
@@ -16,6 +17,13 @@ function stateOf({ now, accepted, lost }) {
   if (lost) return "lost";
   return now === null ? "waiting" : "same";
 }
+const inTime = (answer) => {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timed out")), PATIENCE);
+  });
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer));
+};
 const formatted = (date, options) => new Intl.DateTimeFormat(getLocale(), options).format(date);
 
 /** "On duty since 28 December 2026", or nothing for a profile from before that day was kept. */
@@ -172,7 +180,7 @@ export function createProfile({ store, readCode, onOpen }) {
     const answers = await Promise.all(
       store.data.contracts.map(async ({ id }) => {
         try {
-          const { wasmHash } = await readCode(id);
+          const { wasmHash } = await inTime(readCode(id));
           if (store.seen(id, wasmHash)) alertChange(id);
           return true;
         } catch (error) {
