@@ -5,7 +5,7 @@
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token::TokenClient,
-    Address, BytesN, Env, Executable,
+    Address, BytesN, Env, Executable, Symbol, Val, Vec,
 };
 
 /// One day at one ledger every 5 seconds.
@@ -136,14 +136,26 @@ impl Tripwire {
         if amount <= 0 {
             return Err(Error::InvalidAmount);
         }
-        let key = DataKey::Approval(owner.clone(), target.clone());
-        let approved = approved_hash(&env, &key).ok_or(Error::NotApproved)?;
-        if wasm_hash(&target) != Some(approved) {
-            return Err(Error::CodeChanged);
-        }
-        extend_ttl(&env, &key);
+        require_approved_code(&env, &owner, &target)?;
         TokenClient::new(&env, &token).transfer(&owner, &target, &amount);
         Ok(())
+    }
+
+    /// Calls `function` of `target`, for example `deposit` of a vault, but only
+    /// if `target` still runs the approved code. Returns what the target returned.
+    ///
+    /// What the target may take is in the owner's signature: it covers this call,
+    /// its arguments and every transfer inside it, and nothing else.
+    pub fn guarded_call(
+        env: Env,
+        owner: Address,
+        target: Address,
+        function: Symbol,
+        args: Vec<Val>,
+    ) -> Result<Val, Error> {
+        owner.require_auth();
+        require_approved_code(&env, &owner, &target)?;
+        Ok(env.invoke_contract(&target, &function, args))
     }
 
     /// Forgets the approval. Later guarded transfers to `target` fail.
@@ -157,6 +169,17 @@ impl Tripwire {
         Revoked { owner, target }.publish(&env);
         Ok(())
     }
+}
+
+/// Fails unless `target` runs the code `owner` approved. Keeps the approval alive.
+fn require_approved_code(env: &Env, owner: &Address, target: &Address) -> Result<(), Error> {
+    let key = DataKey::Approval(owner.clone(), target.clone());
+    let approved = approved_hash(env, &key).ok_or(Error::NotApproved)?;
+    if wasm_hash(target) != Some(approved) {
+        return Err(Error::CodeChanged);
+    }
+    extend_ttl(env, &key);
+    Ok(())
 }
 
 fn approved_hash(env: &Env, key: &DataKey) -> Option<BytesN<32>> {

@@ -7,11 +7,14 @@ use soroban_sdk::{
         storage::Persistent as _, Address as _, Events as _, Ledger as _, MockAuth, MockAuthInvoke,
     },
     token::StellarAssetClient,
-    ContractExecutable, ContractExecutableRef, Event as _, IntoVal, String,
+    vec, ContractExecutable, ContractExecutableRef, Event as _, IntoVal, String,
 };
 
 mod till {
     soroban_sdk::contractimport!(file = "../../wasm/demo_till.wasm");
+}
+mod vault {
+    soroban_sdk::contractimport!(file = "../../wasm/demo_vault.wasm");
 }
 mod swapped {
     soroban_sdk::contractimport!(file = "../../wasm/demo_till_swapped.wasm");
@@ -306,4 +309,111 @@ fn a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks() {
 
     fleet.publish(&tag, &s.hash);
     assert_eq!(s.try_pay(100), Ok(()));
+}
+
+/// The same setup, but the target is a vault that takes money only through `deposit`.
+fn vault_setup() -> (Setup, vault::Client<'static>) {
+    let mut s = setup();
+    let admin = Address::generate(&s.env);
+    s.target = s.env.register(vault::WASM, (admin,));
+    s.hash = s.env.deployer().upload_contract_wasm(vault::WASM);
+    let client = vault::Client::new(&s.env, &s.target);
+    (s, client)
+}
+
+impl Setup {
+    /// `deposit(from, token, amount)` of the target through Tripwire.
+    fn deposit_args(&self, amount: i128) -> Vec<Val> {
+        (&self.owner, &self.token.address, amount).into_val(&self.env)
+    }
+
+    fn try_deposit(&self, amount: i128) -> Result<i128, Error> {
+        match self.tripwire.try_guarded_call(
+            &self.owner,
+            &self.target,
+            &Symbol::new(&self.env, "deposit"),
+            &self.deposit_args(amount),
+        ) {
+            Ok(answer) => Ok(answer.unwrap().into_val(&self.env)),
+            Err(e) => Err(e.expect("a Tripwire error, not a host error")),
+        }
+    }
+}
+
+#[test]
+fn a_deposit_is_credited_until_the_code_changes() {
+    let (s, vault) = vault_setup();
+    assert_eq!(s.try_deposit(100), Err(Error::NotApproved));
+    s.approve();
+    assert_eq!(s.try_deposit(100), Ok(100));
+    assert_eq!(s.try_deposit(50), Ok(150));
+    assert_eq!(vault.credit(&s.owner), 150);
+    assert_eq!(s.balances(), (850, 150));
+
+    vault.upgrade(&s.env.deployer().upload_contract_wasm(swapped::WASM));
+    assert_eq!(s.try_deposit(100), Err(Error::CodeChanged));
+    assert_eq!(s.balances(), (850, 150));
+}
+
+/// The owner's signature for a deposit of `signed` with a transfer of `moved` inside.
+fn sign_deposit(s: &Setup, signed: i128, moved: i128) {
+    let deposit = Symbol::new(&s.env, "deposit");
+    s.env.mock_auths(&[MockAuth {
+        address: &s.owner,
+        invoke: &MockAuthInvoke {
+            contract: &s.tripwire.address,
+            fn_name: "guarded_call",
+            args: (&s.owner, &s.target, &deposit, s.deposit_args(signed)).into_val(&s.env),
+            sub_invokes: &[MockAuthInvoke {
+                contract: &s.target,
+                fn_name: "deposit",
+                args: s.deposit_args(signed),
+                sub_invokes: &[MockAuthInvoke {
+                    contract: &s.token.address,
+                    fn_name: "transfer",
+                    args: (&s.owner, &s.target, moved).into_val(&s.env),
+                    sub_invokes: &[],
+                }],
+            }],
+        },
+    }]);
+}
+
+#[test]
+fn owner_signature_covers_exactly_this_deposit() {
+    let (s, vault) = vault_setup();
+    s.approve();
+    let deposit = Symbol::new(&s.env, "deposit");
+    let refused = |amount: i128| {
+        s.tripwire
+            .try_guarded_call(&s.owner, &s.target, &deposit, &s.deposit_args(amount))
+            .is_err()
+    };
+    sign_deposit(&s, 100, 100);
+    assert!(refused(101));
+    // The vault may not take an amount that the signature does not name.
+    sign_deposit(&s, 100, 99);
+    assert!(refused(100));
+    s.env.set_auths(&[]);
+    assert!(refused(100));
+    assert_eq!(s.balances(), (1_000, 0));
+
+    sign_deposit(&s, 100, 100);
+    assert_eq!(s.try_deposit(100), Ok(100));
+    assert_eq!(vault.credit(&s.owner), 100);
+}
+
+#[test]
+fn a_failed_call_moves_nothing() {
+    let (s, vault) = vault_setup();
+    s.approve();
+    let call = |name: &str, args: Vec<Val>| {
+        s.tripwire
+            .try_guarded_call(&s.owner, &s.target, &Symbol::new(&s.env, name), &args)
+            .is_err()
+    };
+    assert!(call("deposit", s.deposit_args(1_001))); // more than the owner has
+    assert!(call("no_such_function", vec![&s.env]));
+    assert_eq!(s.balances(), (1_000, 0));
+    assert_eq!(vault.credit(&s.owner), 0);
 }
