@@ -124,9 +124,12 @@ export function createPages() {
     if (!goal) return;
     event.preventDefault();
     const dir = goal.getBoundingClientRect().top < 0 ? -1 : 1;
-    turn(dir, goal.closest("[data-mood]") ?? chapters[0], () => {
+    const page = goal.closest("[data-mood]") ?? chapters[0];
+    turn(dir, page, () => {
       if (location.hash === link.hash) goal.scrollIntoView({ behavior: "instant" });
       else location.hash = link.hash;
+      // A part in the middle of a page that fits in the window: the whole page is shown, not half of the next one.
+      if (goal !== page && page.offsetHeight <= innerHeight + 2) page.scrollIntoView({ behavior: "instant" });
     });
   });
 }

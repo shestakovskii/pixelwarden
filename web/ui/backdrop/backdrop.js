@@ -1,19 +1,16 @@
 // The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
 import { still } from "../motion.js";
 import flowersUrl from "./flowers.webp";
+import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
-const LETTERS = " .,:;-~+=*<>xo%&#@";
 const CELL = [8, 13]; // CSS pixels
 const FRAME = 1000 / 24;
 const RINGS = 5; // presses that can be seen at once
 const RING_LIFE = 1.7; // seconds
 
-const VERTEX = `#version 300 es
-void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }`;
-
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform sampler2D uFlowers, uLetters;
+uniform sampler2D uPicture, uLetters;
 uniform vec2 uSize, uCell, uPointer;
 uniform float uTime, uScale, uWide, uCount, uStrength, uScroll, uCalm;
 uniform vec3 uInk, uBlue, uQuiet;
@@ -33,7 +30,7 @@ void main() {
   vec2 cover = wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.);
   vec2 uv = (at - .5) * cover * .9 + .5 + vec2(0., uScroll * .05);
   uv += .0035 * vec2(sin(uv.y * 14. + uTime * .7), cos(uv.x * 12. + uTime * .55)); // petals sway
-  float light = texture(uFlowers, uv).r;
+  float light = texture(uPicture, uv).r;
 
   // Two slow waves run over the flowers: one lifts the light, the other the colour.
   float seed = random(cell);
@@ -69,82 +66,27 @@ void main() {
   color = vec4(tint * alpha, alpha);
 }`;
 
-function drawLetters(cell) {
-  const canvas = document.createElement("canvas");
-  canvas.width = cell[0] * LETTERS.length;
-  canvas.height = cell[1];
-  const context = canvas.getContext("2d");
-  context.font = `700 ${Math.round(cell[1] * 0.92)}px "JetBrains Mono Variable", Consolas, monospace`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillStyle = "#fff";
-  [...LETTERS].forEach((letter, i) => context.fillText(letter, (i + 0.5) * cell[0], cell[1] * 0.54));
-  return canvas;
-}
-
-function readColor(name) {
-  const context = new OffscreenCanvas(1, 1).getContext("2d");
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  context.fillRect(0, 0, 1, 1);
-  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
-}
-
 export async function startBackdrop(canvas) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" });
+  const gl = openGl(canvas);
   if (!gl) return;
-  const flowers = new Image();
-  flowers.src = flowersUrl;
-  await Promise.all([flowers.decode(), document.fonts.load('700 12px "JetBrains Mono Variable"')]);
+  const flowers = await loadPicture(flowersUrl);
 
   let at = {};
   // Kept here, because asking the page for them in every frame makes it lay itself out again.
   let ratio = 1;
   let scrolled = 0;
   const readScroll = () => (scrolled = scrollY / innerHeight);
-  let cell = [1, 1];
   function setUp() {
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-      throw new Error(gl.getProgramInfoLog(program) || "the flowers did not link");
-    }
-    gl.useProgram(program);
-    at = new Proxy({}, { get: (known, name) => (known[name] ??= gl.getUniformLocation(program, name)) });
-    for (const unit of [0, 1]) {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, unit ? gl.CLAMP_TO_EDGE : gl.MIRRORED_REPEAT);
-      for (const size of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, size, unit ? gl.NEAREST : gl.LINEAR);
-    }
-    gl.activeTexture(gl.TEXTURE0);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flowers);
-    gl.uniform1i(at.uFlowers, 0);
-    gl.uniform1i(at.uLetters, 1);
-    gl.uniform1f(at.uCount, LETTERS.length);
+    at = setUpGl(gl, FRAGMENT, flowers);
     resize();
     paint();
   }
 
   function resize() {
-    ratio = Math.min(devicePixelRatio || 1, 2);
     readScroll();
-    cell = CELL.map((side) => Math.round(side * ratio));
-    canvas.width = Math.round(innerWidth * ratio);
-    canvas.height = Math.round(innerHeight * ratio);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(at.uSize, canvas.width, canvas.height);
-    gl.uniform2f(at.uCell, ...cell);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawLetters(cell));
+    ratio = resizeGl(gl, at, [innerWidth, innerHeight], CELL);
     gl.uniform1f(at.uCalm, innerWidth > 760 ? 0.26 : 0.4);
     gl.uniform1f(at.uWide, innerWidth > 760 ? 1 : 0);
-    gl.uniform1f(at.uScale, ratio);
     draw();
   }
 
@@ -171,9 +113,7 @@ export async function startBackdrop(canvas) {
     const values = new Float32Array(RINGS * 3).fill(-1);
     rings.forEach(({ x, y, start }, i) => values.set([x * ratio, y * ratio, time - start], i * 3));
     gl.uniform3fv(at.uRings, values);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    drawGl(gl);
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);

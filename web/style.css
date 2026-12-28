@@ -627,7 +627,7 @@ html:not([data-chapter="hero"]) #plate-hint {
 main {
   position: relative;
   z-index: 1;
-  padding: 0 var(--edge) 12vh;
+  padding: 0 var(--edge);
   pointer-events: none;
 }
 .chapter > *,
@@ -1417,20 +1417,80 @@ dd {
   padding: 0;
   list-style: none;
 }
-footer {
+
+/* ---- The last page: links, legal texts, the garden ---- */
+
+footer.chapter {
   position: relative;
   z-index: 1;
+  justify-content: start;
+  width: 100%;
+  padding: calc(var(--bar) + 7svh) var(--edge) calc(var(--garden) - 20px);
+  --garden: clamp(170px, 34svh, 380px);
+  pointer-events: none;
+}
+.foot {
+  width: var(--column);
+}
+.foot-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 24px 28px;
+  margin-top: 22px;
+}
+.foot-links nav {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+.foot-links h3 {
+  margin: 0 0 6px;
+  color: var(--soft);
+  font: 500 14px/1.4 var(--font);
+}
+.foot-links a {
+  padding: 5px 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration-color: transparent;
+}
+.foot-links a:hover {
+  text-decoration-color: currentColor;
+}
+.foot-end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
-  padding: 24px var(--edge);
-  background: linear-gradient(transparent, var(--bg) 40%);
+  gap: 4px 26px;
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
   color: var(--soft);
   font-size: 14px;
 }
-footer .logo {
-  color: var(--ink);
+.foot-end .quiet {
+  margin-inline-start: auto;
+  padding-inline: 0;
+}
+.foot-end svg {
+  width: 13px;
+  height: 13px;
+}
+footer.chapter > #garden {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--garden);
+  pointer-events: none;
+}
+.legal h3 {
+  margin-top: 22px;
+}
+.legal p {
+  max-width: 68ch;
+  margin-top: 4px;
 }
 
 /* ---- Profile, setting up, messages ---- */
@@ -1457,6 +1517,7 @@ footer .logo {
   background: none;
 }
 .is-profile main,
+.is-profile .foot,
 .is-profile #rail,
 .is-profile #plate-hint {
   opacity: 0;

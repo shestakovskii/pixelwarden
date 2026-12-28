@@ -4,6 +4,7 @@ import { tripwire } from "../deployments.json";
 import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
+import { startGarden } from "./ui/backdrop/garden.js";
 import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
@@ -12,6 +13,7 @@ import { burst, initFx } from "./ui/fx/fx.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
+import { createLegal } from "./ui/legal.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { landOf, lookupZone } from "./ui/map/geo.js";
@@ -165,6 +167,7 @@ window.addEventListener("pw:locale", () => translatePage(map));
 await decorate("The effects", initFx);
 decorate("The gradients", startDither);
 decorate("The flowers", () => startBackdrop($("backdrop")));
+decorate("The garden", () => startGarden($("garden")));
 createChapters({
   onChapter: (chapter) => {
     mood = chapter.dataset.mood;
@@ -172,6 +175,7 @@ createChapters({
     tellWarden();
   },
 });
+const legal = createLegal({ onOpen: onDialog });
 createPages();
 
 await decorate("The warden", startWarden);
@@ -192,6 +196,7 @@ if (map && warden?.hasPlanet) {
 dressWarden();
 tellWarden();
 share.openLink();
+legal.openLink();
 decode($("plate"));
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));

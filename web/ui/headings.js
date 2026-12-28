@@ -19,7 +19,7 @@ function topOf(heading) {
 /** sizeOf(slot, value): { width, height } in cubes; drawIcon(canvas, slot, value) paints a thing, filling the canvas. */
 export function createHeadings({ store, sizeOf, drawIcon }) {
   // The text of these is written anew with each language, so their ends are looked up by the key of the text.
-  const headings = [...document.querySelectorAll("main h1 [data-i18n], main h2[data-i18n]")];
+  const headings = [...document.querySelectorAll("main h1 [data-i18n], main h2[data-i18n], footer h2[data-i18n]")];
   const ends = new Map();
 
   function wear(key, name) {
