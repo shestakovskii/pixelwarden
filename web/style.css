@@ -1598,7 +1598,7 @@ footer {
   padding-bottom: 0;
 }
 .foot {
-  width: var(--column);
+  width: min(var(--column), 100% - 2 * var(--edge));
   margin: auto var(--edge);
 }
 .foot .actions {
