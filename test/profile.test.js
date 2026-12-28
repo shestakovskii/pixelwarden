@@ -151,13 +151,59 @@ test("a contract that changed after the approval is watched as changed", () => {
 test("a watched contract is compared with the approved code once that is known", () => {
   const store = new ProfileStore(memory());
   store.watch("C1", "new");
-  store.compareWithApproved("C1", "approved");
+  store.compareWithApproved("C1", "approved", "new");
   assert.equal(store.data.contracts[0].accepted, "approved");
   store.accept("C1");
-  store.compareWithApproved("C1", "approved"); // the change was seen here, that stays
+  store.compareWithApproved("C1", "approved", "new"); // the change was seen here, that stays
   assert.equal(store.data.contracts[0].accepted, "new");
-  store.compareWithApproved("C2", "approved");
+  store.compareWithApproved("C2", "approved", "new");
   assert.equal(store.data.contracts.length, 1);
+});
+
+test("a change seen before the contract was watched anew does not hide the approved code", () => {
+  const store = new ProfileStore(memory());
+  store.watch("C1", "v1");
+  store.seen("C1", "v2");
+  store.accept("C1");
+  store.unwatch("C1");
+  store.watch("C1", "v3");
+  store.compareWithApproved("C1", "v1", "v3");
+  assert.equal(store.data.contracts[0].accepted, "v1");
+});
+
+test("a change that was seen stays seen after a reload and a long history", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  store.watch("C1", "v1");
+  store.seen("C1", "v2");
+  store.accept("C1");
+  for (let i = 0; i < EVENTS; i++) store.watch(`D${i}`, "code");
+  const later = new ProfileStore(storage);
+  assert.equal(later.data.events.some(({ kind }) => kind === "accept"), false);
+  later.compareWithApproved("C1", "v1", "v2");
+  assert.equal(later.data.contracts[0].accepted, "v2");
+});
+
+test("a change found through the approval is in the history once", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  store.watch("C1", "new");
+  store.compareWithApproved("C1", "approved", "new");
+  assert.equal(store.seen("C1", "new"), false);
+  const later = new ProfileStore(storage);
+  assert.equal(later.seen("C1", "new"), true); // the alert comes again
+  assert.equal(later.data.events.filter(({ kind }) => kind === "change").length, 1);
+  assert.deepEqual(Object.values(later.data.days), [[0, 1]]);
+});
+
+test("new code that the payer has approved is no change", () => {
+  const store = new ProfileStore(memory());
+  store.watch("C1", "v1");
+  store.compareWithApproved("C1", "v2", "v2"); // the last round here still saw v1
+  const [entry] = store.data.contracts;
+  assert.deepEqual([entry.accepted, entry.now], ["v2", "v2"]);
+  assert.equal(store.seen("C1", "v2"), false);
+  assert.equal(store.data.events.some(({ kind }) => kind === "change"), false);
 });
 
 test("two tabs do not undo each other", () => {

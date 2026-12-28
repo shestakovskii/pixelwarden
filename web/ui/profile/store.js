@@ -63,7 +63,13 @@ function clean(saved) {
   if (Array.isArray(saved.contracts)) {
     profile.contracts = saved.contracts
       .filter((entry) => text(entry?.id) && text(entry?.accepted))
-      .map(({ id, accepted, noted }) => ({ id, accepted, now: null, noted: text(noted) }));
+      .map(({ id, accepted, noted, agreed }) => ({
+        id,
+        accepted,
+        now: null,
+        noted: text(noted),
+        ...(agreed === true && { agreed }), // accepted is the code of a change the visitor has seen here
+      }));
   }
   profile.notify = saved.notify === true;
   profile.plate = cleanPlate(saved.plate);
@@ -239,15 +245,17 @@ export class ProfileStore extends EventTarget {
   }
 
   /**
-   * The payer has approved this code, and other code runs there now. If the contract is watched already, compare
-   * with the approved code from now on, unless the visitor has said about a change here that it was seen.
+   * The code the payer has approved is known now, and the code that runs there. If the contract is watched
+   * already, compare with the approved code from now on, unless the visitor has said about a change here that
+   * it was seen.
    */
-  compareWithApproved(id, approved) {
+  compareWithApproved(id, approved, running) {
     const entry = this.data.contracts.find((candidate) => candidate.id === id);
-    const seen = this.data.events.some((event) => event.kind === "accept" && event.id === id);
-    if (!entry || seen || entry.accepted === approved) return;
+    if (!entry || entry.agreed || entry.accepted === approved) return;
     entry.accepted = approved;
-    entry.noted = entry.now ?? "";
+    entry.now = running;
+    delete entry.lost;
+    this.#compare(entry);
     this.#save();
   }
 
@@ -268,16 +276,21 @@ export class ProfileStore extends EventTarget {
       return false;
     }
     entry.now = wasmHash;
-    const news = wasmHash !== entry.accepted;
-    // The alert comes again after the page was opened anew, the history has every change once.
-    if (!news) entry.noted = "";
-    else if (entry.noted !== wasmHash) {
-      entry.noted = wasmHash;
-      this.#today()[1]++;
-      this.#note("change", id);
-    }
+    const news = this.#compare(entry);
     this.#save();
     return news;
+  }
+
+  /** True when other code runs there now. The alert comes again after a reload, the history has every change once. */
+  #compare(entry) {
+    const changed = entry.now !== entry.accepted;
+    if (!changed) entry.noted = "";
+    else if (entry.noted !== entry.now) {
+      entry.noted = entry.now;
+      this.#today()[1]++;
+      this.#note("change", entry.id);
+    }
+    return changed;
   }
 
   /** The network did not say which code runs there now. Known only while the page is open. */
@@ -298,6 +311,7 @@ export class ProfileStore extends EventTarget {
     const entry = this.data.contracts.find((candidate) => candidate.id === id);
     if (!entry?.now || entry.now === entry.accepted) return;
     entry.accepted = entry.now;
+    entry.agreed = true;
     this.#note("accept", id);
     this.#save();
   }
