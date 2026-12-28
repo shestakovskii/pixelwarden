@@ -5,7 +5,7 @@ import { play, read, record, save, testnet, tripwire } from "./play.js";
 const options = {
   tripwire,
   vaultWasm: await read("wasm/demo_vault.wasm"),
-  nextWasm: await read("wasm/demo_till_swapped.wasm"),
+  nextWasm: await read("wasm/demo_vault_next.wasm"),
 };
 const steps = await play(playRules(testnet, options), RULES_TEXT, "vault");
 if (process.argv.includes("--save")) await save("web/recorded-rules.json", record(steps));

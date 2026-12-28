@@ -10,7 +10,10 @@ export function formatAmount(units, decimals) {
 }
 
 /** The contract keeps seconds, and any number of them. Later than a calendar can say: the last day it knows. */
-const toDay = (seconds) => new Date(Math.min(Number(seconds) * 1000, 8.64e15)).toISOString().split("T")[0].replace(/^\+0*/, "");
+function toMoment(seconds) {
+  const [day, time] = new Date(Math.min(Number(seconds) * 1000, 8.64e15)).toISOString().replace(/^\+0*/, "").split("T");
+  return time.startsWith("00:00") ? day : `${day} ${time.slice(0, 5)} UTC`;
+}
 
 /** The name comes from the token itself, so it is kept short. The native token of Stellar calls itself "native". */
 async function readToken(testnet, token) {
@@ -22,7 +25,7 @@ async function readToken(testnet, token) {
 export async function readTerms(testnet, tripwire, owner, target) {
   const [limits, spent, next] = await testnet.read(tripwire, "terms", args.address(owner), args.address(target));
   const seen = { limits: null, next: null };
-  if (next) seen.next = { wasmHash: toHex(next.wasm_hash), from: next.not_before > 0n ? toDay(next.not_before) : null };
+  if (next) seen.next = { wasmHash: toHex(next.wasm_hash), from: next.not_before > 0n ? toMoment(next.not_before) : null };
   if (limits) {
     const { symbol, decimals } = await readToken(testnet, limits.token);
     const amount = (units) => (units == null ? null : `${formatAmount(units, decimals)} ${symbol}`);
@@ -31,7 +34,7 @@ export async function readTerms(testnet, tripwire, owner, target) {
       perPayment: amount(limits.per_payment),
       perDay: amount(limits.per_day),
       spent: amount(spent),
-      until: limits.until == null ? null : toDay(limits.until),
+      until: limits.until == null ? null : toMoment(limits.until),
     };
   }
   return seen;

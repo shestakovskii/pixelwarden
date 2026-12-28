@@ -5,6 +5,7 @@ import recordedRules from "../recorded-rules.json";
 import recordedStory from "../recorded-run.json";
 import reviewedUrl from "../../wasm/demo_till.wasm?url";
 import replacementUrl from "../../wasm/demo_till_swapped.wasm?url";
+import nextUrl from "../../wasm/demo_vault_next.wasm?url";
 import vaultUrl from "../../wasm/demo_vault.wasm?url";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
@@ -65,7 +66,7 @@ export function createRules({ testnet, tripwire, onStep, onDone, onRun }) {
     texts: "rules.step",
     recorded: recordedRules,
     async *play() {
-      const [vaultWasm, nextWasm] = await Promise.all([vaultUrl, replacementUrl].map(fetchBytes));
+      const [vaultWasm, nextWasm] = await Promise.all([vaultUrl, nextUrl].map(fetchBytes));
       yield* playRules(testnet, { tripwire, vaultWasm, nextWasm });
     },
     onStep,

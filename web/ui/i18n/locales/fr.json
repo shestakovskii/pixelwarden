@@ -124,7 +124,7 @@
   "passport.source.attested": "github.com/{repo} a publié une attestation de compilation pour ce code précis (SEP-55). Sa signature n'est pas vérifiée ici.",
   "passport.source.missing": "Indique github.com/{repo}, mais GitHub n'a aucune attestation pour ce code.",
   "passport.limits": "Limites du payeur",
-  "passport.limit.token": "Seulement {token}.",
+  "passport.limit.token": "Transferts en {token} seulement, et les limites ne comptent que cela.",
   "passport.limit.payment": "Au plus {amount} par paiement.",
   "passport.limit.day": "Au plus {amount} par jour, {spent} comptés maintenant.",
   "passport.limit.until": "Plus rien ne passe après le {day}.",

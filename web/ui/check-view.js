@@ -114,6 +114,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     if (approval?.approved) row("passport.approved", element("code", approval.approved));
     if (file.hash) row("passport.file", element("code", file.hash));
     row("passport.source", t(`passport.source.${sourceAnswer(passport)}`, { repo: passport.repo }));
+    if (terms?.error) row("passport.limits", element("span", t(...terms.error), { class: "error" }));
     if (terms?.limits) row("passport.limits", limitTexts(terms.limits).join(" "));
     if (terms?.next) {
       const { wasmHash, from } = terms.next;
@@ -121,7 +122,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     }
     // The ledger is asked about these after the rest is on the page.
     for (const [name, nodes] of [["keepers", keeperNodes], ["history", historyNodes]]) {
-      if (name === "keepers" && passport.kind !== "wasm") continue; // there another contract decides, as "Type" says
+      if (passport.kind !== "wasm") break; // there another contract decides, as "Type" says
       const { answer, error } = more?.[name] ?? {};
       if (error) row(`passport.${name}`, element("span", t(...error), { class: "error" }));
       else row(`passport.${name}`, ...(answer ? nodes(answer) : [element("span", t("check.reading"), { class: "shimmer" })]));
@@ -217,7 +218,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       const [passport, approval, terms] = await Promise.all([
         readPassport(testnet.server, contractId),
         owner ? readApproval(owner, contractId) : null,
-        owner ? readTerms(testnet, tripwire, owner, contractId) : null,
+        // Without them the verdict still stands, so a failure here stays in its own line.
+        owner ? readTerms(testnet, tripwire, owner, contractId).catch((error) => ({ error: failure("check.failed", error) })) : null,
       ]);
       if (outdated()) return;
       if (approval?.accepted && passport.wasmHash) {

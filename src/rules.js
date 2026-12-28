@@ -29,10 +29,8 @@ export async function* playRules(testnet, { tripwire, vaultWasm, nextWasm }) {
     args.address(token),
   ]);
   const target = args.address(vault);
-  const held = () => testnet.read(token, "balance", target);
   const deposit = (amount) =>
     call(tripwire, "guarded_call", owner, target, args.symbol("deposit"), args.list(owner, args.i128(amount)));
-  const pay = (amount) => call(tripwire, "guarded_transfer", owner, args.address(token), target, args.i128(amount));
   /** The name of the error with which the contract refuses, before anything is sent. */
   const refusal = (operation) =>
     testnet.sign(payer, operation).then(
@@ -67,8 +65,8 @@ export async function* playRules(testnet, { tripwire, vaultWasm, nextWasm }) {
   sent = await testnet.send(admin, call(vault, "upgrade", args.bytes(next.wasmHash)));
   yield { id: "changed", tx: sent.hash, wasmHash: toHex(next.wasmHash) };
 
-  sent = await testnet.send(payer, pay(1n * XLM));
-  expect((await held()) === 6n * XLM, "the payment to the next version did not arrive");
+  sent = await testnet.send(payer, deposit(1n * XLM));
+  expect((await testnet.read(vault, "credit", owner)) === 6n * XLM, "the next version lost what was credited before");
   const { status } = await testnet.read(tripwire, "check", owner, target);
   expect(status[0] === "Unchanged", `the next version is ${status[0]} after the payment`);
   yield { id: "nextAccepted", tx: sent.hash };

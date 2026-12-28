@@ -124,7 +124,7 @@
   "passport.source.attested": "github.com/{repo} hat für genau diesen Code einen Build-Nachweis veröffentlicht (SEP-55). Die Signatur wird hier nicht geprüft.",
   "passport.source.missing": "Nennt github.com/{repo}, aber GitHub hat keinen Nachweis für diesen Code.",
   "passport.limits": "Grenzen des Zahlers",
-  "passport.limit.token": "Nur {token}.",
+  "passport.limit.token": "Überweisungen nur in {token}, und nur das zählt für die Grenzen.",
   "passport.limit.payment": "Höchstens {amount} pro Zahlung.",
   "passport.limit.day": "Höchstens {amount} pro Tag, {spent} zählen gerade.",
   "passport.limit.until": "Nach dem {day} geht nichts mehr durch.",

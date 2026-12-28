@@ -1,25 +1,25 @@
 {
-  "recordedAt": "2026-12-28T14:05:36.367Z",
+  "recordedAt": "2026-12-28T14:22:06.362Z",
   "tripwire": "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE",
   "steps": [
     {
       "id": "ready",
-      "tx": "602b53f0357df78e28fa91e723d9c99fb7461d523a149a1f29f6249e4d694e3d",
-      "target": "CB4CHK65QCVAJ3HRE4KLQQABAYMSYRU2RREAXTGLRASG6CA7UV5KW2BO",
-      "payer": "GCVX7EX3HPTJVYJVTNX6R5W7R4UYCXJLB2EFLYVSN4NCNR6GOOQ4FKZM"
+      "tx": "0b6c4b55459c842c90a7836c1186e821e80441c3a39574bc4c00a433fb6e8384",
+      "target": "CCY2OTPGMERCZMVWWZT3NYJ5B7VBIHEQEZLKQGXE3UAT6LNI3SUBIMZD",
+      "payer": "GD274F5LKB4BAMRGWBYPYI6XSKCVQCFAM7VEEQSU4H2ICZFTZ67GIMDV"
     },
     {
       "id": "limited",
-      "tx": "f76b797228e645f8f096b5808f8eab80860e4a48a5849302e60acafdfad749c1"
+      "tx": "96323a387da7371edf6f3175293f8d7038fd08cef24d262f70c2e2bcda833d76"
     },
     {
       "id": "approved",
-      "tx": "7e74e0465d985abec200db1f689a7d308f7708d34629988506f12b5a6b94ac88",
+      "tx": "6268ad8f69e05dd43f216b428ca6c8bb702c5db3f7966704c3fedfa9b4647b4b",
       "wasmHash": "a0a973b2e678195fa5f814c8ddd00d0cf225636282ce489e94c358202b7603aa"
     },
     {
       "id": "deposited",
-      "tx": "47bbcfc5b982a2b0396d197a318b30f32da6f5d5969a2dcfb994f0051c20ee68"
+      "tx": "37058488017dfd14795de9a6223a13a88bf707ee677f70bf35375322057cd06d"
     },
     {
       "id": "overPayment",
@@ -33,17 +33,17 @@
     },
     {
       "id": "nextApproved",
-      "tx": "19ff35e6d6c9bbbb1f4fcd1ac17ce671d4b3d8f00d8e51ed7e92227b34138d98",
-      "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
+      "tx": "9e2155892474824af83f8b0af62132dee018860a0de1305d6a0b8144101fbaba",
+      "wasmHash": "f39d29921c3523a186e4d3308ee56d3867bfc1469e8a13e717d8392e02e18a79"
     },
     {
       "id": "changed",
-      "tx": "669b70105124044ee81191bbba1bdca7c3441f97550cdbe043cf23f6cb8bce01",
-      "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
+      "tx": "b0a6749fd42591ea916c1804037bf1c462e3466f553c9af508ffc1d425e26457",
+      "wasmHash": "f39d29921c3523a186e4d3308ee56d3867bfc1469e8a13e717d8392e02e18a79"
     },
     {
       "id": "nextAccepted",
-      "tx": "d51cbc5a6cc04f856fff2e316ac715641434d2b68cdd714f71b1d2d05c089eec"
+      "tx": "fcc113ee53093a8b02f02d9340adbd9903ca3c4003e4c9e4b30737285499e9bc"
     }
   ]
 }

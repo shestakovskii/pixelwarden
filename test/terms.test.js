@@ -32,6 +32,8 @@ test("a next version, an end beyond any calendar, and a payer who set nothing", 
   assert.deepEqual(seen.next, { wasmHash: hash, from: "2027-01-01" });
   assert.equal(seen.limits.token, "AVERYLONGTOK");
   assert.equal(seen.limits.until, "275760-09-13");
+  const midday = await readTerms(answering([{ ...limits, until: 1_798_761_600n - 34_200n }, 0n, undefined]), TARGET, OWNER, TARGET);
+  assert.equal(midday.limits.until, "2026-12-31 14:30 UTC");
   const none = await readTerms(answering([undefined, 0n, { ...next, not_before: 0n }]), TARGET, OWNER, TARGET);
   assert.deepEqual(none, { limits: null, next: { wasmHash: hash, from: null } });
 });
