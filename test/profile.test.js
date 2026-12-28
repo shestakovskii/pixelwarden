@@ -123,6 +123,31 @@ test("the first thing done in the profile is the day the warden was set up", () 
   assert.equal(known.data.since, null); // that day is not known
 });
 
+test("without an answer nobody says that the code is the same", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  store.watch("C1", "old");
+  store.unread("C1");
+  assert.equal(store.data.contracts[0].lost, true);
+  store.reload(); // another tab saved something
+  assert.deepEqual([store.data.contracts[0].lost, store.data.contracts[0].now], [true, "old"]);
+  let told = 0;
+  store.addEventListener("change", () => told++);
+  assert.equal(store.seen("C1", "old"), false);
+  assert.deepEqual([store.data.contracts[0].lost, told], [undefined, 1]);
+  assert.equal("lost" in new ProfileStore(storage).data.contracts[0], false);
+});
+
+test("a contract that changed after the approval is watched as changed", () => {
+  const store = new ProfileStore(memory());
+  store.watch("C1", "new", "approved");
+  const [entry] = store.data.contracts;
+  assert.deepEqual([entry.accepted, entry.now], ["approved", "new"]);
+  assert.equal(store.seen("C1", "new"), false); // it is told in the profile, not as news
+  store.accept("C1");
+  assert.equal(entry.accepted, "new");
+});
+
 test("two tabs do not undo each other", () => {
   const storage = memory();
   const [one, two] = [new ProfileStore(storage), new ProfileStore(storage)];

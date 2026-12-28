@@ -110,6 +110,7 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
 - Guarded calls work in the contract and in `npm run demo:vault`. The page does not offer them yet.
 - A guarded call was tried with our own demo vault only, not with a real vault or lending pool.
+- Contracts that the target itself calls, such as the pool behind a vault, are not checked.
 - A token allowance that you gave the target earlier needs no new signature, so a target can spend it
   whatever PixelWarden says.
 - Anyone can make PixelWarden call a target they approved. Never send tokens to PixelWarden itself or

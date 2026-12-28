@@ -232,6 +232,9 @@ dialog button:not(.quiet, .thing):disabled::before {
   background: color-mix(in srgb, var(--button) 55%, black);
 }
 
+.quiet:disabled {
+  opacity: 0.5;
+}
 .quiet,
 button.example {
   text-decoration: underline;
@@ -1399,7 +1402,7 @@ footer .logo {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); /* as wide as the longest word of the labels */
   gap: 12px;
   margin: 22px 0 0;
   padding: 0;
@@ -1876,7 +1879,30 @@ label.switch {
     white-space: nowrap;
   }
 }
+/* A low window, such as a small laptop with a zoomed page: the first button stays in sight. */
+@media (min-width: 861px) and (max-height: 700px) {
+  .hero {
+    padding: 8px 0 24px;
+  }
+  h1 {
+    margin: 8px 0 14px;
+    font-size: clamp(36px, min(5.2vw, 9svh), 92px);
+  }
+  .actions {
+    margin-top: 18px;
+  }
+}
+/* "Next" does not have to be looked for under the clothes. */
+#welcome .submit {
+  position: sticky;
+  bottom: -28px; /* over the padding of the window */
+  padding: 12px 0 28px;
+  background: var(--bg);
+}
 @media (max-width: 1100px) {
+  .dialog-head h2 {
+    font-size: 24px; /* PixelWarden in one line, in every language */
+  }
   .top .logo {
     margin-inline-end: auto;
   }
@@ -2078,7 +2104,7 @@ label.switch {
     font-size: 28px;
   }
   .dialog-head h2 {
-    font-size: 21px;
+    font-size: 17px;
   }
   .dialog-head .quiet {
     margin-inline-end: -8px;

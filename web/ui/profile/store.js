@@ -111,9 +111,9 @@ export class ProfileStore extends EventTarget {
   reload() {
     const withoutDays = () => JSON.stringify({ ...this.data, days: null });
     const before = withoutDays();
-    const seen = new Map(this.data.contracts.map(({ id, now }) => [id, now]));
+    const seen = new Map(this.data.contracts.map(({ id, now, lost }) => [id, { now, ...(lost && { lost }) }]));
     this.data = this.#load();
-    for (const entry of this.data.contracts) entry.now = seen.get(entry.id) ?? null;
+    for (const entry of this.data.contracts) Object.assign(entry, seen.get(entry.id));
     this.dispatchEvent(new Event(withoutDays() === before ? "history" : "change"));
   }
 
@@ -228,11 +228,12 @@ export class ProfileStore extends EventTarget {
     return this.data.contracts.some((entry) => entry.id === id);
   }
 
-  watch(id, wasmHash) {
+  /** accepted: the code to compare with, when that is not the code that runs now. */
+  watch(id, wasmHash, accepted = wasmHash) {
     if (this.isWatched(id)) return;
     this.#note("watch", id);
     this.update({
-      contracts: [...this.data.contracts, { id, accepted: wasmHash, now: wasmHash, noted: "" }],
+      contracts: [...this.data.contracts, { id, accepted, now: wasmHash, noted: accepted === wasmHash ? "" : wasmHash }],
     });
     this.deed("watched");
   }
@@ -246,7 +247,13 @@ export class ProfileStore extends EventTarget {
   /** Records the code seen now. Returns true when it is news worth an alert. */
   seen(id, wasmHash) {
     const entry = this.data.contracts.find((candidate) => candidate.id === id);
-    if (!entry || entry.now === wasmHash) return false;
+    if (!entry) return false;
+    const { lost } = entry;
+    delete entry.lost;
+    if (entry.now === wasmHash) {
+      if (lost) this.dispatchEvent(new Event("change"));
+      return false;
+    }
     entry.now = wasmHash;
     const news = wasmHash !== entry.accepted;
     // The alert comes again after the page was opened anew, the history has every change once.
@@ -258,6 +265,14 @@ export class ProfileStore extends EventTarget {
     }
     this.#save();
     return news;
+  }
+
+  /** The network did not say which code runs there now. Known only while the page is open. */
+  unread(id) {
+    const entry = this.data.contracts.find((candidate) => candidate.id === id);
+    if (!entry || entry.lost) return;
+    entry.lost = true;
+    this.dispatchEvent(new Event("change"));
   }
 
   /** One more round over the watched contracts is done. */

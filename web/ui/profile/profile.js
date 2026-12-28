@@ -7,10 +7,15 @@ import { PLATE_LIMIT } from "./card.js";
 import { dayOf } from "./store.js";
 
 const ROUND = 30_000;
-const STATES = { waiting: "info", same: "ok", changed: "bad" };
+const STATES = { waiting: "info", lost: "info", same: "ok", changed: "bad" };
 const EVENT_SIGNS = { watch: "info", change: "bad", accept: "ok", unwatch: "info" };
 
-const stateOf = ({ now, accepted }) => (now === null ? "waiting" : now === accepted ? "same" : "changed");
+/** A change stays known when the network is silent, but nobody can say then that the code is still the same. */
+function stateOf({ now, accepted, lost }) {
+  if (now !== null && now !== accepted) return "changed";
+  if (lost) return "lost";
+  return now === null ? "waiting" : "same";
+}
 const formatted = (date, options) => new Intl.DateTimeFormat(getLocale(), options).format(date);
 
 /** "On duty since 28 December 2026", or nothing for a profile from before that day was kept. */
@@ -70,6 +75,7 @@ export function createProfile({ store, readCode, onOpen }) {
 
   // --- Contracts ---
   const contracts = element("ul", "", { class: "contracts" });
+  const basis = labelled("profile.basis", { class: "note" }, "p"); // what "same code" means
   const alerts = element("input", "", { type: "checkbox", name: "notify" });
   const blocked = labelled("profile.notifyBlocked", { class: "note" }, "p");
   alerts.checked = store.data.notify;
@@ -112,6 +118,7 @@ export function createProfile({ store, readCode, onOpen }) {
     cards,
     labelled("profile.contracts", {}, "h3"),
     contracts,
+    basis,
     alertsLabel,
     labelled("profile.notifyHint", { class: "note" }, "p"),
     blocked,
@@ -138,6 +145,7 @@ export function createProfile({ store, readCode, onOpen }) {
     since.textContent = sinceText(store.data);
     const rows = store.data.contracts.map((entry) => contractRow(store, entry));
     contracts.replaceChildren(...(rows.length ? rows : [labelled("profile.empty", {}, "li")]));
+    basis.hidden = !rows.length;
     alerts.checked = store.data.notify;
     if (document.activeElement !== plate) plate.value = store.data.plate;
     eventsBody.replaceChildren(...store.data.events.map(eventRow));
@@ -169,6 +177,7 @@ export function createProfile({ store, readCode, onOpen }) {
           return true;
         } catch (error) {
           console.warn(`${id}: ${error.message}. Trying again next round.`);
+          store.unread(id);
           return false;
         }
       }),

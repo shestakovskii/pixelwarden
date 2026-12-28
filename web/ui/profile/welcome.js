@@ -3,6 +3,7 @@ import { StrKey } from "@stellar/stellar-sdk";
 import examples from "../../examples.json";
 import { addDither } from "../dither.js";
 import { $, button, element, labelled, short } from "../dom.js";
+import { failure } from "../failure.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { PLATE_LIMIT } from "./card.js";
 import { sinceText } from "./profile.js";
@@ -143,7 +144,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
         if (wasmHash) store.watch(id, wasmHash);
         else problem = ["passport.kind.asset"];
       } catch (reason) {
-        problem = ["check.failed", { reason: reason.message }];
+        problem = failure("check.failed", reason);
       }
     }
     return !problem;

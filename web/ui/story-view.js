@@ -4,6 +4,7 @@ import recorded from "../recorded-run.json";
 import reviewedUrl from "../../wasm/demo_till.wasm?url";
 import replacementUrl from "../../wasm/demo_till_swapped.wasm?url";
 import { $, element } from "./dom.js";
+import { failure } from "./failure.js";
 import { t } from "./i18n/i18n.js";
 import { status, statusRow } from "./status.js";
 
@@ -44,14 +45,8 @@ function stepItem(step) {
 /** The story of one swap: first a recorded run, then a live one on request. */
 export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
-  let state = {
-    steps: recorded.steps,
-    wire: "refused",
-    note: ["story.recorded", { day }],
-    button: "story.run",
-    running: false,
-    live: false,
-  };
+  const record = { steps: recorded.steps, wire: "refused", live: false };
+  let state = { ...record, note: ["story.recorded", { day }], button: "story.run", running: false, failed: false };
 
   function render() {
     const [wire, label] = WIRE[state.wire] ?? ["idle", "idle"];
@@ -62,7 +57,7 @@ export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
       status(state.running ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
     );
     $("story-note").textContent = t(...state.note);
-    $("story-note").classList.toggle("error", state.note[0] === "story.failed");
+    $("story-note").classList.toggle("error", state.failed);
     // The label is a span inside the button: the metal rim lives next to it.
     const caption = $("play").querySelector("span");
     caption.dataset.i18n = state.button;
@@ -84,6 +79,7 @@ export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
       note: ["story.preparing"],
       button: "story.running",
       running: true,
+      failed: false,
       live: true,
     });
     onRun(true);
@@ -98,7 +94,8 @@ export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
       show({ note: ["story.done"] });
       onDone();
     } catch (error) {
-      show({ note: ["story.failed", { reason: error.message }] });
+      const note = failure("story.failed", error);
+      show({ note, failed: true, ...(!state.steps.length && record) }); // with nothing to show, the recorded run comes back
     } finally {
       show({ button: "story.again", running: false });
       onRun(false);

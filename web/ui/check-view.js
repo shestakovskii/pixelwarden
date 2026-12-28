@@ -3,6 +3,7 @@ import { args, toHex } from "../../src/network.js";
 import { readPassport } from "../../src/passport.js";
 import examples from "../examples.json";
 import { $, element, labelled } from "./dom.js";
+import { failure } from "./failure.js";
 import { createFileView } from "./file-view.js";
 import { t } from "./i18n/i18n.js";
 import { createMound } from "./mound.js";
@@ -77,7 +78,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     const watch = element("button", t(watched ? "check.saved" : "check.save"), { type: "button" });
     watch.disabled = watched;
     watch.addEventListener("click", () => {
-      store.watch(passport.contractId, passport.wasmHash);
+      // The payer approved other code: he must not hear "Same code" about the one that replaced it.
+      store.watch(passport.contractId, passport.wasmHash, approval?.approved ?? undefined);
       onWatch();
     });
     return [title, statuses({ passport, approval }), list, watch];
@@ -147,7 +149,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       show({ passport, approval });
       onRead();
     } catch (error) {
-      if (!outdated()) show({ error: ["check.failed", { reason: error.message }] });
+      if (!outdated()) show({ error: failure("check.failed", error) });
     } finally {
       if (!outdated()) submit.disabled = false;
     }
@@ -167,7 +169,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
         await prepare();
         form.requestSubmit();
       } catch (error) {
-        show({ error: ["check.failed", { reason: error.message }] });
+        show({ error: failure("check.failed", error) });
       }
     });
     $("examples").append(button);

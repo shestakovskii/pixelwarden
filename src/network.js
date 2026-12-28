@@ -49,7 +49,8 @@ export function failureReason(result) {
     .flatMap(({ event }) => event.body.v0.topics)
     .filter((topic) => topic.type === "scvError" && topic.error.type === "sceContract")
     .map((topic) => TRIPWIRE_ERRORS[topic.error.contractCode]);
-  return codes.find(Boolean) ?? null;
+  // The last one is of the call that was sent. An earlier one may be of a target, which numbers its errors itself.
+  return codes.findLast(Boolean) ?? null;
 }
 
 /** Turns "Error(Contract, #2)" inside a simulation error into "CodeChanged". */

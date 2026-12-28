@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
+import { failure } from "../web/ui/failure.js";
 import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
 import { Watcher, postWebhook } from "../src/watcher.js";
 
@@ -99,6 +100,20 @@ const deployments = JSON.parse(await readFile(new URL("../deployments.json", imp
 test("a contract file gets the same fingerprint that the network keeps", async () => {
   const wasm = await readFile(new URL("../wasm/tripwire.wasm", import.meta.url));
   assert.equal(await fingerprint(new Blob([wasm])), deployments.wasmHash);
+});
+
+test("the reason is the error of the call that was sent, not one of its target", () => {
+  const event = (contractCode) => ({
+    event: { body: { v0: { topics: [{ type: "scvSymbol" }, { type: "scvError", error: { type: "sceContract", contractCode } }] } } },
+  });
+  assert.equal(failureReason({ diagnosticEventsXdr: [event(2), event(6)] }), "TargetFailed");
+  assert.equal(failureReason({ diagnosticEventsXdr: [event(2), event(2)] }), "CodeChanged");
+  assert.equal(failureReason({}), null);
+});
+
+test("a silent network is told in words, any other reason as it is", () => {
+  assert.deepEqual(failure("check.failed", new TypeError("Failed to fetch")), ["error.network"]);
+  assert.deepEqual(failure("check.failed", new Error("Bad hash")), ["check.failed", { reason: "Bad hash" }]);
 });
 
 test("a file that cannot be a contract is refused", async () => {
