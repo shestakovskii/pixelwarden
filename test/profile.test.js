@@ -238,6 +238,7 @@ test("cards of others are kept once each", () => {
   store.keepCard(card);
   store.keepCard(readCard("#card=1&name=Bo&hat=crown"));
   assert.equal(store.data.cards.length, 1);
+  assert.equal(store.started, false); // a card of a friend sets up nothing here
   store.dropCard(card);
   assert.equal(store.data.cards.length, 0);
 });

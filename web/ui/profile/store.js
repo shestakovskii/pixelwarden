@@ -164,12 +164,21 @@ export class ProfileStore extends EventTarget {
   }
 
   keepCard(card) {
-    this.dropCard(card);
-    this.update({ cards: [card, ...this.data.cards].slice(0, CARDS) });
+    this.#setCards([card, ...this.#cardsWithout(card)].slice(0, CARDS));
   }
 
   dropCard(card) {
-    this.update({ cards: this.data.cards.filter((other) => !sameCard(other, card)) });
+    this.#setCards(this.#cardsWithout(card));
+  }
+
+  #cardsWithout(card) {
+    return this.data.cards.filter((other) => !sameCard(other, card));
+  }
+
+  /** Not an update(): whoever only keeps the card of a friend has not set up a warden yet. */
+  #setCards(cards) {
+    this.data.cards = cards;
+    this.#save();
   }
 
   /** The whole profile as the text of a file. */

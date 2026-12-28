@@ -16,7 +16,7 @@ export function createShare({ store, onOpen, onGuest, draw }) {
   // --- In the profile ---
   const says = element("p", "", { class: "note", role: "status" });
   let message = null; // the key of what it says
-  let before = null; // the profile that a file has replaced
+  let before = null; // the profile that was here before the last change of files
   const link = element("input", "", { readonly: "", "data-i18n-attr": "aria-label:share.copy" });
   link.hidden = true;
   const say = (key) => {
@@ -60,10 +60,11 @@ export function createShare({ store, onOpen, onGuest, draw }) {
   });
   const load = button("share.load", () => file.click());
   const undo = button("share.undo", () => {
+    // They change places, so what was done since is not lost either.
+    const old = store.toFile();
     store.fromFile(before);
-    before = null;
+    before = old;
     say(null);
-    load.focus();
   }, { class: "quiet" });
   const kept = element("ul", "", { class: "looks" });
   const keptTitle = labelled("card.kept", {}, "h3");
@@ -145,5 +146,5 @@ export function createShare({ store, onOpen, onGuest, draw }) {
   window.addEventListener("pw:theme", render);
   window.addEventListener("hashchange", openLink);
   render();
-  return { openLink };
+  return { openLink, render };
 }

@@ -24,8 +24,9 @@ export function createHeadings({ store, sizeOf, drawIcon }) {
 
   function wear(key, name) {
     const end = ends.get(key);
-    if (end.dataset.wears === (name ?? "")) return;
-    end.dataset.wears = name ?? "";
+    const wears = name ? `${name} ${store.data.colour}` : ""; // the light on him colours these too
+    if (end.dataset.wears === wears) return;
+    end.dataset.wears = wears;
     end.replaceChildren();
     if (!name) return;
     const [slot, value] = name.split(".");

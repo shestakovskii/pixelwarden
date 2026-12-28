@@ -173,10 +173,11 @@ createChapters({
 createPages();
 
 await decorate("The warden", startWarden);
-if (map && warden) {
+// Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.
+if (map && warden?.hasPlanet) {
   transfers = createTransfers({
     // On a narrow page he stands behind the words, so they fly over the small map.
-    ground: () => (warden.hasPlanet && innerWidth > 860 ? { host: $("stage"), spot: warden.earthSpot } : { host: map.root, spot: map.spot }),
+    ground: () => (innerWidth > 860 ? { host: $("stage"), spot: warden.earthSpot } : { host: map.root, spot: map.spot }),
     places: landOf(mapData.grid),
     keys: map.canvas,
     onStop: openCatch,
@@ -225,6 +226,7 @@ async function startWarden() {
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
   createWardrobe({ store, warden: created, portrait: profile.portrait, headings: headings.keys });
   welcome.setWarden(created);
+  share.render(); // now the kept cards can be drawn
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);
     store.deed("secret");
