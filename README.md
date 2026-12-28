@@ -10,7 +10,9 @@ different. In the code the contract is called `tripwire`.
 It is for people and services that pay into contracts they do not control: shops, escrows,
 treasuries. It works with ordinary accounts. The receiving contract does not have to cooperate.
 
-Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026.
+Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026. Everything here was made after the
+hackathon opened on 14 December; there is no earlier version of it. Libraries and data of others are listed under
+[Credits](#credits).
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
 In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.

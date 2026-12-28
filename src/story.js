@@ -23,7 +23,7 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
   const owner = args.address(payer.publicKey());
 
   await Promise.all(
-    [payer, admin].map((key) => testnet.server.fundAddress(key.publicKey())),
+    [payer, admin].map((key) => testnet.fund(key.publicKey())),
   );
   const reviewed = await testnet.uploadWasm(admin, reviewedWasm);
   const replacement = await testnet.uploadWasm(admin, replacementWasm);

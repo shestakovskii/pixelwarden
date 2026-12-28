@@ -6,7 +6,7 @@ import { Testnet, toHex } from "../src/network.js";
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const testnet = new Testnet();
 const deployer = Keypair.random();
-await testnet.server.fundAddress(deployer.publicKey());
+await testnet.fund(deployer.publicKey());
 
 const upload = await testnet.uploadWasm(deployer, await readFile(file("wasm/tripwire.wasm")));
 const deployment = await testnet.deploy(deployer, upload.wasmHash);

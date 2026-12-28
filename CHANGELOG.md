@@ -4,7 +4,7 @@
 
 The page only, the contract is the same:
 
-- The map and the globe show the region of the visitor's time zone, not a point, and ways to nodes around it. The time
+- The map and the globe show one point for the visitor, as rough as a time zone, and whole lines to nodes around it. The time
   zone stays in the browser.
 - The page asks much less of the computer: it draws fewer frames, and even fewer while nobody touches it.
 - The number of a page stands at the same place everywhere. A page in two parts says so, in the menu too.
@@ -14,6 +14,11 @@ The page only, the contract is the same:
 - The warden: he follows the pointer evenly, a hat makes him smaller only a little, no scanning band over a hat. He is
   not in the garden on the last page, and he never lies over the strip with the links.
 - Scroll bars and selected text in the style of the page.
+- Dark and light change with squares that spread from the button.
+- The globe stays on its page while a live run goes on.
+- Two quick presses shake the warden a little, three and more strongly, and what drifts by flies away. Things drift next
+  to him, not behind him, and less often.
+- The faucet for throwaway accounts is asked again when it is crowded, on the page and in the scripts.
 
 ## 0.0.4 (28 December 2026)
 

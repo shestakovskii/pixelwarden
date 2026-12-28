@@ -71,6 +71,15 @@
 :root[data-tint] {
   transition: --lamp 0.8s, --lamp-deep 0.8s;
 }
+/* From dark to light and back, see dawn.js: the new page lies over the old one and is cut into squares. */
+:root[data-dawn]::view-transition-old(root),
+:root[data-dawn]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition {
+  pointer-events: none;
+}
 [data-theme="light"] {
   color-scheme: light;
   --bg: #ffffff;

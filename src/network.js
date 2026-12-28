@@ -83,16 +83,20 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** -32004: the public RPC server is busy. 429/503: rate limit or restart. */
 const isBusy = (error) => error?.code === -32004 || [429, 503].includes(error?.response?.status);
 
+/** The same for the faucet. Its answer may also come before the RPC server has seen the payment. */
+const isCrowded = (error) =>
+  isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND/.test(error?.message);
+
 /**
  * Repeats a call while the public RPC server says it is busy. Use it only for
  * calls that are safe to repeat; any other error is thrown at once.
  */
-export async function retryBusy(action, { attempts = 6, delay = 1000 } = {}) {
+export async function retryBusy(action, { attempts = 6, delay = 1000, again = isBusy } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await action();
     } catch (error) {
-      if (!isBusy(error) || attempt === attempts) {
+      if (!again(error) || attempt === attempts) {
         throw error instanceof Error
           ? error
           : new Error(`Stellar RPC: ${error?.message ?? JSON.stringify(error)}`);
@@ -116,6 +120,24 @@ export class Testnet {
       .addOperation(operation)
       .setTimeout(180)
       .build();
+  }
+
+  /**
+   * Fills a throwaway account from the public faucet, which is often crowded. Asking again is safe: an account that has
+   * been filled meanwhile is good enough.
+   */
+  async fund(address, delay = 2000) {
+    const isThere = () => this.server.getAccount(address).then(() => true, () => false);
+    await retryBusy(
+      async () => {
+        try {
+          await this.server.fundAddress(address);
+        } catch (error) {
+          if (!(await isThere())) throw error;
+        }
+      },
+      { attempts: 5, delay, again: isCrowded },
+    );
   }
 
   /** Simulates and signs, but does not send. Throws if the simulation fails. */

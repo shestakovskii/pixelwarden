@@ -1,3 +1,4 @@
+import { dawn } from "./dawn.js";
 import { $, element } from "./dom.js";
 import { LOCALES, getLocale, setLocale } from "./i18n/i18n.js";
 import { createMenu } from "./menu.js";
@@ -24,10 +25,12 @@ function createSwitch(id, name, values, initial) {
   const saved = recall(name);
   root.dataset[name] = values.includes(saved) ? saved : initial;
   $(id).addEventListener("click", () => {
-    const next = values[(values.indexOf(root.dataset[name]) + 1) % values.length];
-    root.dataset[name] = next;
-    remember(name, next);
-    window.dispatchEvent(new Event("pw:theme"));
+    dawn($(id), () => {
+      const next = values[(values.indexOf(root.dataset[name]) + 1) % values.length];
+      root.dataset[name] = next;
+      remember(name, next);
+      window.dispatchEvent(new Event("pw:theme"));
+    });
   });
 }
 

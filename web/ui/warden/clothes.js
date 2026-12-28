@@ -30,14 +30,19 @@ const FAINT = 0.62; // what drifts by stays in the background until the pointer 
 // What may be in the air at once.
 const LANES = [
   { size: 1, spin: 0.35 },
-  { size: 0.9, spin: -0.3 },
+  { size: 0.9, spin: -0.3, late: true }, // the second one comes only after a while
 ];
 const SIDES = [0, 1, 2, 3]; // left, right, bottom, top
 const FIRST = [0.25, 0.6]; // how far on its way a thing is when the page opens, so there is something to see at once
 const RING = 31; // cubes: the ring around him, see moteVertex in scene.js. What drifts by goes around it
 const RING_AT = { x: 0, y: 1, z: -14 };
-const PUSH = 26; // cubes: how far a press next to him sends a thing
-const PUSH_BACK = 1.6; // and how soon it comes back, per second
+const PUSH = 46; // cubes per second: how fast quick presses send a thing away...
+const PUSH_FAR = 40; // ...cubes from the pointer, where it is half of that
+const PUSH_MOST = 120;
+const PUSH_LOSS = 1.1; // it flies on and slows down, per second
+const CLEAR = BOX * 0.6; // cubes of air between him and what drifts by
+const ASIDE = 70; // cubes per second squared: what comes behind him all the same is led out again
+const TRIES = 24; // ways to choose from: the first that does not pass behind him
 // The box around a thing: its colour, how strong it is, how often it beats in a second (never more than twice) and how deep.
 const KINDS = {
   common: { color: null, strength: 0.5, beat: [0, 0] },
@@ -52,7 +57,7 @@ const WATER_LOSS = 3.2;
 const SWIM = 1500; // ms it bobs there before it rises into the air again
 const RISE = 1100; // ms to come from there to the depth where things drift
 const PACE = [0.8, 1.3]; // cubes per second, the slowest and the fastest
-const PAUSE = [25, 60]; // seconds until the next one sets out
+const PAUSE = [70, 150]; // seconds until the next one sets out
 const BACK = [0.5, 5]; // the same after a time without movement
 
 const AXIS = new Vector3(0, 0, 1);
@@ -97,7 +102,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   let empty = false; // nothing drifts by: there are words where he stands
   let clock = 0; // his own time, as in step()
   const lanes = LANES.map((lane) => ({
-    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(), pushed: new Vector3(), frame: view.addFrame(),
+    ...lane, item: null, way: null, known: Boolean(lane.late), rest: lane.late ? between(PAUSE) : 0, grown: 0, radius: 0, faint: FAINT,
+    place: new Vector3(), pushed: new Vector3(), speed: new Vector3(), frame: view.addFrame(),
   }));
 
   // --- One thing ---
@@ -423,6 +429,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.glide = null;
     lane.grown = 0;
     lane.pushed.set(0, 0, 0);
+    lane.speed.set(0, 0, 0);
     lane.rest = between(PAUSE);
   }
 
@@ -434,11 +441,16 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
 
   /** A straight way from one side of the air to another, never from the side the last one came from. */
   function plan(lane, time) {
-    const [side, other] = SIDES.filter((one) => one !== lastSide).sort(() => Math.random() - 0.5);
-    lastSide = side;
-    const from = [side, between([0.12, 0.88])];
-    const to = [other, between([0.12, 0.88])];
-    const [a, b] = ends({ from, to });
+    let best = null;
+    for (let i = 0; i < TRIES && best?.hidden !== 0; i++) {
+      const [side, other] = SIDES.filter((one) => one !== lastSide).sort(() => Math.random() - 0.5);
+      const way = { from: [side, between([0.06, 0.94])], to: [other, between([0.06, 0.94])] };
+      const hidden = behindHim(way);
+      if (!best || hidden < best.hidden) best = { ...way, hidden };
+    }
+    const { from, to } = best;
+    lastSide = from[0];
+    const [a, b] = ends(best);
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - ((lane.known ? 0 : between(FIRST)) * a.distanceTo(b)) / lane.way.pace;
     lane.known = true;
@@ -494,14 +506,29 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     return [point(from), point(to)];
   }
 
-  /** Whoever presses next to him pushes away what drifts there. */
-  function push(x, y) {
+  /** How much of him a thing at this place has in front of it: 0 none, more towards the middle of him, in cubes. */
+  function coveredAt(at) {
+    const seen = view.toPage(at);
+    const point = view.toWorld(seen.x, seen.y, 0);
+    if (point.y > 23 + CLEAR) return 0;
+    return Math.max(slice(clamp(point.y, -60, 20)).wide + CLEAR - Math.abs(point.x), 0);
+  }
+  /** The share of a way on which he hides the thing. */
+  function behindHim(way) {
+    const [a, b] = ends(way);
+    let count = 0;
+    for (let i = 1; i < 20; i++) if (coveredAt(place.lerpVectors(a, b, i / 20))) count++;
+    return count / 19;
+  }
+
+  /** Quick presses send away what drifts by, the nearer the faster, and it does not come back. */
+  function push(x, y, strength = 1) {
     const from = view.toWorld(x, y, BEHIND);
-    for (const { item, place: at, pushed } of lanes) {
+    for (const { item, place: at, speed } of lanes) {
       if (!item) continue;
       const gap = at.clone().sub(from).setZ(0);
-      const force = Math.exp(-((gap.length() / 45) ** 2));
-      pushed.addScaledVector(gap.normalize(), PUSH * force).clampLength(0, PUSH * 1.5);
+      const force = 1 / (1 + (gap.length() / PUSH_FAR) ** 2);
+      speed.addScaledVector(gap.normalize(), PUSH * strength * force).clampLength(0, PUSH_MOST);
     }
   }
   /** Around the ring a thing goes in a bow, just as wide as it has to be. */
@@ -531,7 +558,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         if (lane.item) view.removeCloth(lane.item.mesh);
         if (hovered === lane) hovered = null;
         send(lane);
-        lane.rest = between(BACK);
+        lane.rest = between(lane.late ? PAUSE : BACK);
         lane.radius = 0;
         continue;
       }
@@ -552,7 +579,18 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         continue;
       }
       // It appears from nothing at one side and is gone at the other.
-      const wanted = hidden || !item ? 0 : clamp((Math.min(lane.glide ? 1 : share, 1 - share) * length) / 7, 0, 1);
+      let inside = Math.min(lane.glide ? 1 : share, 1 - share) * length;
+      const { left, right, low, high } = air();
+      if (lane.pushed.lengthSq() > 1) {
+        // It has left its way, so the edges of the air count.
+        inside = Math.min(right - lane.place.x, high - lane.place.y, lane.place.y - low);
+        if (inside < 0 && lane.grown < 0.02) {
+          if (item) view.removeCloth(item.mesh);
+          send(lane);
+          continue;
+        }
+      }
+      const wanted = hidden || !item ? 0 : clamp(inside / 7, 0, 1);
       lane.grown += clamp(wanted - lane.grown, -seconds * 3, seconds * 3);
       lane.faint += ((hovered === lane ? 0 : FAINT) - lane.faint) * Math.min(seconds * 7, 1);
       const size = lane.grown * lane.size * (1.12 - (lane.faint / FAINT) * 0.12) * IN_AIR; // it comes a little nearer under the pointer
@@ -560,8 +598,19 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       lane.place.y += Math.sin(time * 0.35 + way.phase) * 1.6;
       const ring = Math.max(effects?.halo ?? 0, effects?.orbit ?? 0);
       if (ring > 0) goAround(lane.place, a, b, ring);
-      lane.place.add(lane.pushed.multiplyScalar(Math.exp(-PUSH_BACK * seconds)));
-      lane.place.x = Math.max(lane.place.x, air().left); // but never over the words
+      lane.pushed.addScaledVector(lane.speed, seconds);
+      lane.speed.multiplyScalar(Math.exp(-PUSH_LOSS * seconds));
+      lane.place.add(lane.pushed);
+      if (!hidden && coveredAt(lane.place)) {
+        const { x } = view.toWorld(view.toPage(lane.place).x, 0, 0);
+        lane.speed.x += (x < 0 ? -1 : 1) * ASIDE * Math.min(seconds, 0.05);
+      }
+      if (lane.place.x < left) {
+        // Never over the words: there it turns back.
+        lane.pushed.x += left - lane.place.x;
+        lane.speed.x = Math.abs(lane.speed.x) * 0.5;
+        lane.place.x = left;
+      }
       lane.radius = size * 1.1;
       const turned = way.phase + time * lane.spin * 0.5;
       if (!item) continue;

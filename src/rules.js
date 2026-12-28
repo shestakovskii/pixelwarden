@@ -20,7 +20,7 @@ export async function* playRules(testnet, { tripwire, vaultWasm, nextWasm }) {
   const token = Asset.native().contractId(TESTNET.passphrase);
   const [payer, admin] = [Keypair.random(), Keypair.random()];
   const owner = args.address(payer.publicKey());
-  await Promise.all([payer, admin].map((key) => testnet.server.fundAddress(key.publicKey())));
+  await Promise.all([payer, admin].map((key) => testnet.fund(key.publicKey())));
 
   const reviewed = await testnet.uploadWasm(admin, vaultWasm);
   const next = await testnet.uploadWasm(admin, nextWasm);

@@ -17,7 +17,7 @@ const say = (text, tx) => console.log(`${text}\n   ${TESTNET.explorer}/tx/${tx}`
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
 console.log(`PixelWarden contract ${tripwire}\nPreparing throwaway testnet accounts...`);
-await Promise.all([payer, admin].map((key) => testnet.server.fundAddress(key.publicKey())));
+await Promise.all([payer, admin].map((key) => testnet.fund(key.publicKey())));
 const { wasmHash } = await testnet.uploadWasm(admin, await file("wasm/demo_vault.wasm"));
 const other = await testnet.uploadWasm(admin, await file("wasm/demo_till_swapped.wasm"));
 const { contractId: vault, hash } = await testnet.deploy(admin, wasmHash, [

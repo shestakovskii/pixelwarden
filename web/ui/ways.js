@@ -1,49 +1,57 @@
-// The ways from the visitor's region to the nearest nodes, drawn over the big Earth. The same ways are on the small map.
+// The visitor's point and the ways from it to the nearest nodes, drawn over the big Earth. The same ways are on the small map.
 import { along, angleOf, onGlobe } from "./flights.js";
 import { element } from "./dom.js";
 import { createPace, still } from "./motion.js";
 
-const STEP = 0.035; // radians from one dot to the next
+const STEP = 0.02; // radians from one measured place of a way to the next
 const RISE = 0.3; // height of a bow for a way as long as the radius of the globe
 const LOWEST = 0.012; // so that a short way does not lie in the ground
-const REGION = 0.11; // radians: about 700 km, a time zone says no more than that
-const REGION_DOTS = 26;
+const GAP = 8; // px from one square of a line to the next, however it is seen
+const FREE = 10; // px at the end without a rim, or it would cut the node to pieces
 const RUN = 2.6; // seconds a light needs for a way
 const TAIL = 0.16; // of the way
 const FRAME = 28; // ms, as he does while nobody touches anything
-const SHADE = 9; // px: a band in the colour of the page under each way, so it is seen over the white land and the nodes too
+const RIM = 2; // px around each square in the colour of the page, so it is seen over the white land and the nodes too
+const POINT = 9; // px: the visitor
+const BEAT = 2400; // ms from one ring around that point to the next
 
-/** Points of the unit globe on a circle around one of them. */
-export function around([x, y, z], radius, count) {
-  // Two directions along the ground there.
-  const flat = Math.hypot(x, z) || 1;
-  const east = [z / flat, 0, -x / flat];
-  const north = [-y * east[2], z * east[0] - x * east[2], y * east[0]].map((value, i) => (i === 1 ? value : -value));
-  return Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * 2 * Math.PI;
-    const [a, b] = [Math.cos(angle) * Math.sin(radius), Math.sin(angle) * Math.sin(radius)];
-    return [x, y, z].map((value, k) => value * Math.cos(radius) + east[k] * a + north[k] * b);
-  });
+/** Squares along these places of a line, evenly on the screen; where the Earth hides it there are none. */
+export function spread(places, gap) {
+  const dots = [];
+  let run = 0; // how far it is on the screen
+  let next = 0;
+  for (let i = 1; i < places.length; i++) {
+    const [a, b] = [places[i - 1], places[i]];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!a.front || !b.front) {
+      next = run; // it begins anew where it comes out again
+      continue;
+    }
+    for (; length && next <= run + length; next += gap) {
+      const part = (next - run) / length;
+      dots.push({ x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part, share: a.share + (b.share - a.share) * part, far: next });
+    }
+    run += length;
+  }
+  return dots.map((dot) => ({ ...dot, left: run - dot.far }));
 }
 
 /**
  * host: the layer over the page. area(): the part of it where the globe is, { left, top, width, height }.
- * spot(point, height): see flights.js. from: the region, to: the nodes, in degrees.
+ * spot(point, height): see flights.js. from: the visitor, to: the nodes, in degrees.
  */
 export function createWays({ host, area, spot, from, to }) {
   const canvas = element("canvas", "", { class: "earth-ways", "aria-hidden": "true" });
   const context = canvas.getContext("2d");
   host.append(canvas);
   const you = onGlobe(from);
-  const circle = around(you, REGION, REGION_DOTS);
   const ways = to.map((place, i) => {
     const b = onGlobe(place);
     const angle = angleOf(you, b);
-    const count = Math.max(Math.round(angle / STEP), 4);
-    const dots = Array.from({ length: count + 1 }, (_, k) => k / count)
-      .filter((share) => share * angle > REGION)
+    const count = Math.max(Math.round(angle / STEP), 8);
+    const points = Array.from({ length: count + 1 }, (_, k) => k / count)
       .map((share) => ({ share, point: along(you, b, share), height: LOWEST + Math.sin(Math.PI * share) * angle * RISE }));
-    return { dots, phase: i / to.length };
+    return { points, phase: i / to.length };
   });
   let active = false;
   const pace = createPace();
@@ -68,36 +76,33 @@ export function createWays({ host, area, spot, from, to }) {
     context.fillRect(x - size / 2, y - size / 2, size, size);
   }
 
-  /** A line through these places; it is broken where the Earth hides it. */
-  function trace(places) {
-    context.beginPath();
-    places.forEach(({ x, y, front }, i) => (i && front && places[i - 1].front ? context.lineTo(x, y) : context.moveTo(x, y)));
-  }
-
   function draw(time) {
     context.clearRect(box.left, box.top, box.width, box.height);
-    context.globalAlpha = 0.72;
-    context.fillStyle = context.strokeStyle = colours.page;
-    context.lineWidth = SHADE;
-    const edge = circle.map((point) => spot(point, 0)).map((at) => ({ ...at, front: at.facing > 0 }));
-    if (edge.every(({ front }) => front)) {
-      trace(edge);
-      context.fill();
+    const lines = ways.map(({ points, phase }) => ({
+      dots: spread(points.map(({ share, point, height }) => ({ ...spot(point, height), share })), GAP),
+      head: still.matches ? 9 : ((time / 1000 / RUN + phase) % 1.6) - 0.1, // it rests a little before the next one
+    }));
+    const sizeOf = (behind) => (behind >= 0 && behind < 1 ? 7 - behind * 3 : 4);
+    // All rims first, so that no line covers another.
+    for (const { dots, head } of lines) {
+      for (const dot of dots) if (dot.left > FREE) square(dot, sizeOf((head - dot.share) / TAIL) + 2 * RIM, colours.page, 0.8);
     }
-    const seen = edge.filter(({ front }) => front);
-    for (const at of seen) square(at, 4, colours.ink, 1);
-    for (const { dots, phase } of ways) {
-      const head = still.matches ? 9 : ((time / 1000 / RUN + phase) % 1.6) - 0.1; // it rests a little before the next one
-      const places = dots.map(({ share, point, height }) => ({ at: spot(point, height), behind: (head - share) / TAIL }));
-      context.globalAlpha = 0.72;
-      trace(places.map(({ at }) => at));
-      context.stroke();
-      for (const { at, behind } of places) {
-        if (!at.front) continue;
-        const lit = behind >= 0 && behind < 1;
-        square(at, lit ? 6 - behind * 3 : 3, lit ? colours.ink : colours.blue, 1);
+    for (const { dots, head } of lines) {
+      for (const dot of dots) {
+        const behind = (head - dot.share) / TAIL;
+        square(dot, sizeOf(behind), behind >= 0 && behind < 1 ? colours.ink : colours.blue, 1);
       }
     }
+    const here = spot(you, 0);
+    if (here.facing <= 0) return;
+    const beat = still.matches ? 0.4 : (time / BEAT) % 1;
+    const wide = POINT + 4 + beat * 20;
+    context.globalAlpha = 1 - beat;
+    context.strokeStyle = colours.blue;
+    context.lineWidth = 3;
+    context.strokeRect(here.x - wide / 2, here.y - wide / 2, wide, wide);
+    square(here, POINT + 6, colours.page, 1);
+    square(here, POINT, colours.ink, 1);
   }
   function tick(time) {
     pace.next(tick, FRAME, time);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { Testnet, failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
 import { failure } from "../web/ui/failure.js";
 import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
@@ -36,6 +36,40 @@ test("a busy server is asked again, other errors are not hidden", async () => {
   };
   await assert.rejects(retryBusy(broken, { delay: 1 }), /bad request/);
   assert.equal(calls, 1);
+});
+
+test("a crowded faucet is asked again, an account that is there already is enough", async () => {
+  const testnet = new Testnet();
+  const refusing = (errors, there = false) => {
+    let calls = 0;
+    testnet.server = {
+      fundAddress: async () => {
+        const error = errors[calls++];
+        if (error) throw error;
+      },
+      getAccount: async () => {
+        if (!there) throw new Error("no account");
+      },
+    };
+    return () => calls;
+  };
+  const answer = (status) => Object.assign(new Error(`status ${status}`), { response: { status } });
+
+  let calls = refusing([answer(429), answer(504), new Error("transaction status NOT_FOUND")]);
+  await testnet.fund("G", 1);
+  assert.equal(calls(), 4);
+
+  calls = refusing([answer(504)], true);
+  await testnet.fund("G", 1);
+  assert.equal(calls(), 1);
+
+  calls = refusing([answer(400)]);
+  await assert.rejects(testnet.fund("G", 1), /status 400/);
+  assert.equal(calls(), 1);
+
+  calls = refusing(Array(9).fill(answer(503)));
+  await assert.rejects(testnet.fund("G", 1), /status 503/);
+  assert.equal(calls(), 5);
 });
 
 test("metadata is read from a real contract file", async () => {

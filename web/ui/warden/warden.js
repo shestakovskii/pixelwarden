@@ -21,6 +21,9 @@ const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reas
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
+const ROW = 700; // ms from one press to the next that still belong together
+const SHIVER = [0, 0.35, 1]; // by the presses in a row: one does nothing, two a little, three and more shake him
+const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #studio, #map";
 const WORD = "warden";
 const TAPS = 5;
 const QUICK = 10; // ms between two pictures of him at least: more than 60 to 80 a second nobody sees...
@@ -207,8 +210,8 @@ export async function createWarden(container, {
   let lastSign = lastPointer; // the last pointer, key or scroll
   const opened = lastPointer;
   let noticed = null; // when he first took notice of the visitor
-  let presses = []; // when the last ones were
-  let shiver = 0; // 0 to 1: somebody presses again and again next to him
+  let row = { count: 0, time: 0 }; // presses that follow each other quickly
+  let shiver = 0; // 0 to 1: somebody presses again and again
   let away = false; // he is not on this page
   let awaySince = 0;
   let highest = 0; // see onTop
@@ -353,8 +356,8 @@ export async function createWarden(container, {
       onTurn(...planet.facing);
     }
 
-    shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-4 * seconds);
-    const [side, roll] = [Math.sin(clock * 71), Math.sin(clock * 83 + 1)].map((value) => value * shiver * 0.022);
+    shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-3 * seconds);
+    const [side, roll] = [Math.sin(clock * 47), Math.sin(clock * 59 + 1)].map((value) => value * shiver * 0.07);
     const pose = {
       head: [
         clamp(headX * YAW + shake + side, -0.85, 0.85),
@@ -392,7 +395,7 @@ export async function createWarden(container, {
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
-    const calm = !reaction && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
+    const calm = !reaction && !shiver && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
     if (!pace.waiting && (!quiet || busy)) pace.next(tick, calm ? CALM : QUICK, time);
   }
 
@@ -405,13 +408,13 @@ export async function createWarden(container, {
     highest = top;
     onTop(top);
   }
-  /** Quick presses next to him: what drifts there is pushed away, and he shivers a little. */
-  function startle(x, y) {
-    if (still.matches || flat || !view || moodName() === "earth") return;
-    const { x: middle, y: height, radius } = headArea();
-    if (Math.hypot(x - middle, y - height) > radius * 3.2) return;
-    clothes.push(x, y);
-    shiver = Math.min(shiver + 0.4, 1);
+  /** Two presses in a row, three, more: he shakes, and what drifts by flies away from there. */
+  function startle(x, y, count) {
+    const strength = SHIVER[Math.min(count, SHIVER.length) - 1];
+    if (!strength || still.matches || flat || !view || moodName() === "earth") return;
+    clothes.push(x, y, strength);
+    shiver = Math.max(shiver, strength);
+    wake();
   }
 
   // --- Input ---
@@ -421,8 +424,9 @@ export async function createWarden(container, {
   listen(window, "pointerdown", (event) => {
     lookAt(event.clientX, event.clientY, true);
     const time = performance.now();
-    presses = [...presses.filter((press) => time - press < 1200), time];
-    if (presses.length > 1 && !clothes?.held) startle(event.clientX, event.clientY);
+    if (event.button || event.target.closest?.(CONTROLS)) return;
+    row = { count: time - row.time < ROW ? row.count + 1 : 1, time };
+    if (!clothes?.held) startle(event.clientX, event.clientY, row.count);
   }, { passive: true });
 
   let taps = [];

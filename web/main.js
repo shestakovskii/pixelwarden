@@ -73,8 +73,8 @@ async function decorate(name, start) {
   }
 }
 
-/** What he does because of something that matters more than the place on the page. */
-const task = () => (document.querySelector("dialog[open]") ? "portrait" : running ? "working" : null);
+/** What he does because of something that matters more than the place on the page. The map keeps its Earth meanwhile. */
+const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && mood !== "earth" ? "working" : null);
 const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : (guest ?? store.data).plate || "PixelWarden");
 
 function dressWarden() {

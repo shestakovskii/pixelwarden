@@ -1,4 +1,4 @@
-// Pixel world map: land squares, places with public Stellar nodes, the visitor's region and the ways from it to the nearest nodes.
+// Pixel world map: land squares, places with public Stellar nodes, the visitor's point, as rough as a time zone, and the ways from it to the nearest nodes.
 import { t } from "../i18n/i18n.js";
 import { createPace, still as reduced } from "../motion.js";
 import data from "./data.json";
@@ -7,7 +7,7 @@ import { lookupZone, nearest, project, steps, unproject } from "./geo.js";
 
 const STEP = 12; // degrees for one press of an arrow key
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-const REGION = [6.5, 4.5]; // cells to each side: a time zone tells a region, not a place
+const BEAT = 2400; // ms from one ring around the visitor's point to the next
 const WAYS = 5;
 const FRAME = 45; // ms, about 20 frames a second is enough for squares
 
@@ -23,7 +23,6 @@ export function createMap(container) {
   }));
   const targets = you ? nearest(you, data.places, WAYS, 7, data.grid, 4) : [];
   const lines = targets.map(([lon, lat]) => steps(youCell, project(lon, lat, data.grid)));
-  const region = youCell ? regionOf(youCell) : [];
 
   const root = document.createElement("div");
   root.style.cssText = "position:relative;width:100%";
@@ -31,18 +30,6 @@ export function createMap(container) {
   canvas.style.cssText = `display:block;width:100%;aspect-ratio:${cols}/${rows}`;
   canvas.setAttribute("role", "img");
   root.append(canvas);
-
-  /** The land around a cell, each cell with its strength: soft towards the edge. */
-  function regionOf([c0, r0]) {
-    const found = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const far = Math.hypot((c - c0) / REGION[0], (r - r0) / REGION[1]);
-        if (far < 1 && (cells[r][c] === "1" || (c === c0 && r === r0))) found.push({ cell: [c, r], share: 1 - far * far });
-      }
-    }
-    return found;
-  }
 
   let label = null;
   if (you) {
@@ -108,13 +95,6 @@ export function createMap(container) {
       square(ctx, ...cell, size);
     }
 
-    ctx.fillStyle = colors.ink;
-    const breath = still ? 1 : 0.85 + 0.15 * Math.sin(time / 900);
-    for (const { cell, share } of region) {
-      ctx.globalAlpha = (0.25 + 0.6 * share) * breath;
-      square(ctx, ...cell, 0.7);
-    }
-
     for (const line of lines) {
       ctx.fillStyle = colors.blue;
       ctx.globalAlpha = 1;
@@ -124,6 +104,19 @@ export function createMap(container) {
         const head = Math.floor(time / 90) % (line.length + 12);
         if (head < line.length) square(ctx, ...line[head], 1);
       }
+    }
+
+    if (youCell) {
+      const beat = still ? 0.4 : (time / BEAT) % 1;
+      const [x, y] = [(youCell[0] + 0.5) * (width / cols), (youCell[1] + 0.5) * (height / rows)];
+      const wide = (width / cols) * (2.4 + beat * 4);
+      ctx.globalAlpha = 1 - beat;
+      ctx.strokeStyle = colors.blue;
+      ctx.lineWidth = Math.max(1, (width / cols) * 0.5);
+      ctx.strokeRect(x - wide / 2, y - wide / 2, wide, wide);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.ink;
+      square(ctx, ...youCell, 1.8);
     }
 
     // The corners of a frame: this is what the big Earth shows.
@@ -222,7 +215,7 @@ export function createMap(container) {
   return {
     root,
     canvas,
-    /** From the region to the nearest nodes, in degrees; null when the time zone says nothing. */
+    /** From the visitor to the nearest nodes, in degrees; null when the time zone says nothing. */
     ways: you && { from: you, to: targets },
     /** Where a point of the unit globe is on the map; height: above the ground, in radii of the Earth. */
     spot([x, y, z], height) {
