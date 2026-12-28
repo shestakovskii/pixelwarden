@@ -1,6 +1,10 @@
-// Reads model.json (made by tools/warden/build.py) and puts the chosen parts together.
+// Reads model.json (made by tools/warden/build.py): every piece of clothing is a list of cubes.
 const BYTES = 5;
+export const RING = 1;
+export const UNDER_RING = 2;
 export const SLOTS = ["hat", "glasses", "earrings", "scarf", "suit"];
+/** These turn with the head; the rest stays with the shoulders. */
+export const ON_HEAD = new Set(["hat", "glasses", "earrings"]);
 
 function unpack({ count, data }) {
   const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
@@ -14,6 +18,7 @@ function unpack({ count, data }) {
       tone: look & 31,
       open: (look >> 5) / 7,
       normal: direction((facing >> 4) / 7.5 - 1, (facing & 15) / 7.5 - 1),
+      ring: 0,
     });
   }
   return cubes;
@@ -31,49 +36,15 @@ function direction(u, v) {
 
 export async function loadModel() {
   const { default: json } = await import("./model.json");
-  const parts = Object.fromEntries(
+  const { spaceRing, ...parts } = Object.fromEntries(
     Object.entries(json.parts).map(([name, part]) => [name, unpack(part)]),
   );
+  // The collar ring belongs to the space suit, but a scarf takes its place.
+  const place = ({ x, y, z }) => `${x}:${y}:${z}`;
+  const taken = new Set(spaceRing.map(place));
+  parts["suit.space"] = [
+    ...parts["suit.space"].map((cube) => ({ ...cube, ring: taken.has(place(cube)) ? UNDER_RING : 0 })),
+    ...spaceRing.map((cube) => ({ ...cube, ring: RING })),
+  ];
   return { tones: json.tones, parts };
-}
-
-/** Cubes for an outfit. follow: 0 stays with the shoulders, 1 turns with the head. */
-export function assemble({ tones, parts }, outfit) {
-  const pick = (slot) => (outfit[slot] ? parts[`${slot}.${outfit[slot]}`] : undefined);
-  const neck = ({ y }) => Math.min(Math.max((y + 28) / 12, 0), 1);
-  const taken = new Set();
-  const cubes = [];
-  // Earlier parts win when two parts want the same cell. The neck has its own cells:
-  // the head slides over it, so it must stay whole.
-  const add = (list, follow, kind = 0) => {
-    for (const cube of list ?? []) {
-      const key = `${kind}:${follow === neck}:${cube.x}:${cube.y}:${cube.z}`;
-      if (taken.has(key)) continue;
-      taken.add(key);
-      cubes.push({ ...cube, kind, follow: typeof follow === "number" ? follow : follow(cube) });
-    }
-  };
-
-  add(pick("glasses"), 1);
-  add(pick("earrings"), 1);
-  add(pick("hat") ?? parts.hairTop, 1);
-  add(parts.hairSide, 1);
-  add(parts.head, 1);
-  add(pick("scarf"), 0);
-  if (outfit.suit === "space" && !outfit.scarf) add(parts.spaceRing, 0); // a scarf takes its place
-  add(pick("suit") ?? parts.uniform, 0);
-  add(parts.body, neck);
-
-  const visor = outfit.glasses === "visor";
-  const white = tones.indexOf("eye");
-  const lit = tones.indexOf("light");
-  for (const cube of parts.eyes) {
-    if (cube.tone === white) {
-      if (!visor) add([cube], 1, 1);
-    } else {
-      // Behind a visor the eyes are two lights on the glass.
-      add([visor ? { ...cube, z: 19.6, tone: lit } : cube], 1, 2);
-    }
-  }
-  return cubes;
 }

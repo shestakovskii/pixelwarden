@@ -3,7 +3,7 @@ import { readCode } from "../src/passport.js";
 import { tripwire } from "../deployments.json";
 import { createCheck } from "./ui/check-view.js";
 import { $ } from "./ui/dom.js";
-import { initFx } from "./ui/fx/fx.js";
+import { burst, initFx } from "./ui/fx/fx.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { createMap } from "./ui/map/map.js";
 import { createProfile } from "./ui/profile/profile.js";
@@ -22,6 +22,7 @@ function browserStorage() {
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
+let shelf = null;
 
 let toastTimer;
 function announce(message) {
@@ -41,9 +42,8 @@ async function decorate(name, start) {
 }
 
 function dressWarden() {
-  const { plate, color, outfit } = store.data;
+  const { plate, outfit } = store.data;
   $("plate").textContent = plate || "PixelWarden";
-  warden?.setColor(color);
   warden?.setOutfit(outfit);
 }
 
@@ -57,10 +57,11 @@ await initLocale();
 initSettings();
 $("contract-link").href = `${TESTNET.explorer}/contract/${tripwire}`;
 
-const profile = createProfile({
+createProfile({
   store,
   readCode: (id) => readCode(testnet.server, id),
   announce,
+  onWardrobe: () => shelf?.open(),
 });
 createStory({
   testnet,
@@ -86,14 +87,22 @@ dressWarden();
 store.addEventListener("change", dressWarden);
 
 async function createWarden() {
-  const { createWarden: create } = await import("./ui/warden/warden.js");
-  const created = await create($("warden"), {});
+  const [{ createWarden: create }, { createShelf }] = await Promise.all([
+    import("./ui/warden/warden.js"),
+    import("./ui/warden/shelf.js"),
+  ]);
+  const created = await create($("warden"), {
+    outfit: store.data.outfit,
+    onWear: (slot, value) => store.wear(slot, value),
+    onPop: burst,
+  });
+  shelf = createShelf({ store, warden: created });
   created.onSecret(() => {
     if (!store.data.secret) {
       store.update({ secret: true });
       announce(t("wardrobe.found"));
     }
-    profile.open();
+    shelf.open();
   });
   // He steps aside once the next section has climbed to the middle of the screen.
   new IntersectionObserver(

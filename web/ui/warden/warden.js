@@ -1,16 +1,20 @@
-// PixelWarden: a guard made of cubes who watches the pointer.
-import { assemble, loadModel, SLOTS } from "./model.js";
+// PixelWarden: a faceless guard made of squares who watches the pointer.
+import { createFlat, paintIcon } from "./flat.js";
+import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
-import { createFlat } from "./flat.js";
 
-const YAW = 0.72;
+const YAW = 0.78;
 const PITCH_UP = 0.36;
-const PITCH_DOWN = 0.24;
+const PITCH_DOWN = 0.26;
+const LEAN = 0.13;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
 const REST = 6000;
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
 const WORD = "warden";
+const TOUCH_SLACK = 12; // px around a cube that still count as the cube
+const AT_HOME = "display:block;width:100%;height:100%;transition:opacity .5s;pointer-events:none";
+const OVER_PAGE = "display:block;position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none";
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
@@ -47,52 +51,89 @@ function hasWebGL() {
 function addCanvas(container) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = "display:block;width:100%;height:100%;transition:opacity .5s";
+  canvas.style.cssText = AT_HOME;
   container.append(canvas);
   return canvas;
 }
 
-export async function createWarden(container, options = {}) {
+/**
+ * outfit: what he wears from the start, by slot.
+ * onWear(slot, value or null): the visitor dressed or undressed him by hand.
+ * onPop(x, y): a piece of clothing has just appeared at this point of the page.
+ */
+export async function createWarden(container, { outfit: first = {}, onWear = () => {}, onPop = () => {} } = {}) {
   const model = await loadModel();
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
+  const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
   const events = new AbortController();
   const listen = (target, name, handler, extra) =>
     target.addEventListener(name, handler, { signal: events.signal, ...extra });
 
-  let ownColor = null;
   let mode = "hero";
   let onSecret = null;
   let canvas = addCanvas(container);
-  let view;
-  let flat = true;
+  let view = null;
+  let clothes = null;
   if (hasWebGL()) {
     try {
-      const { createScene } = await import("./scene.js");
+      const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length);
-      flat = false;
+      clothes = createClothes({ view, parts: model.parts, onWear, onPop });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
+      view = clothes = null;
       canvas.remove();
       canvas = addCanvas(container);
     }
   }
-  view ??= createFlat(canvas);
+  // The still picture: instead of 3D, or while the graphics driver has lost it.
+  let flat = view ? null : { canvas, view: createFlat(canvas) };
 
   // --- Looks ---
-  const dress = () => view.setCubes(assemble(model, outfit));
-  const paint = () => view.setPalette(readPalette(container, model.tones, ownColor));
-  let width = 0;
-  let height = 0;
+  let dressed = false;
+  function dress() {
+    // What he already wore when the page opened is simply there.
+    clothes?.setOutfit(outfit, dressed && !flat);
+    dressed = true;
+    flat?.view.setPieces(
+      SLOTS.filter((slot) => outfit[slot]).toReversed().map((slot) =>
+        model.parts[`${slot}.${outfit[slot]}`].filter((cube) => cube.ring !== (outfit.scarf ? RING : UNDER_RING)),
+      ),
+    );
+  }
+  function paint() {
+    const palette = readPalette(container, model.tones);
+    view?.setPalette(palette);
+    flat?.view.setPalette(palette);
+  }
+  const crown = new Spring(12); // the top of the picture: it makes room for tall hats
+  let overPage = false;
+  function place() {
+    const { left, top, width, height } = container.getBoundingClientRect();
+    if (!width || !height) return;
+    flat?.view.resize(width, height);
+    view?.place({ left, top, width, height }, overPage, crown.value);
+  }
   function measure() {
-    width = container.clientWidth;
-    height = container.clientHeight;
-    if (width && height) view.resize(width, height);
+    place();
     wake();
+  }
+  /** While a thing is in the hand or in the air, the picture covers the whole window. */
+  function spread(wanted) {
+    if (overPage === wanted) return;
+    overPage = wanted;
+    canvas.style.cssText = wanted ? OVER_PAGE : AT_HOME;
+    if (wanted) document.body.append(canvas);
+    else container.prepend(canvas);
+    fade();
+  }
+  // Only a little: the page dims and moves the container itself.
+  function fade() {
+    for (const shown of [canvas, flat?.canvas]) if (shown) shown.style.opacity = mode === "background" ? "0.75" : "1";
   }
 
   // --- Where to look ---
-  const eyes = { x: new Spring(26), y: new Spring(26) };
+  const lamp = { x: new Spring(26), y: new Spring(26) };
   const head = { x: new Spring(10), y: new Spring(10) };
   const body = { x: new Spring(6) };
   let trail = [{ time: 0, x: 0, y: 0 }]; // where he was asked to look, newest last
@@ -109,26 +150,32 @@ export async function createWarden(container, options = {}) {
   function trailAt(time) {
     return trail.findLast((point) => point.time <= time) ?? trail[0];
   }
+  /** Middle and radius of the head on the page. */
+  function headArea() {
+    if (view && !flat) {
+      const { x, y, size } = view.toPage({ x: 0, y: 5, z: 0 });
+      return { x, y, radius: size * 17 };
+    }
+    const { left, top, width, height } = container.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height * 0.35, radius: width * 0.25 };
+  }
   function lookAt(clientX, clientY) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
-    const box = canvas.getBoundingClientRect();
-    const area = view.headArea();
-    const dx = clientX - (box.left + box.width * area.x);
-    const dy = box.top + box.height * area.y - clientY;
+    const head = headArea();
     lastPointer = performance.now();
-    aim(Math.tanh(dx / (innerWidth * 0.38)), Math.tanh(dy / (innerHeight * 0.45)), lastPointer);
+    aim(
+      Math.tanh((clientX - head.x) / (innerWidth * 0.38)),
+      Math.tanh((head.y - clientY) / (innerHeight * 0.45)),
+      lastPointer,
+    );
   }
 
   // --- Reactions ---
   let reaction = null;
-  let blinkStart = -Infinity;
-  let nextBlink = performance.now() + 2500;
   let waveAt = [0, 2, 16];
   function react(kind) {
     if (!(kind in REACTION)) return;
-    const time = performance.now();
-    reaction = { kind, start: time };
-    if (kind === "tap") blinkStart = time;
+    reaction = { kind, start: performance.now() };
     wake();
   }
 
@@ -137,10 +184,9 @@ export async function createWarden(container, options = {}) {
   let frame = 0;
   let before = 0;
   let onScreen = true;
-  let lost = false;
 
   const wake = () => {
-    if (!frame && !flat && !lost && onScreen && !document.hidden && !events.signal.aborted) {
+    if (!frame && !flat && onScreen && !document.hidden && !events.signal.aborted) {
       before = 0;
       frame = requestAnimationFrame(tick);
     }
@@ -148,7 +194,7 @@ export async function createWarden(container, options = {}) {
 
   function tick(time) {
     frame = 0;
-    if (!onScreen || document.hidden || lost || events.signal.aborted) return;
+    if (!onScreen || document.hidden || flat || events.signal.aborted) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
     const quiet = still.matches;
@@ -162,17 +208,12 @@ export async function createWarden(container, options = {}) {
     const now = trailAt(time);
     const forHead = trailAt(time - HEAD_DELAY);
     const forBody = trailAt(time - BODY_DELAY);
-    const eyeX = eyes.x.step(now.x, seconds);
-    const eyeY = eyes.y.step(now.y, seconds);
+    const lampX = lamp.x.step(now.x, seconds);
+    const lampY = lamp.y.step(now.y, seconds);
     const headX = head.x.step(forHead.x, seconds);
     const headY = head.y.step(forHead.y, seconds);
     const bodyX = body.x.step(forBody.x, seconds);
 
-    if (!quiet && time > nextBlink) {
-      blinkStart = time;
-      nextBlink = time + 3500 + Math.random() * 4500;
-    }
-    const blinking = clamp((time - blinkStart) / 170, 0, 1);
     let nod = 0;
     let shake = 0;
     let danger = 0;
@@ -191,25 +232,30 @@ export async function createWarden(container, options = {}) {
       }
     }
 
-    // The eyes stay on the target: they give back what the head has already turned.
-    view.draw({
-      headYaw: clamp(headX * YAW * calm + shake, -0.8, 0.8),
-      headPitch: clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) * calm + nod, -0.42, 0.3),
-      headRoll: -headX * headY * 0.08 * calm,
-      bodyYaw: bodyX * 0.2 * calm,
-      bodyRoll: 0,
-      gazeX: clamp(eyeX * 1.1 + (eyeX - headX) * 1.6 - shake * 2, -1.9, 1.9),
-      gazeY: clamp(eyeY * 0.5 + (eyeY - headY) * 0.9, -0.9, 0.5),
-      blink: Math.max(1 - Math.sin(Math.PI * blinking), 0.14),
+    const pose = {
+      head: [
+        clamp(headX * YAW * calm + shake, -0.85, 0.85),
+        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) * calm + nod, -0.42, 0.32),
+        -headX * LEAN * calm,
+      ],
+      body: [bodyX * 0.24 * calm, 0, 0],
+      lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
       breath: quiet ? 0 : Math.sin((time - start) / 1500) * 0.45 * calm,
       danger,
       wave,
       waveAt,
-    });
+    };
+    // Not while something is in the hand: the picture would slide under it.
+    const room = clothes.held ? crown.value : clothes.height + 4;
+    crown.step(room, seconds);
+    spread(clothes.loose);
+    place();
+    clothes.step(seconds, time, pose);
+    view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || blinking < 1 || trail.at(-1).time > time - BODY_DELAY ||
-      eyes.x.moving(now.x) || eyes.y.moving(now.y) ||
+      reaction || clothes.moving || overPage || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(now.x) || head.y.moving(now.y) || body.x.moving(now.x);
     if (!quiet || busy) frame = requestAnimationFrame(tick);
   }
@@ -221,15 +267,12 @@ export async function createWarden(container, options = {}) {
   listen(window, "pointerdown", (event) => lookAt(event.clientX, event.clientY), { passive: true });
 
   let taps = [];
-  listen(container, "click", (event) => {
-    const box = canvas.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const area = view.headArea();
-    const reach = area.radius * box.width;
-    const dx = (event.clientX - box.left - area.x * box.width) / reach;
-    const dy = (area.y * box.height - (event.clientY - box.top)) / reach;
+  function tapAt(x, y) {
+    const head = headArea();
+    const dx = (x - head.x) / head.radius;
+    const dy = (head.y - y) / head.radius;
     if (Math.hypot(dx, dy / 1.25) > 1) return;
-    waveAt = [dx * 15, 2 + dy * 15, 14];
+    waveAt = [dx * 15, 5 + dy * 15, 14];
     react("tap");
     const time = performance.now();
     taps = [...taps.filter((tap) => time - tap < 3000), time];
@@ -237,6 +280,56 @@ export async function createWarden(container, options = {}) {
       taps = [];
       onSecret?.();
     }
+  }
+
+  // --- Pulling clothes off, or taking them from the shelf ---
+  let from = null; // where the hand closed; null once it has moved away from there
+  let pulled = false;
+  const showHand = (shown) => document.documentElement.classList.toggle("is-dragging", shown);
+  listen(container, "pointerdown", (event) => {
+    pulled = false;
+    if (!clothes || flat || event.button !== 0) return;
+    const slack = event.pointerType === "touch" ? TOUCH_SLACK : 2;
+    if (!clothes.grab(event.clientX, event.clientY, event.pointerId, slack)) return;
+    from = [event.clientX, event.clientY];
+    container.setPointerCapture(event.pointerId);
+    showHand(true);
+    wake();
+  });
+  // A finger on his hat pulls the hat; anywhere else it scrolls the page.
+  listen(container, "touchstart", (event) => {
+    if (clothes?.held) event.preventDefault();
+  }, { passive: false });
+  listen(container, "mousedown", (event) => {
+    if (clothes?.held) event.preventDefault(); // no text selection
+  });
+  listen(window, "pointermove", (event) => {
+    if (clothes?.held?.pointer === event.pointerId) {
+      if (from && Math.hypot(event.clientX - from[0], event.clientY - from[1]) > 6) {
+        from = null;
+        pulled = true;
+      }
+      clothes.move(event.clientX, event.clientY);
+      wake();
+    } else if (clothes && !flat && event.target === container) {
+      container.style.cursor = clothes.hit(event.clientX, event.clientY, 2) ? "grab" : "";
+    }
+  }, { passive: true });
+  function release(event, cancelled) {
+    if (clothes?.held?.pointer !== event.pointerId) return;
+    clothes.letGo({ cancelled });
+    showHand(false);
+    // The prevented touchstart also takes the click away, so the tap is counted here.
+    if (from && event.pointerType === "touch" && !cancelled) tapAt(event.clientX, event.clientY);
+    from = null;
+    wake();
+  }
+  listen(window, "pointerup", (event) => release(event, false));
+  listen(window, "pointercancel", (event) => release(event, true));
+
+  listen(container, "click", (event) => {
+    if (!pulled) tapAt(event.clientX, event.clientY);
+    pulled = false;
   });
 
   let typed = "";
@@ -270,24 +363,26 @@ export async function createWarden(container, options = {}) {
   sight.observe(container);
 
   // If the graphics driver drops the picture, show the still one until it returns.
-  let spare = null;
-  listen(canvas, "webglcontextlost", () => {
-    lost = true;
-    const shown = addCanvas(container);
-    canvas.style.display = "none";
-    shown.style.opacity = canvas.style.opacity;
-    spare = { canvas: shown, view: createFlat(shown) };
-    spare.view.resize(width, height);
-    spare.view.setPalette(readPalette(container, model.tones, ownColor));
-    spare.view.setCubes(assemble(model, outfit));
-  });
-  listen(canvas, "webglcontextrestored", () => {
-    lost = false;
-    spare?.canvas.remove();
-    spare = null;
-    canvas.style.display = "block";
-    measure();
-  });
+  if (view) {
+    listen(canvas, "webglcontextlost", () => {
+      clothes.stop();
+      showHand(false);
+      spread(false);
+      canvas.style.display = "none";
+      const spare = addCanvas(container);
+      flat = { canvas: spare, view: createFlat(spare) };
+      fade();
+      place();
+      paint();
+      dress();
+    });
+    listen(canvas, "webglcontextrestored", () => {
+      flat?.canvas.remove();
+      flat = null;
+      canvas.style.display = "block";
+      measure();
+    });
+  }
 
   const warden = {
     setOutfit(next = {}) {
@@ -295,38 +390,45 @@ export async function createWarden(container, options = {}) {
       dress();
       wake();
     },
-    setColor(color) {
-      ownColor = color || null;
-      paint();
-      wake();
-    },
     lookAt,
     react,
     setMode(next) {
       mode = next === "background" ? "background" : "hero";
-      // Only a little: the page dims and moves the container itself.
-      canvas.style.opacity = mode === "background" ? "0.75" : "1";
+      fade();
       wake();
     },
     onSecret(callback) {
       onSecret = callback;
+    },
+    /** Puts a thing from the shelf into the hand. False: there is no 3D, so nothing can be dragged. */
+    take(slot, value, event) {
+      if (!clothes || flat) return false;
+      from = null;
+      clothes.take(slot, value, event.clientX, event.clientY, event.pointerId);
+      showHand(true);
+      wake();
+      return true;
+    },
+    drawIcon(target, slot, value) {
+      const cubes = model.parts[`${slot}.${value}`];
+      // One earring, or both would be two dots far apart.
+      paintIcon(target, slot === "earrings" ? cubes.filter(({ x }) => x > 0) : cubes, readPalette(container, model.tones));
     },
     destroy() {
       events.abort();
       cancelAnimationFrame(frame);
       sizes.disconnect();
       sight.disconnect();
-      view.destroy();
+      clothes?.stop();
+      view?.destroy();
       canvas.remove();
-      spare?.canvas.remove();
+      flat?.canvas.remove();
     },
   };
 
-  if (options.color) ownColor = options.color;
-  if (options.outfit) for (const slot of SLOTS) outfit[slot] = options.outfit[slot] || null;
+  crown.value = 27;
   paint();
   dress();
   measure();
-  if (options.mode) warden.setMode(options.mode);
   return warden;
 }

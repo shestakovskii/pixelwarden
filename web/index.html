@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-palette="violet">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,22 +9,17 @@
       content="Approve a Stellar contract once. If its owner swaps the code, transfers through PixelWarden stop."
       data-i18n-attr="content:meta.description"
     />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 10 10'><path fill='%235a4bf0' fill-rule='evenodd' d='M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1zM2 3h1v1H2zM5 3h1v1H5z'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 10 10'><path fill='%234c82ff' d='M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z'/></svg>" />
     <script>
       // Before the first paint, so the saved look does not flash. ui/settings.js owns these keys.
       {
-        const look = document.documentElement.dataset;
-        const read = (name) => {
-          try {
-            return localStorage.getItem(`pixelwarden.${name}`);
-          } catch {
-            return null;
-          }
-        };
-        const theme = read("theme");
-        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-        look.theme = ["light", "dark"].includes(theme) ? theme : dark ? "dark" : "light";
-        look.palette = read("palette") === "teal" ? "teal" : "violet";
+        let theme = null;
+        try {
+          theme = localStorage.getItem("pixelwarden.theme");
+        } catch {
+          // No storage: the page keeps its own black.
+        }
+        if (theme === "light") document.documentElement.dataset.theme = theme;
       }
     </script>
     <link rel="stylesheet" href="./style.css" />
@@ -36,7 +31,7 @@
 
     <header class="top">
       <a class="logo" href="#top">
-        <svg viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1zM2 3h1v1H2zM5 3h1v1H5z" /></svg>
+        <svg viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z" /></svg>
         <span>PixelWarden</span>
       </a>
 
@@ -57,10 +52,6 @@
           <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H5v1H4v3h1v1h3v1H7v1H6v1H3V8H2V7H1V6H0V3h1V2h1V1h1z" /></svg>
           <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h3v3H3zM4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7z" /></svg>
           <span class="tool-text" data-i18n="nav.theme">Light or dark theme</span>
-        </button>
-        <button id="palette-toggle" class="tool" type="button" title="Color palette" data-i18n-attr="title:nav.palette">
-          <svg class="swatch-icon" viewBox="0 0 9 9" aria-hidden="true"><path class="one" d="M0 0h4v4H0z" /><path class="two" d="M5 0h4v4H5zM0 5h4v4H0z" /><path class="three" d="M5 5h4v4H5z" /></svg>
-          <span class="tool-text" data-i18n="nav.palette">Color palette</span>
         </button>
         <button id="profile-open" class="tool" type="button" aria-haspopup="dialog" data-i18n="nav.profile">Profile</button>
       </nav>

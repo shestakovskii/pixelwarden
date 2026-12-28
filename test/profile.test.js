@@ -37,13 +37,13 @@ test("broken or unknown saved data is dropped", () => {
   assert.deepEqual(new ProfileStore(memory({ "pixelwarden.profile": "{" })).data.contracts, []);
   const saved = JSON.stringify({
     contracts: [{ id: "C1" }, null],
-    color: "url(evil)",
+    color: "#ff0000",
     plate: "x".repeat(40),
     outfit: { hat: "crown", scarf: "knit" },
   });
   const { data } = new ProfileStore(memory({ "pixelwarden.profile": saved }));
   assert.deepEqual(data.contracts, []);
-  assert.equal(data.color, null);
+  assert.equal("color" in data, false);
   assert.equal(data.plate.length, 16);
   assert.equal(data.outfit.hat, null);
   assert.equal(data.outfit.scarf, "knit");

@@ -13,7 +13,6 @@ const empty = () => ({
   contracts: [],
   notify: false,
   plate: "",
-  color: null,
   outfit: noOutfit(),
   secret: false,
 });
@@ -32,7 +31,6 @@ function clean(saved) {
   profile.notify = saved.notify === true;
   profile.secret = saved.secret === true;
   profile.plate = [...text(saved.plate)].slice(0, PLATE_LIMIT).join("");
-  profile.color = /^#[0-9a-f]{6}$/i.test(saved.color) ? saved.color : null;
   for (const [slot, values] of Object.entries(SLOTS)) {
     if (values.includes(saved.outfit?.[slot])) profile.outfit[slot] = saved.outfit[slot];
   }
@@ -65,7 +63,7 @@ export class ProfileStore extends EventTarget {
   }
 
   resetWarden() {
-    this.update({ plate: "", color: null, outfit: noOutfit() });
+    this.update({ plate: "", outfit: noOutfit() });
   }
 
   isWatched(id) {

@@ -77,8 +77,6 @@ function createLanguageMenu() {
 }
 
 export function initSettings() {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  createSwitch("theme-toggle", "theme", ["light", "dark"], dark ? "dark" : "light");
-  createSwitch("palette-toggle", "palette", ["violet", "teal"], "violet");
+  createSwitch("theme-toggle", "theme", ["dark", "light"], "dark");
   createLanguageMenu();
 }

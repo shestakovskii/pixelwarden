@@ -25,7 +25,7 @@ export function burst(x, y) {
   for (let i = 0; i < count; i++) {
     const square = document.createElement("i");
     const size = 6 + 2 * Math.floor(Math.random() * 4);
-    const color = i === 0 ? "--spark" : ["--brand-1", "--brand-2", "--accent"][i % 3];
+    const color = ["--blue", "--ink", "--soft"][i % 3];
     square.style.cssText =
       `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;` +
       `width:${size}px;height:${size}px;background:var(${color})`;

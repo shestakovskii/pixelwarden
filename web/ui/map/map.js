@@ -81,7 +81,7 @@ export function createMap(container, { onYou } = {}) {
     for (const { cell, count, phase } of places) {
       const wave = still ? 1 : 0.5 + 0.5 * Math.sin(time / 700 + phase);
       const size = 1 + Math.min(0.9, Math.log10(count) * 0.8);
-      ctx.fillStyle = colors.brand1;
+      ctx.fillStyle = colors.blue;
       ctx.globalAlpha = 0.18 + 0.14 * wave;
       square(ctx, ...cell, size + 1);
       ctx.globalAlpha = 0.75 + 0.25 * wave;
@@ -89,12 +89,11 @@ export function createMap(container, { onYou } = {}) {
     }
 
     for (const line of lines) {
-      ctx.fillStyle = colors.brand2;
+      ctx.fillStyle = colors.blue;
       ctx.globalAlpha = 1;
       for (const [c, r] of line) square(ctx, c, r, 0.45);
       if (!still) {
-        ctx.fillStyle = colors.accent;
-        ctx.globalAlpha = 1;
+        ctx.fillStyle = colors.ink;
         const head = Math.floor(time / 90) % (line.length + 12);
         if (head < line.length) square(ctx, ...line[head], 1);
       }
@@ -102,10 +101,13 @@ export function createMap(container, { onYou } = {}) {
 
     if (youCell) {
       ctx.globalAlpha = 1;
+      // A square in a ring, so nobody takes it for one of the nodes.
       ctx.fillStyle = colors.ink;
-      square(ctx, ...youCell, 2.6);
-      ctx.fillStyle = colors.accent;
-      square(ctx, ...youCell, 1.6);
+      square(ctx, ...youCell, 3.4);
+      ctx.fillStyle = colors.surface;
+      square(ctx, ...youCell, 2.4);
+      ctx.fillStyle = colors.ink;
+      square(ctx, ...youCell, 1.4);
     }
     ctx.globalAlpha = 1;
   }
@@ -132,9 +134,8 @@ export function createMap(container, { onYou } = {}) {
     colors = {
       ink,
       soft: read("--soft", ink),
-      brand1: read("--brand-1", "#3457d5"),
-      brand2: read("--brand-2", "#7a3fd0"),
-      accent: read("--accent", "#ff6b4a"),
+      blue: read("--blue", "#4c82ff"),
+      surface: read("--surface", "#0b0b0d"),
     };
     if (width) paintLand();
     update();

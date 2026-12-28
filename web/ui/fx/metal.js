@@ -18,7 +18,7 @@ function parse(color) {
 
 function readPalette() {
   const style = getComputedStyle(document.documentElement);
-  return ["--brand-1", "--brand-2"].map((name) => style.getPropertyValue(name).trim());
+  return ["--button", "--rim"].map((name) => style.getPropertyValue(name).trim());
 }
 
 const tints = ([one, two]) => ({ u_colorBack: parse(one), u_colorTint: parse(two) });

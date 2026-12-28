@@ -51,8 +51,8 @@ export function startCursor() {
   const draw = () => {
     const style = getComputedStyle(root);
     const color = (name) => style.getPropertyValue(name).trim();
-    root.style.setProperty("--cursor", picture(ARROW, color("--ink"), color("--brand-1"), [0, 0], "auto"));
-    root.style.setProperty("--cursor-hand", picture(HAND, color("--ink"), color("--accent"), [3, 0], "pointer"));
+    root.style.setProperty("--cursor", picture(ARROW, color("--ink"), color("--blue"), [0, 0], "auto"));
+    root.style.setProperty("--cursor-hand", picture(HAND, color("--ink"), color("--blue"), [3, 0], "pointer"));
   };
   draw();
   addEventListener("pw:theme", draw);

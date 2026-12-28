@@ -1,9 +1,8 @@
 import { $, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
-import { PLATE_LIMIT, SLOTS } from "./store.js";
+import { PLATE_LIMIT } from "./store.js";
 
 const ROUND = 30_000;
-const COLORS = ["#4f5bff", "#8b5cf6", "#c04bd8", "#ff7a4d", "#ffb020", "#14a3a8"];
 const short = (id) => `${id.slice(0, 6)}…${id.slice(-6)}`;
 
 function labelled(key, attributes = {}, tag = "span") {
@@ -26,56 +25,20 @@ function contractRow(store, entry) {
   return row;
 }
 
-function select(store, slot, values) {
-  const label = labelled(`wardrobe.${slot}`, {}, "span");
-  const field = element("select");
-  field.append(labelled("wardrobe.none", { value: "" }, "option"));
-  for (const value of values) {
-    field.append(labelled(`wardrobe.${slot}.${value}`, { value }, "option"));
-  }
-  field.value = store.data.outfit[slot] ?? "";
-  field.addEventListener("change", () => store.wear(slot, field.value || null));
-  const wrapper = element("label");
-  wrapper.append(label, field);
-  return wrapper;
-}
-
-function wardrobe(store) {
-  const section = element("section", "", { class: "wardrobe" });
-  section.append(labelled("wardrobe.title", {}, "h3"));
-
-  const colors = element("div", "", {
-    class: "swatches",
-    role: "group",
-    "data-i18n-attr": "aria-label:wardrobe.color",
-  });
-  colors.append(
-    button("wardrobe.auto", () => store.update({ color: null }), {
-      "aria-pressed": String(store.data.color === null),
-    }),
-  );
-  for (const [index, color] of COLORS.entries()) {
-    const swatch = element("button", "", {
-      type: "button",
-      class: "swatch",
-      "aria-label": `${t("wardrobe.color")} ${index + 1}`,
-      "aria-pressed": String(store.data.color === color),
-    });
-    swatch.style.background = color;
-    swatch.addEventListener("click", () => store.update({ color }));
-    colors.append(swatch);
-  }
-  section.append(colors);
-  for (const [slot, values] of Object.entries(SLOTS)) section.append(select(store, slot, values));
-  section.append(button("profile.reset", () => store.resetWarden(), { class: "quiet" }));
-  return section;
-}
-
-/** Fills the profile dialog and keeps watching the saved contracts while the page is open. */
-export function createProfile({ store, readCode, announce }) {
+/**
+ * Fills the profile dialog and keeps watching the saved contracts while the page is open.
+ * onWardrobe: opens the secret wardrobe, once it has been found.
+ */
+export function createProfile({ store, readCode, announce, onWardrobe }) {
   const dialog = $("profile");
   const contracts = element("ul", "", { class: "contracts" });
-  const wardrobeSlot = element("div");
+  const wardrobe = button("wardrobe.title", () => {
+    dialog.close();
+    onWardrobe();
+  });
+  const reset = button("profile.reset", () => store.resetWarden(), { class: "quiet" });
+  const wardenButtons = element("div", "", { class: "dialog-foot" });
+  wardenButtons.append(wardrobe, reset);
 
   const plate = element("input", "", { name: "plate", maxlength: PLATE_LIMIT, autocomplete: "off" });
   plate.value = store.data.plate;
@@ -113,16 +76,13 @@ export function createProfile({ store, readCode, announce }) {
     labelled("profile.notifyHint", { class: "note" }, "p"),
     blocked,
     plateLabel,
-    wardrobeSlot,
+    wardenButtons,
   );
 
   function render() {
     const rows = store.data.contracts.map((entry) => contractRow(store, entry));
     contracts.replaceChildren(...(rows.length ? rows : [labelled("profile.empty", {}, "li")]));
-    // Rebuilding a list under the keyboard would lose the focus, so it is put back.
-    const focused = [...wardrobeSlot.querySelectorAll("button, select")].indexOf(document.activeElement);
-    wardrobeSlot.replaceChildren(...(store.data.secret ? [wardrobe(store)] : []));
-    if (focused >= 0) wardrobeSlot.querySelectorAll("button, select")[focused]?.focus();
+    wardenButtons.hidden = !store.data.secret;
     if (document.activeElement !== plate) plate.value = store.data.plate;
     applyI18n(dialog);
   }
@@ -161,5 +121,4 @@ export function createProfile({ store, readCode, announce }) {
   window.addEventListener("pw:locale", render);
   render();
   watchForever();
-  return { open: () => dialog.open || dialog.showModal() };
 }

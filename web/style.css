@@ -1,22 +1,19 @@
 @import "@fontsource/pixelify-sans/500.css";
 @import "@fontsource/pixelify-sans/700.css";
 
-/* ---- Four looks: light or dark, violet or teal ---- */
+/* ---- Black by default, white on request, one blue ---- */
 
 :root {
-  color-scheme: light;
-  --bg: #f4f6ff;
-  --surface: #ffffff;
-  --ink: #14152e;
-  --soft: #4c5072;
-  --line: #cfd5ef;
-  --brand-1: #2457f5;
-  --brand-2: #8b37ee;
-  --accent: #ff7452;
-  --accent-ink: #240b04;
-  --danger: #bd1230;
-  --ok: #0b6846;
-  --spark: #ffd23f;
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0b0d;
+  --ink: #f2f3f5;
+  --soft: #a0a4ad;
+  --line: #24262c;
+  --blue: #4c82ff;
+  --button: #2355e0;
+  --rim: #a9c2ff;
+  --danger: #ff6b6b;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --pixel-font: "Pixelify Sans", "PingFang SC", "Microsoft YaHei", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
@@ -31,35 +28,15 @@
     calc(2 * var(--px)) 100%, calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px))
   );
 }
-[data-palette="teal"] {
-  --bg: #eff8f9;
-  --ink: #0b1f2a;
-  --soft: #42596a;
-  --line: #c2dbe0;
-  --brand-1: #1c5ff0;
-  --brand-2: #00917a;
-}
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0c0d1f;
-  --surface: #161831;
-  --ink: #eef0ff;
-  --soft: #b0b5d8;
-  --line: #33385f;
-  --brand-1: #5c8dff;
-  --brand-2: #b46dff;
-  --accent: #ff8263;
-  --danger: #ff8a96;
-  --ok: #62dfa8;
-}
-[data-theme="dark"][data-palette="teal"] {
-  --bg: #06161d;
-  --surface: #0e252e;
-  --ink: #e6f7f7;
-  --soft: #a3c0c7;
-  --line: #24464f;
-  --brand-1: #4b95ff;
-  --brand-2: #2ee0b2;
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f7f8;
+  --ink: #08090b;
+  --soft: #54575f;
+  --line: #d7d9de;
+  --blue: #1f4fd8;
+  --danger: #bd1230;
 }
 
 /* ---- Base ---- */
@@ -109,10 +86,10 @@ a {
   text-underline-offset: 4px;
 }
 a:hover {
-  text-decoration-color: var(--brand-2);
+  text-decoration-color: var(--blue);
 }
 :focus-visible {
-  outline: 3px solid var(--brand-1);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 .sr-only {
@@ -141,7 +118,7 @@ code {
   overflow-wrap: anywhere;
 }
 
-/* Pixel cursor. fx.js draws it in the palette's colours; without it the native one stays. */
+/* Pixel cursor. fx.js draws it in the page's colours; without it the native one stays. */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
   html {
     cursor: var(--cursor, auto);
@@ -177,14 +154,14 @@ button,
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
 main button:not(.metal, .quiet, .example),
-dialog button:not(.quiet, .swatch),
+dialog button:not(.quiet),
 .metal {
   position: relative;
   isolation: isolate;
   color: var(--bg);
 }
 main button:not(.metal, .quiet, .example)::before,
-dialog button:not(.quiet, .swatch)::before {
+dialog button:not(.quiet)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -193,7 +170,7 @@ dialog button:not(.quiet, .swatch)::before {
   background: var(--ink);
 }
 main button:not(.metal, .quiet, .example):hover::before,
-dialog button:not(.quiet, .swatch):hover::before {
+dialog button:not(.quiet):hover::before {
   background: var(--soft);
 }
 main button:not(.metal):disabled::before {
@@ -205,7 +182,7 @@ main button:not(.metal):disabled::before {
   align-items: center;
   justify-content: center;
   padding: 16px 28px;
-  color: var(--accent-ink);
+  color: #ffffff;
   font-size: 19px;
   font-weight: 700;
   text-decoration: none;
@@ -229,7 +206,7 @@ main button:not(.metal):disabled::before {
 }
 .metal::after {
   z-index: -3;
-  background: linear-gradient(100deg, var(--brand-1), var(--surface) 30%, var(--brand-2) 55%, var(--surface) 78%, var(--brand-1));
+  background: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
 }
 .metal::before {
   content: "";
@@ -237,28 +214,22 @@ main button:not(.metal):disabled::before {
   inset: 5px;
   z-index: -1;
   clip-path: var(--steps);
-  background: var(--accent);
+  background: var(--button);
 }
 .metal:hover::before {
-  background: color-mix(in srgb, var(--accent) 82%, white);
+  background: color-mix(in srgb, var(--button) 82%, white);
 }
 .metal:active::before {
   inset: 7px;
 }
 .metal:disabled::before {
-  background: color-mix(in srgb, var(--accent) 55%, var(--surface));
-}
-[data-theme="dark"] .metal:disabled {
-  color: var(--ink);
-}
-[data-theme="dark"] .metal:disabled::before {
-  background: color-mix(in srgb, var(--accent) 25%, var(--surface));
+  background: color-mix(in srgb, var(--button) 55%, black);
 }
 
 .quiet,
 button.example {
   text-decoration: underline;
-  text-decoration-color: var(--brand-2);
+  text-decoration-color: var(--blue);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
@@ -290,7 +261,7 @@ button.example:hover {
 .logo svg {
   width: 28px;
   height: 28px;
-  color: var(--brand-1);
+  color: var(--blue);
 }
 #menu {
   display: flex;
@@ -314,7 +285,7 @@ button.example:hover {
 #menu > a:hover,
 .tool:hover {
   text-decoration: underline;
-  text-decoration-color: var(--brand-2);
+  text-decoration-color: var(--blue);
   text-decoration-thickness: 2px;
 }
 .gap {
@@ -337,16 +308,7 @@ button.example:hover {
   shape-rendering: crispEdges;
 }
 .tool:hover svg {
-  color: var(--brand-1);
-}
-.swatch-icon .one {
-  fill: var(--brand-1);
-}
-.swatch-icon .two {
-  fill: var(--brand-2);
-}
-.swatch-icon .three {
-  fill: var(--accent);
+  color: var(--blue);
 }
 [data-theme="light"] .sun,
 [data-theme="dark"] .moon {
@@ -383,7 +345,7 @@ button.example:hover {
 }
 #lang-menu [aria-current="true"] {
   font-weight: 700;
-  box-shadow: inset 6px 0 var(--brand-1);
+  box-shadow: inset 6px 0 var(--blue);
 }
 .lang img {
   flex: none;
@@ -472,7 +434,7 @@ h1 span {
   display: block;
 }
 h1 span + span {
-  color: var(--brand-1);
+  color: var(--blue);
 }
 .lead {
   max-width: 34em;
@@ -551,7 +513,7 @@ h1 span + span {
   opacity: 0.55;
 }
 .wire[data-state="ok"] .beam {
-  color: var(--ok);
+  color: var(--blue);
 }
 .wire[data-state="tripped"] .beam {
   color: var(--danger);
@@ -579,7 +541,7 @@ h1 span + span {
   color: var(--danger);
 }
 .wire[data-state="ok"] + .wire-label {
-  color: var(--ok);
+  color: var(--blue);
 }
 
 #steps {
@@ -661,13 +623,13 @@ button.example {
   background: var(--bg);
 }
 #passport.ok {
-  border-color: var(--ok);
+  border-color: var(--blue);
 }
 #passport.tripped {
   border-color: var(--danger);
 }
 #passport.ok h3 {
-  color: var(--ok);
+  color: var(--blue);
 }
 #passport.tripped h3 {
   color: var(--danger);
@@ -743,7 +705,7 @@ dd {
   width: 48px;
   height: 48px;
   clip-path: var(--steps);
-  background: var(--brand-1);
+  background: var(--blue);
   color: var(--surface);
   font: 700 24px/48px var(--font);
   text-align: center;
@@ -873,7 +835,7 @@ label .note {
   background: currentColor;
 }
 .watched.same .state {
-  color: var(--ok);
+  color: var(--blue);
 }
 .watched.changed .state {
   color: var(--danger);
@@ -911,45 +873,87 @@ label.switch {
   background: var(--soft);
 }
 .switch input:checked {
-  border-color: var(--brand-1);
-  background: var(--brand-1);
+  border-color: var(--blue);
+  background: var(--blue);
 }
 .switch input:checked::before {
   background: var(--surface);
   transform: translateX(24px);
 }
-.wardrobe {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 4px;
-  border-top: 2px solid var(--line);
-}
-.wardrobe h3,
-.swatches,
-.wardrobe > .quiet {
-  grid-column: 1 / -1;
-}
-.wardrobe > .quiet {
-  justify-self: start;
-  padding-inline: 0;
-}
-.swatches {
+.dialog-foot {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+
+/* ---- The secret wardrobe: a shelf under the warden ---- */
+
+#shelf {
+  position: fixed;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  width: 52vw;
+  padding: 10px 16px 14px;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+}
+.shelf-head {
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px 20px;
 }
-.swatches button[aria-pressed="true"] {
-  box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 6px var(--ink);
+.shelf-head .note {
+  margin-inline-end: auto;
 }
-.swatch {
+.shelf-head .quiet {
+  flex: none;
+  padding-inline: 0;
+  font-size: 16px;
+}
+#shelf ul {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 0;
+  overflow-x: auto;
+  list-style: none;
+}
+#shelf li button {
+  display: block;
+  padding: 5px;
+  outline-color: var(--ink);
+  outline-offset: -3px;
+  touch-action: pan-x; /* sideways scrolls the shelf, upwards takes the thing */
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+#shelf li button:hover {
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+#shelf li button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 28%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+#shelf canvas {
+  display: block;
   width: 44px;
-  padding: 0;
+  height: 44px;
 }
+.is-dressing #warden:not(.is-background) {
+  bottom: var(--shelf, 0px);
+}
+#warden.is-background ~ #shelf {
+  display: none;
+}
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
 #toast {
   position: fixed;
   z-index: 20;
@@ -963,6 +967,10 @@ label.switch {
   background: var(--ink);
   color: var(--bg);
   font-weight: 700;
+  pointer-events: none;
+}
+.is-dressing #toast {
+  bottom: calc(var(--shelf, 0px) + 16px);
 }
 #toast:empty {
   visibility: hidden;
@@ -1064,6 +1072,25 @@ label.switch {
     opacity: 0.5;
     transform: none;
   }
+  /* He needs the room: the words step back while he is being dressed. */
+  .is-dressing .hero-copy:not(#warden.is-background ~ main *) {
+    visibility: hidden;
+  }
+  .is-dressing #warden:not(.is-background) {
+    top: calc(var(--bar) + 44px);
+  }
+  .is-dressing #warden:not(.is-background) + #plate {
+    top: calc(var(--bar) + 8px);
+  }
+  #shelf {
+    width: 100%;
+  }
+  .shelf-head {
+    flex-wrap: wrap;
+  }
+  .shelf-head .note {
+    width: 100%;
+  }
   .card {
     margin-top: 16px;
   }
@@ -1117,8 +1144,7 @@ label.switch {
   }
   .beam i,
   .state::before,
-  .limits li::before,
-  .swatch {
+  .limits li::before {
     forced-color-adjust: none;
   }
 }
