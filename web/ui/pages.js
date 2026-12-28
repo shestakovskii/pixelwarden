@@ -7,7 +7,7 @@ const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
 const LEAVE = 190; // ms, as in style.css
 const REST = 620; // ms from one turn to the next
-const TOP = 20; // px above a chapter, the same place where a link to it leads
+const MOUSE = 100; // px: at least this much is one notch of a mouse
 
 export function createPages() {
   const root = document.documentElement;
@@ -25,7 +25,7 @@ export function createPages() {
     const most = root.scrollHeight - innerHeight;
     return chapters.map((chapter, i) => {
       const box = chapter.getBoundingClientRect();
-      const start = i ? Math.min(box.top + scrollY - TOP, most) : 0;
+      const start = i ? Math.min(box.top + scrollY, most) : 0;
       const end = i === chapters.length - 1 ? most : Math.max(start, box.bottom + scrollY - innerHeight);
       return { start: Math.round(start), end: Math.round(end) };
     });
@@ -62,7 +62,7 @@ export function createPages() {
     return true;
   }
 
-  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel");
+  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices");
 
   addEventListener("wheel", (event) => {
     if (event.ctrlKey || event.shiftKey || elsewhere(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
@@ -73,14 +73,14 @@ export function createPages() {
     const now = performance.now();
     const size = Math.abs(delta);
     const fresh = now - last.time > PAUSE || dir !== last.dir;
-    // A touchpad runs out by itself: smaller and smaller steps after a turn are not a new wish.
-    const fading = size < NOTCH || size < last.size;
+    // A touchpad runs out by itself: after a turn only a clear push is a new wish. Notches of a mouse are all alike.
+    const again = size >= MOUSE ? size >= last.size : size >= NOTCH && size > last.size * 1.6;
     last = { time: now, dir, size };
     if (now < busyUntil) return;
     const all = places();
     const here = all[indexAt(all, scrollY)];
     const atEdge = dir > 0 ? scrollY >= here.end - 2 : scrollY <= here.start + 2;
-    if (fresh || (spent && !fading)) {
+    if (fresh || (spent && again)) {
       spent = false;
       free = atEdge;
       sum = 0;
@@ -102,9 +102,10 @@ export function createPages() {
     if (!dir || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
     const all = places();
     const here = all[indexAt(all, scrollY)];
-    if (dir > 0 ? scrollY < here.end - 2 : scrollY > here.start + 2) return; // the browser scrolls inside the chapter
     event.preventDefault();
-    if (performance.now() >= busyUntil) turnBy(dir);
+    if (performance.now() < busyUntil) return;
+    if (dir > 0 ? scrollY >= here.end - 2 : scrollY <= here.start + 2) turnBy(dir);
+    else scrollTo({ top: Math.min(Math.max(scrollY + dir * innerHeight * 0.85, here.start), here.end), behavior: still.matches ? "instant" : "smooth" });
   });
 
   // Links to chapters turn the page too. The address changes as with any link, so "back" works.

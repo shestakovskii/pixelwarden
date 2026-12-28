@@ -54,7 +54,6 @@
   display: none !important;
 }
 html {
-  scroll-padding-top: calc(var(--bar) + 20px);
   background: var(--bg);
 }
 [data-motion="on"] {

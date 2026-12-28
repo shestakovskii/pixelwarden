@@ -71,6 +71,7 @@ function createPanels() {
       if (entry.target === "_blank") return toggle(opener, false);
       const before = panelOf(opener).querySelector("[aria-current='true']");
       if (entry.matches("a")) markEntry(entry);
+      else for (const other of panelOf(opener).querySelectorAll("button")) other.setAttribute("aria-current", String(other === entry));
       // Long enough to see where the plate went.
       setTimeout(() => toggle(opener, false), slidePlate(before, entry));
     });
@@ -113,7 +114,6 @@ function createLanguageMenu() {
         choice.append(pixelFlag(flag), element("span", name));
         choice.addEventListener("click", () => {
           opener.focus();
-          for (const other of menu.querySelectorAll("button")) other.setAttribute("aria-current", String(other === choice));
           // The list is made again in the new language, so the plate gets there first.
           setTimeout(() => setLocale(code), still.matches ? 0 : SLIDE);
         });
