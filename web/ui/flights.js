@@ -37,7 +37,7 @@ export function chooseWay(places, isSeen) {
 
 /**
  * A field says where a transfer can fly: choose() gives a way or null, at(way, share) the point of it inside the host.
- * under: it flies behind everything else in the host. signs: some of them are signs on the ground.
+ * under: it flies behind everything else in the host. covers(x, y): is something in front of it there? signs: some of them are signs on the ground.
  * seconds: how long one is on the way. pause: ms between two of them. faint: how strong the drawing is.
  */
 export const overGlobe = (host, spot, places) => ({
@@ -51,8 +51,9 @@ export const overGlobe = (host, spot, places) => ({
 });
 
 /** From one side of the warden to the other, so the words stay free. box(): where he stands in the host. */
-export const acrossPage = (host, box) => ({
+export const acrossPage = (host, box, covers) => ({
   host,
+  covers,
   under: true,
   signs: false,
   seconds: 15,

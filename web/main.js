@@ -184,7 +184,7 @@ if (map && warden?.hasPlanet) {
   const places = landOf(mapData.grid);
   transfers = createTransfers({
     fields: {
-      page: () => acrossPage($("stage"), () => $("warden").getBoundingClientRect()),
+      page: () => acrossPage($("stage"), () => $("warden").getBoundingClientRect(), warden.covers),
       // On a narrow page he stands behind the words, so they fly over the small map.
       earth: () => (innerWidth > 860 ? overGlobe($("stage"), warden.earthSpot, places) : overGlobe(map.root, map.spot, places)),
     },

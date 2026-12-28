@@ -201,13 +201,23 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   }
 
   // --- The hand ---
-  /** The worn cube under a point of the page, or null. */
+  /** The worn cube under a point of the page, or the thing that drifts by there, or null. */
   function hit(x, y, slack) {
     hovered = null;
     if (hidden) return null;
+    return (locked ? null : hitWorn(x, y, slack)) ?? hitLane(x, y, slack);
+  }
+
+  /** Is this point of the page on him, without his clothes? */
+  function onBody(x, y) {
+    const point = view.toWorld(x, y, 0);
+    return point.y < 23 && Math.abs(point.x) < slice(Math.max(point.y, -60)).wide + 1;
+  }
+
+  function hitWorn(x, y, slack) {
     let best = null;
     const point = new Vector3();
-    for (const slot of locked ? [] : SLOTS) {
+    for (const slot of SLOTS) {
       const item = worn[slot];
       if (!item || item === held?.item || item.flow) continue;
       const middle = view.toPage(point.copy(item.centre).applyMatrix4(item.mesh.matrix));
@@ -225,13 +235,12 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
         }
       }
     }
-    return best ?? hitLane(x, y, slack);
+    return best;
   }
 
   /** A thing that drifts by, unless it is behind him just now. */
   function hitLane(x, y, slack) {
-    const point = view.toWorld(x, y, 0);
-    if (point.y < 23 && Math.abs(point.x) < slice(Math.max(point.y, -60)).wide + 1) return null;
+    if (onBody(x, y)) return null;
     for (const lane of lanes) {
       if (!lane.item || !lane.radius) continue;
       const seen = view.toPage(lane.place);
@@ -313,6 +322,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     const close = !locked && !cancelled && Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
     const wasWorn = worn[item.slot] === item;
     held = null;
+    item.mesh.userData.faint = 0; // the hand may open before the thing has fully come into it
     if (close || (cancelled && wasWorn)) {
       item.mesh.userData.loose.copy(item.flow ? item.mesh.userData.loose : item.mesh.matrix);
       startFlow(item, item.flow?.share ?? 0, 1, STREAM.on, false, arrive(item));
@@ -542,6 +552,8 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     get held() {
       return held && { pointer: held.pointer };
     },
+    /** Is he, or something he wears, at this point of the page? */
+    covers: (x, y) => !hidden && (onBody(x, y) || Boolean(hitWorn(x, y, 2))),
     /** True while something may be outside his own box. */
     get loose() {
       return Boolean(held?.pulled || falling.length || SLOTS.some((slot) => worn[slot]?.flow));

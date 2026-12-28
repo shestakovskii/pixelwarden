@@ -261,7 +261,7 @@
   "legal.privacy.1.title": "En pocas palabras",
   "legal.privacy.1.text": "Sin cuenta, sin cookies, sin publicidad, sin contar visitas. No tenemos servidor propio, así que nada de lo que haces aquí nos llega.",
   "legal.privacy.2.title": "Lo que se queda en tu navegador",
-  "legal.privacy.2.text": "Tu perfil (nombre del cartel, ropa, contratos que vigilas y lo que pasó con ellos), el idioma, el tema y si la página se mueve. Está en el almacenamiento de este navegador hasta que borres los datos de este sitio.",
+  "legal.privacy.2.text": "Tu perfil (nombre del cartel, ropa, también la de los títulos, contratos que vigilas, cuántas veces se comprobaron y lo que pasó con ellos, lo que hiciste aquí para ganar cosas y las tarjetas que guardaste), el idioma, el tema y si la página se mueve. Está en el almacenamiento de este navegador hasta que borres los datos de este sitio.",
   "legal.privacy.3.title": "Qué se envía y a quién",
   "legal.privacy.3.text": "GitHub Pages entrega la página. Las direcciones que compruebas o vigilas y las transacciones de la prueba en vivo van a soroban-testnet.stellar.org. La prueba en vivo recibe dinero de prueba de friendbot.stellar.org. Si un contrato indica su código fuente en GitHub, su huella se busca en api.github.com. Cada uno de estos servicios ve tu dirección IP, como cualquier sitio, y tiene sus propias reglas.",
   "legal.privacy.4.title": "Lo que todos pueden ver",

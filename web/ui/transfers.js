@@ -7,6 +7,7 @@ import { still } from "./motion.js";
 const FIRST = 2500; // ms after the page has come
 const STAY = 13; // seconds a sign is there, and a transfer when nothing may move
 const SIGNS = 0.3; // how many of all are signs
+const REST = 500; // ms from one look to the next while nothing moves
 const HOLD = 0.2; // under the pointer it nearly waits
 const DOTS = 72;
 const TRAIL = 0.3; // of the way
@@ -29,6 +30,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
   const due = {}; // name of a field -> when the next one may come there
   let timer = 0;
   let frame = 0;
+  let pace = 0;
   let before = 0;
   let now = null; // { place, kind, field, way, share, age, x, y, seen }
   let over = false; // the pointer is on it
@@ -53,13 +55,20 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     if (field.under) field.host.prepend(canvas, button);
     else field.host.append(canvas, button);
     before = performance.now();
-    frame = requestAnimationFrame(step);
+    next();
+  }
+
+  /** Nothing moves behind him while movement is off, so there a look now and then is enough. */
+  function next() {
+    if (still.matches && now.field.under) pace = setTimeout(() => step(performance.now()), REST);
+    else frame = requestAnimationFrame(step);
   }
 
   /** It is gone, stopped or not. */
   function end() {
     const { place, field } = now;
     cancelAnimationFrame(frame);
+    clearTimeout(pace);
     canvas.remove();
     button.remove();
     now = null;
@@ -68,7 +77,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
   }
 
   function step(time) {
-    const seconds = Math.min(Math.max(time - before, 0) / 1000, 0.05) * (over ? HOLD : 1);
+    const seconds = Math.min(Math.max(time - before, 0) / 1000, still.matches ? 1 : 0.05) * (over ? HOLD : 1);
     before = time;
     now.age += seconds;
     const flies = now.kind === "transfer" && !still.matches;
@@ -78,7 +87,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
       return;
     }
     draw(time, flies ? now.field.seconds : STAY);
-    frame = requestAnimationFrame(step);
+    next();
   }
 
   function clear(host) {
@@ -135,6 +144,10 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     Object.assign(now, { x, y, seen: front });
     button.style.translate = `${x}px ${y}px`;
     button.style.visibility = front ? "" : "hidden";
+    // Behind him it cannot be seen, so there the pointer is for him and his clothes.
+    const covered = Boolean(now.field.covers?.(x, y));
+    button.style.pointerEvents = covered ? "none" : "";
+    if (covered) over = false;
     // It comes and goes softly.
     const strength = still.matches ? 1 : Math.min(now.age * 3, (life - now.age) * 3, 1);
     canvas.style.opacity = strength * now.field.faint;

@@ -505,6 +505,8 @@ export async function createWarden(container, {
     },
     lookAt,
     react,
+    /** Is he, or something he wears, at this point of the page? */
+    covers: (x, y) => Boolean(clothes && !flat && clothes.covers(x, y)),
     /** The part of the page the visitor is in: a name from MOODS. */
     setMood(name) {
       chapter = name in MOODS ? name : "idle";

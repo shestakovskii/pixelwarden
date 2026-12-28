@@ -2068,6 +2068,35 @@ label.switch {
     white-space: nowrap;
   }
 }
+/* A laptop window: every page fits in it, in the longer languages too. */
+@media (min-width: 861px) and (max-height: 940px) {
+  h2 {
+    font-size: clamp(34px, min(4vw, 5.6svh), 60px);
+  }
+  .chapter {
+    padding: calc(var(--bar) + 8px) 0 16px;
+  }
+  .mark {
+    margin-bottom: 8px;
+  }
+  .chapter h2 + .ways {
+    margin-top: 18px;
+  }
+  .ways {
+    gap: 12px;
+  }
+  .ways li {
+    padding-block: 14px;
+  }
+  #map {
+    width: min(100%, 60svh);
+    margin-block: 10px 6px;
+  }
+  footer.chapter {
+    padding-top: calc(var(--bar) + 2svh);
+    --garden: clamp(170px, 30svh, 380px);
+  }
+}
 /* A low window, such as a small laptop with a zoomed page: the first button stays in sight. */
 @media (min-width: 861px) and (max-height: 700px) {
   .hero {
@@ -2280,6 +2309,10 @@ label.switch {
   }
   .wire.has-figures {
     gap: 10px;
+  }
+  .has-figures .post {
+    padding-inline: 4px;
+    font-size: 14px;
   }
   .figure canvas {
     width: 76px;

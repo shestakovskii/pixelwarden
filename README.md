@@ -62,8 +62,8 @@ The page can also
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
   stays in that browser. You can save the profile to a file and load it in another browser.
 
-The warden has a wardrobe. Some things are won by using the page, for example by checking contracts.
-Nothing is sold.
+The warden has a wardrobe. There are 42 things in it; 14 of them are won by using the
+page, for example by checking contracts. Nothing is sold.
 
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
 
@@ -159,7 +159,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | `contracts/demo-till`, `contracts/demo-till-swapped` | The demo shop before and after the swap |
 | `src` | Story, passport, watcher and network code shared by the scripts and the page |
 | `web` | The page. Static, no server |
-| `tools` | Makes the clothes of the figure, the flowers behind the page and the map data. Not needed to run anything |
+| `tools` | Makes the clothes of the figure, the flowers behind the page, the garden under it and the map data. Not needed to run anything |
 | `wasm` | Built contracts, so that the demo needs no Rust |
 
 ## Credits

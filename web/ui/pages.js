@@ -7,6 +7,7 @@ const NOTCH = 30; // px: a mouse wheel moves in big steps, a touchpad in small o
 const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
 const REST = 620; // ms from one turn to the next
+const SPIN = 110; // ms: notches closer together than this are one spin of the wheel
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
 export function createPages() {
@@ -77,12 +78,14 @@ export function createPages() {
     const dir = Math.sign(delta);
     if (!dir) return;
     event.preventDefault();
-    const now = performance.now();
+    const now = event.timeStamp; // when it was turned: a busy page hears of it later
     const size = Math.abs(delta);
-    const fresh = now - last.time > PAUSE || dir !== last.dir;
-    // A touchpad runs out by itself: after a turn only a clear push is a new wish. Notches of a mouse are all alike.
-    const same = size === last.size && size >= MOUSE / Math.max(devicePixelRatio, 1) - 1;
-    const again = size >= MOUSE ? size >= last.size : same || (size >= NOTCH && size > last.size * 1.6);
+    const gap = now - last.time;
+    const fresh = gap > PAUSE || dir !== last.dir;
+    // A touchpad runs out by itself: after a turn only a clear push is a new wish. Notches of a mouse are all alike,
+    // so there a new wish is a notch that does not belong to the same spin.
+    const notch = size >= last.size && (size >= MOUSE || (size === last.size && size >= MOUSE / Math.max(devicePixelRatio, 1) - 1));
+    const again = (notch && gap > SPIN) || (size >= NOTCH && size > last.size * 1.6);
     last = { time: now, dir, size };
     if (now < busyUntil) return;
     const all = places();

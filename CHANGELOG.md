@@ -1,5 +1,20 @@
 # Changes
 
+## 0.0.3 (28 December 2026)
+
+The page only, the contract is the same:
+
+- The story takes two pages: the line between payer and shop, then every step with its transaction.
+- The payer and the shop have faces: the visitor's own warden and an example company.
+- The refused transfer is a red tile with a cross.
+- The profile opens with the useful things. History, wardrobe and sharing have tabs of their own.
+- 42 things to wear instead of 16, with new shapes. Each has a folded look while nobody wears it.
+- Things drift by less often and without a cage, and glide into the hand.
+- Four ways of turning a page. One spin of the wheel turns one page, however long it is.
+- A drawn transfer now and then flies behind the warden on the first page too.
+- A last page with links, privacy, terms and a garden made of letters.
+- Every page fits in a window of 1440 x 900, in all languages.
+
 ## 0.0.2 (28 December 2026)
 
 Contract, with a new address on testnet:
