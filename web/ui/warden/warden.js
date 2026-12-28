@@ -421,12 +421,19 @@ export async function createWarden(container, {
   listen(window, "pointermove", (event) => {
     if (event.pointerType !== "touch") lookAt(event.clientX, event.clientY);
   }, { passive: true });
+  const press = ({ button, target, clientX, clientY }) => {
+    if (button || target.closest?.(CONTROLS)) return;
+    const time = performance.now();
+    row = { count: time - row.time < ROW ? row.count + 1 : 1, time };
+    if (!clothes?.held) startle(clientX, clientY, row.count);
+  };
   listen(window, "pointerdown", (event) => {
     lookAt(event.clientX, event.clientY, true);
-    const time = performance.now();
-    if (event.button || event.target.closest?.(CONTROLS)) return;
-    row = { count: time - row.time < ROW ? row.count + 1 : 1, time };
-    if (!clothes?.held) startle(event.clientX, event.clientY, row.count);
+    if (event.pointerType !== "touch") press(event);
+  }, { passive: true });
+  // A finger may be about to scroll. Then there is a pointercancel in place of this.
+  listen(window, "pointerup", (event) => {
+    if (event.pointerType === "touch") press(event);
   }, { passive: true });
 
   let taps = [];

@@ -582,8 +582,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       let inside = Math.min(lane.glide ? 1 : share, 1 - share) * length;
       const { left, right, low, high } = air();
       if (lane.pushed.lengthSq() > 1) {
-        // It has left its way, so the edges of the air count.
-        inside = Math.min(right - lane.place.x, high - lane.place.y, lane.place.y - low);
+        // It has left its way, so the edges of the air count, and its time still runs out at the end of the way.
+        inside = Math.min((1 - share) * length, right - lane.place.x, high - lane.place.y, lane.place.y - low);
         if (inside < 0 && lane.grown < 0.02) {
           if (item) view.removeCloth(item.mesh);
           send(lane);
@@ -602,8 +602,10 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       lane.speed.multiplyScalar(Math.exp(-PUSH_LOSS * seconds));
       lane.place.add(lane.pushed);
       if (!hidden && coveredAt(lane.place)) {
-        const { x } = view.toWorld(view.toPage(lane.place).x, 0, 0);
-        lane.speed.x += (x < 0 ? -1 : 1) * ASIDE * Math.min(seconds, 0.05);
+        // To the nearer side, but not to the left where there is no room between him and the words.
+        const onLeft = view.toWorld(view.toPage(lane.place).x, 0, 0).x < 0;
+        const room = onLeft && !coveredAt(place.set(left, lane.place.y, BEHIND));
+        lane.speed.x += (room ? -1 : 1) * ASIDE * Math.min(seconds, 0.05);
       }
       if (lane.place.x < left) {
         // Never over the words: there it turns back.
