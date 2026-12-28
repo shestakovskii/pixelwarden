@@ -13,6 +13,7 @@ treasuries. It works with ordinary accounts. The receiving contract does not hav
 Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026.
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
+In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
 
 ![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
 
@@ -68,9 +69,14 @@ The page can also
 - **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
   He checks every 30 seconds while the page is open and raises an alarm when the code changes. The
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
-  stays in that browser. You can save the profile to a file and load it in another browser.
+  stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
+  inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
 
-The warden has a wardrobe. There are 42 things in it; 14 of them are won by using the
+The passport of a contract also shows whether its code can be replaced at all, who seems to be able to ask for it (a hint
+from the names in its storage, not a proof), and earlier changes of code as far as the testnet server remembers them
+(about a week).
+
+The warden has a wardrobe. There are 45 things in it; 15 of them are won by using the
 page, for example by checking contracts. Nothing is sold.
 
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
@@ -187,6 +193,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | `contracts/demo-vault-next` | Its next version: the same credits, and depositors can take their money back |
 | `contracts/demo-till`, `contracts/demo-till-swapped` | The demo shop before and after the swap |
 | `src` | Story, passport, watcher and network code shared by the scripts and the page |
+| `scripts` | The demos, the watcher, `verify` and the deployment |
 | `web` | The page. Static, no server |
 | `tools` | Makes the clothes of the figure, the flowers behind the page, the garden under it and the map data. Not needed to run anything |
 | `wasm` | Built contracts, so that the demo needs no Rust |

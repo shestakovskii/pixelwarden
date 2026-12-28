@@ -1,5 +1,33 @@
 # Changes
 
+## 0.0.4 (28 December 2026)
+
+Contract, with a new address on testnet:
+
+- `set_limits`: the payer's own limits for a target. One token, the most in one payment, the most in one day, an end.
+- `approve_next` and `withdraw_next`: the next version of the code is accepted before it is there, so an announced
+  update does not stop payments. Any other new code is still refused.
+- `terms` returns both. `npm run demo:rules` plays it with a vault whose next version is a real one.
+
+Tools:
+
+- `npm run verify` asks the ledger whether the README and the recorded runs are true, without keys.
+
+Page:
+
+- The same 5 XLM three ways: signed before the swap, signed after it, and without PixelWarden.
+- "Your own rules": limits, a guarded deposit and the next version, live on testnet.
+- The passport of a contract shows who can replace its code and what is known about earlier changes. It says so when
+  that cannot be read from the ledger.
+- The answer of a check comes into sight by itself, also in a low window.
+- The profile is saved as a picture with the data and a checksum inside, and loaded from it. The card of a warden is a
+  picture too, with a company and a country if the visitor likes.
+- A fitting room with arrows instead of a grid. 45 things in six kinds of rarity, now also for the nose. The colour of
+  the warden changes the page, and there are four things to put behind him.
+- A new way of turning pages, a menu next to the name, a globe with both poles, a garden on a page of its own.
+- Fixed: after some rest the figure was drawn up to 13 times for each frame. Now it is once.
+- Fixed: opening the profile no longer moves the page. With movement paused, nothing stays in front of the words.
+
 ## 0.0.3 (28 December 2026)
 
 The page only, the contract is the same:

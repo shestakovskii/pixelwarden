@@ -1,0 +1,48 @@
+# How to check this in five minutes
+
+PixelWarden is a testnet prototype. It is not audited and nobody outside the project uses it yet.
+
+**The claim:** you approve a contract once. When its owner swaps the code behind the same address, your next transfer
+through PixelWarden fails with `CodeChanged`, and the money stays with you.
+
+## 1. In the browser, about two minutes, nothing to install
+
+1. Open <https://shestakovskii.github.io/pixelwarden/> and press **See it live, free**, then **Run it live on testnet**.
+   Your browser makes throwaway accounts and plays the whole story in about a minute.
+2. Look at the three tiles: the same 5 XLM after the swap. Signed before it: kept. Signed after it: kept. Sent without
+   PixelWarden: gone. **Every step and its transaction** links each step to stellar.expert.
+3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
+
+## 2. In a terminal, about three minutes
+
+You need Node 22.12 or newer. No wallet, no keys, no Rust.
+
+```sh
+npm ci
+npm run verify   # asks the ledger whether the README is true, sends nothing
+npm run demo     # plays the story with new accounts, stops with an error if a balance or an error code is wrong
+```
+
+## 3. Where each claim is kept
+
+| Claim | See it | Code | Test in `contracts/tripwire/src/test.rs` |
+|---|---|---|---|
+| A swap stops the next transfer | `npm run demo` | `guarded_transfer` | `full_story_pay_swap_refuse_reapprove` |
+| It also stops a payment that was signed before the swap | `npm run demo`, step 5 | the check runs inside the transaction | none, only a real ledger can show it |
+| A deposit into a vault is guarded too | `npm run demo:vault` | `guarded_call` | `a_deposit_is_credited_until_the_code_changes` |
+| The payer sets limits | `npm run demo:rules` | `set_limits` | `a_payment_over_the_limit_moves_nothing`, `the_day_limit_adds_up_and_starts_again` |
+| An announced update does not stop payments | `npm run demo:rules` | `approve_next` | `a_next_version_takes_over_without_a_new_approval` |
+| A change made for a whole fleet at once is caught | the test only | `Address::executable()` | `a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks` |
+| Nobody can replace PixelWarden itself | `npm run verify` | no admin, no upgrade function | |
+
+The contract is one file of about 540 lines: [`contracts/tripwire/src/lib.rs`](contracts/tripwire/src/lib.rs).
+Its 33 tests run against real Wasm swaps: `cargo test -p tripwire`.
+
+## What it does not do
+
+Only transfers and calls sent through PixelWarden are protected. The same code does not mean safe code. Guarded calls
+were tried with our own demo vault only. The page does not connect a wallet; it plays with throwaway accounts.
+The full list is under [Limits](README.md#limits).
+
+The code, texts and translations were written with Claude (Anthropic), directed by the author. All of it was made
+between 28 and 29 December 2026.
