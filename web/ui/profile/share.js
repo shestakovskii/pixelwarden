@@ -2,6 +2,7 @@
 import { showBeside } from "../beside.js";
 import { $, button, element, labelled } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
+import { paintWhenSeen } from "../seen.js";
 import { PLACE_LIMIT, cardOf, cleanCard, readCard, sameCard, writeCard } from "./card.js";
 import { createCountry } from "./country.js";
 import { createPicture, nameOnCard } from "./picture.js";
@@ -192,7 +193,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
       const show = element("button", nameOnCard(card), { type: "button" });
       show.addEventListener("click", () => open(card));
       item.append(canvas, show);
-      draw(canvas, card.outfit, card.colour);
+      paintWhenSeen(canvas, () => draw(canvas, card.outfit, card.colour));
       return item;
     }));
     if (guest) {

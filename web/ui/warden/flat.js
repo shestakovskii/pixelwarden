@@ -8,14 +8,23 @@ const SUN = [-0.72, 0.5, 0.52].map((value) => value / Math.hypot(0.72, 0.5, 0.52
 const css = (rgb) => `rgb(${rgb.map((value) => Math.round(Math.min(value, 1) * 255)).join(" ")})`;
 const between = (from, to, share) => from.map((value, i) => value + (to[i] - value) * share);
 
+const fronts = new WeakMap();
+/** Of the cubes behind each other only the first one is seen. */
+function frontOf(cubes) {
+  if (!fronts.has(cubes)) {
+    const nearest = new Map();
+    for (const cube of cubes) {
+      const key = `${cube.x}:${cube.y}`;
+      if (!(nearest.get(key)?.z > cube.z)) nearest.set(key, cube);
+    }
+    fronts.set(cubes, [...nearest.values()]);
+  }
+  return fronts.get(cubes);
+}
+
 /** Paints the front cubes of a piece; middle and zero: where the point (0, 0) lands. */
 function paintCubes(context, cubes, palette, step, middle, zero) {
-  const nearest = new Map();
-  for (const cube of cubes) {
-    const key = `${cube.x}:${cube.y}`;
-    if (!(nearest.get(key)?.z > cube.z)) nearest.set(key, cube);
-  }
-  for (const { x, y, tone, open, normal } of nearest.values()) {
+  for (const { x, y, tone, open, normal } of frontOf(cubes)) {
     const facing = normal.reduce((sum, value, i) => sum + value * SUN[i], 0);
     const light = Math.min(Math.max((facing + 0.5) / 1.5, 0), 1) * (0.5 + open / 2);
     context.fillStyle = css(between(palette.shadow[tone], palette.lit[tone], light));

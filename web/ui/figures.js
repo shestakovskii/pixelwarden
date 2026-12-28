@@ -3,6 +3,7 @@
 import { $ } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { loadScenery, paintBackdrop } from "./profile/scenery.js";
+import { paintWhenSeen } from "./seen.js";
 import { COLOURS } from "./profile/things.js";
 
 const COMPANY = { outfit: { hat: "tophat", nose: "moustache", scarf: "tie" }, colour: "amber", backdrop: "grid" };
@@ -13,6 +14,9 @@ export function createFigures({ store, warden }) {
   }
   function paint(id, { outfit, colour, backdrop }) {
     const canvas = $(id).querySelector("canvas");
+    paintWhenSeen(canvas, () => paintNow(canvas, { outfit, colour, backdrop }));
+  }
+  function paintNow(canvas, { outfit, colour, backdrop }) {
     const context = canvas.getContext("2d");
     const lamp = COLOURS[colour][document.documentElement.dataset.theme === "light" ? 1 : 0];
     context.clearRect(0, 0, canvas.width, canvas.height);

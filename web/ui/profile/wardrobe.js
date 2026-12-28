@@ -3,6 +3,7 @@
 import { choices } from "../choices.js";
 import { $, button as labelledButton, element, labelled, pixels } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
+import { paintWhenSeen } from "../seen.js";
 import { createTabs } from "../tabs.js";
 import { createFitting } from "./fitting.js";
 import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, nameOf, openThings, sameLook, whole } from "./things.js";
@@ -120,22 +121,17 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   $("profile-open").replaceChildren(portrait);
 
   function drawPortraits() {
-    for (const canvas of [portrait, big]) warden.drawPortrait(canvas, store.data.outfit, store.data.colour);
+    for (const canvas of [portrait, big]) paintWhenSeen(canvas, () => warden.drawPortrait(canvas, store.data.outfit, store.data.colour));
   }
   function paint() {
     const size = Math.round(ICON * Math.min(devicePixelRatio || 1, 2));
-    for (const { slot, value, canvas } of things) {
-      canvas.width = canvas.height = size;
-      warden.drawIcon(canvas, slot, value);
-    }
-    for (const { canvas, look } of looks) {
-      canvas.width = canvas.height = 84;
-      warden.drawPortrait(canvas, look);
-    }
-    for (const { canvas, name } of colours) {
-      canvas.width = canvas.height = 84;
-      warden.drawPortrait(canvas, {}, name);
-    }
+    const later = (canvas, wide, draw) => paintWhenSeen(canvas, () => {
+      canvas.width = canvas.height = wide;
+      draw(canvas);
+    });
+    for (const { slot, value, canvas } of things) later(canvas, size, () => warden.drawIcon(canvas, slot, value));
+    for (const { canvas, look } of looks) later(canvas, 84, () => warden.drawPortrait(canvas, look));
+    for (const { canvas, name } of colours) later(canvas, 84, () => warden.drawPortrait(canvas, {}, name));
     drawPortraits();
   }
   function write() {

@@ -2,6 +2,7 @@
 // and he, standing next to the window, changes with every press.
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
+import { paintWhenSeen } from "../seen.js";
 import { BACKDROPS, COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, lookNamed, nameOf, sameLook, whole } from "./things.js";
 
 const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
@@ -133,9 +134,10 @@ export function createFitting({ store, warden }) {
       const picture = `${value ?? (row.mixed && JSON.stringify(store.data.outfit))} ${store.data.colour}`;
       if (row.drawn === picture) continue;
       row.drawn = picture;
-      canvas.getContext("2d").clearRect(0, 0, ICON, ICON);
-      canvas.width = canvas.height = ICON;
-      row.draw(canvas, value);
+      paintWhenSeen(canvas, () => {
+        canvas.width = canvas.height = ICON; // that also clears it
+        row.draw(canvas, value);
+      });
     }
   }
 

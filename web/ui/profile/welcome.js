@@ -6,6 +6,7 @@ import { addDither } from "../dither.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { failure } from "../failure.js";
 import { applyI18n, t } from "../i18n/i18n.js";
+import { paintWhenSeen } from "../seen.js";
 import { PLATE_LIMIT } from "./card.js";
 import { sinceText } from "./profile.js";
 import { LOOKS, isOpen, sameLook, whole } from "./things.js";
@@ -98,7 +99,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   head.append(place, later);
   dialog.replaceChildren(head, title, lead, form, labelled("profile.local", { class: "note local" }, "p"));
 
-  const paintHim = () => warden?.drawPortrait(portrait, store.data.outfit, store.data.colour);
+  const paintHim = () => paintWhenSeen(portrait, () => warden?.drawPortrait(portrait, store.data.outfit, store.data.colour));
   function render() {
     const { title: titleKey, text, parts } = steps[step];
     const done = step === last;
@@ -178,7 +179,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   render();
 
   function paint() {
-    for (const { canvas, outfit } of looks) warden?.drawPortrait(canvas, outfit);
+    for (const { canvas, outfit } of looks) paintWhenSeen(canvas, () => warden?.drawPortrait(canvas, outfit));
     paintHim();
   }
   window.addEventListener("pw:theme", paint);

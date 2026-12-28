@@ -136,10 +136,18 @@ export async function createWarden(container, {
   let flat = view ? null : createSpare();
 
   // --- Looks ---
-  const pieces = (look = outfit) =>
-    SLOTS.filter((slot) => look[slot]).toReversed().map((slot) =>
-      model.parts[`${slot}.${look[slot]}`].filter((cube) => cube.ring !== (look.scarf ? RING : UNDER_RING)),
-    );
+  const chosen = new Map();
+  /** Some of the cubes of a thing, always the same list for the same question. */
+  function cubesOf(name, which, keep) {
+    const key = `${name} ${which}`;
+    if (!chosen.has(key)) chosen.set(key, model.parts[name].filter(keep));
+    return chosen.get(key);
+  }
+  const pieces = (look = outfit) => {
+    const hidden = look.scarf ? RING : UNDER_RING;
+    return SLOTS.filter((slot) => look[slot]).toReversed()
+      .map((slot) => cubesOf(`${slot}.${look[slot]}`, `without ${hidden}`, (cube) => cube.ring !== hidden));
+  };
   let dressed = false;
   function dress() {
     // What he already wore when the page opened is simply there.
@@ -697,9 +705,9 @@ export async function createWarden(container, {
       return { width: Math.max(...xs) - Math.min(...xs) + 1, height: Math.max(...ys) - Math.min(...ys) + 1 };
     },
     drawIcon(target, slot, value) {
-      const cubes = model.parts[`${slot}.${value}`];
+      const name = `${slot}.${value}`;
       // One earring, or both would be two dots far apart.
-      paintIcon(target, slot === "earrings" ? cubes.filter(({ x }) => x > 0) : cubes, paletteOf(colour));
+      paintIcon(target, slot === "earrings" ? cubesOf(name, "on one side", ({ x }) => x > 0) : model.parts[name], paletteOf(colour));
     },
     destroy() {
       events.abort();
