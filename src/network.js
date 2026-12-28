@@ -25,6 +25,7 @@ export const TRIPWIRE_ERRORS = {
   3: "NotWasmContract",
   4: "UnexpectedCode",
   5: "InvalidAmount",
+  6: "TargetFailed",
 };
 
 export const args = {

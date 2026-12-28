@@ -1,7 +1,8 @@
-//! Tripwire: approve a contract's code once, and transfers to that contract
-//! stop working if its code is replaced.
+//! Tripwire: approve a contract's code once, and transfers to that contract and
+//! calls of its functions stop working if its code is replaced.
 //!
-//! The contract has no admin, no upgrade function and never holds tokens.
+//! The contract has no admin, no upgrade function and never holds tokens. Never
+//! give it tokens or rights: anyone can make it call a target they approved.
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token::TokenClient,
@@ -10,7 +11,7 @@ use soroban_sdk::{
 
 /// One day at one ledger every 5 seconds.
 const DAY: u32 = 17_280;
-/// Each approval and guarded transfer keeps the entries alive for 120 days,
+/// Each approval, guarded transfer and guarded call keeps the entries alive for 120 days,
 /// but pays for an extension at most once a day.
 const TTL_EXTEND_TO: u32 = 120 * DAY;
 const TTL_THRESHOLD: u32 = TTL_EXTEND_TO - DAY;
@@ -29,6 +30,8 @@ pub enum Error {
     UnexpectedCode = 4,
     /// The amount must be greater than zero.
     InvalidAmount = 5,
+    /// The target runs the approved code, but the called function failed.
+    TargetFailed = 6,
 }
 
 #[contracttype]
@@ -144,8 +147,9 @@ impl Tripwire {
     /// Calls `function` of `target`, for example `deposit` of a vault, but only
     /// if `target` still runs the approved code. Returns what the target returned.
     ///
-    /// What the target may take is in the owner's signature: it covers this call,
-    /// its arguments and every transfer inside it, and nothing else.
+    /// The owner's signature covers this call, its arguments and every transfer
+    /// inside it that needs the owner. A token allowance that the owner gave the
+    /// target earlier needs no signature, so the target can still spend that.
     pub fn guarded_call(
         env: Env,
         owner: Address,
@@ -155,10 +159,14 @@ impl Tripwire {
     ) -> Result<Val, Error> {
         owner.require_auth();
         require_approved_code(&env, &owner, &target)?;
-        Ok(env.invoke_contract(&target, &function, args))
+        // The target numbers its errors itself, so its 2 must not look like CodeChanged.
+        match env.try_invoke_contract::<Val, soroban_sdk::Error>(&target, &function, args) {
+            Ok(Ok(answer)) => Ok(answer),
+            _ => Err(Error::TargetFailed),
+        }
     }
 
-    /// Forgets the approval. Later guarded transfers to `target` fail.
+    /// Forgets the approval. Later guarded transfers to `target` and calls of it fail.
     pub fn revoke(env: Env, owner: Address, target: Address) -> Result<(), Error> {
         owner.require_auth();
         let key = DataKey::Approval(owner.clone(), target.clone());

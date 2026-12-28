@@ -1,4 +1,5 @@
-//! Demo vault: money gets in only through its own `deposit`, which writes down who paid.
+//! Demo vault: it credits only money that comes through its own `deposit`. Money sent
+//! straight to its address gets no credit.
 //! Its admin can replace the code, like in many real vaults.
 #![no_std]
 use soroban_sdk::{
@@ -9,6 +10,7 @@ use soroban_sdk::{
 #[contracttype]
 enum Key {
     Admin,
+    Token,
     Credit(Address),
 }
 
@@ -17,13 +19,16 @@ pub struct DemoVault;
 
 #[contractimpl]
 impl DemoVault {
-    pub fn __constructor(env: Env, admin: Address) {
+    /// `token` is the only one the vault accepts.
+    pub fn __constructor(env: Env, admin: Address, token: Address) {
         env.storage().instance().set(&Key::Admin, &admin);
+        env.storage().instance().set(&Key::Token, &token);
     }
 
-    /// Takes `amount` of `token` from `from` and returns the credit `from` has now.
-    pub fn deposit(env: Env, from: Address, token: Address, amount: i128) -> i128 {
+    /// Takes `amount` of the token from `from` and returns the credit `from` has now.
+    pub fn deposit(env: Env, from: Address, amount: i128) -> i128 {
         from.require_auth();
+        let token: Address = env.storage().instance().get(&Key::Token).unwrap();
         let vault = env.current_contract_address();
         TokenClient::new(&env, &token).transfer(&from, &vault, &amount);
         let credit = Self::credit(env.clone(), from.clone()) + amount;

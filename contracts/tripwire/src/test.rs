@@ -315,16 +315,18 @@ fn a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks() {
 fn vault_setup() -> (Setup, vault::Client<'static>) {
     let mut s = setup();
     let admin = Address::generate(&s.env);
-    s.target = s.env.register(vault::WASM, (admin,));
+    s.target = s
+        .env
+        .register(vault::WASM, (admin, s.token.address.clone()));
     s.hash = s.env.deployer().upload_contract_wasm(vault::WASM);
     let client = vault::Client::new(&s.env, &s.target);
     (s, client)
 }
 
 impl Setup {
-    /// `deposit(from, token, amount)` of the target through Tripwire.
+    /// `deposit(from, amount)` of the target through Tripwire.
     fn deposit_args(&self, amount: i128) -> Vec<Val> {
-        (&self.owner, &self.token.address, amount).into_val(&self.env)
+        (&self.owner, amount).into_val(&self.env)
     }
 
     fn try_deposit(&self, amount: i128) -> Result<i128, Error> {
@@ -383,19 +385,28 @@ fn sign_deposit(s: &Setup, signed: i128, moved: i128) {
 fn owner_signature_covers_exactly_this_deposit() {
     let (s, vault) = vault_setup();
     s.approve();
-    let deposit = Symbol::new(&s.env, "deposit");
-    let refused = |amount: i128| {
+    let call = |name: &str, args: Vec<Val>| {
         s.tripwire
-            .try_guarded_call(&s.owner, &s.target, &deposit, &s.deposit_args(amount))
-            .is_err()
+            .try_guarded_call(&s.owner, &s.target, &Symbol::new(&s.env, name), &args)
+            .map(|_| ())
+            .map_err(|e| e.ok())
     };
+    // Without a fitting signature Tripwire itself is refused by the host.
+    let unsigned =
+        |amount: i128| call("deposit", s.deposit_args(amount)).is_err_and(|e| e.is_none());
     sign_deposit(&s, 100, 100);
-    assert!(refused(101));
+    assert!(unsigned(101));
     // The vault may not take an amount that the signature does not name.
     sign_deposit(&s, 100, 99);
-    assert!(refused(100));
+    assert_eq!(
+        call("deposit", s.deposit_args(100)),
+        Err(Some(Error::TargetFailed))
+    );
     s.env.set_auths(&[]);
-    assert!(refused(100));
+    assert!(unsigned(100));
+    // Also when the function itself asks nobody.
+    let only_reads: Vec<Val> = (&s.owner,).into_val(&s.env);
+    assert_eq!(call("credit", only_reads), Err(None));
     assert_eq!(s.balances(), (1_000, 0));
 
     sign_deposit(&s, 100, 100);
@@ -410,10 +421,18 @@ fn a_failed_call_moves_nothing() {
     let call = |name: &str, args: Vec<Val>| {
         s.tripwire
             .try_guarded_call(&s.owner, &s.target, &Symbol::new(&s.env, name), &args)
-            .is_err()
+            .map(|_| ())
+            .map_err(|e| e.unwrap())
     };
-    assert!(call("deposit", s.deposit_args(1_001))); // more than the owner has
-    assert!(call("no_such_function", vec![&s.env]));
+    let more_than_the_owner_has = s.deposit_args(1_001);
+    assert_eq!(
+        call("deposit", more_than_the_owner_has),
+        Err(Error::TargetFailed)
+    );
+    assert_eq!(
+        call("no_such_function", vec![&s.env]),
+        Err(Error::TargetFailed)
+    );
     assert_eq!(s.balances(), (1_000, 0));
     assert_eq!(vault.credit(&s.owner), 0);
 }
