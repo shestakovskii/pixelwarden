@@ -579,22 +579,18 @@ html:not([data-chapter="hero"]) #plate-hint {
   width: 0;
   height: 0.4em; /* it stands on the line of the letters and never makes the line higher */
 }
-.word-end.after-dot {
-  left: -0.24em;
-}
+/* headings.js measures the last letter and says where a thing sits on it. Its shadow falls on the letter. */
 .word-end canvas {
   position: absolute;
-  bottom: calc(var(--letter) - 0.03em);
-  left: -0.24em;
+  max-width: none;
   translate: -50% 0;
-  rotate: 9deg;
+  rotate: 5deg;
   transform-origin: bottom;
   image-rendering: pixelated;
+  filter: drop-shadow(0 0.045em 0 rgb(0 0 0 / 45%));
   cursor: var(--cursor-hand, pointer);
 }
 .word-end .word-glasses {
-  bottom: 0.1em;
-  left: -0.42em;
   rotate: none;
 }
 [data-motion="on"] .word-end canvas {
@@ -605,15 +601,37 @@ html:not([data-chapter="hero"]) #plate-hint {
     scale: 0;
   }
 }
-/* While something is in the hand, the headings show where it can go. */
-.is-holding .word-end:not(:has(canvas))::after {
+/* While a hat or glasses are in the hand, the letters that can wear them are lit; the nearest one draws the thing in. */
+.is-holding:is([data-holds="hat"], [data-holds="glasses"]) .word-end::after {
   content: "";
   position: absolute;
-  bottom: var(--letter);
-  left: -0.6em;
-  width: 0.7em;
-  height: 0.34em;
-  border: 2px dashed var(--blue);
+  bottom: calc(var(--top) + 0.03em);
+  left: var(--middle);
+  width: calc(var(--wide) * 1.15);
+  height: max(3px, 0.07em);
+  translate: -50% 0;
+  background: linear-gradient(90deg, var(--blue) 66%, transparent 0) 0 0 / max(6px, 0.12em) 100%;
+  box-shadow: 0 0 0.3em 0.05em color-mix(in srgb, var(--blue) 55%, transparent);
+}
+.is-holding[data-holds="glasses"] .word-end::after {
+  bottom: calc(var(--top) * 0.62);
+}
+.is-holding .word-end.is-aim::after {
+  width: calc(var(--wide) * 1.5);
+  background: var(--blue);
+  box-shadow: 0 0 0.5em 0.16em color-mix(in srgb, var(--blue) 80%, transparent);
+}
+/* What it wears now would be replaced. */
+.is-holding .word-end.is-aim canvas {
+  opacity: 0.25;
+}
+[data-motion="on"].is-holding .word-end:not(.is-aim)::after {
+  animation: word-call 1.2s steps(4) infinite alternate;
+}
+@keyframes word-call {
+  to {
+    opacity: 0.45;
+  }
 }
 
 /* ---- Transfers and signs over the Earth ---- */

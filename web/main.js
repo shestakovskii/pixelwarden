@@ -271,6 +271,7 @@ async function startWarden() {
       if (value) tellWorn(`${slot}.${value}`);
     },
     onDrop: (...drop) => Boolean(headings?.take(...drop)),
+    seek: (...thing) => headings?.seek(...thing) ?? null,
     onPop: burst,
     onTaps: countDown,
     onTurn: (lon, lat) => map?.setFacing(lon, lat),

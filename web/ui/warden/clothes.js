@@ -21,6 +21,7 @@ const HAND_RADIUS = 13; // ...and the big ones are smaller still
 const HAND_DEPTH = 36; // in front of everything he has
 const GLIDE = 620; // ms: a caught thing comes to the hand and turns to the viewer
 const FOLLOW = 26; // how closely a thing keeps to the pointer, per second
+const DRAWN = 11; // how fast a place on a heading draws it out of the hand, per second
 const BEHIND = -26; // the depth where things drift by
 const IN_AIR = 7.5; // cubes: half the size of what drifts by
 const BOX = 14.5; // cubes: the box around it
@@ -73,9 +74,9 @@ const ARC = {
  * view: the scene; parts, packed: cubes by "slot.value", worn and folded; often(name): how often a thing drifts by,
  * compared with the others; rarityOf(name): see KINDS; onSplash(x, y, strength): it fell on the lower edge of the window;
  * onWear(slot, value or null): the visitor changed the
- * outfit by hand; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
+ * outfit by hand; seek(slot, value, x, y): the place of the page that draws it out of a hand there, { x, y, width } or null; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash }) {
+export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -290,6 +291,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       arm: Math.max((item.grip.y - item.folded.centre.y) * size, ARM),
       spin: 0,
       place: view.toWorld(x, y, HAND_DEPTH),
+      goal: null, drawn: 0, // see drawIn()
       speed: 0,
       trail: [{ time: performance.now(), x, y }],
     };
@@ -329,17 +331,22 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     return view.toWorld(last.x, last.y, HAND_DEPTH).sub(view.toWorld(first.x, first.y, HAND_DEPTH)).divideScalar(seconds);
   }
 
+  /** Is the hand close to the place this thing has on him? */
+  function overHome({ item, cell, near, x, y }) {
+    const target = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
+    return !locked && Math.hypot(target.x - x, target.y - y) < near * target.size;
+  }
+
   /** Opens the hand: close to its place the item goes back on, anywhere else it flies. */
   function letGo({ cancelled = false } = {}) {
-    const { item, cell, near, spin, x, y, pulled } = held;
+    const { item, spin, x, y, pulled, place: at } = held;
+    seek();
     if (!pulled) {
       held = null;
       return;
     }
-    const place = view.toWorld(x, y, HAND_DEPTH);
     const speed = cancelled ? new Vector3() : speedOfHand();
-    const target = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
-    const close = !locked && !cancelled && Math.hypot(target.x - x, target.y - y) < near * target.size && speed.length() < THROW;
+    const close = !cancelled && overHome(held) && speed.length() < THROW;
     const wasWorn = worn[item.slot] === item;
     held = null;
     item.mesh.userData.faint = 0; // the hand may open before the thing has fully come into it
@@ -363,7 +370,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     }
     if (item.flow) item.mesh.matrix.copy(item.mesh.userData.loose);
     // Its middle also has the speed of the swing.
-    const arm = item.folded.centre.clone().applyMatrix4(item.mesh.matrix).sub(place);
+    const arm = item.folded.centre.clone().applyMatrix4(item.mesh.matrix).sub(at);
     speed.x -= spin * arm.y;
     speed.y += spin * arm.x;
     drop(item, speed, clamp(spin - speed.x * 0.01, -9, 9));
@@ -535,6 +542,23 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
 
   // --- Every frame ---
 
+  /** Near a place on a heading the thing leaves the hand and lies down there, so one sees where it will be. */
+  function drawIn(seconds) {
+    const { item, x, y } = held;
+    const goal = overHome(held) ? null : seek(item.slot, item.value, x, y);
+    if (!goal) seek();
+    else held.goal = goal;
+    held.drawn += ((goal ? 1 : 0) - held.drawn) * (1 - Math.exp(-DRAWN * seconds));
+    if (!held.goal || held.drawn < 0.001) return;
+    const there = view.toWorld(held.goal.x, held.goal.y, HAND_DEPTH);
+    const fit = held.goal.width / (item.folded.radius * 1.7 * view.toPage(there).size);
+    item.size += (Math.min(fit, item.size) - item.size) * held.drawn;
+    turn.slerp(UPRIGHT, held.drawn);
+    // It is held by its top, but its middle has to come there.
+    there.y += (item.grip.y - item.folded.centre.y) * item.size;
+    place.lerp(there, held.drawn);
+  }
+
   function swing(seconds) {
     const { item, arm, glide } = held;
     // It follows the hand like something with a weight.
@@ -561,6 +585,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       turn.slerp(glide.turn, 1 - share);
       if (passed === 1) held.glide = null;
     }
+    drawIn(seconds);
     put(item, place, turn, item.grip, scale.setScalar(item.size));
     if (!item.flow) return;
     item.mesh.userData.loose.copy(item.mesh.matrix);
@@ -675,7 +700,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       falling = falling.filter((flight) => fly(flight, seconds, time));
     },
     get held() {
-      return held && { pointer: held.pointer };
+      return held && { pointer: held.pointer, slot: held.item.slot };
     },
     /** Is he, or something he wears, at this point of the page? */
     covers: (x, y) => !hidden && (onBody(x, y) || Boolean(hitWorn(x, y, 2))),
