@@ -116,7 +116,7 @@ createCheck({
   tripwire,
   store,
   onVerdict: (good) => warden?.react(good ? "ok" : "refused"),
-  onWatch: () => notify("ok", t("check.saved"), { label: t("notice.profile"), run: profile.open }),
+  onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: profile.open }),
 });
 
 const map = await decorate("The map", () =>
@@ -159,7 +159,7 @@ async function createWarden() {
   createWardrobe({ store, warden: created, portrait: profile.portrait });
   welcome.setWarden(created);
   created.onSecret(() => {
-    notify("info", t("wardrobe.found"));
+    notify("info", ["wardrobe.found"]);
     created.rain();
     for (const [slot, values] of Object.entries(SLOTS)) {
       store.wear(slot, values[Math.floor(Math.random() * values.length)]);

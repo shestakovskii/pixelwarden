@@ -54,7 +54,7 @@ The page can also
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
   stays in that browser.
 
-![The profile: watched contracts, numbers and a calendar of checks](docs/profile.png)
+![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
 
 ## On testnet
 

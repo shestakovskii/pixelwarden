@@ -155,10 +155,10 @@ export function createProfile({ store, readCode, onOpen }) {
   }
 
   function alertChange(id) {
-    const message = t("profile.alert", { contract: short(id) });
-    notify("bad", message, { label: t("notice.profile"), run: open });
+    const message = ["profile.alert", { contract: short(id) }];
+    notify("bad", message, { label: "notice.profile", run: open });
     if (store.data.notify && "Notification" in window && Notification.permission === "granted") {
-      new Notification("PixelWarden", { body: message });
+      new Notification("PixelWarden", { body: t(...message) });
     }
   }
 
