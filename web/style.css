@@ -15,7 +15,7 @@
   --button: #2355e0;
   --rim: #a9c2ff;
   --danger: #ff6b6b;
-  --flowers: 0.35; /* how clear the flowers behind the page are */
+  --flowers: 0.32; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
   --neon: 0 0 6px color-mix(in srgb, var(--blue) 75%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 45%, transparent);
   --font: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
@@ -42,7 +42,7 @@
   --line: #d7d9de;
   --blue: #1f4fd8;
   --danger: #bd1230;
-  --flowers: 0.29;
+  --flowers: 0.267;
   --flowers-quiet: #6d7a93;
   --neon: 0 0 transparent;
 }
@@ -917,18 +917,35 @@ main {
 .wire[data-state="tripped"] .beam {
   color: var(--danger);
 }
-/* The refusal: the middle of the line has burst into loose squares. */
+/* The refusal: a tile with a cross stands in the middle of the line. */
 .wire[data-state="tripped"] .beam i:nth-child(2) {
-  width: 8px;
-  justify-self: center;
+  position: relative;
+  height: 48px;
   background: none;
+}
+.wire[data-state="tripped"] .beam i:nth-child(2)::before {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--steps);
+  background: currentColor;
+  content: "";
+}
+.wire[data-state="tripped"] .beam i:nth-child(2)::after {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--bg);
   box-shadow:
-    -16px -12px currentColor,
-    -4px -22px currentColor,
-    12px -14px currentColor,
-    18px 10px currentColor,
-    2px 18px currentColor,
-    -14px 14px currentColor;
+    8px 8px var(--bg),
+    16px 16px var(--bg),
+    24px 24px var(--bg),
+    24px 0 var(--bg),
+    16px 8px var(--bg),
+    8px 16px var(--bg),
+    0 24px var(--bg);
+  content: "";
 }
 .wire-label {
   min-height: 1.5em;

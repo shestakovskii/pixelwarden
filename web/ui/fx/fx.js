@@ -4,6 +4,7 @@ import { still as reduced } from "../motion.js";
 import { startMetal } from "./metal.js";
 
 const FLIGHT = 420; // ms
+const CLEAR = 0.4; // how solid the squares are
 const MAX_SQUARES = 64; // on screen at once, however fast someone clicks
 
 let layer = null;
@@ -28,7 +29,7 @@ export function burst(x, y) {
     const color = ["--blue", "--ink", "--soft"][i % 3];
     square.style.cssText =
       `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;` +
-      `width:${size}px;height:${size}px;background:var(${color})`;
+      `width:${size}px;height:${size}px;opacity:${CLEAR};background:var(${color})`;
     const angle = ((i + Math.random() * 0.7) / count) * Math.PI * 2;
     const reach = 26 + Math.random() * 44;
     const to = `${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px`;

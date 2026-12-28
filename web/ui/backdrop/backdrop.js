@@ -51,7 +51,7 @@ void main() {
     ring += (exp(-gap * gap) + .35 * exp(-(gap + 3.2) * (gap + 3.2))) * (1. - share);
   }
   ring = min(ring, 1.);
-  float glow = light * (.5 + .5 * wave) + near * light * .7 + spark * .4 + ring * (.45 + light * .7);
+  float glow = light * (.5 + .5 * wave) + near * light * .7 + spark * .4 + ring * (.27 + light * .42);
 
   float index = clamp(glow * 1.15 + (random(cell + floor(uTime * 2. + seed * 20.)) - .5) * .12, 0., 1.);
   index = light < .03 && ring < .08 ? 0. : floor(index * (uCount - 1.) + .5);
@@ -61,10 +61,10 @@ void main() {
   // Quiet under the words on the left, clearer around him.
   float open = smoothstep(.36, .62, at.x);
   float place = mix(uCalm, 1., open) * smoothstep(0., .07, at.y);
-  place = max(place, ring * .8) * (1. + ring * 1.1);
+  place = max(place, ring * .5) * (1. + ring * .65);
   vec3 tint = mix(uBlue, uInk, smoothstep(.45, .95, tide * .6 + glow * .55));
-  tint = mix(tint, uBlue, ring * .7);
-  tint = mix(uQuiet, tint, max(uWide > .5 ? open : .25, ring * .8));
+  tint = mix(tint, uBlue, ring * .42);
+  tint = mix(uQuiet, tint, max(uWide > .5 ? open : .25, ring * .5));
   float alpha = letter * clamp(.25 + glow, 0., 1.) * place * uStrength;
   color = vec4(tint * alpha, alpha);
 }`;
