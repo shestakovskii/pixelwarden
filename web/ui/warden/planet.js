@@ -32,6 +32,7 @@ export function createPlanet(longitude) {
   let nextNod = 0;
   let rest = 0;
   let mark = null; // the chosen place
+  let shown = false; // it fades out before it is forgotten
   let glow = 0;
   let hand = null; // { pointer, x, y, time, radius }
 
@@ -52,13 +53,13 @@ export function createPlanet(longitude) {
     paceLeft = between(PACE_TIME);
     nextPace = between(PACES);
     const lean = Math.random() * 0.6 - 0.05; // a little: a globe that turns to a pole seems to fall
-    nextNod = mark ? 0 : lean - tilt.value;
+    nextNod = shown ? 0 : lean - tilt.value;
   }
 
   return {
     /** He becomes the Earth again: it starts softly. */
     begin() {
-      if (rest || mark) return;
+      if (rest || shown) return;
       eager = 0;
       pace = PACES[0];
     },
@@ -66,7 +67,11 @@ export function createPlanet(longitude) {
       return hand;
     },
     get moving() {
-      return Boolean(hand) || yaw.moving(goal.yaw) || tilt.moving(goal.tilt) || Math.abs(glow - (mark ? 1 : 0)) > 0.01;
+      return Boolean(hand) || yaw.moving(goal.yaw) || tilt.moving(goal.tilt) || Math.abs(glow - (shown ? 1 : 0)) > 0.01;
+    },
+    /** Does somebody turn it, or did a moment ago? False: it turns by itself. */
+    get led() {
+      return Boolean(hand) || rest > 0;
     },
     get yaw() {
       return yaw.value + drift();
@@ -92,7 +97,7 @@ export function createPlanet(longitude) {
     /** radius: of the globe on the page, so the ground stays under the hand. */
     grab(pointer, x, y, radius) {
       settle();
-      mark = null;
+      shown = false;
       yaw.speed = tilt.speed = 0;
       hand = { pointer, x, y, radius, time: performance.now() };
     },
@@ -124,6 +129,7 @@ export function createPlanet(longitude) {
       goal.tilt = clamp(lat * RAD, -STEEPEST, STEEPEST);
       const [a, b] = [lon * RAD, lat * RAD];
       mark = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)];
+      shown = true;
       glow = 0;
     },
     step(seconds, quiet) {
@@ -131,15 +137,16 @@ export function createPlanet(longitude) {
         yaw.speed = tilt.speed = 0;
         if (!hand) Object.assign(yaw, { value: goal.yaw });
         if (!hand) Object.assign(tilt, { value: goal.tilt });
-        glow = mark ? 1 : 0;
+        glow = shown ? 1 : 0;
         return;
       }
+      glow += ((shown ? 1 : 0) - glow) * (1 - Math.exp(-5 * seconds));
       if (hand) return;
       yaw.step(goal.yaw, seconds);
       tilt.step(goal.tilt, seconds);
-      glow += ((mark ? 1 : 0) - glow) * (1 - Math.exp(-5 * seconds));
       rest = Math.max(rest - seconds, 0);
       if (rest) return;
+      shown = false; // the place is no longer in the middle
       eager += (1 - eager) * (1 - Math.exp(-0.5 * seconds));
       paceLeft -= seconds;
       if (paceLeft <= 0) change();

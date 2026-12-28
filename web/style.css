@@ -23,7 +23,7 @@
   --metal-quiet: linear-gradient(100deg, var(--line), var(--soft) 30%, var(--line) 55%, var(--soft) 78%, var(--line));
   --flowers: 0.32; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
-  --neon: 0 0 6px color-mix(in srgb, var(--blue) 75%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 45%, transparent);
+  --neon: 0 0 6px color-mix(in srgb, var(--blue) 52%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 32%, transparent);
   --font: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --pixel-font: "Pixelify Sans", system-ui, sans-serif;
 
@@ -636,11 +636,10 @@ button.example:hover {
 .panel [aria-current="true"]:hover::before {
   background: var(--button);
 }
-.lang canvas {
+.flag {
   flex: none;
   width: 24px;
   height: 18px;
-  image-rendering: pixelated;
 }
 /* A round picture of him, with a rim of squares. */
 #profile-open {
@@ -743,6 +742,19 @@ html:not([data-chapter="hero"]) #plate-hint,
 [data-motion="off"] #plate-hint {
   opacity: 0;
 }
+/* With a thing in the hand it says where that belongs, on every page. */
+#plate-hint span + span,
+.is-holding:not([data-locked]) #plate-hint span:first-child {
+  display: none;
+}
+html.is-holding:not([data-locked]) #plate-hint {
+  color: var(--ink);
+  opacity: 1;
+}
+.is-holding:not([data-locked], [data-holds="hat"], [data-holds="glasses"]) #plate-hint span:nth-child(2),
+.is-holding:not([data-locked]):is([data-holds="hat"], [data-holds="glasses"]) #plate-hint span:nth-child(3) {
+  display: inline;
+}
 [data-motion="on"] #plate i {
   animation: bob 3.2s ease-in-out calc(var(--i) * 0.14s) infinite;
 }
@@ -805,6 +817,10 @@ html[data-away] #plate i::after {
 }
 .word-end .word-glasses {
   rotate: none;
+}
+.word-end .is-off {
+  z-index: 1;
+  pointer-events: none;
 }
 [data-motion="on"] .word-end canvas {
   animation: word-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
@@ -938,7 +954,7 @@ h1 span {
 }
 h1 span + span {
   color: var(--blue);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 60%, transparent), 0 0 24px color-mix(in srgb, var(--blue) 35%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 42%, transparent), 0 0 24px color-mix(in srgb, var(--blue) 25%, transparent);
 }
 [data-theme="light"] h1 span + span {
   text-shadow: none;
@@ -2635,6 +2651,50 @@ label.switch {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 0 16px;
   margin-top: 16px;
+}
+.country-field {
+  position: relative;
+}
+.country-flag {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+}
+.country.has-flag .country-field input {
+  padding-left: 50px;
+}
+#country-list {
+  max-height: 264px;
+  margin-top: 6px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid;
+  border-image: var(--metal) 1;
+  background: var(--bg);
+}
+#country-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 10px;
+  cursor: var(--cursor-hand, pointer);
+}
+#country-list .flag {
+  background: var(--line);
+}
+#country-list li:hover {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+#country-list [aria-selected="true"] {
+  color: var(--blue);
+  font-weight: 700;
+}
+#country-list .is-at {
+  background: var(--button);
+  color: #ffffff;
 }
 .complete {
   color: var(--blue);

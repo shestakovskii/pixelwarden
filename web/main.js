@@ -83,7 +83,9 @@ function dressWarden() {
   const { outfit, colour } = guest ?? store.data;
   warden?.setOutfit(outfit);
   warden?.setColour(colour);
-  warden?.setLocked(store.data.locked || Boolean(guest));
+  const locked = store.data.locked || Boolean(guest);
+  warden?.setLocked(locked);
+  document.documentElement.toggleAttribute("data-locked", locked);
   tintPage(colour);
   showBackdrop?.(store.data.backdrop);
 }
@@ -309,8 +311,8 @@ async function startWarden() {
     onPop: burst,
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
     onTaps: countDown,
-    onTurn: (lon, lat) => {
-      map?.setFacing(lon, lat);
+    onTurn: (lon, lat, led) => {
+      map?.setFacing(lon, lat, led);
       ways?.turned();
     },
   });

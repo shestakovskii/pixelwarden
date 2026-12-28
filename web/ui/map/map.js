@@ -9,6 +9,7 @@ const STEP = 12; // degrees for one press of an arrow key
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const BEAT = 2400; // ms from one ring around the visitor's point to the next
 const WAYS = 5;
+const SIGHT = 260; // ms: how fast the sight comes and goes
 const FRAME = 45; // ms, about 20 frames a second is enough for squares
 
 export function createMap(container) {
@@ -55,6 +56,9 @@ export function createMap(container) {
   const pace = createPace();
   let steer = null; // turns the big Earth; null when there is none
   let facing = null; // the cell in the middle of what it shows
+  let led = false; // somebody turns it. By itself it needs no sight here
+  let sight = 0; // how clear that sight is
+  let drawn = 0; // when
   let aim = null; // where it was sent last, and when
   const hint = document.createElement("p");
   hint.id = "map-hint";
@@ -120,8 +124,10 @@ export function createMap(container) {
     }
 
     // The corners of a frame: this is what the big Earth shows.
-    if (facing) {
-      ctx.globalAlpha = 1;
+    sight += ((led ? 1 : 0) - sight) * (still ? 1 : 1 - Math.exp(-Math.max(time - drawn, 0) / SIGHT));
+    drawn = time;
+    if (facing && sight > 0.02) {
+      ctx.globalAlpha = sight;
       ctx.fillStyle = colors.ink;
       for (const x of [-1, 1]) {
         for (const y of [-1, 1]) for (const [dx, dy] of [[4, 4], [3, 4], [4, 3]]) square(ctx, facing[0] + x * dx, facing[1] + y * dy, 1);
@@ -234,8 +240,9 @@ export function createMap(container) {
       canvas.style.cursor = "crosshair";
       root.after(hint);
     },
-    /** The big Earth shows this place in its middle now. */
-    setFacing(lon, lat) {
+    /** The big Earth shows this place in its middle now; byHand: somebody has turned it there. */
+    setFacing(lon, lat, byHand) {
+      led = byHand;
       const cell = project(lon, lat, data.grid);
       const same = facing && cell[0] === facing[0] && cell[1] === facing[1];
       facing = Object.assign(cell, { place: [lon, lat] });

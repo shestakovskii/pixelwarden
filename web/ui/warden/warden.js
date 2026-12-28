@@ -98,7 +98,7 @@ const STILL = {
  * onTop(y): the line of the window where he, his hat or the Earth begins.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
- * onTurn(longitude, latitude): the Earth shows this side now.
+ * onTurn(longitude, latitude, led): the Earth shows this side now; led: because somebody has turned it, not by itself.
  * isWhole(outfit): are these clothes a whole set? It changes him a little.
  */
 export async function createWarden(container, {
@@ -353,7 +353,7 @@ export async function createWarden(container, {
     const earth = moodName() === "earth";
     if (earth) {
       planet.step(seconds, quiet);
-      onTurn(...planet.facing);
+      onTurn(...planet.facing, quiet || planet.led);
     }
 
     shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-3 * seconds);

@@ -3,6 +3,7 @@ import { showBeside } from "../beside.js";
 import { $, button, element, labelled } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { PLACE_LIMIT, cardOf, cleanCard, readCard, sameCard, writeCard } from "./card.js";
+import { createCountry } from "./country.js";
 import { createPicture, nameOnCard } from "./picture.js";
 import { isPng, pack, unpack } from "./png.js";
 import { sinceText } from "./profile.js";
@@ -44,15 +45,13 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   function showPreview() {
     if (inSight) preview.show(cardOf(store.data));
   }
-  const places = ["company", "country"].map((name) => {
-    const input = element("input", "", { name, maxlength: PLACE_LIMIT, autocomplete: "off" });
-    input.addEventListener("input", () => store.update({ [name]: input.value.trim() }));
-    const label = element("label");
-    label.append(labelled(`share.${name}`), input);
-    return { name, input, label };
-  });
+  const company = element("input", "", { name: "company", maxlength: PLACE_LIMIT, autocomplete: "off" });
+  company.addEventListener("input", () => store.update({ company: company.value.trim() }));
+  const companyLabel = element("label");
+  companyLabel.append(labelled("share.company"), company);
+  const country = createCountry((code) => store.update({ country: code }));
   const fields = element("div", "", { class: "share-fields" });
-  fields.append(...places.map(({ label }) => label));
+  fields.append(companyLabel, country.node);
 
   /** A PNG of the card with the text inside. */
   async function pngOf(kind, text) {
@@ -182,7 +181,8 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   function render() {
     says.textContent = message.map((key) => t(key)).join(" ");
     undo.hidden = !before;
-    for (const { name: place, input } of places) if (document.activeElement !== input) input.value = store.data[place];
+    if (document.activeElement !== company) company.value = store.data.company;
+    country.show(store.data.country);
     showPreview();
     const { cards } = store.data;
     keptTitle.hidden = kept.hidden = !cards.length;

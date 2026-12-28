@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { EVENTS, KEY, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
 import { cardOf, daysOnDuty, readCard, writeCard } from "../web/ui/profile/card.js";
 import { COLOURS, SLOTS, openThings } from "../web/ui/profile/things.js";
+import { COUNTRIES, cleanCountry, findCountries } from "../web/ui/profile/countries.js";
 
 function memory(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -319,14 +320,14 @@ test("a card goes through a link", () => {
 
 test("a card says what he has done, and where he is from if that was written", () => {
   const store = new ProfileStore(memory(), () => new Date(2026, 11, 28));
-  store.update({ company: "Müller & Söhne", country: "Österreich" });
+  store.update({ company: "Müller & Söhne", country: "AT" });
   for (let i = 0; i < 3; i++) store.deed("checked");
   const card = cardOf(store.data);
-  assert.deepEqual([card.company, card.country, card.checks], ["Müller & Söhne", "Österreich", 3]);
+  assert.deepEqual([card.company, card.country, card.checks], ["Müller & Söhne", "AT", 3]);
   assert.equal(card.found, openThings(store.data.deeds).length);
   assert.deepEqual(readCard(writeCard(card)), card);
-  const odd = readCard(`#card=1&company=${"x".repeat(60)}&country=a%E2%80%AEb&checks=1e99&found=500`);
-  assert.deepEqual([odd.company.length, odd.country, odd.checks, odd.found], [24, "ab", 0, Object.values(SLOTS).flat().length]);
+  const odd = readCard(`#card=1&company=${"x".repeat(60)}&country=Nowhere&checks=1e99&found=500`);
+  assert.deepEqual([odd.company.length, odd.country, odd.checks, odd.found], [24, "", 0, Object.values(SLOTS).flat().length]);
   store.resetWarden();
   assert.deepEqual([store.data.company, store.data.country], ["", ""]);
 });
@@ -377,4 +378,16 @@ test("the page has the same colours as his light", () => {
     const block = css.slice(css.indexOf(start), css.indexOf("}", css.indexOf(start)));
     assert.ok(css.includes(start) && block.includes(`--lamp: ${lamp};`) && block.includes(`--lamp-deep: ${deep};`), name);
   }
+});
+
+test("a country is chosen from a list and found in any language", () => {
+  assert.equal(new Set(COUNTRIES).size, 194);
+  assert.deepEqual(["AT", "XK", "at", "constructor", null].map(cleanCountry), ["AT", "", "", "", ""]);
+  assert.equal(findCountries("osterr", "de")[0].code, "AT");
+  assert.equal(findCountries("austria", "de")[0].code, "AT"); // the English name works everywhere
+  assert.equal(findCountries("", "en").length, 194);
+  assert.deepEqual(findCountries("atlantis", "en"), []);
+  // The line for Vite has to name the same flags.
+  const line = readFileSync(new URL("../web/ui/profile/flags.js", import.meta.url), "utf8");
+  assert.deepEqual(line.match(/4x3\/\{([^}]+)\}/)[1].toUpperCase().split(","), COUNTRIES);
 });

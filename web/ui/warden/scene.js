@@ -83,9 +83,9 @@ const dustVertex = /* glsl */ `
       extra += ring * 0.8;
       cold = max(cold, ring);
     }
-    // Speaking: rings run from where a mouth would be.
+    // Speaking: rings run from the middle of his face.
     if (ripple > 0.) {
-      float away = distance(position, vec3(0., -3., 14.));
+      float away = distance(position, vec3(0., 5., 17.));
       float ring = pow(0.5 + 0.5 * sin(away * 0.55 - uTime * 3.4), 6.) * exp(-away / 30.) * ripple;
       place += normal * ring * 1.6;
       extra += ring * 0.75;
@@ -549,14 +549,20 @@ export function createScene(canvas, tones, world) {
   const cubeMaterial = shader(cubeVertex, cubeFragment, { defines });
   const grainMaterial = shader(grainVertex, plainFragment, { defines, ...grains });
   const frameMaterial = shader(frameVertex, plainFragment, grains);
-  const frameGeometry = new BufferGeometry();
-  const edges = [];
-  for (let i = 0; i <= FRAME_DOTS; i++) {
-    const along = i / FRAME_DOTS - 0.5;
-    for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) edges.push(along, a, b, a, along, b, a, b, along);
+  /** dots: along an edge. */
+  function boxOf(dots) {
+    const geometry = new BufferGeometry();
+    const edges = [];
+    for (let i = 0; i <= dots; i++) {
+      const along = i / dots - 0.5;
+      for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) edges.push(along, a, b, a, along, b, a, b, along);
+    }
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array(edges), 3));
+    garbage.push(geometry);
+    return geometry;
   }
-  frameGeometry.setAttribute("position", new BufferAttribute(new Float32Array(edges), 3));
-  garbage.push(cube, cubeMaterial, grainMaterial, frameMaterial, frameGeometry);
+  const frameGeometry = boxOf(FRAME_DOTS);
+  garbage.push(cube, cubeMaterial, grainMaterial, frameMaterial);
 
   // --- The camera ---
   let box = { left: 0, top: 0, width: 1, height: 1 }; // his place on the page
@@ -723,6 +729,10 @@ export function createScene(canvas, tones, world) {
 
   return {
     planet: PLANET,
+    /** The colour of the light on him, as it is just now. */
+    get lamp() {
+      return uniforms.uBlue.value;
+    },
     /**
      * A still picture of him, painted into the context over what is there. things: { name, shape, rank, onHead } of all he
      * wears there; palette: see setPalette; highest: the top of it. The page shows nothing of it.
@@ -804,8 +814,8 @@ export function createScene(canvas, tones, world) {
       home.get(mesh).spare.push(mesh);
     },
     /** An empty box of dots with sides of length 1. The caller moves it and tells its colour in userData, see KINDS in clothes.js. */
-    addFrame() {
-      const frame = new Points(frameGeometry, frameMaterial);
+    addFrame(dots) {
+      const frame = new Points(dots ? boxOf(dots) : frameGeometry, frameMaterial);
       frame.frustumCulled = false;
       frame.matrixAutoUpdate = false;
       frame.renderOrder = 2;

@@ -1,8 +1,9 @@
 // The card of a warden: what a link can carry. Everything is in the part of the address after #, which no server gets.
+import { cleanCountry } from "./countries.js";
 import { BACKDROPS, COLOURS, SLOTS, asWornNow, openThings } from "./things.js";
 
 export const PLATE_LIMIT = 16;
-export const PLACE_LIMIT = 24; // of the company and the country
+export const PLACE_LIMIT = 24; // of the company
 const MOST = 999; // contracts on a card
 const ALL = Object.values(SLOTS).flat().length;
 const FIRST_COLOUR = Object.keys(COLOURS)[0];
@@ -35,7 +36,7 @@ export function cleanCard(raw) {
   return {
     plate: cleanPlate(raw.plate),
     company: cleanPlace(raw.company),
-    country: cleanPlace(raw.country),
+    country: cleanCountry(raw.country),
     since: isDay(raw.since) ? raw.since : null,
     outfit: Object.fromEntries(outfit),
     colour: cleanColour(raw.colour),

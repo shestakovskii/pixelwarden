@@ -52,6 +52,9 @@ const KINDS = {
   legendary: { color: new Color(0xffc53d), strength: 1, beat: [1.2, 0.65] },
   secret: { color: new Color(0xff5fa8), strength: 1, beat: [1.6, 0.6], rainbow: 1 },
 };
+const TARGET = 3; // cubes of air in the box that shows where the thing in the hand belongs on him
+const TARGET_DOTS = 26; // along an edge of it
+const GONE = 1.8; // so faint that nothing is left
 const WATER = 95; // cubes per second squared: how hard the lower edge of the page pushes a thing up
 const WATER_LOSS = 3.2;
 const SWIM = 1500; // ms it bobs there before it rises into the air again
@@ -96,6 +99,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   let held = null;
   let lastSide = null; // where the last thing came from
   let hovered = null;
+  const target = { frame: view.addFrame(TARGET_DOTS), item: null, ghost: null, lit: 0 }; // where on him the thing in the hand belongs
+  target.frame.visible = false;
   let locked = false; // he keeps on what he wears
   let hidden = false; // while he is the Earth there is nobody to dress
   let resting = false; // movement is not wanted
@@ -118,7 +123,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         high.max(cube);
       }
       const centre = low.clone().add(high).divideScalar(2);
-      return { low, centre, top: high.y, radius: high.distanceTo(low) / 2 };
+      return { low, centre, size: high.clone().sub(low), top: high.y, radius: high.distanceTo(low) / 2 };
     };
     return (measures[name] ??= { ...sizeOf(parts[name]), folded: sizeOf(packed[name]) });
   }
@@ -126,12 +131,12 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   const shapeOf = (name) => ({ worn: parts[name], folded: packed[name] });
   function make(slot, value) {
     const name = `${slot}.${value}`;
-    const { low, centre, top, radius, folded } = measure(name);
+    const { low, centre, size, top, radius, folded } = measure(name);
     const mesh = view.addCloth(name, shapeOf(name), ORDER[slot]);
     mesh.userData.arc = ARC[slot];
     mesh.userData.wrap = slot === "scarf" ? 1 : 0;
     return {
-      slot, value, cubes: parts[name], centre, top, radius, mesh, folded,
+      slot, value, cubes: parts[name], centre, worn: size, top, radius, mesh, folded,
       grip: new Vector3(folded.centre.x, folded.top - 1, folded.centre.z), // where the hand holds it
       hand: Math.min(IN_HAND, HAND_RADIUS / folded.radius),
       size: 1,
@@ -659,6 +664,42 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     place.lerp(there, held.drawn);
   }
 
+  function dropGhost() {
+    if (target.ghost) view.removeCloth(target.ghost.mesh);
+    target.ghost = null;
+  }
+  /** Where the thing in the hand belongs on him: its pale shape there, in a box of dots. Both are brighter when the hand may open. */
+  function showTarget(seconds, time) {
+    const wanted = held?.pulled && !locked && !hidden ? held.item : null;
+    if (wanted && wanted !== target.item) {
+      dropGhost();
+      target.item = wanted;
+      const { slot, value } = wanted;
+      // Over something else he wears there it would only be a muddle.
+      if (!worn[slot] || worn[slot] === wanted) target.ghost = make(slot, value);
+    }
+    const goal = wanted ? 1 : 0;
+    target.lit = resting ? goal : target.lit + (goal - target.lit) * (1 - Math.exp(-9 * seconds));
+    const { frame, item, ghost, lit } = target;
+    frame.visible = lit > 0.02;
+    if (!frame.visible) {
+      dropGhost();
+      target.item = null;
+      return;
+    }
+    const near = wanted && overHome(held);
+    Object.assign(frame.userData, { color: view.lamp, strength: lit * (near ? 1.8 : 1.2), beat: near || resting ? [0, 0] : [0.9, 0.5] });
+    frame.matrix.copy(homeOf(item))
+      .multiply(spare.makeTranslation(item.centre.x, item.centre.y, item.centre.z))
+      .multiply(spare.makeScale(item.worn.x + TARGET, item.worn.y + TARGET, item.worn.z + TARGET));
+    frame.matrixWorldNeedsUpdate = true;
+    if (!ghost) return;
+    const beat = near || resting ? 0 : 0.2 * Math.sin(time / 180);
+    Object.assign(ghost.mesh.userData, { thin: true, faint: Math.max(GONE - lit * (near ? GONE - FAINT : 1) - beat * lit, FAINT) });
+    ghost.mesh.matrix.copy(homeOf(item));
+    ghost.mesh.matrixWorldNeedsUpdate = true;
+  }
+
   function swing(seconds) {
     const { item, arm, glide } = held;
     // It follows the hand like something with a weight.
@@ -809,6 +850,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       for (const { item } of leaving) settle(item, seconds, time);
       if (held?.pulled) swing(seconds);
       resting = now.quiet;
+      showTarget(seconds, time);
       drift(now, seconds);
       falling = falling.filter((flight) => fly(flight, seconds, time));
     },
@@ -822,7 +864,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       return Boolean(held?.pulled || falling.length || SLOTS.some((slot) => worn[slot]?.flow));
     },
     get moving() {
-      return Boolean(held || this.loose || leaving.length || SLOTS.some((slot) => worn[slot]?.pop));
+      return Boolean(held || this.loose || target.lit > 0.02 || leaving.length || SLOTS.some((slot) => worn[slot]?.pop));
     },
     get height() {
       return Math.max(0, ...SLOTS.map((slot) => (worn[slot] && worn[slot] !== held?.item ? worn[slot].top : 0)));
@@ -835,6 +877,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     stop() {
       if (held) letGo({ cancelled: true });
       for (const { item } of [...falling, ...leaving]) view.removeCloth(item.mesh);
+      dropGhost();
       falling = [];
       leaving = [];
     },

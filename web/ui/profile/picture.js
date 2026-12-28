@@ -1,6 +1,7 @@
 // The card of a warden as a picture: who he is, what he has done, he himself and what stands behind him.
 import { getLocale, t } from "../i18n/i18n.js";
 import { daysOnDuty } from "./card.js";
+import { nameOfCountry } from "./countries.js";
 import { loadScenery, paintBackdrop } from "./scenery.js";
 import { COLOURS, SLOTS, keyOfLook, lookNamed } from "./things.js";
 
@@ -29,7 +30,7 @@ function factsOf({ since, checks, watches, found }) {
 }
 const linesOf = (card) => {
   const look = lookNamed(card.outfit);
-  return { look: look ? t("wardrobe.complete", { look: t(keyOfLook(look)) }) : "", from: [card.company, card.country].filter(Boolean).join(", ") };
+  return { look: look ? t("wardrobe.complete", { look: t(keyOfLook(look)) }) : "", from: [card.company, nameOfCountry(card.country, getLocale())].filter(Boolean).join(", ") };
 };
 
 /** The same for those who cannot see it. */

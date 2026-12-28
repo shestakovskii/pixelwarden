@@ -1,6 +1,7 @@
 // Hats and glasses on the last letters of the headings, in every language. A press takes one off.
 import { element } from "./dom.js";
 import { burst } from "./fx/fx.js";
+import { still } from "./motion.js";
 import { ON_WORDS } from "./profile/things.js";
 
 const REACH = 130; // px between the hand and the edge of a place on a heading
@@ -10,6 +11,15 @@ const WIDE = 0.86; // the least width: a hat for a thin letter covers its neighb
 const FIT = {
   hat: { wide: 1.7, bottom: (top) => top - 0.1 }, // the front edge comes down over the letter
   glasses: { wide: 1.7, bottom: (top) => top * 0.42 },
+};
+/** Taken off: it hops up, turns and is gone. */
+const AWAY = {
+  frames: [
+    { translate: "-50% 0", opacity: 1 },
+    { translate: "-50% -0.28em", rotate: "-8deg", opacity: 1, offset: 0.35 },
+    { translate: "-20% -0.75em", rotate: "38deg", scale: 0.6, opacity: 0 },
+  ],
+  timing: { duration: 420, easing: "cubic-bezier(0.3, 0, 0.6, 1)", fill: "forwards" },
 };
 const pen = document.createElement("canvas").getContext("2d");
 
@@ -42,8 +52,13 @@ export function createHeadings({ store, sizeOf, drawIcon }) {
     const end = ends.get(key);
     const wears = name ? `${name} ${store.data.colour}` : ""; // the light on him colours these too
     if (end.dataset.wears === wears) return;
+    const old = end.dataset.wears?.split(" ")[0]; // a new light is no reason to take it off
     end.dataset.wears = wears;
-    end.replaceChildren();
+    const off = end.querySelector("canvas:not(.is-off)");
+    if (off && old !== name && !still.matches) {
+      off.classList.add("is-off");
+      off.animate(AWAY.frames, AWAY.timing).finished.finally(() => off.remove());
+    } else off?.remove();
     if (!name) return;
     const [slot, value] = name.split(".");
     const { width, height } = sizeOf(slot, value);

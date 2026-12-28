@@ -1,4 +1,5 @@
 import { cleanCard, cleanColour, cleanPlace, cleanPlate, isDay, sameCard } from "./card.js";
+import { cleanCountry } from "./countries.js";
 import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openThings, whole } from "./things.js";
 
 export const DAYS = 35; // five weeks of the calendar
@@ -78,7 +79,7 @@ function clean(saved) {
   profile.notify = saved.notify === true;
   profile.plate = cleanPlate(saved.plate);
   profile.company = cleanPlace(saved.company);
-  profile.country = cleanPlace(saved.country);
+  profile.country = cleanCountry(saved.country);
   for (const deed of DEEDS) profile.deeds[deed] = count(saved.deeds?.[deed]);
   // Profiles from before the rare things: whoever watches a contract has done that already.
   if (profile.contracts.length) profile.deeds.watched ||= 1;

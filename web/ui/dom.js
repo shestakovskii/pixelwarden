@@ -18,6 +18,9 @@ export function button(key, onClick, attributes = {}) {
   return node;
 }
 
+/** A flag as it is: stars and stripes made of squares would run together at this size. */
+export const flagOf = (url) => element("img", "", { class: "flag", src: url, alt: "", width: 24, height: 18, loading: "lazy" });
+
 /** Enough of a contract address to tell it from another. */
 export const short = (id) => `${id.slice(0, 6)}…${id.slice(-6)}`;
 

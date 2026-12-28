@@ -8,9 +8,12 @@ const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
 const RIGHT = "M2 1h2v1h1v1h1v1h1v1H6v1H5v1H4v1H2V6h1V5h1V4H3V3H2z";
 const ICON = 88; // px of the picture, shown at half of that
 
+/** The shape that stands for nothing in its row; the first of the others would do too, but studs are two dots. */
+const shapeOf = { earrings: "hoops" };
 const SIGNS = {
   flowers: ["...o.....", "..o#o....", "...o...o.", "...|..o#o", ".o.|...o.", "o#o|...|.", ".o.|.|.|.", ".|.||..|.", ".|.|...|."],
   stars: ["........o", ".o.......", ".....#...", "....###..", ".....#...", "o........", "......o..", "..#......", "........."],
+  plain: ["#########", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#########"],
   grid: ["|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|.."],
 };
 function drawBackdrop(canvas, name) {
@@ -22,6 +25,16 @@ function drawBackdrop(canvas, name) {
     context.fillStyle = style.getPropertyValue({ "#": "--ink", o: "--blue", "|": "--soft" }[sign]);
     context.fillRect(x * step + 3, y * step + 3, step - 1, step - 1);
   }));
+}
+
+/** Nothing: the pale shape of what could be there. */
+function drawEmpty(canvas, draw) {
+  draw();
+  const context = canvas.getContext("2d");
+  context.globalCompositeOperation = "source-in";
+  context.globalAlpha = 0.3;
+  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--soft");
+  context.fillRect(0, 0, canvas.width, canvas.height);
 }
 
 export function createFitting({ store, warden }) {
@@ -37,7 +50,8 @@ export function createFitting({ store, warden }) {
       t(`wardrobe.rarity.${THINGS[slot][value].rarity}`),
     ],
     rarity: (value) => THINGS[slot][value].rarity,
-    draw: (canvas, value) => warden.drawIcon(canvas, slot, value),
+    draw: (canvas, value) =>
+      value ? warden.drawIcon(canvas, slot, value) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
   }));
   const colour = {
     key: "wardrobe.tab.colours",
@@ -55,7 +69,7 @@ export function createFitting({ store, warden }) {
     put: (value) => store.dress(whole(LOOKS[value] ?? {})),
     name: (value) => t(keyOfLook(value)),
     draw: (canvas, value) => warden.drawPortrait(canvas, LOOKS[value] ?? store.data.outfit),
-    always: true, // his own mix is a picture too
+    mixed: true, // his own mix is a picture too
   };
 
   const backdrop = {
@@ -116,12 +130,12 @@ export function createFitting({ store, warden }) {
         arrow.setAttribute("aria-label", `${t(i ? "wardrobe.next" : "wardrobe.previous")}: ${t(key)}`);
         arrow.setAttribute("aria-disabled", String((store.data.locked && !row.free) || values.length < 2));
       });
-      const picture = `${value ?? (row.always && JSON.stringify(store.data.outfit))} ${store.data.colour}`;
+      const picture = `${value ?? (row.mixed && JSON.stringify(store.data.outfit))} ${store.data.colour}`;
       if (row.drawn === picture) continue;
       row.drawn = picture;
       canvas.getContext("2d").clearRect(0, 0, ICON, ICON);
       canvas.width = canvas.height = ICON;
-      if (value || row.always) row.draw(canvas, value);
+      row.draw(canvas, value);
     }
   }
 
