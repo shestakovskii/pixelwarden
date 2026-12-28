@@ -38,7 +38,6 @@ export function createLegal({ onOpen }) {
   function openLink() {
     const name = location.hash.slice(1);
     if (!Object.hasOwn(PAGES, name)) return;
-    for (const other of document.querySelectorAll("dialog[open]")) if (other !== $(name)) other.close();
     if ($(name).open) return;
     $(name).scrollTop = 0;
     showBeside($(name));

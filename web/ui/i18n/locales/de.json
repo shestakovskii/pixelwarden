@@ -373,7 +373,7 @@
   "share.bad": "Das ist keine Profildatei von PixelWarden. Nichts wurde geändert.",
   "share.empty": "In diesem Bild steckt nichts von PixelWarden. Messenger, die Bilder verkleinern, entfernen es: Lass es dir als Datei schicken. Nichts wurde geändert.",
   "share.changed": "Dieses Bild wurde nach dem Speichern verändert oder beschädigt und darum nicht geladen.",
-  "share.intact": "Das Bild wurde seit dem Speichern nicht verändert.",
+  "share.intact": "Das Bild ist unbeschädigt. Das beweist nicht, wer es erstellt hat.",
   "share.noPicture": "Dieser Browser konnte das Bild nicht erstellen.",
   "share.asText": "Das Profil wurde stattdessen als Textdatei gespeichert.",
   "picture.days": "Tage im Dienst",

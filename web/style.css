@@ -1038,6 +1038,9 @@ html {
   width: 0;
   min-width: 100%;
 }
+.has-figures .post {
+  padding-inline: 12px;
+}
 .has-figures .party-note {
   display: block;
   color: var(--soft);
@@ -2870,5 +2873,12 @@ label.switch {
   #wardrobe li button[aria-pressed="true"],
   .looks li:has([aria-pressed="true"]) {
     outline: 3px solid Highlight;
+  }
+}
+/* On the narrowest phones the names in the fitting room need the room more than the pictures do. */
+@media (max-width: 360px) {
+  .fit-row {
+    grid-template-columns: 54px 30px 32px 1fr 30px;
+    gap: 0 4px;
   }
 }

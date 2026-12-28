@@ -522,6 +522,7 @@ export async function createWarden(container, {
       flat = null;
       canvas.style.display = "block";
       measure();
+      dispatchEvent(new Event("pw:theme")); // the pictures of him that were painted meanwhile are coarse
     });
   }
 

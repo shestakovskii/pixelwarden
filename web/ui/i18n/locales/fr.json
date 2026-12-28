@@ -373,7 +373,7 @@
   "share.bad": "Ce n'est pas un fichier de profil PixelWarden. Rien n'a été modifié.",
   "share.empty": "Cette image ne contient rien de PixelWarden. Les messageries qui réduisent les images l'effacent : faites-la envoyer comme fichier. Rien n'a été modifié.",
   "share.changed": "Cette image a été modifiée ou abîmée après son enregistrement, elle n'a donc pas été chargée.",
-  "share.intact": "L'image n'a pas été modifiée depuis son enregistrement.",
+  "share.intact": "L'image n'est pas abîmée. Cela ne prouve pas qui l'a faite.",
   "share.noPicture": "Ce navigateur n'a pas pu créer l'image.",
   "share.asText": "Le profil a été enregistré dans un fichier texte à la place.",
   "picture.days": "jours de service",

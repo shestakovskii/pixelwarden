@@ -111,7 +111,9 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   );
   const fly = group("Пустить вещь мимо него", ...RARITIES.map((rarity) =>
     press(RARITY[rarity], () => {
-      const { name } = pick(everyThing.filter((thing) => thing.rarity === rarity && store.data.outfit[thing.slot] !== thing.value));
+      const some = everyThing.filter((thing) => thing.rarity === rarity && store.data.outfit[thing.slot] !== thing.value);
+      if (!some.length) return void (line.textContent = "Все такие вещи сейчас на нём.");
+      const { name } = pick(some);
       warden?.release(name);
       line.textContent = `Летит: ${t(`wardrobe.${name}`)}. Её видно на страницах, где он стоит сам, а не Землёй.`;
     }, { "data-rarity": rarity }),

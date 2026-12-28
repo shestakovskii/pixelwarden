@@ -373,7 +373,7 @@
   "share.bad": "To nie jest plik profilu PixelWarden. Nic nie zmieniono.",
   "share.empty": "W tym obrazie nie ma nic z PixelWarden. Komunikatory, które zmniejszają obrazy, to usuwają: poproś o przesłanie go jako pliku. Nic nie zmieniono.",
   "share.changed": "Ten obraz zmieniono lub uszkodzono po zapisaniu, dlatego nie został wczytany.",
-  "share.intact": "Obraz nie był zmieniany od zapisania.",
+  "share.intact": "Obraz nie jest uszkodzony. To nie dowodzi, kto go zrobił.",
   "share.noPicture": "Ta przeglądarka nie mogła utworzyć obrazu.",
   "share.asText": "Zamiast tego profil zapisano w pliku tekstowym.",
   "picture.days": "dni na służbie",

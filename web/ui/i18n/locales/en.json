@@ -373,7 +373,7 @@
   "share.bad": "This is not a PixelWarden profile file. Nothing was changed.",
   "share.empty": "Nothing of PixelWarden is inside this picture. Messengers that shrink pictures remove it: have it sent as a file. Nothing was changed.",
   "share.changed": "This picture was changed or damaged after it was saved, so it was not loaded.",
-  "share.intact": "The picture has not been changed since it was saved.",
+  "share.intact": "The picture is not damaged. That does not prove who made it.",
   "share.noPicture": "This browser could not make the picture.",
   "share.asText": "The profile was saved as a text file instead.",
   "picture.days": "days on duty",

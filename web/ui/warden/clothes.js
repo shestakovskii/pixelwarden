@@ -534,7 +534,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       const { frame } = lane;
       frame.visible = size > 0.05 && boxed > 0.05;
       frame.userData.faint = lane.faint;
-      if (quiet) frame.userData.beat = [0, 0];
+      frame.userData.calm = quiet;
       frame.matrix.compose(place, turn, scale.setScalar((size / IN_AIR) * BOX * boxed));
       frame.matrixWorldNeedsUpdate = true;
     }

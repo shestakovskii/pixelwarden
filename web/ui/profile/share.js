@@ -96,7 +96,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
       say("share.noPicture", "share.asText");
     }
   });
-  const file = element("input", "", { type: "file", accept: ".png,.json,image/png,application/json" });
+  const file = element("input", "", { type: "file", accept: "image/*,.json,application/json" });
   file.hidden = true;
   file.addEventListener("change", async () => {
     const [chosen] = file.files;
@@ -106,6 +106,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
       if (chosen.size > BIGGEST) return say("share.bad");
       const bytes = new Uint8Array(await chosen.arrayBuffer());
       const inPicture = isPng(bytes);
+      if (!inPicture && chosen.type.startsWith("image/")) return say("share.empty"); // a messenger made a JPEG of it
       const { kind, text } = inPicture ? await unpack(bytes) : { kind: "profile", text: new TextDecoder().decode(bytes) };
       if (kind === "card") {
         const card = cleanCard(JSON.parse(text));
@@ -164,9 +165,8 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
     onOpen();
   });
 
-  /** whole: it came in a picture that is as it was saved. */
+  /** whole: it came in a picture that is not damaged. */
   function open(card, whole = false) {
-    for (const other of document.querySelectorAll("dialog[open]")) if (other !== dialog) other.close();
     guest = card;
     intact.hidden = !whole;
     render();

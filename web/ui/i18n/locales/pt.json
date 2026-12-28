@@ -373,7 +373,7 @@
   "share.bad": "Este não é um ficheiro de perfil do PixelWarden. Nada foi alterado.",
   "share.empty": "Dentro desta imagem não há nada do PixelWarden. Os mensageiros que reduzem imagens apagam-no: peça que a enviem como ficheiro. Nada foi alterado.",
   "share.changed": "Esta imagem foi alterada ou danificada depois de guardada, por isso não foi carregada.",
-  "share.intact": "A imagem não foi alterada desde que foi guardada.",
+  "share.intact": "A imagem não está danificada. Isso não prova quem a fez.",
   "share.noPicture": "Este navegador não conseguiu criar a imagem.",
   "share.asText": "Em vez disso, o perfil foi guardado como ficheiro de texto.",
   "picture.days": "dias de serviço",

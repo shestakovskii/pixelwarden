@@ -804,11 +804,11 @@ export function createScene(canvas, tones, world) {
       frame.renderOrder = 2;
       frame.userData = { faint: 0, color: uniforms.uInk.value, strength: 1, beat: [0, 0], rainbow: 0 };
       frame.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
-        const { faint, color, strength, beat, rainbow } = frame.userData;
+        const { faint, color, strength, beat, rainbow, calm } = frame.userData;
         const { r, g, b } = color ?? uniforms.uInk.value;
         uniforms.uFaint.value = faint;
         uniforms.uKind.value.set(r, g, b, strength);
-        uniforms.uPulse.value.set(...beat);
+        uniforms.uPulse.value.set(...(calm ? [0, 0] : beat));
         uniforms.uRainbow.value = rainbow;
         material.uniformsNeedUpdate = true;
       };
