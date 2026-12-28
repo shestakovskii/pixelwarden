@@ -436,3 +436,289 @@ fn a_failed_call_moves_nothing() {
     assert_eq!(s.balances(), (1_000, 0));
     assert_eq!(vault.credit(&s.owner), 0);
 }
+
+// --- Limits and the next version ---
+
+impl Setup {
+    fn limit(&self, per_payment: Option<i128>, per_day: Option<i128>, until: Option<u64>) {
+        self.tripwire.set_limits(
+            &self.owner,
+            &self.target,
+            &Some(self.limits(per_payment, per_day, until)),
+        );
+    }
+
+    fn limits(
+        &self,
+        per_payment: Option<i128>,
+        per_day: Option<i128>,
+        until: Option<u64>,
+    ) -> Limits {
+        Limits {
+            token: self.token.address.clone(),
+            per_payment,
+            per_day,
+            until,
+        }
+    }
+
+    fn at(&self, seconds: u64) {
+        self.env.ledger().set_timestamp(seconds);
+    }
+
+    fn uploaded_next(&self) -> BytesN<32> {
+        self.env.deployer().upload_contract_wasm(swapped::WASM)
+    }
+}
+
+#[test]
+fn a_payment_over_the_limit_moves_nothing() {
+    let s = setup();
+    s.approve();
+    s.limit(Some(100), None, None);
+    assert_eq!(s.try_pay(101), Err(Error::OverPaymentLimit));
+    assert_eq!(s.balances(), (1_000, 0));
+    assert_eq!(s.try_pay(100), Ok(()));
+    assert_eq!(s.try_pay(100), Ok(()));
+    assert_eq!(s.balances(), (800, 200));
+}
+
+#[test]
+fn the_day_limit_adds_up_and_starts_again() {
+    let s = setup();
+    s.approve();
+    s.at(1_000);
+    s.limit(None, Some(150), None);
+    assert_eq!(s.try_pay(100), Ok(()));
+    assert_eq!(s.try_pay(51), Err(Error::OverDayLimit));
+    assert_eq!(s.try_pay(50), Ok(()));
+    let spent = || s.tripwire.terms(&s.owner, &s.target).1;
+    assert_eq!(spent(), 150);
+    s.at(1_000 + DAY_SECONDS - 1);
+    assert_eq!(s.try_pay(1), Err(Error::OverDayLimit));
+    s.at(1_000 + DAY_SECONDS);
+    assert_eq!(spent(), 0);
+    assert_eq!(s.try_pay(150), Ok(()));
+    assert_eq!(s.balances(), (700, 300));
+}
+
+#[test]
+fn a_day_limit_cannot_be_escaped_by_setting_it_again() {
+    let s = setup();
+    s.approve();
+    s.limit(None, Some(100), None);
+    assert_eq!(s.try_pay(100), Ok(()));
+    s.limit(None, Some(100), None);
+    assert_eq!(s.try_pay(1), Err(Error::OverDayLimit));
+    assert_eq!(s.try_pay(i128::MAX), Err(Error::OverDayLimit));
+}
+
+#[test]
+fn an_approval_ends_when_its_time_is_over() {
+    let s = setup();
+    s.at(1_000);
+    s.approve();
+    s.limit(None, None, Some(2_000));
+    s.at(1_999);
+    assert_eq!(s.try_pay(100), Ok(()));
+    s.at(2_000);
+    assert_eq!(s.try_pay(100), Err(Error::Expired));
+    // Approving the code again does not lift the limits, only the owner's own word does.
+    s.approve();
+    assert_eq!(s.try_pay(100), Err(Error::Expired));
+    s.tripwire.set_limits(&s.owner, &s.target, &None);
+    assert_eq!(s.try_pay(100), Ok(()));
+}
+
+#[test]
+fn limits_name_one_token() {
+    let s = setup();
+    s.approve();
+    let other = s
+        .env
+        .register_stellar_asset_contract_v2(Address::generate(&s.env))
+        .address();
+    StellarAssetClient::new(&s.env, &other).mint(&s.owner, &100);
+    s.limit(Some(100), None, None);
+    assert_eq!(
+        s.tripwire
+            .try_guarded_transfer(&s.owner, &other, &s.target, &10),
+        Err(Ok(Error::OtherToken))
+    );
+    assert_eq!(TokenClient::new(&s.env, &other).balance(&s.owner), 100);
+}
+
+#[test]
+fn useless_limits_are_refused() {
+    let s = setup();
+    s.at(1_000);
+    for limits in [
+        s.limits(Some(0), None, None),
+        s.limits(None, Some(-1), None),
+        s.limits(None, None, Some(1_000)),
+    ] {
+        assert_eq!(
+            s.tripwire
+                .try_set_limits(&s.owner, &s.target, &Some(limits)),
+            Err(Ok(Error::InvalidLimits))
+        );
+    }
+    assert_eq!(s.tripwire.terms(&s.owner, &s.target).0, None);
+}
+
+#[test]
+fn a_deposit_counts_against_the_limits() {
+    let (s, vault) = vault_setup();
+    s.approve();
+    s.limit(Some(100), Some(150), None);
+    assert_eq!(s.try_deposit(101), Err(Error::OverPaymentLimit));
+    assert_eq!(s.balances(), (1_000, 0));
+    assert_eq!(vault.credit(&s.owner), 0);
+    assert_eq!(s.try_deposit(100), Ok(100));
+    // A transfer and a deposit share the same day.
+    assert_eq!(s.try_pay(51), Err(Error::OverDayLimit));
+    assert_eq!(s.try_deposit(51), Err(Error::OverDayLimit));
+    assert_eq!(s.try_deposit(50), Ok(150));
+}
+
+#[test]
+fn a_next_version_takes_over_without_a_new_approval() {
+    let s = setup();
+    s.approve();
+    s.tripwire
+        .approve_next(&s.owner, &s.target, &s.uploaded_next(), &0);
+    // The approved code still works, the next one is only accepted.
+    assert_eq!(s.try_pay(100), Ok(()));
+    let new_hash = s.swap_code();
+    assert_eq!(s.status(), Status::NextAccepted);
+    assert_eq!(s.try_pay(100), Ok(()));
+    let report = s.tripwire.check(&s.owner, &s.target);
+    assert_eq!(report.status, Status::Unchanged);
+    assert_eq!(report.approved, Some(new_hash));
+    assert_eq!(s.tripwire.terms(&s.owner, &s.target).2, None);
+    // There is no way back to the old code.
+    s.env
+        .register_at(&s.target, till::WASM, (Address::generate(&s.env),));
+    assert_eq!(s.try_pay(100), Err(Error::CodeChanged));
+}
+
+#[test]
+fn a_next_version_waits_for_its_time() {
+    let s = setup();
+    s.at(1_000);
+    s.approve();
+    s.tripwire
+        .approve_next(&s.owner, &s.target, &s.uploaded_next(), &2_000);
+    s.swap_code();
+    assert_eq!(s.status(), Status::Changed);
+    assert_eq!(s.try_pay(100), Err(Error::NextTooEarly));
+    s.at(2_000);
+    assert_eq!(s.try_pay(100), Ok(()));
+}
+
+#[test]
+fn a_withdrawn_or_other_next_version_is_refused() {
+    let s = setup();
+    assert_eq!(
+        s.tripwire
+            .try_approve_next(&s.owner, &s.target, &s.hash, &0),
+        Err(Ok(Error::NotApproved))
+    );
+    s.approve();
+    assert_eq!(
+        s.tripwire.try_withdraw_next(&s.owner, &s.target),
+        Err(Ok(Error::NoNext))
+    );
+    let next = s.uploaded_next();
+    s.tripwire.approve_next(&s.owner, &s.target, &next, &0);
+    s.tripwire.withdraw_next(&s.owner, &s.target);
+    s.swap_code();
+    assert_eq!(s.try_pay(100), Err(Error::CodeChanged));
+
+    let s = setup();
+    s.approve();
+    let other = BytesN::from_array(&s.env, &[7; 32]);
+    s.tripwire.approve_next(&s.owner, &s.target, &other, &0);
+    s.swap_code();
+    assert_eq!(s.try_pay(100), Err(Error::CodeChanged));
+}
+
+#[test]
+fn a_new_approval_forgets_the_next_version_and_revoking_forgets_all() {
+    let s = setup();
+    s.approve();
+    let next = s.uploaded_next();
+    s.tripwire.approve_next(&s.owner, &s.target, &next, &0);
+    s.limit(Some(100), Some(100), None);
+    s.approve();
+    let (limits, _, next_version) = s.tripwire.terms(&s.owner, &s.target);
+    assert_eq!(next_version, None);
+    assert!(limits.is_some());
+
+    s.tripwire.approve_next(&s.owner, &s.target, &next, &0);
+    assert_eq!(s.try_pay(100), Ok(()));
+    s.tripwire.revoke(&s.owner, &s.target);
+    assert_eq!(s.tripwire.terms(&s.owner, &s.target), (None, 0, None));
+}
+
+#[test]
+fn limits_and_next_versions_need_the_owner_signature() {
+    let s = setup();
+    s.approve();
+    s.tripwire.approve_next(&s.owner, &s.target, &s.hash, &0);
+    s.env.set_auths(&[]);
+    let limits = Some(s.limits(Some(1), None, None));
+    let refused = |failed: bool| assert!(failed);
+    refused(
+        s.tripwire
+            .try_set_limits(&s.owner, &s.target, &limits)
+            .is_err_and(|e| e.is_err()),
+    );
+    refused(
+        s.tripwire
+            .try_approve_next(&s.owner, &s.target, &s.hash, &0)
+            .is_err_and(|e| e.is_err()),
+    );
+    refused(
+        s.tripwire
+            .try_withdraw_next(&s.owner, &s.target)
+            .is_err_and(|e| e.is_err()),
+    );
+}
+
+#[test]
+fn limits_and_next_versions_publish_events() {
+    let s = setup();
+    s.approve();
+    let limits = Some(s.limits(Some(100), None, None));
+    s.tripwire.set_limits(&s.owner, &s.target, &limits);
+    let set = LimitsSet {
+        owner: s.owner.clone(),
+        target: s.target.clone(),
+        limits,
+    };
+    let own = || s.env.events().all().filter_by_contract(&s.tripwire.address);
+    assert_eq!(own(), [set.to_xdr(&s.env, &s.tripwire.address)]);
+
+    let next = s.uploaded_next();
+    s.tripwire.approve_next(&s.owner, &s.target, &next, &5);
+    let set = NextSet {
+        owner: s.owner.clone(),
+        target: s.target.clone(),
+        next: Some(Next {
+            wasm_hash: next.clone(),
+            not_before: 5,
+        }),
+    };
+    assert_eq!(own(), [set.to_xdr(&s.env, &s.tripwire.address)]);
+
+    s.at(5);
+    s.swap_code();
+    assert_eq!(s.try_pay(10), Ok(()));
+    let taken = NextAccepted {
+        owner: s.owner.clone(),
+        target: s.target.clone(),
+        wasm_hash: next,
+    };
+    assert_eq!(own(), [taken.to_xdr(&s.env, &s.tripwire.address)]);
+}
