@@ -1,45 +1,52 @@
 {
-  "recordedAt": "2026-12-28T03:44:32.764Z",
-  "tripwire": "CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE",
+  "recordedAt": "2026-12-28T14:06:25.884Z",
+  "tripwire": "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE",
   "steps": [
     {
       "id": "ready",
-      "tx": "2a31e32897fc1c4522139bc5c457395e9bab8bc1228da40af7727a710d4b0612",
-      "target": "CDBYRPITDCB5E3TT7VRZPLS3V6VUYSGUC4IM66HZJJONKKUJTNY3HGHR",
-      "payer": "GDVJD3ME3S7BOMH65K4RQLA7RN4LKIZM3YIWTGRV3LSNRNUXMUDKYUON"
+      "tx": "2995e5355261acd2a51c773d7ee0c0ff97c18718e5d6edab640c5dd2f6e5cf4e",
+      "target": "CDOZP3KNCZAVAQ646TKIQRCRGIV5Y36UYSQLXUC2FL2ZDQKI2HE4RA7C",
+      "payer": "GCDT3JXXAJKSMGO7JPONEU5YT3EHTAXEOGO7WCUAQWTNQHI5FSC2DM4L"
     },
     {
       "id": "approved",
-      "tx": "a269103280dbaf91f3de997cfff204c637139a2b32909c5f7a750089acdc2f6b",
+      "tx": "ffbd7c55dd6a6239e57cd8759fecc55f23d1f0d848ec23e7033919eeefc751f3",
       "wasmHash": "30c39ca23904a280811b7b8c3bb41a802769c19f45af6dbdc71de3b2dce6ca1d"
     },
     {
       "id": "paid",
-      "tx": "cfc3a8117cee564e9b9fc8070bf6562ab1189aacc4092e0b7638eba7225d0afd"
+      "tx": "00482282d41348d3d1bb5aeae94f5b27f89038d7e1b53779e1d2de8e0e2faeec"
     },
     {
       "id": "swapped",
-      "tx": "eb4c171a793be5b72ed4745aa60a391dc42b1e745bef0ca2dcef984e5ae5757b",
+      "tx": "a13b917dd2764783684a2ad7b8b7156a9c36fefbbc7c0a9eac7fd63efef417f1",
       "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
     },
     {
       "id": "refused",
-      "tx": "324e604655a2c5cabc5294497697f651325926c287f26ecb89ea984eb337dffe",
-      "reason": "CodeChanged"
+      "tx": "c7a0847068a30055452a24d9e1b785e0bda3567341ca16b5ff28360964e96fce",
+      "reason": "CodeChanged",
+      "lane": "before"
     },
     {
       "id": "refusedEarly",
       "tx": null,
-      "reason": "CodeChanged"
+      "reason": "CodeChanged",
+      "lane": "guarded"
+    },
+    {
+      "id": "plain",
+      "tx": "daa504401da95fcd8a0efb610ef9e53b1663bb15deb2378a9f55479349bed5fa",
+      "lane": "plain"
     },
     {
       "id": "reapproved",
-      "tx": "e3e6b545b07f6a97dc51ac94d946dd70a478bdb8d4744c6f12080b142ccc832a",
+      "tx": "b9a9882dbec493835857c52de2d97ad5b2a045821e2031a4d64ccc95d624352f",
       "wasmHash": "3cd677b281d00854668f1e6c5fc93332b1e1f9461eb9a89d16738c3e27867056"
     },
     {
       "id": "paidAgain",
-      "tx": "947647a8d7f36d54bd38f8903d1121d4f9eaf7e67f7e88c90240ad2203751382"
+      "tx": "764abceab1c4e23df842782be23347eee9fd28bcd1586b933e17f348eceb2fe1"
     }
   ]
 }

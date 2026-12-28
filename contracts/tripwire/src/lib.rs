@@ -423,9 +423,13 @@ impl Tripwire {
 fn require_approved_code(env: &Env, owner: &Address, target: &Address) -> Result<(), Error> {
     let key = DataKey::Approval(owner.clone(), target.clone());
     let approved = approved_hash(env, &key).ok_or(Error::NotApproved)?;
+    // Read even when it is not needed: a transaction names in advance what it reads. One that
+    // was signed before the code changed could not look here, and would fail without a reason.
+    let next_key = DataKey::Next(owner.clone(), target.clone());
+    let next: Option<Next> = env.storage().persistent().get(&next_key);
     let current = wasm_hash(target).ok_or(Error::CodeChanged)?;
     if current != approved {
-        accept_next(env, owner, target, current)?;
+        accept_next(env, owner, target, current, next)?;
     }
     extend_ttl(env, &key);
     Ok(())
@@ -436,18 +440,18 @@ fn accept_next(
     owner: &Address,
     target: &Address,
     current: BytesN<32>,
+    next: Option<Next>,
 ) -> Result<(), Error> {
-    let store = env.storage().persistent();
-    let key = DataKey::Next(owner.clone(), target.clone());
-    let next: Next = store.get(&key).ok_or(Error::CodeChanged)?;
+    let next = next.ok_or(Error::CodeChanged)?;
     if next.wasm_hash != current {
         return Err(Error::CodeChanged);
     }
     if env.ledger().timestamp() < next.not_before {
         return Err(Error::NextTooEarly);
     }
+    let store = env.storage().persistent();
     store.set(&DataKey::Approval(owner.clone(), target.clone()), &current);
-    store.remove(&key);
+    store.remove(&DataKey::Next(owner.clone(), target.clone()));
     NextAccepted {
         owner: owner.clone(),
         target: target.clone(),

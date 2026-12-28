@@ -55,16 +55,12 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
   expect(running.wasmHash === toHex(replacement.wasmHash), "the code was not replaced");
   yield { id: "swapped", tx: sent.hash, wasmHash: running.wasmHash };
 
-  // The same 5 XLM three ways. First as everybody pays: nothing compares the code, so it goes through.
-  sent = await testnet.send(payer, call(token, "transfer", owner, payee, args.i128(AMOUNT)));
-  expect((await received()) === 2n * AMOUNT, "the plain payment did not arrive");
-  yield { id: "plain", tx: sent.hash, lane: "plain" };
-
+  // The same 5 XLM three ways: signed before the swap, signed after it, and as everybody pays.
   const refused = await testnet.submit(signedBeforeSwap);
   expect(refused.status === "FAILED", "the payment went through after the swap");
   const reason = failureReason(refused.result);
   expect(reason === "CodeChanged", `the ledger refused with ${reason}, not CodeChanged`);
-  expect((await received()) === 2n * AMOUNT, "money moved after the swap");
+  expect((await received()) === AMOUNT, "money moved after the swap");
   yield { id: "refused", tx: refused.hash, reason, lane: "before" };
 
   const early = await testnet.sign(payer, pay()).then(
@@ -73,6 +69,11 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
   );
   expect(early === "CodeChanged", `a new payment ended with ${early}, not CodeChanged`);
   yield { id: "refusedEarly", tx: null, reason: early, lane: "guarded" };
+
+  // The same 5 XLM without PixelWarden: nothing compares the code, so they go through.
+  sent = await testnet.send(payer, call(token, "transfer", owner, payee, args.i128(AMOUNT)));
+  expect((await received()) === 2n * AMOUNT, "the plain payment did not arrive");
+  yield { id: "plain", tx: sent.hash, lane: "plain" };
 
   sent = await testnet.send(payer, approve(fromHex(running.wasmHash)));
   yield { id: "reapproved", tx: sent.hash, wasmHash: running.wasmHash };
@@ -88,9 +89,9 @@ export const STORY_TEXT = {
   approved: "The payer reviews the shop's code and approves it once.",
   paid: "The payer sends 5 XLM through PixelWarden. It arrives.",
   swapped: "The shop's admin swaps the code. The address stays the same.",
-  plain: "A payment without PixelWarden goes straight to the shop with the swapped code. 5 XLM are gone.",
   refused: "A payment signed before the swap reaches the ledger and is refused. No money moves.",
   refusedEarly: "A new payment is refused before it is even sent.",
+  plain: "A payment without PixelWarden goes straight to the shop with the swapped code. 5 XLM are gone.",
   reapproved: "The payer looks at the new code and chooses to approve it.",
   paidAgain: "Payments work again.",
 };

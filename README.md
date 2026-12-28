@@ -34,7 +34,8 @@ transaction is printed with a link. You should see:
 2. The shop's admin swaps the code.
 3. A payment that was signed before the swap reaches the ledger and **fails** with `CodeChanged`.
    A new payment is refused before it is sent. The shop's balance does not change.
-4. The payer approves the new code, and payments work again.
+4. The same 5 XLM sent without PixelWarden go through to the swapped code.
+5. The payer approves the new code, and payments work again.
 
 The script checks balances and the exact error code, and stops with an error if anything differs.
 
@@ -44,6 +45,13 @@ deposit is refused:
 
 ```sh
 npm run demo:vault
+```
+
+The third one shows the payer's own rules: a limit for one payment and one for a day, and the next
+version of the code accepted before it is there, so that an announced update does not stop payments:
+
+```sh
+npm run demo:rules
 ```
 
 The first story also runs in the browser:
@@ -71,14 +79,19 @@ page, for example by checking contracts. Nothing is sold.
 
 | | |
 |---|---|
-| PixelWarden contract | [`CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE`](https://stellar.expert/explorer/testnet/contract/CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE) |
-| Its code (SHA-256 of `wasm/tripwire.wasm`) | `f85e0ef5142604859039957718af3d775e5a8dd6091e55f77ab3e5d335e28fbc` |
-| Payment accepted | [`cfc3a811…`](https://stellar.expert/explorer/testnet/tx/cfc3a8117cee564e9b9fc8070bf6562ab1189aacc4092e0b7638eba7225d0afd) |
-| Code swapped | [`eb4c171a…`](https://stellar.expert/explorer/testnet/tx/eb4c171a793be5b72ed4745aa60a391dc42b1e745bef0ca2dcef984e5ae5757b) |
-| Payment refused | [`324e6046…`](https://stellar.expert/explorer/testnet/tx/324e604655a2c5cabc5294497697f651325926c287f26ecb89ea984eb337dffe) |
-| Deposit into a vault accepted and credited | [`9dba6253…`](https://stellar.expert/explorer/testnet/tx/9dba625351c81f168c6e0f97a6d61821adda7b5f423473b0a2e6e8400b787a50) |
-| Vault's code swapped | [`5d18a5e4…`](https://stellar.expert/explorer/testnet/tx/5d18a5e4a7bea7a0a484943eb46e3adfa3d1ae480d7494d20404739359ff29c2) |
-| Deposit refused | [`6598c822…`](https://stellar.expert/explorer/testnet/tx/6598c822373ccd35dd2938b4c7c190a847fe071911fdea966f3055da8d8829f7) |
+| PixelWarden contract | [`CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE`](https://stellar.expert/explorer/testnet/contract/CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE) |
+| Its code (SHA-256 of `wasm/tripwire.wasm`) | `33d955ccbb752bae29bb41ecd44f816070ee37badf6e22016851e2cd1c9d4e4d` |
+| Payment accepted | [`00482282…`](https://stellar.expert/explorer/testnet/tx/00482282d41348d3d1bb5aeae94f5b27f89038d7e1b53779e1d2de8e0e2faeec) |
+| Code swapped | [`a13b917d…`](https://stellar.expert/explorer/testnet/tx/a13b917dd2764783684a2ad7b8b7156a9c36fefbbc7c0a9eac7fd63efef417f1) |
+| Payment signed before the swap, refused | [`c7a08470…`](https://stellar.expert/explorer/testnet/tx/c7a0847068a30055452a24d9e1b785e0bda3567341ca16b5ff28360964e96fce) |
+| The same payment without PixelWarden goes through | [`daa50440…`](https://stellar.expert/explorer/testnet/tx/daa504401da95fcd8a0efb610ef9e53b1663bb15deb2378a9f55479349bed5fa) |
+| Limits set by the payer | [`f76b7972…`](https://stellar.expert/explorer/testnet/tx/f76b797228e645f8f096b5808f8eab80860e4a48a5849302e60acafdfad749c1) |
+| Deposit into a vault accepted and credited | [`47bbcfc5…`](https://stellar.expert/explorer/testnet/tx/47bbcfc5b982a2b0396d197a318b30f32da6f5d5969a2dcfb994f0051c20ee68) |
+| Next version accepted in advance | [`19ff35e6…`](https://stellar.expert/explorer/testnet/tx/19ff35e6d6c9bbbb1f4fcd1ac17ce671d4b3d8f00d8e51ed7e92227b34138d98) |
+| Payment after the announced change arrives | [`d51cbc5a…`](https://stellar.expert/explorer/testnet/tx/d51cbc5a6cc04f856fff2e316ac715641434d2b68cdd714f71b1d2d05c089eec) |
+
+`npm run verify` asks the ledger about this table, without keys and without an account. It ends with an
+error if the contract, its code or one of the recorded transactions is not what is said here.
 
 ## How it works
 
@@ -88,7 +101,11 @@ page, for example by checking contracts. Nothing is sold.
 | `guarded_transfer(owner, token, target, amount)` | Reads the target's current hash. Moves the tokens straight from owner to target only if it matches. |
 | `guarded_call(owner, target, function, args)` | The same check, then calls a function of the target, for example `deposit` of a vault. The owner's signature covers exactly this call and the transfers inside it. If the target fails, the error is `TargetFailed`, so it cannot look like `CodeChanged`. |
 | `check(owner, target)` | Returns the approved hash, the current hash and a verdict. Free to call. |
-| `revoke(owner, target)` | Forgets the approval. |
+| `set_limits(owner, target, limits)` | The payer's own limits for a target: one token, the most in one payment, the most in one day, an end. Can be set before the approval. |
+| `approve_next(owner, target, next_hash, not_before)` | Accepts the next version before the target runs it. The first payment that meets it from that time on makes it the approved one. |
+| `withdraw_next(owner, target)` | Takes the next version back. |
+| `terms(owner, target)` | Returns the limits, what counts against today's limit, and the next version. Free to call. |
+| `revoke(owner, target)` | Forgets the approval, its limits and the next version. |
 
 The current hash comes from `Address::executable()` (CAP-68), so the network answers, not a server. If
 a contract takes its code from another contract by reference (CAP-85), the resolved hash is compared,
@@ -109,6 +126,11 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
 - Guarded calls work in the contract and in `npm run demo:vault`. The page does not offer them yet.
+- A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
+  together be more than the limit.
+- With limits, a guarded call is measured by the payer's balance of the named token, and may not raise the
+  target's allowance of it. Other tokens moved by the same call are not counted.
+- A payment signed before an accepted next version took over fails and has to be signed again.
 - A guarded call was tried with our own demo vault only, not with a real vault or lending pool.
 - Contracts that the target itself calls, such as the pool behind a vault, are not checked.
 - A token allowance that you gave the target earlier needs no new signature, so a target can spend it

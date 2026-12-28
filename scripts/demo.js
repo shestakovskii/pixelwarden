@@ -16,7 +16,7 @@ async function saveForPage() {
   for await (const step of playStory(testnet, options)) {
     if (step.id === "ready") swapped = example(step);
     // Stop here, so that this shop stays swapped and not approved again.
-    if (step.id === "refusedEarly") break;
+    if (step.id === "plain") break;
   }
   await save("web/recorded-run.json", record(steps));
   await save("web/examples.json", { swapped, reapproved: example(steps[0]) });
