@@ -24,7 +24,7 @@ from base import LOWEST, T, TONES, WARDEN, grow, head, neck, shift, soften, tors
 OUT = WARDEN / "model.json"
 person = head | neck | torso
 nothing = np.zeros_like(head)
-KINDS = {"hat": ("hats", "HATS"), "glasses": ("faces", "GLASSES"), "earrings": ("faces", "EARRINGS"), "scarf": ("necks", "NECKS"), "suit": ("suits", "SUITS")}
+KINDS = {"hat": ("hats", "HATS"), "glasses": ("faces", "GLASSES"), "nose": ("faces", "NOSES"), "earrings": ("faces", "EARRINGS"), "scarf": ("necks", "NECKS"), "suit": ("suits", "SUITS")}
 
 
 def written(rows):
@@ -79,7 +79,7 @@ def worn_rows(slot, thing):
     if slot == "hat":
         rows = pack(solid & ~head, tone, inside=nothing if thing.get("open") else head)
         return rows if thing.get("open") else np.concatenate([rows, floor_rows()])
-    if slot in ("glasses", "earrings"):
+    if slot in ("glasses", "nose", "earrings"):
         return pack(solid & ~head, tone, thin=True)
     if slot == "scarf":
         return pack(solid & ~head, tone, inside=neck | torso)

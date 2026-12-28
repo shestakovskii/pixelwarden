@@ -1,5 +1,5 @@
 // The card of a warden: what a link can carry. Everything is in the part of the address after #, which no server gets.
-import { COLOURS, SLOTS } from "./things.js";
+import { BACKDROPS, COLOURS, SLOTS, asWornNow } from "./things.js";
 
 export const PLATE_LIMIT = 16;
 const MOST = 999; // contracts on a card
@@ -18,12 +18,14 @@ export const cleanColour = (colour) => (Object.hasOwn(COLOURS, colour) ? colour 
 /** Whatever came from outside as a card, or null. Rare things are fine here: it is not his wardrobe. */
 export function cleanCard(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const outfit = Object.entries(SLOTS).map(([slot, values]) => [slot, values.includes(raw.outfit?.[slot]) ? raw.outfit[slot] : null]);
+  const worn = asWornNow(raw.outfit);
+  const outfit = Object.entries(SLOTS).map(([slot, values]) => [slot, values.includes(worn?.[slot]) ? worn[slot] : null]);
   return {
     plate: cleanPlate(raw.plate),
     since: isDay(raw.since) ? raw.since : null,
     outfit: Object.fromEntries(outfit),
     colour: cleanColour(raw.colour),
+    backdrop: BACKDROPS.includes(raw.backdrop) ? raw.backdrop : BACKDROPS[0],
     watches: Number.isSafeInteger(raw.watches) ? Math.min(Math.max(raw.watches, 0), MOST) : 0,
   };
 }
@@ -32,8 +34,8 @@ export const cardOf = ({ contracts, ...profile }) => cleanCard({ ...profile, wat
 export const sameCard = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** card as the end of a link: #card=1&name=Ana&hat=cap&... */
-export function writeCard({ plate, since, outfit, colour, watches }) {
-  const parts = { card: 1, name: plate, since, ...outfit, colour: colour === FIRST_COLOUR ? null : colour, watches };
+export function writeCard({ plate, since, outfit, colour, backdrop, watches }) {
+  const parts = { card: 1, name: plate, since, ...outfit, colour: colour === FIRST_COLOUR ? null : colour, backdrop: backdrop === BACKDROPS[0] ? null : backdrop, watches };
   return `#${new URLSearchParams(Object.entries(parts).filter(([, value]) => value))}`;
 }
 
@@ -41,6 +43,6 @@ export function writeCard({ plate, since, outfit, colour, watches }) {
 export function readCard(hash) {
   const parts = new URLSearchParams(hash.slice(1));
   if (parts.get("card") !== "1") return null;
-  const { name, since, colour, watches, ...outfit } = Object.fromEntries(parts);
-  return cleanCard({ plate: name, since, colour, outfit, watches: Number(watches ?? 0) });
+  const { name, since, colour, backdrop, watches, ...outfit } = Object.fromEntries(parts);
+  return cleanCard({ plate: name, since, colour, backdrop, outfit, watches: Number(watches ?? 0) });
 }

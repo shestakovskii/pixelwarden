@@ -1,3 +1,4 @@
+import { showBeside } from "../beside.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { applyI18n, getLocale, t } from "../i18n/i18n.js";
 import { notify } from "../notices.js";
@@ -178,7 +179,7 @@ export function createProfile({ store, readCode, onOpen }) {
     if (dialog.open) return;
     show("overview");
     dialog.scrollTop = 0;
-    dialog.showModal();
+    showBeside(dialog);
     onOpen(true);
   }
 
@@ -216,9 +217,6 @@ export function createProfile({ store, readCode, onOpen }) {
     if (sawClothes) store.lookedAt(); // what has been seen is not new any more
     sawClothes = false;
     onOpen(false);
-  });
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
   });
   store.addEventListener("change", render);
   store.addEventListener("history", renderNumbers);

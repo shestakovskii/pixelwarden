@@ -1,4 +1,4 @@
-"""What he wears on his face and in his ears."""
+"""What he wears on his eyes, on his nose and in his ears."""
 from base import *
 
 # --- Glasses ------------------------------------------------------------
@@ -87,6 +87,14 @@ moustache = rod((1.4, -5.4, 17.5), (6.5, -7, 17), 2.4, 2.3, mirror=True) | rod((
 moustache |= rod((11.5, -5, 15), (12.6, -2, 14.5), 1.3, 0.7, mirror=True)
 moustache_tone = painted("shirt", ((ax <= 0.6) | (np.round(ax + y * 1.6) % 5 == 0), "metal"))
 
+# A clown's nose, a snowman's carrot, a plaster.
+clown = blob(0, -3.6, 19.4, 4, 4, 4)
+clown_tone = painted("badge", (blob(-1.5, -1.9, 22.3, 1.3, 1.3, 1.6), "light"))
+carrot = rod((0, -3.4, 16), (0.8, -4.8, 31), 2.9, 0.8)
+carrot_tone = painted("badge", ((np.round(z) % 4 == 0) & (np.sin(z * 2.3) * 3 > x), "hatBand"))
+plaster = grow(head, 1) & ~head & (z > 6) & (np.abs(y + 3 + x * 0.16) <= 2.1) & (ax <= 7.4)
+plaster_tone = painted("shirt", ((ax <= 2.4), "scarfStripe"), ((ax > 3.4) & (np.round(ax) % 2 == 0) & (np.round(y) % 2 == 0), "metal"))
+
 # More earrings: cubes, drops, moons.
 hook = (np.abs(ax - 15.5) <= 0.6) & (y >= -6) & (y <= -1) & (np.abs(z) <= 0.6)
 cubes = (np.abs(ax - 16) <= 2.6) & (np.abs(y + 8.5) <= 2.6) & (np.abs(z) <= 2.6)
@@ -139,7 +147,12 @@ GLASSES = {
     "patch": {"worn": (patch, patch_tone), "packed": joined(
         (patch_loop, painted("frame")), moved((patch_, patch_tone), (-7, 0.5, 17), 1.2, roll=-12))},
     "hearts": {"worn": (hearts, hearts_tone), "packed": folded(hearts, hearts_tone, "shirt")},
+}
+NOSES = {
     "moustache": {"worn": (moustache, moustache_tone), "packed": moved((moustache, moustache_tone), (0, -5, 16.5), 1.1, roll=14)},
+    "clown": {"worn": (clown, clown_tone), "packed": moved((clown, clown_tone), (0, -3.6, 19.4), 1.8)},
+    "carrot": {"worn": (carrot, carrot_tone), "packed": moved((carrot, carrot_tone), (0.4, -4, 23), 1.5, roll=-24, turn=78)},
+    "plaster": {"worn": (plaster, plaster_tone), "packed": moved((plaster, plaster_tone), (0, -3, 17), 1.4, roll=20)},
 }
 EARRINGS = {
     "studs": {"worn": (studs, metal_tone), "packed": on_card(np.roll(studs, -3, 1), metal_tone)},

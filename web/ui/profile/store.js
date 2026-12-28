@@ -1,5 +1,5 @@
 import { cleanCard, cleanColour, cleanPlate, isDay, sameCard } from "./card.js";
-import { COLOURS, DEEDS, ON_WORDS, SLOTS, isOpen, openThings, whole } from "./things.js";
+import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openThings, whole } from "./things.js";
 
 export const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
@@ -20,6 +20,7 @@ const empty = () => ({
   plate: "",
   outfit: whole(),
   colour: FIRST_COLOUR, // of the light on him
+  backdrop: BACKDROPS[0], // behind him and behind the page
   locked: false, // his clothes stay as they are
   own: null, // { outfit, colour }: his usual look
   deeds: Object.fromEntries(DEEDS.map((deed) => [deed, 0])), // what the visitor has done, see things.js
@@ -47,7 +48,8 @@ export function lastDays(today, amount = DAYS) {
 }
 
 /** The clothes and the colour, without what nobody knows or what is not his yet. */
-function cleanLook({ outfit, colour }, deeds) {
+function cleanLook({ outfit: saved, colour }, deeds) {
+  const outfit = asWornNow(saved);
   const known = Object.entries(SLOTS).map(([slot, values]) => {
     const value = outfit?.[slot];
     return [slot, values.includes(value) && isOpen(deeds, slot, value) ? value : null];
@@ -78,6 +80,7 @@ function clean(saved) {
   if (profile.contracts.length) profile.deeds.watched ||= 1;
   Object.assign(profile, cleanLook(saved, profile.deeds));
   if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
+  if (BACKDROPS.includes(saved.backdrop)) profile.backdrop = saved.backdrop;
   profile.locked = saved.locked === true;
   if (Array.isArray(saved.fresh)) {
     const his = openThings(profile.deeds);
@@ -163,7 +166,7 @@ export class ProfileStore extends EventTarget {
 
   /** Name, look and headings as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null, words: {} });
+    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, own: null, words: {} });
   }
 
   /** name: a thing like "hat.cap", or null to take it off this heading. */

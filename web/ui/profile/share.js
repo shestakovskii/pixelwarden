@@ -1,4 +1,5 @@
 // Taking the profile along: a file with all of it, a link with the card of the warden, the cards of others.
+import { showBeside } from "../beside.js";
 import { $, button, element, labelled } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { cardOf, readCard, sameCard, writeCard } from "./card.js";
@@ -96,15 +97,12 @@ export function createShare({ store, onOpen, onGuest, draw }) {
     onGuest(null);
     onOpen();
   });
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
 
   function open(card) {
     for (const other of document.querySelectorAll("dialog[open]")) if (other !== dialog) other.close();
     guest = card;
     render();
-    if (!dialog.open) dialog.showModal();
+    showBeside(dialog);
     onGuest(card);
     onOpen();
   }

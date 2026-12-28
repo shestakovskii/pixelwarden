@@ -1,11 +1,21 @@
 // Reads model.json (made by tools/warden/build.py): every piece of clothing is a list of cubes, once as it is worn
 // and once as it lies folded, bent or rolled up while nobody wears it.
+import { THINGS } from "../profile/things.js";
+
 const BYTES = 5;
 export const RING = 1;
 export const UNDER_RING = 2;
-export const SLOTS = ["hat", "glasses", "earrings", "scarf", "suit"];
+export const SLOTS = ["hat", "glasses", "nose", "earrings", "scarf", "suit"];
 /** These turn with the head; the rest stays with the shoulders. */
-export const ON_HEAD = new Set(["hat", "glasses", "earrings"]);
+export const ON_HEAD = new Set(["hat", "glasses", "nose", "earrings"]);
+
+/** Gold is only on the rarest things. On the others it takes his light, and where that would not be seen, his colour. */
+const ON_WHITE = ["hat.wreath", "hat.viking", "scarf.garland"];
+function insteadOfGold(name) {
+  const rarity = THINGS[name.split(".")[0]]?.[name.split(".")[1]]?.rarity;
+  if (["legendary", "secret"].includes(rarity)) return "gold";
+  return ON_WHITE.includes(name) ? "badge" : "light";
+}
 
 function unpack({ count, data }) {
   const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
@@ -37,9 +47,12 @@ function direction(u, v) {
 
 export async function loadModel() {
   const { default: json } = await import("./model.json");
-  const { spaceRing, ...parts } = Object.fromEntries(
-    Object.entries(json.parts).map(([name, part]) => [name, unpack(part)]),
-  );
+  const gold = json.tones.indexOf("gold");
+  const unpackAll = (list) => Object.fromEntries(Object.entries(list).map(([name, part]) => {
+    const tone = json.tones.indexOf(insteadOfGold(name));
+    return [name, unpack(part).map((cube) => (cube.tone === gold ? { ...cube, tone } : cube))];
+  }));
+  const { spaceRing, ...parts } = unpackAll(json.parts);
   // The collar ring belongs to the space suit, but a scarf takes its place.
   const place = ({ x, y, z }) => `${x}:${y}:${z}`;
   const taken = new Set(spaceRing.map(place));
@@ -47,6 +60,5 @@ export async function loadModel() {
     ...parts["suit.space"].map((cube) => ({ ...cube, ring: taken.has(place(cube)) ? UNDER_RING : 0 })),
     ...spaceRing.map((cube) => ({ ...cube, ring: RING })),
   ];
-  const packed = Object.fromEntries(Object.entries(json.packed).map(([name, part]) => [name, unpack(part)]));
-  return { tones: json.tones, parts, packed };
+  return { tones: json.tones, parts, packed: unpackAll(json.packed) };
 }

@@ -1,4 +1,5 @@
 // What the page keeps and sends, and on what terms it may be used: two dialogs, opened by #privacy and #terms.
+import { showBeside } from "./beside.js";
 import { $, button, element, labelled } from "./dom.js";
 import { applyI18n, getLocale, t } from "./i18n/i18n.js";
 
@@ -23,9 +24,6 @@ export function createLegal({ onOpen }) {
       if (location.hash === `#${name}`) history.replaceState(history.state, "", location.pathname + location.search);
       onOpen();
     });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    });
     return { dialog, day };
   });
 
@@ -43,7 +41,7 @@ export function createLegal({ onOpen }) {
     for (const other of document.querySelectorAll("dialog[open]")) if (other !== $(name)) other.close();
     if ($(name).open) return;
     $(name).scrollTop = 0;
-    $(name).showModal();
+    showBeside($(name));
     onOpen();
   }
 

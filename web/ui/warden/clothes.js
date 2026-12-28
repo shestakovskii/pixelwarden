@@ -43,6 +43,7 @@ const between = ([low, high]) => low + Math.random() * (high - low);
 const ORDER = {
   hat: ({ y }) => (y - 5) / 34,
   glasses: ({ x }) => (x + 17) / 34,
+  nose: ({ x }) => (x + 13) / 26,
   earrings: ({ y }) => (y + 13) / 13,
   // Around the neck from the knot, then the tail comes down.
   scarf: ({ x, y, z }) => (x < -3 && z > 6 && y < -31 ? 0.72 + (-31 - y) / 60 : (Math.abs(Math.atan2(x, z + 2) + 0.5) / Math.PI) * 0.62),
@@ -50,7 +51,7 @@ const ORDER = {
 };
 /** The bow of the way through the air: hats come down from above, the rest from the front. */
 const ARC = {
-  hat: new Vector3(0, 17, 9), glasses: new Vector3(0, 0, 15), earrings: new Vector3(0, 2, 12),
+  hat: new Vector3(0, 17, 9), glasses: new Vector3(0, 0, 15), nose: new Vector3(0, -2, 15), earrings: new Vector3(0, 2, 12),
   scarf: new Vector3(0, 0, 10), suit: new Vector3(0, 9, 15),
 };
 

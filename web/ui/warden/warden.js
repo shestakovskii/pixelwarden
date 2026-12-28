@@ -1,5 +1,5 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
-import { still } from "../motion.js";
+import { TURN, still } from "../motion.js";
 import { createFlat, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
@@ -13,7 +13,7 @@ const LEAN = 0.13;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
 const REST = 6000;
-const MORPH = 1050; // ms: he comes apart and together again when the page turns
+const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
 const WORD = "warden";
@@ -150,7 +150,7 @@ export async function createWarden(container, {
   // --- What he is doing ---
   let chapter = "idle";
   let over = null; // set by something more important than the place on the page
-  const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 3.2 : 4.5)]));
+  const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 5.2 : 5.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
   const planet = createPlanet(longitude);

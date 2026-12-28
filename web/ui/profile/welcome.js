@@ -1,6 +1,7 @@
 // Setting up the warden: a name, clothes, the first contract. Every step may stay empty, nothing leaves the browser.
 import { StrKey } from "@stellar/stellar-sdk";
 import examples from "../../examples.json";
+import { showBeside } from "../beside.js";
 import { addDither } from "../dither.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { failure } from "../failure.js";
@@ -184,7 +185,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
 
   return {
     open() {
-      dialog.showModal();
+      showBeside(dialog);
       go(0);
       onOpen(true);
     },

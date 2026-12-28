@@ -178,7 +178,13 @@ createChapters({
   },
 });
 const legal = createLegal({ onOpen: onDialog });
-createPages();
+createPages({
+  // He changes while the page turns, not after it.
+  onTurn: (chapter) => {
+    mood = chapter.dataset.mood;
+    tellWarden();
+  },
+});
 
 await decorate("The warden", startWarden);
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.

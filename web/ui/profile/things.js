@@ -1,19 +1,24 @@
 // Everything the warden can wear, how rare it is and what it takes to get it.
 const free = { rarity: "common", often: 6 };
-const seldom = { rarity: "common", often: 2 }; // his from the start too, but it drifts by less often
-const rare = (deed, need = 1) => ({ rarity: "rare", often: 1, deed, need });
+const seldom = { rarity: "uncommon", often: 3 }; // his from the start too, but it drifts by less often
+const OFTEN = { rare: 2, epic: 1.5, legendary: 1, secret: 1 };
+const won = (rarity) => (deed, need = 1) => ({ rarity, often: OFTEN[rarity], deed, need });
+const [rare, epic, legendary, secret] = Object.keys(OFTEN).map(won);
+
+/** From the most common to the rarest. */
+export const RARITIES = ["common", "uncommon", ...Object.keys(OFTEN)];
 
 export const THINGS = {
   hat: {
     cap: free, tophat: free, beanie: free, bucket: free, beret: free, santa: free, ears: seldom, cowboy: seldom, chef: seldom, party: seldom,
-    headphones: rare("stopped", 3), crown: rare("checked", 3), wreath: rare("signs", 3), viking: rare("stopped", 10), halo: rare("checked", 10), wizard: { ...rare("secret"), rarity: "secret" },
+    headphones: rare("stopped", 3), wreath: rare("signs", 3), halo: epic("checked", 3), viking: epic("stopped", 10),
+    crown: legendary("checked", 10), wizard: secret("secret"),
   },
-  glasses: {
-    round: free, visor: free, goggles: free, hearts: free, moustache: seldom, patch: seldom, pixel: rare("ran"), monocle: rare("watched", 2),
-  },
-  earrings: { studs: free, hoops: free, cubes: free, drops: seldom, stars: rare("signs"), moons: rare("signs", 2) },
-  scarf: { knit: free, bandana: free, tie: free, garland: seldom, medal: rare("watched"), chain: rare("ran", 2) },
-  suit: { tuxedo: free, space: free, hoodie: free, puffer: seldom, cape: rare("stopped", 6), armour: rare("checked", 6) },
+  glasses: { round: free, visor: free, goggles: free, hearts: free, patch: seldom, pixel: rare("ran"), monocle: rare("watched", 2) },
+  nose: { moustache: free, clown: free, plaster: seldom, carrot: rare("signs") },
+  earrings: { studs: free, hoops: free, cubes: free, drops: seldom, stars: rare("signs"), moons: epic("signs", 2) },
+  scarf: { knit: free, bandana: free, tie: free, garland: seldom, medal: rare("watched"), chain: legendary("ran", 2) },
+  suit: { tuxedo: free, space: free, hoodie: free, puffer: seldom, cape: epic("stopped", 6), armour: legendary("checked", 6) },
 };
 export const SLOTS = Object.fromEntries(Object.entries(THINGS).map(([slot, things]) => [slot, Object.keys(things)]));
 
@@ -25,7 +30,7 @@ export const DEEDS = ["checked", "watched", "ran", "stopped", "signs", "secret"]
 
 /** The colour of the light on him. The first one is the blue of the page. */
 export const COLOURS = {
-  blue: null,
+  blue: ["#4c82ff", "#1f4fd8"],
   ice: ["#7fe3ff", "#0a7ea4"],
   mint: ["#5df2b0", "#0b8457"],
   violet: ["#a98bff", "#6a3fd1"],
@@ -33,15 +38,23 @@ export const COLOURS = {
   amber: ["#ffb84d", "#a85f00"],
 };
 
-/** Whole looks; the last two are made of rare things. */
+/** Whole looks; the last three are made of rare things. */
 export const LOOKS = {
   night: { hat: "beanie", scarf: "knit" },
   street: { hat: "cap", earrings: "hoops" },
   evening: { hat: "tophat", glasses: "round", suit: "tuxedo" },
   space: { glasses: "visor", suit: "space" },
   legend: { hat: "crown", glasses: "pixel", scarf: "medal" },
+  golden: { hat: "crown", scarf: "chain", suit: "armour" },
   wonder: { hat: "wizard", earrings: "stars" },
 };
+
+/** What stands behind him and behind the page. */
+export const BACKDROPS = ["flowers", "stars", "grid", "plain"];
+
+/** Until 0.0.3 the moustache was among the glasses. */
+export const asWornNow = (outfit) =>
+  outfit?.glasses === "moustache" ? { ...outfit, glasses: null, nose: "moustache" } : outfit;
 
 /** What a heading of the page can wear. */
 export const ON_WORDS = ["hat", "glasses"];

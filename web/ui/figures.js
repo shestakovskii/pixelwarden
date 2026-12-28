@@ -3,7 +3,7 @@
 import { $ } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 
-const COMPANY = { outfit: { hat: "tophat", glasses: "moustache", scarf: "tie" }, colour: "amber" };
+const COMPANY = { outfit: { hat: "tophat", nose: "moustache", scarf: "tie" }, colour: "amber" };
 
 export function createFigures({ store, warden }) {
   function write() {

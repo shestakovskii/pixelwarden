@@ -1,16 +1,17 @@
 // One notch of the wheel turns one page. A chapter taller than the window first scrolls to its end,
 // and only a new movement turns it. Fingers scroll the page as usual.
-import { still } from "./motion.js";
-import { COME, LEAVE, createTurns } from "./turns.js";
+import { COME, LEAVE, TURN, still } from "./motion.js";
+import { createTurns } from "./turns.js";
 
 const NOTCH = 30; // px: a mouse wheel moves in big steps, a touchpad in small ones...
 const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
-const REST = 620; // ms from one turn to the next
+const REST = TURN + 30; // ms from one turn to the next
 const SPIN = 110; // ms: notches closer together than this are one spin of the wheel
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
-export function createPages() {
+/** onTurn(chapter): the page turns to this one now, so whatever goes with it can start. */
+export function createPages({ onTurn = () => {} } = {}) {
   const root = document.documentElement;
   const chapters = [...document.querySelectorAll("[data-mood]")];
   const turns = createTurns();
@@ -39,6 +40,7 @@ export function createPages() {
     clearTimeout(timer);
     turns.stop();
     sum = 0;
+    onTurn(goal);
     goal.classList.add("is-seen"); // it comes in once, not piece by piece on top of that
     if (still.matches) {
       busyUntil = performance.now() + REST / 2;
@@ -48,7 +50,7 @@ export function createPages() {
       return;
     }
     busyUntil = performance.now() + REST;
-    const way = turns.way(chapters.indexOf(goal));
+    const way = turns.way();
     root.dataset.turn = "leave";
     turns.leave(way, chapters[indexAt(places(), scrollY)], dir);
     timer = setTimeout(() => {
@@ -70,9 +72,10 @@ export function createPages() {
     return true;
   }
 
-  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices");
+  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio");
 
   addEventListener("wheel", (event) => {
+    if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #notices, #studio")) event.preventDefault();
     if (event.ctrlKey || event.shiftKey || elsewhere(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerHeight : 1);
     const dir = Math.sign(delta);

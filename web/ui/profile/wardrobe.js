@@ -5,7 +5,7 @@ import { createTabs } from "../tabs.js";
 import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, sameLook, whole } from "./things.js";
 
 const ICON = 64; // px
-const TABS = { hats: ["hat"], face: ["glasses", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
+const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
 const LOCK = "M2 4h1V2h1V1h1v1h1v2h1v4H1V4z";
 
 /** A pressable card: a picture, a name, one line below. */
@@ -50,7 +50,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
     return colour;
   });
   const looks = Object.entries(LOOKS).map(([name, look]) => {
-    const key = ["legend", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`;
+    const key = ["legend", "golden", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`;
     const entry = { look, parts: Object.entries(look), ...card(key, { "data-whole": name }) };
     entry.node.addEventListener("click", () => {
       if (entry.parts.every(([slot, value]) => isOpen(store.data.deeds, slot, value))) {

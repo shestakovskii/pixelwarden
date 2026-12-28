@@ -85,10 +85,10 @@ page, for example by checking contracts. Nothing is sold.
 | Code swapped | [`a13b917d…`](https://stellar.expert/explorer/testnet/tx/a13b917dd2764783684a2ad7b8b7156a9c36fefbbc7c0a9eac7fd63efef417f1) |
 | Payment signed before the swap, refused | [`c7a08470…`](https://stellar.expert/explorer/testnet/tx/c7a0847068a30055452a24d9e1b785e0bda3567341ca16b5ff28360964e96fce) |
 | The same payment without PixelWarden goes through | [`daa50440…`](https://stellar.expert/explorer/testnet/tx/daa504401da95fcd8a0efb610ef9e53b1663bb15deb2378a9f55479349bed5fa) |
-| Limits set by the payer | [`f76b7972…`](https://stellar.expert/explorer/testnet/tx/96323a387da7371edf6f3175293f8d7038fd08cef24d262f70c2e2bcda833d76) |
-| Deposit into a vault accepted and credited | [`47bbcfc5…`](https://stellar.expert/explorer/testnet/tx/37058488017dfd14795de9a6223a13a88bf707ee677f70bf35375322057cd06d) |
-| Next version accepted in advance | [`19ff35e6…`](https://stellar.expert/explorer/testnet/tx/9e2155892474824af83f8b0af62132dee018860a0de1305d6a0b8144101fbaba) |
-| Payment after the announced change arrives | [`d51cbc5a…`](https://stellar.expert/explorer/testnet/tx/fcc113ee53093a8b02f02d9340adbd9903ca3c4003e4c9e4b30737285499e9bc) |
+| Limits set by the payer | [`96323a38…`](https://stellar.expert/explorer/testnet/tx/96323a387da7371edf6f3175293f8d7038fd08cef24d262f70c2e2bcda833d76) |
+| Deposit into a vault accepted and credited | [`37058488…`](https://stellar.expert/explorer/testnet/tx/37058488017dfd14795de9a6223a13a88bf707ee677f70bf35375322057cd06d) |
+| Next version accepted in advance | [`9e215589…`](https://stellar.expert/explorer/testnet/tx/9e2155892474824af83f8b0af62132dee018860a0de1305d6a0b8144101fbaba) |
+| Payment after the announced change arrives | [`fcc113ee…`](https://stellar.expert/explorer/testnet/tx/fcc113ee53093a8b02f02d9340adbd9903ca3c4003e4c9e4b30737285499e9bc) |
 
 `npm run verify` asks the ledger about this table, without keys and without an account. It ends with an
 error if the contract, its code or one of the recorded transactions is not what is said here.

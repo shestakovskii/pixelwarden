@@ -2,6 +2,11 @@
 // Speaks like a matchMedia result: `matches` is true when movement is not wanted, "change" tells about a switch.
 const KEY = "pixelwarden.motion";
 
+/** A page turns in this time, and the warden changes together with it. In milliseconds. */
+export const LEAVE = 240;
+export const COME = 480;
+export const TURN = LEAVE + COME;
+
 class Motion extends EventTarget {
   #choice = null;
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EVENTS, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
+import { EVENTS, KEY, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
 import { cardOf, readCard, writeCard } from "../web/ui/profile/card.js";
 
 function memory(initial = {}) {
@@ -228,15 +228,15 @@ test("rare things are won by deeds, once, and stay", () => {
   const store = new ProfileStore(storage);
   const won = [];
   store.addEventListener("won", ({ detail }) => won.push(...detail));
-  assert.equal(store.isOpen("hat.crown"), false);
+  assert.equal(store.isOpen("hat.halo"), false);
   for (let i = 0; i < 5; i++) store.deed("checked");
   store.watch("C1", "a");
-  assert.deepEqual(won, ["hat.crown", "scarf.medal"]);
-  assert.deepEqual(new ProfileStore(storage).data.fresh, ["hat.crown", "scarf.medal"]);
-  store.wear("hat", "crown");
+  assert.deepEqual(won, ["hat.halo", "scarf.medal"]);
+  assert.deepEqual(new ProfileStore(storage).data.fresh, ["hat.halo", "scarf.medal"]);
+  store.wear("hat", "halo");
   store.lookedAt();
   const later = new ProfileStore(storage).data;
-  assert.deepEqual([later.outfit.hat, later.fresh], ["crown", []]);
+  assert.deepEqual([later.outfit.hat, later.fresh], ["halo", []]);
 });
 
 test("what a visitor does on the page does not set the warden up", () => {
@@ -334,9 +334,17 @@ test("headings wear what is his, until the reset", () => {
   assert.deepEqual(new ProfileStore(storage).data.words, { "map.title": "hat.cap", "hero.title2": "glasses.round" });
   store.dressWord("map.title", null);
   assert.deepEqual(store.data.words, { "hero.title2": "glasses.round" });
-  const words = { "map.title": "hat.crown", "about.title": "suit.space", "<b>.title": "hat.cap", "limits.title": "hat.cap" };
+  const words = { "map.title": "hat.halo", "about.title": "suit.space", "<b>.title": "hat.cap", "limits.title": "hat.cap" };
   store.fromFile(JSON.stringify({ pixelwarden: 1, words }));
   assert.deepEqual(store.data.words, { "limits.title": "hat.cap" });
   store.resetWarden();
   assert.deepEqual(store.data.words, {});
+});
+
+test("a moustache from before there was a place for the nose moves there, in profiles and on cards", () => {
+  const storage = memory({ [KEY]: JSON.stringify({ outfit: { hat: "cap", glasses: "moustache" }, backdrop: "stars" }) });
+  const { data } = new ProfileStore(storage);
+  assert.deepEqual([data.outfit.glasses, data.outfit.nose, data.outfit.hat, data.backdrop], [null, "moustache", "cap", "stars"]);
+  const card = readCard("#card=1&glasses=moustache&backdrop=nowhere");
+  assert.deepEqual([card.outfit.glasses, card.outfit.nose, card.backdrop], [null, "moustache", "flowers"]);
 });
