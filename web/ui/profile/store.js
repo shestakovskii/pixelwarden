@@ -247,11 +247,11 @@ export class ProfileStore extends EventTarget {
   /**
    * The code the payer has approved is known now, and the code that runs there. If the contract is watched
    * already, compare with the approved code from now on, unless the visitor has said about a change here that
-   * it was seen.
+   * it was seen. An approval of the running code never ends a warning: only the visitor does, with accept().
    */
   compareWithApproved(id, approved, running) {
     const entry = this.data.contracts.find((candidate) => candidate.id === id);
-    if (!entry || entry.agreed || entry.accepted === approved) return;
+    if (!entry || entry.agreed || approved === running || entry.accepted === approved) return;
     entry.accepted = approved;
     entry.now = running;
     delete entry.lost;

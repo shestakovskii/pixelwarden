@@ -196,14 +196,14 @@ test("a change found through the approval is in the history once", () => {
   assert.deepEqual(Object.values(later.data.days), [[0, 1]]);
 });
 
-test("new code that the payer has approved is no change", () => {
+test("an approval of the new code does not end the warning", () => {
   const store = new ProfileStore(memory());
   store.watch("C1", "v1");
-  store.compareWithApproved("C1", "v2", "v2"); // the last round here still saw v1
+  store.compareWithApproved("C1", "v2", "v2"); // before the round that sees the change
+  assert.equal(store.seen("C1", "v2"), true);
+  store.compareWithApproved("C1", "v2", "v2"); // and after it
   const [entry] = store.data.contracts;
-  assert.deepEqual([entry.accepted, entry.now], ["v2", "v2"]);
-  assert.equal(store.seen("C1", "v2"), false);
-  assert.equal(store.data.events.some(({ kind }) => kind === "change"), false);
+  assert.deepEqual([entry.accepted, entry.now], ["v1", "v2"]);
 });
 
 test("two tabs do not undo each other", () => {
