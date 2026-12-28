@@ -287,6 +287,7 @@ export async function createWarden(container, {
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
       breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45,
       time: clock,
+      quiet,
       spin: -(longitude * Math.PI) / 180 + Math.sin(clock * 0.12) * 0.9, // home stays in sight
       effects: doing,
       danger,

@@ -25,7 +25,8 @@ export function setLetters(node, text) {
 /** Shows random signs that settle into the right letters from left to right. */
 export function decode(node, duration = 620) {
   const letters = [...node.querySelectorAll("i")];
-  const right = letters.map((letter) => letter.textContent);
+  // From the text itself: another run may still be showing its random signs.
+  const right = [...(node.dataset.text ?? "")].map((letter) => (letter === " " ? "\u00a0" : letter));
   if (still.matches || !letters.length) return;
   const start = performance.now();
   const step = (time) => {

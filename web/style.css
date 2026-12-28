@@ -42,7 +42,7 @@
   --blue: #1f4fd8;
   --danger: #bd1230;
   --flowers: 0.42;
-  --neon: none;
+  --neon: 0 0 transparent;
 }
 
 /* ---- Base ---- */
@@ -1409,7 +1409,11 @@ label.switch {
   }
   .beam i,
   .state::before,
-  .limits li::before {
+  .limits li::before,
+  #rail a::before {
     forced-color-adjust: none;
+  }
+  #wardrobe li button[aria-pressed="true"] {
+    outline: 3px solid Highlight;
   }
 }

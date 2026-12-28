@@ -68,6 +68,7 @@ function createPanels() {
     if (event.key !== "Escape") return;
     const open = openers.find((opener) => !panelOf(opener).hidden);
     if (!open) return;
+    event.preventDefault(); // on a narrow screen the menu around the panel stays
     toggle(open, false);
     open.focus();
   });

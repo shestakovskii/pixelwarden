@@ -440,24 +440,25 @@ export function createScene(canvas, tones, world) {
 
   /** Grains strewn over the front of the cubes. */
   function strew(cubes) {
-    const each = Math.min(36, Math.max(7, Math.round(30_000 / cubes.length)));
+    const each = Math.min(36, Math.max(7, Math.round((innerWidth < 760 ? 15_000 : 30_000) / cubes.length)));
     const roll = dice(cubes.length);
     const total = cubes.length * each;
+    // One grain for every cube, then the next for every cube: any first part of them covers the whole thing.
     const place = new Float32Array(total * 3);
     const look = new Float32Array(total * 4);
     const facing = new Float32Array(total * 3);
     const seed = new Float32Array(total);
     let i = 0;
-    for (const item of cubes) {
-      const n = item.normal;
-      for (let k = 0; k < each; k++, i++) {
+    for (let k = 0; k < each; k++) {
+      for (const item of cubes) {
+        const n = item.normal;
         const away = [roll() - 0.5, roll() - 0.5, roll() - 0.5].map((value) => value * 1.7);
         const up = away[0] * n[0] + away[1] * n[1] + away[2] * n[2];
         const lift = 0.62 + roll() ** 6 * 1.1 - up;
         place.set([item.x + away[0] + n[0] * lift, item.y + away[1] + n[1] * lift, item.z + away[2] + n[2] * lift], i * 3);
         look.set([item.tone, item.open, item.ring, roll()], i * 4);
         facing.set(n, i * 3);
-        seed[i] = roll();
+        seed[i++] = roll();
       }
     }
     const geometry = new BufferGeometry();
@@ -492,6 +493,11 @@ export function createScene(canvas, tones, world) {
       }
       scene.add(mesh);
       return mesh;
+    },
+    /** A thing that is seen small needs only a third of its grains. */
+    thinCloth(mesh, thin) {
+      const { geometry } = mesh.children[0];
+      geometry.setDrawRange(0, thin ? Math.ceil(geometry.attributes.position.count / 3) : Infinity);
     },
     removeCloth(mesh) {
       scene.remove(mesh);

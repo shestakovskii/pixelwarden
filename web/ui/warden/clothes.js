@@ -186,6 +186,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
     if (lane) {
       item.grow = { start: performance.now(), from: lane.radius / item.radius };
       lane.item = null;
+      view.thinCloth(item.mesh, false);
       onPop(x, y); // the cage breaks
     }
     return true;
@@ -202,13 +203,14 @@ export function createClothes({ view, parts, onWear, onPop }) {
       if (values[next] === worn[lane.slot]?.value) continue;
       lane.last = next;
       lane.item = make(lane.slot, values[next]);
+      view.thinCloth(lane.item.mesh, true); // small and far away
       return;
     }
   }
 
   const tilt = new Euler();
   let first = null;
-  function drift(clock, seconds) {
+  function drift({ time: clock, quiet }, seconds) {
     const time = clock - (first ??= clock); // everything starts next to him, not behind him
     const [left, right] = view.span(BEHIND);
     for (const lane of lanes) {
@@ -221,7 +223,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
       // It appears from nothing at one side and is gone at the other. An empty cage shrinks away.
       const near = Math.min(share, 1 - share);
       const wanted = hidden || (lane.slot && !lane.item) ? 0 : clamp(near / 0.09, 0, 1);
-      lane.from += clamp(wanted - lane.from, -seconds * 3, seconds * 3);
+      lane.from += quiet ? wanted - lane.from : clamp(wanted - lane.from, -seconds * 3, seconds * 3);
       const size = lane.from * lane.size;
       lane.place.set(left + (right - left) * share, lane.y + Math.sin(time * 0.4 + lane.phase * 20) * 1.8, BEHIND);
       lane.radius = size * CAGE * 0.62;
@@ -376,7 +378,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
       view.poseMatrix(pose, 0, home.body);
       for (const slot of SLOTS) if (worn[slot] && worn[slot] !== held?.item) settle(worn[slot], time);
       if (held) swing(seconds);
-      drift(pose.time, seconds);
+      drift(pose, seconds);
       falling = falling.filter((flight) => fly(flight, seconds, time));
     },
     get held() {
@@ -387,10 +389,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
       return Boolean(held || falling.length || SLOTS.some((slot) => worn[slot]?.back));
     },
     get moving() {
-      return this.loose || SLOTS.some((slot) => worn[slot]?.pop) || lanes.some((lane) => {
-        const full = !hidden && (!lane.slot || lane.item);
-        return full ? lane.from === 0 : lane.from > 0;
-      });
+      return this.loose || SLOTS.some((slot) => worn[slot]?.pop);
     },
     get height() {
       return Math.max(0, ...SLOTS.map((slot) => (worn[slot] && worn[slot] !== held?.item ? worn[slot].top : 0)));

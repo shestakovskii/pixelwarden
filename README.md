@@ -14,7 +14,7 @@ Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 20
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
 
-![The page: a black figure made of squares next to the words "They swapped the code. Your money stayed put."](docs/page.png)
+![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
 
 ![The recorded run: the payment after the swap is refused](docs/refused.png)
 
@@ -100,7 +100,7 @@ About the page:
 - Watched contracts are checked only while the page is open, and are remembered only in that browser.
 - The map is a snapshot of the public network from the date shown under it. This prototype itself runs
   on testnet. Your dot is guessed from the browser's time zone.
-- The page has nine languages. The translations were made by AI, and native speakers have not checked them.
+- The page has seven languages. The translations were made by AI, and native speakers have not checked them.
 
 ## Similar work
 
@@ -125,7 +125,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | `contracts/demo-till`, `contracts/demo-till-swapped` | The demo shop before and after the swap |
 | `src` | Story, passport, watcher and network code shared by the scripts and the page |
 | `web` | The page. Static, no server |
-| `tools` | Makes the clothes of the figure and the map data. Not needed to run anything |
+| `tools` | Makes the clothes of the figure, the flowers behind the page and the map data. Not needed to run anything |
 | `wasm` | Built contracts, so that the demo needs no Rust |
 
 ## Credits
@@ -137,6 +137,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | [Paper Shaders](https://github.com/paper-design/shaders), the liquid metal on the buttons | Apache-2.0 |
 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
 | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), the pixel font | OFL-1.1 |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), the text font | OFL-1.1 |
 | [Vite](https://github.com/vitejs/vite) | MIT |
 | Land shapes: [Natural Earth](https://www.naturalearthdata.com) through [world-atlas](https://github.com/topojson/world-atlas) | public domain, ISC |
 | Places of nodes: [Radar](https://radar.withobsrvr.com) by OBSRVR. Only rounded coordinates and counts are kept | public API |

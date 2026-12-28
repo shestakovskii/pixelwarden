@@ -64,10 +64,14 @@ function followHeroText() {
   }).observe(copy);
 }
 
-function closeMenuOnChoice() {
+function closeMenuInTime() {
   const menu = document.getElementById("menu");
   menu?.addEventListener("click", (event) => {
     if (event.target.closest("a") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+  // On a wide window the same element is a plain row. The width is the one in style.css.
+  matchMedia("(min-width: 1101px)").addEventListener("change", ({ matches }) => {
+    if (matches && menu?.matches(":popover-open")) menu.hidePopover();
   });
 }
 
@@ -77,7 +81,7 @@ export function initFx() {
   if (started) return;
   started = true;
   followHeroText();
-  closeMenuOnChoice();
+  closeMenuInTime();
   startBurst();
   startCursor();
   startMetal(reduced);
