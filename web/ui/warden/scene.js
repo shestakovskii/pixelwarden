@@ -1,7 +1,7 @@
 // Draws the warden with three.js. He, his clothes and the air around him are all grains of dust.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
-  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
+  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderer,
 } from "three";
 import { dice, dust, globe, solid } from "./figure.js";
 
@@ -14,6 +14,7 @@ const CROWN = 27; // the top of the picture when he wears no hat
 const PIVOT = [0, -14, -2];
 const AIR_LEFT = 0.37; // of the width of the window
 const AIR_TOP = 60; // px, about the height of the header
+const PLANET = { x: 0, y: -13, z: 0, radius: 33 };
 const GRAINS = 60_000;
 const MOTES = 5_200;
 
@@ -55,7 +56,8 @@ const poseShader = /* glsl */ `
 const dustVertex = /* glsl */ `
   attribute vec3 aSeed;
   attribute vec4 aSpot; // the same grain on the globe, and what it is there
-  uniform float uWave, uSpin, uMorph;
+  uniform float uWave, uSpin, uTilt, uMorph, uClear;
+  uniform vec4 uMark; // the chosen place on the globe, and how bright it is
   uniform vec3 uWaveAt, uLamp;
   varying vec4 vColor;
   ${poseShader}
@@ -161,16 +163,19 @@ const dustVertex = /* glsl */ `
     if (flight > 0.) {
       float cs = cos(uSpin), sn = sin(uSpin);
       vec3 n = vec3(aSpot.x * cs + aSpot.z * sn, aSpot.y, aSpot.z * cs - aSpot.x * sn);
-      const float tilt = 0.38;
-      n = vec3(n.x, n.y * cos(tilt) - n.z * sin(tilt), n.y * sin(tilt) + n.z * cos(tilt));
-      vec3 earth = vec3(0., -13., 0.) + n * (33. + (aSpot.w > 1.5 ? aSeed.x * 2.4 : 0.));
+      n = vec3(n.x, n.y * cos(uTilt) - n.z * sin(uTilt), n.y * sin(uTilt) + n.z * cos(uTilt));
+      vec3 earth = vec3(${[PLANET.x, PLANET.y, PLANET.z].map((value) => value.toFixed(1)).join(", ")}) + n * (${PLANET.radius.toFixed(1)} + (aSpot.w > 1.5 ? aSeed.x * 2.4 : 0.));
       vec3 swing = vec3(cos(aSeed.x * 6.28), sin(aSeed.z * 6.28), sin(aSeed.x * 12.)) * sin(flight * 3.14159) * 16.;
       world = mix(world, earth, flight) + swing;
       float day = aSpot.w > 1.5 ? 1. : aSpot.w > 0.5 ? 0.3 + 0.5 * aSeed.x : 0.1;
       day += (1. - abs(n.z)) * 0.18;
-      day *= n.z > 0. ? 1. : 0.16;
+      day *= n.z > 0. ? 1. : 0.16 * uClear;
+      // Rings run out from the chosen place.
+      float gone = distance(aSpot.xyz, uMark.xyz);
+      float wave = pow(0.5 + 0.5 * cos(gone * 42. - uTime * 4.), 4.) * exp(-gone * 9.) * uMark.w;
+      day += wave * 1.4 * step(0., n.z);
       glow = mix(glow, day + uLight * 0.12, flight);
-      blue = mix(blue, aSpot.w > 1.5 ? 1. : 0.25 * step(aSpot.w, 0.5), flight);
+      blue = mix(blue, max(aSpot.w > 1.5 ? 1. : 0.25 * step(aSpot.w, 0.5), min(wave * 3., 1.)), flight);
       fade = mix(fade, 1., flight);
       behind *= 1. - flight;
     }
@@ -209,6 +214,24 @@ const solidFragment = /* glsl */ `
   void main() {
     if (vAlpha < 0.02) discard;
     gl_FragColor = vec4(uPage, vAlpha);
+  }
+`;
+
+// The inside of the globe: it hides what is behind, and the far side of the Earth.
+const coreVertex = /* glsl */ `
+  varying vec3 vSide;
+  void main() {
+    vSide = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  }
+`;
+const coreFragment = /* glsl */ `
+  uniform vec3 uPage, uBlue;
+  uniform float globe;
+  varying vec3 vSide;
+  void main() {
+    float edge = pow(1. - clamp(vSide.z, 0., 1.), 3.);
+    gl_FragColor = vec4(mix(uPage, uBlue, edge * 0.3), smoothstep(0.55, 1., globe));
   }
 `;
 
@@ -392,6 +415,9 @@ export function createScene(canvas, tones, world) {
     uBreath: { value: 0 },
     uTime: { value: 0 },
     uSpin: { value: 0 },
+    uTilt: { value: 0 },
+    uClear: { value: 0 },
+    uMark: { value: new Vector4(0, 0, 1, 0) },
     uDanger: { value: 0 },
     uLight: { value: 0 },
     uWave: { value: 0 },
@@ -425,6 +451,7 @@ export function createScene(canvas, tones, world) {
     part.renderOrder = order;
     scene.add(part);
     garbage.push(geometry, material);
+    return part;
   };
 
   // --- Him ---
@@ -442,6 +469,9 @@ export function createScene(canvas, tones, world) {
   dustGeometry.setAttribute("aSeed", new BufferAttribute(specks.seeds, 3));
   dustGeometry.setAttribute("aSpot", new BufferAttribute(globe(count, world), 4));
   add(Points, dustGeometry, shader(dustVertex, plainFragment, grains), 3);
+
+  const core = add(Mesh, new SphereGeometry(PLANET.radius - 0.4, 64, 40), shader(coreVertex, coreFragment, { transparent: true }), 2);
+  core.position.set(PLANET.x, PLANET.y, PLANET.z);
 
   // --- The air around him ---
   const random = dice(3);
@@ -546,6 +576,7 @@ export function createScene(canvas, tones, world) {
 
   // Tens of thousands of grains take a while to strew, so it is done once for each thing, before it is needed.
   const patterns = new Map();
+  const home = new Map(); // which pattern a mesh is made from
   function patternOf(name, cubes, rank) {
     if (patterns.has(name)) return patterns.get(name);
     const solid = cube.clone();
@@ -561,13 +592,14 @@ export function createScene(canvas, tones, world) {
     solid.setAttribute("aLook", new InstancedBufferAttribute(look, 4));
     solid.setAttribute("aFacing", new InstancedBufferAttribute(facing, 3));
     solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
-    const pattern = { solid, places, count: cubes.length, grains: strew(cubes, rank) };
+    const pattern = { solid, places, count: cubes.length, grains: strew(cubes, rank), spare: [] };
     garbage.push(pattern.solid, pattern.grains);
     patterns.set(name, pattern);
     return pattern;
   }
 
   return {
+    planet: PLANET,
     /** Gets a thing ready, so that the frame in which it is needed does not have to. */
     prepare: patternOf,
     /**
@@ -575,11 +607,21 @@ export function createScene(canvas, tones, world) {
      * in mesh.userData, see ownState.
      */
     addCloth(name, cubes, rank) {
-      const { solid, places, count, grains } = patternOf(name, cubes, rank);
+      const pattern = patternOf(name, cubes, rank);
+      const { solid, places, count, grains, spare } = pattern;
+      // The graphics card keeps something for every mesh there ever was, so those taken off are used again.
+      const used = spare.pop();
+      if (used) {
+        Object.assign(used.userData, ownState());
+        used.matrix.identity();
+        scene.add(used);
+        return used;
+      }
       const mesh = new InstancedMesh(solid, cubeMaterial, 0);
       mesh.instanceMatrix = places;
       mesh.count = count;
       mesh.userData = ownState();
+      home.set(mesh, pattern);
       const cover = new Points(grains, grainMaterial);
       cover.renderOrder = 4;
       mesh.add(cover);
@@ -589,7 +631,9 @@ export function createScene(canvas, tones, world) {
       return mesh;
     },
     removeCloth(mesh) {
-      scene.remove(mesh); // its pattern stays for the next one of its kind
+      if (!mesh.parent) return;
+      scene.remove(mesh);
+      home.get(mesh).spare.push(mesh);
     },
     /** An empty cage of dots with sides of length 1. */
     addCage() {
@@ -683,6 +727,10 @@ export function createScene(canvas, tones, world) {
       uniforms.uBreath.value = pose.breath;
       uniforms.uTime.value = pose.time;
       uniforms.uSpin.value = pose.spin;
+      uniforms.uTilt.value = pose.tilt;
+      uniforms.uClear.value = pose.seeThrough ? 1 : 0;
+      uniforms.uMark.value.set(...pose.mark);
+      core.visible = !pose.seeThrough && pose.effects.globe > 0.55;
       uniforms.uDanger.value = pose.danger;
       uniforms.uWave.value = pose.wave;
       uniforms.uMorph.value = pose.morph;

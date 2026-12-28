@@ -7,7 +7,7 @@ const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
 const LEAVE = 190; // ms, as in style.css
 const REST = 620; // ms from one turn to the next
-const MOUSE = 100; // px: at least this much is one notch of a mouse
+const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
 export function createPages() {
   const root = document.documentElement;
@@ -74,7 +74,8 @@ export function createPages() {
     const size = Math.abs(delta);
     const fresh = now - last.time > PAUSE || dir !== last.dir;
     // A touchpad runs out by itself: after a turn only a clear push is a new wish. Notches of a mouse are all alike.
-    const again = size >= MOUSE ? size >= last.size : size >= NOTCH && size > last.size * 1.6;
+    const same = size === last.size && size >= MOUSE / Math.max(devicePixelRatio, 1) - 1;
+    const again = size >= MOUSE ? size >= last.size : same || (size >= NOTCH && size > last.size * 1.6);
     last = { time: now, dir, size };
     if (now < busyUntil) return;
     const all = places();

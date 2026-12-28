@@ -3,8 +3,10 @@ import { t } from "../i18n/i18n.js";
 import { still as reduced } from "../motion.js";
 import data from "./data.json";
 import zones from "./zones.json";
-import { lookupZone, nearest, project, steps } from "./geo.js";
+import { lookupZone, nearest, project, steps, unproject } from "./geo.js";
 
+const STEP = 12; // degrees for one press of an arrow key
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const FRAME = 50; // ms, about 20 frames a second is enough for squares
 
 export function createMap(container, { onYou } = {}) {
@@ -52,6 +54,12 @@ export function createMap(container, { onYou } = {}) {
   let visible = false;
   let raf = 0;
   let last = 0;
+  let steer = null; // turns the big Earth; null when there is none
+  let facing = null; // the cell in the middle of what it shows
+  let aim = null; // where it was sent last, and when
+  const hint = document.createElement("p");
+  hint.id = "map-hint";
+  hint.className = "note";
 
   // A square inside grid cell (c, r); size is a share of the cell, at least one device pixel.
   function square(target, c, r, size) {
@@ -109,6 +117,14 @@ export function createMap(container, { onYou } = {}) {
       ctx.fillStyle = colors.ink;
       square(ctx, ...youCell, 1.4);
     }
+    // The corners of a frame: this is what the big Earth shows.
+    if (facing) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.ink;
+      for (const x of [-1, 1]) {
+        for (const y of [-1, 1]) for (const [dx, dy] of [[4, 4], [3, 4], [4, 3]]) square(ctx, facing[0] + x * dx, facing[1] + y * dy, 1);
+      }
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -143,6 +159,7 @@ export function createMap(container, { onYou } = {}) {
 
   function text() {
     canvas.setAttribute("aria-label", t("map.alt"));
+    hint.textContent = t("map.turn");
     if (label) label.textContent = t("map.you");
     placeLabel();
   }
@@ -178,6 +195,24 @@ export function createMap(container, { onYou } = {}) {
     { threshold: 1 },
   );
 
+  function send(lon, lat) {
+    aim = { place: [lon, lat], time: performance.now() };
+    steer(lon, lat);
+  }
+  canvas.addEventListener("click", (event) => {
+    if (!steer) return;
+    const box = canvas.getBoundingClientRect();
+    send(...unproject((event.clientX - box.x) / box.width, (event.clientY - box.y) / box.height, data.grid));
+  });
+  canvas.addEventListener("keydown", (event) => {
+    const way = ARROWS[event.key];
+    if (!steer || !way || event.ctrlKey || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    // Quick presses add up, although it is still on its way.
+    const [lon, lat] = aim && performance.now() - aim.time < 1500 ? aim.place : (facing?.place ?? you ?? [0, 0]);
+    send(((lon + way[0] * STEP + 540) % 360) - 180, Math.min(83, Math.max(-83, lat + way[1] * STEP)));
+  });
+
   addEventListener("pw:theme", theme);
   addEventListener("pw:locale", text);
   document.addEventListener("visibilitychange", update);
@@ -189,6 +224,22 @@ export function createMap(container, { onYou } = {}) {
   if (dot) youOnScreen.observe(dot);
 
   return {
+    /** From now on a press or an arrow key turns the big Earth. */
+    setSteer(turnTo) {
+      steer = turnTo;
+      canvas.tabIndex = 0;
+      canvas.setAttribute("role", "application");
+      canvas.setAttribute("aria-describedby", hint.id);
+      canvas.style.cursor = "crosshair";
+      root.after(hint);
+    },
+    /** The big Earth shows this place in its middle now. */
+    setFacing(lon, lat) {
+      const cell = project(lon, lat, data.grid);
+      const same = facing && cell[0] === facing[0] && cell[1] === facing[1];
+      facing = Object.assign(cell, { place: [lon, lat] });
+      if (!same && !raf && visible) draw(performance.now());
+    },
     stats: { nodes: data.nodes, places: data.places.length, day: data.day },
     destroy() {
       cancelAnimationFrame(raf);
@@ -200,6 +251,7 @@ export function createMap(container, { onYou } = {}) {
       document.removeEventListener("visibilitychange", update);
       reduced.removeEventListener("change", update);
       root.remove();
+      hint.remove();
     },
   };
 }

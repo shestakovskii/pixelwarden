@@ -280,6 +280,7 @@ export function createClothes({ view, parts, onWear, onPop }) {
     held.trail = [...held.trail.filter((point) => time - point.time < 90), { time, x, y }];
     if (held.pulled || Math.hypot(x - held.begin[0], y - held.begin[1]) <= PULL) return;
     held.pulled = true;
+    held.item.mesh.userData.loose.copy(held.item.mesh.matrix); // the hand may open before the next frame
     startFlow(held.item, 1, -1, STREAM.off, false);
   }
 

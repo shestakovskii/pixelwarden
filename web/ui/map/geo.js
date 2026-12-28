@@ -11,6 +11,12 @@ export function project(lon, lat, { cols, rows, north, south } = GRID) {
   ];
 }
 
+/** The [lon, lat] of a point of the map; across and down are shares of its width and height. */
+export const unproject = (across, down, { north, south } = GRID) => [
+  Math.min(1, Math.max(0, across)) * 360 - 180,
+  north - Math.min(1, Math.max(0, down)) * (north - south),
+];
+
 /** ISO 6709 as used by the IANA tables (+4025-00341 or +404251-0740023) to [lon, lat]. */
 export function parseCoord(text) {
   const m = /^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/.exec(text);

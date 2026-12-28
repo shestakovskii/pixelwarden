@@ -103,6 +103,7 @@
   "map.privacy": "Twoja kropka wynika ze strefy czasowej przeglądarki. Nie sprawdzamy Twojego adresu IP i nic nie jest wysyłane.",
   "map.source": "Aktywne węzły: {nodes}. Miejsca: {places}. Stan sieci publicznej z dnia {day}, dane z Radar. Ten prototyp działa w testnet.",
   "map.alt": "Pikselowa mapa świata z miejscami, w których działają węzły Stellar",
+  "map.turn": "Naciśnij mapę albo przeciągnij planetę, aby ją obrócić. Na mapie działają też klawisze strzałek.",
   "product.title": "Jak Cię chroni",
   "product.1.title": "Zatwierdź raz",
   "product.1.text": "Oglądasz kod, który wykonuje kontrakt, i go akceptujesz. Dokładny odcisk tego kodu jest zapisywany w Stellar.",

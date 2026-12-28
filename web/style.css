@@ -466,6 +466,10 @@ button.example:hover {
 #stage.is-near {
   cursor: grab;
 }
+/* A finger moves the Earth sideways and still scrolls the page up and down. */
+#stage.is-earth {
+  touch-action: pan-y;
+}
 #warden,
 #plate,
 #plate-hint {
@@ -1121,7 +1125,11 @@ dd {
 #map {
   width: 100%;
   min-height: 80px;
-  margin: 28px 0 20px;
+  margin: 22px 0 16px;
+}
+#map-hint {
+  margin: 10px 0 0;
+  color: var(--ink);
 }
 .world-foot {
   display: grid;

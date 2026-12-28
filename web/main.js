@@ -48,7 +48,9 @@ async function decorate(name, start) {
   }
 }
 
-const nameOnPlate = () => store.data.plate || "PixelWarden";
+/** What he does because of something that matters more than the place on the page. */
+const task = () => (document.querySelector("dialog[open]") ? "portrait" : running ? "working" : null);
+const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : store.data.plate || "PixelWarden");
 
 function dressWarden() {
   setLetters($("plate"), nameOnPlate());
@@ -67,10 +69,13 @@ function countDown(left) {
   setLetters($("plate"), left ? `${left}...` : "!");
 }
 
-/** An open dialog and a live run matter more than the place on the page. */
 function tellWarden() {
   warden?.setMood(mood);
-  warden?.setTask(document.querySelector("dialog[open]") ? "portrait" : running ? "working" : null);
+  warden?.setTask(task());
+  if ($("plate").dataset.text === nameOnPlate()) return;
+  clearTimeout(plateTimer);
+  setLetters($("plate"), nameOnPlate());
+  decode($("plate"));
 }
 
 /** Both dialogs stand where the words are, so the words step back and he stays in sight. */
@@ -153,11 +158,14 @@ async function createWarden() {
     stage: $("stage"),
     world: mapData,
     longitude: you?.[0] ?? 0,
+    seeThrough: new URLSearchParams(location.search).get("planet") === "clear",
     outfit: store.data.outfit,
     onWear: (slot, value) => store.wear(slot, value),
     onPop: burst,
     onTaps: countDown,
+    onTurn: (lon, lat) => map?.setFacing(lon, lat),
   });
+  if (created.hasPlanet) map?.setSteer(created.turnTo);
   createWardrobe({ store, warden: created, portrait: profile.portrait });
   welcome.setWarden(created);
   created.onSecret(() => {

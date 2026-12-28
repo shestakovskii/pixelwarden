@@ -103,6 +103,7 @@
   "map.privacy": "Dein Punkt stammt aus der Zeitzone deines Browsers. Wir suchen nicht nach deiner IP-Adresse, und nichts wird gesendet.",
   "map.source": "Aktive Knoten: {nodes}. Orte: {places}. Momentaufnahme des öffentlichen Netzwerks vom {day}, Daten von Radar. Dieser Prototyp läuft im Testnet.",
   "map.alt": "Pixel-Weltkarte mit den Orten, an denen Stellar-Knoten laufen",
+  "map.turn": "Drücke auf die Karte oder ziehe den Planeten, um ihn zu drehen. Auf der Karte gehen auch die Pfeiltasten.",
   "product.title": "So schützt es dich",
   "product.1.title": "Einmal freigeben",
   "product.1.text": "Du siehst dir den Code an, den ein Vertrag ausführt, und akzeptierst ihn. Sein genauer Fingerabdruck wird auf Stellar gespeichert.",

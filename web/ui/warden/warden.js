@@ -3,6 +3,8 @@ import { still } from "../motion.js";
 import { createFlat, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
+import { createPlanet } from "./planet.js";
+import { Spring } from "./spring.js";
 
 const YAW = 0.78;
 const PITCH_UP = 0.36;
@@ -39,26 +41,6 @@ const IN_BOX = "display:block;width:100%;height:100%;pointer-events:none";
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
-/** Critically damped spring, exact for any frame length. */
-class Spring {
-  value = 0;
-  speed = 0;
-  constructor(stiffness) {
-    this.stiffness = stiffness;
-  }
-  step(target, seconds) {
-    const offset = this.value - target;
-    const push = (this.speed + this.stiffness * offset) * seconds;
-    const fade = Math.exp(-this.stiffness * seconds);
-    this.value = target + (offset + push) * fade;
-    this.speed = (this.speed - this.stiffness * push) * fade;
-    return this.value;
-  }
-  moving(target) {
-    return Math.abs(this.value - target) > 0.0005 || Math.abs(this.speed) > 0.0005;
-  }
-}
-
 function hasWebGL() {
   try {
     const context = document.createElement("canvas").getContext("webgl2");
@@ -84,9 +66,11 @@ function addCanvas(parent, style) {
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
+ * onTurn(longitude, latitude): the Earth shows this side now.
  */
 export async function createWarden(container, {
-  stage, world, longitude = 0, outfit: first = {}, onWear = () => {}, onPop = () => {}, onTaps = () => {},
+  stage, world, longitude = 0, seeThrough = false, outfit: first = {},
+  onWear = () => {}, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -126,7 +110,7 @@ export async function createWarden(container, {
   let dressed = false;
   function dress() {
     // What he already wore when the page opened is simply there.
-    clothes?.setOutfit(outfit, dressed && !flat);
+    clothes?.setOutfit(outfit, dressed && !flat && !still.matches);
     dressed = true;
     flat?.view.setPieces(pieces());
   }
@@ -164,11 +148,14 @@ export async function createWarden(container, {
   const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 3.2 : 4.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
+  const planet = createPlanet(longitude);
   let morph = null; // when it began
   let shape = "idle";
   function change() {
     const name = moodName();
     if (clothes) clothes.hidden = name === "earth";
+    if (name !== "earth" && planet.held) dropPlanet(false);
+    stage.classList.toggle("is-earth", name === "earth" && Boolean(view));
     // The Earth has its own way of coming and going.
     if (name !== shape && name !== "earth" && shape !== "earth" && !still.matches) morph = performance.now();
     shape = name;
@@ -291,6 +278,12 @@ export async function createWarden(container, {
     if (morphed >= 1) morph = null;
     const fading = view.fade(quiet ? 1 : 1 - Math.exp(-COLOURS * seconds));
 
+    const earth = moodName() === "earth";
+    if (earth) {
+      planet.step(seconds, quiet);
+      onTurn(...planet.facing);
+    }
+
     const pose = {
       head: [
         clamp(headX * YAW + shake, -0.85, 0.85),
@@ -302,7 +295,10 @@ export async function createWarden(container, {
       breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45,
       time: clock,
       quiet,
-      spin: -(longitude * Math.PI) / 180 + Math.sin(clock * 0.12) * 0.9, // home stays in sight
+      spin: planet.yaw,
+      tilt: planet.tilt,
+      mark: planet.mark,
+      seeThrough,
       effects: doing,
       danger,
       wave,
@@ -318,7 +314,7 @@ export async function createWarden(container, {
     view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || morph !== null || fading || changing || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      reaction || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     if (!quiet || busy) frame = requestAnimationFrame(tick);
@@ -349,10 +345,33 @@ export async function createWarden(container, {
   // --- Pulling clothes off, or catching what drifts by ---
   let from = null; // where the hand closed; null once it has moved away from there
   let pulled = false;
+  /** The globe on the page, or null while he is himself. */
+  function planetArea() {
+    if (!view || flat || moodName() !== "earth") return null;
+    const { x, y, size } = view.toPage(view.planet);
+    return { x, y, radius: size * view.planet.radius };
+  }
+  function planetAt(x, y) {
+    const area = planetArea();
+    return area && Math.hypot(x - area.x, y - area.y) <= area.radius ? area : null;
+  }
+  function dropPlanet(push) {
+    planet.letGo(push && !still.matches);
+    showHand(false);
+    wake();
+  }
   const showHand = (shown) => document.documentElement.classList.toggle("is-dragging", shown);
   listen(stage, "pointerdown", (event) => {
     pulled = false;
     if (!clothes || flat || event.button !== 0) return;
+    const globe = planet.held ? null : planetAt(event.clientX, event.clientY);
+    if (globe) {
+      planet.grab(event.pointerId, event.clientX, event.clientY, globe.radius);
+      stage.setPointerCapture(event.pointerId);
+      showHand(true);
+      wake();
+      return;
+    }
     const slack = event.pointerType === "touch" ? TOUCH_SLACK : 2;
     if (!clothes.grab(event.clientX, event.clientY, event.pointerId, slack)) return;
     from = [event.clientX, event.clientY];
@@ -370,7 +389,10 @@ export async function createWarden(container, {
     if (document.activeElement !== document.body) document.activeElement?.blur();
   });
   listen(window, "pointermove", (event) => {
-    if (clothes?.held?.pointer === event.pointerId) {
+    if (planet.held?.pointer === event.pointerId) {
+      planet.drag(event.clientX, event.clientY);
+      wake();
+    } else if (clothes?.held?.pointer === event.pointerId) {
       if (from && Math.hypot(event.clientX - from[0], event.clientY - from[1]) > 6) {
         from = null;
         pulled = true;
@@ -378,10 +400,11 @@ export async function createWarden(container, {
       clothes.move(event.clientX, event.clientY);
       wake();
     } else if (clothes && !flat && event.pointerType !== "touch" && stage.contains(event.target)) {
-      stage.classList.toggle("is-near", Boolean(clothes.hit(event.clientX, event.clientY, 2)));
+      stage.classList.toggle("is-near", Boolean(planetAt(event.clientX, event.clientY) ?? clothes.hit(event.clientX, event.clientY, 2)));
     }
   }, { passive: true });
   function release(event, cancelled) {
+    if (planet.held?.pointer === event.pointerId) dropPlanet(!cancelled);
     if (clothes?.held?.pointer !== event.pointerId) return;
     clothes.letGo({ cancelled });
     showHand(false);
@@ -394,6 +417,7 @@ export async function createWarden(container, {
   listen(window, "pointercancel", (event) => release(event, true));
   // After a switch to another window the release may never arrive.
   listen(window, "blur", () => {
+    if (planet.held) dropPlanet(false);
     if (!clothes?.held) return;
     clothes.letGo({ cancelled: true });
     showHand(false);
@@ -439,6 +463,7 @@ export async function createWarden(container, {
   // If the graphics driver drops the picture, show the still one until it returns.
   if (view) {
     listen(canvas, "webglcontextlost", () => {
+      if (planet.held) dropPlanet(false);
       clothes.stop();
       showHand(false);
       raise();
@@ -474,6 +499,16 @@ export async function createWarden(container, {
     setTask(name) {
       over = name in MOODS ? name : null;
       change();
+    },
+    /** Can he become the Earth here at all? */
+    get hasPlanet() {
+      return Boolean(view);
+    },
+    /** Turns the Earth until this place, in degrees, is in the middle. */
+    turnTo(lon, lat) {
+      if (planet.held) dropPlanet(false);
+      planet.turnTo(lon, lat);
+      wake();
     },
     onSecret(callback) {
       onSecret = callback;
