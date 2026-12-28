@@ -59,6 +59,9 @@ export function createFileView({ onChange }) {
     const over = chapter.contains(event.target);
     event.dataTransfer.dropEffect = over ? "copy" : "none";
     zone.classList.toggle("is-over", over);
+    // The browser sends no pointermove while a file is carried: without this the warden and the backdrop stand still.
+    const { clientX, clientY } = event;
+    event.target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX, clientY }));
   });
   addEventListener("dragleave", (event) => {
     if (!event.relatedTarget) zone.classList.remove("is-over");

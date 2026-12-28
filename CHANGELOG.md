@@ -12,6 +12,7 @@ The page only, the contract is the same:
 - A logo: a shield with the warden cut out of it, in the header, on the tab and on the card of a warden.
 - The moving metal of the buttons is on the frames of cards, windows and messages too. Red and the colours of rare
   things stay as they are.
+- "Check" has the metal rim too. While a file is carried over the page, the warden and the backdrop keep following it.
 
 ## 0.0.5 (28 December 2026)
 

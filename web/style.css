@@ -1714,7 +1714,7 @@ button.example {
 }
 [class^="sheet-"],
 .folder-front {
-  transition: translate 0.3s steps(4);
+  transition: translate 0.16s ease-out;
 }
 #own-file:hover [class^="sheet-"],
 #own-file.is-filled [class^="sheet-"] {
