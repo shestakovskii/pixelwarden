@@ -2,7 +2,7 @@
 // and he, standing next to the window, changes with every press.
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
-import { BACKDROPS, COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, sameLook, whole } from "./things.js";
+import { BACKDROPS, COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, lookNamed, nameOf, sameLook, whole } from "./things.js";
 
 const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
 const RIGHT = "M2 1h2v1h1v1h1v1h1v1H6v1H5v1H4v1H2V6h1V5h1V4H3V3H2z";
@@ -24,8 +24,7 @@ function drawBackdrop(canvas, name) {
   }));
 }
 
-/** keyOf(name): the text of a whole look. */
-export function createFitting({ store, warden, keyOf }) {
+export function createFitting({ store, warden }) {
   const his = (slot, value) => isOpen(store.data.deeds, slot, value);
   const clothes = Object.entries(SLOTS).map(([slot, values]) => ({
     key: `wardrobe.row.${slot}`,
@@ -52,9 +51,9 @@ export function createFitting({ store, warden, keyOf }) {
     key: "wardrobe.row.look",
     values: () => [null, ...Object.keys(LOOKS).filter((name) => Object.entries(LOOKS[name]).every((part) => his(...part)))],
     // Something of his own making is none of them: undefined.
-    now: () => (sameLook(store.data.outfit, {}) ? null : Object.keys(LOOKS).find((name) => sameLook(store.data.outfit, LOOKS[name]))),
+    now: () => (sameLook(store.data.outfit, {}) ? null : lookNamed(store.data.outfit)),
     put: (value) => store.dress(whole(LOOKS[value] ?? {})),
-    name: (value) => t(keyOf(value)),
+    name: (value) => t(keyOfLook(value)),
     draw: (canvas, value) => warden.drawPortrait(canvas, LOOKS[value] ?? store.data.outfit),
     always: true, // his own mix is a picture too
   };

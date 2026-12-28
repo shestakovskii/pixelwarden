@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { EVENTS, KEY, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
-import { cardOf, readCard, writeCard } from "../web/ui/profile/card.js";
-import { COLOURS } from "../web/ui/profile/things.js";
+import { cardOf, daysOnDuty, readCard, writeCard } from "../web/ui/profile/card.js";
+import { COLOURS, SLOTS, openThings } from "../web/ui/profile/things.js";
 
 function memory(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -315,6 +315,25 @@ test("a card goes through a link", () => {
   assert.equal(readCard("#network"), null);
   const odd = readCard("#card=1&name=%3Cb%3E" + "x".repeat(90) + "&since=2026-99-99&hat=__proto__&colour=constructor&watches=-5");
   assert.deepEqual([odd.plate.length, odd.since, odd.outfit.hat, odd.colour, odd.watches], [16, null, null, "blue", 0]);
+});
+
+test("a card says what he has done, and where he is from if that was written", () => {
+  const store = new ProfileStore(memory(), () => new Date(2026, 11, 28));
+  store.update({ company: "Müller & Söhne", country: "Österreich" });
+  for (let i = 0; i < 3; i++) store.deed("checked");
+  const card = cardOf(store.data);
+  assert.deepEqual([card.company, card.country, card.checks], ["Müller & Söhne", "Österreich", 3]);
+  assert.equal(card.found, openThings(store.data.deeds).length);
+  assert.deepEqual(readCard(writeCard(card)), card);
+  const odd = readCard(`#card=1&company=${"x".repeat(60)}&country=a%E2%80%AEb&checks=1e99&found=500`);
+  assert.deepEqual([odd.company.length, odd.country, odd.checks, odd.found], [24, "ab", 0, Object.values(SLOTS).flat().length]);
+  store.resetWarden();
+  assert.deepEqual([store.data.company, store.data.country], ["", ""]);
+});
+
+test("the first day on duty counts", () => {
+  const now = new Date(2026, 11, 28, 23, 30);
+  assert.deepEqual(["2026-12-28", "2026-12-20", "2026-12-29", null].map((since) => daysOnDuty(since, now)), [1, 9, 0, 0]);
 });
 
 test("cards of others are kept once each", () => {

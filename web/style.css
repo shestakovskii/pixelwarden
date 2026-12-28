@@ -2265,6 +2265,27 @@ label.switch {
   gap: 12px;
   margin: 12px 0;
 }
+.card-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+}
+#share h3 + .note {
+  margin-top: 8px;
+}
+.share-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+}
+.complete {
+  color: var(--blue);
+}
+.complete:empty {
+  display: none;
+}
 #share .looks {
   margin-top: 12px;
 }

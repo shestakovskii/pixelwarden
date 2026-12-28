@@ -7,6 +7,7 @@ import { createTabs } from "../tabs.js";
 import { createCalendar } from "./calendar.js";
 import { PLATE_LIMIT } from "./card.js";
 import { dayOf } from "./store.js";
+import { keyOfLook, lookNamed } from "./things.js";
 
 const ROUND = 30_000;
 const PATIENCE = 20_000; // ms for one answer; after that nobody knows which code runs there
@@ -71,8 +72,9 @@ export function createProfile({ store, readCode, onOpen }) {
   const portrait = element("canvas", "", { class: "portrait", "aria-hidden": "true", width: 84, height: 84 });
   const name = element("h2");
   const since = element("p", "", { class: "note" });
+  const complete = element("p", "", { class: "complete" }); // the name of the whole look he wears
   const words = element("div");
-  words.append(labelled("profile.title", { class: "note" }, "p"), name, since);
+  words.append(labelled("profile.title", { class: "note" }, "p"), name, complete, since);
   const head = element("div", "", { class: "dialog-head" });
   head.append(portrait, words, button("profile.close", () => dialog.close(), { class: "quiet" }));
 
@@ -164,6 +166,8 @@ export function createProfile({ store, readCode, onOpen }) {
   function render() {
     name.textContent = store.data.plate || "PixelWarden";
     since.textContent = sinceText(store.data);
+    const look = lookNamed(store.data.outfit);
+    complete.textContent = look ? t("wardrobe.complete", { look: t(keyOfLook(look)) }) : "";
     const rows = store.data.contracts.map((entry) => contractRow(store, entry));
     contracts.replaceChildren(...(rows.length ? rows : [labelled("profile.empty", {}, "li")]));
     basis.hidden = !rows.length;

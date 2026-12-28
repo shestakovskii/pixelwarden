@@ -136,6 +136,7 @@ const share = createShare({
     dressWarden();
   },
   draw: (canvas, outfit, colour) => warden?.drawPortrait(canvas, outfit, colour),
+  paintFigure: (canvas, outfit, colour) => (warden ? warden.paintPicture(canvas, outfit, colour) : false),
 });
 $("profile-open").addEventListener("click", () => (store.started ? profile.open() : welcome.open()));
 $("start").addEventListener("click", (event) => {

@@ -1,4 +1,4 @@
-import { cleanCard, cleanColour, cleanPlate, isDay, sameCard } from "./card.js";
+import { cleanCard, cleanColour, cleanPlace, cleanPlate, isDay, sameCard } from "./card.js";
 import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openThings, whole } from "./things.js";
 
 export const DAYS = 35; // five weeks of the calendar
@@ -18,6 +18,8 @@ const empty = () => ({
   contracts: [],
   notify: false,
   plate: "",
+  company: "", // it and the country are only for his card
+  country: "",
   outfit: whole(),
   colour: FIRST_COLOUR, // of the light on him
   backdrop: BACKDROPS[0], // behind him and behind the page
@@ -75,6 +77,8 @@ function clean(saved) {
   }
   profile.notify = saved.notify === true;
   profile.plate = cleanPlate(saved.plate);
+  profile.company = cleanPlace(saved.company);
+  profile.country = cleanPlace(saved.country);
   for (const deed of DEEDS) profile.deeds[deed] = count(saved.deeds?.[deed]);
   // Profiles from before the rare things: whoever watches a contract has done that already.
   if (profile.contracts.length) profile.deeds.watched ||= 1;
@@ -166,7 +170,7 @@ export class ProfileStore extends EventTarget {
 
   /** Name, look and headings as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, own: null, words: {} });
+    this.update({ plate: "", company: "", country: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, own: null, words: {} });
   }
 
   /** name: a thing like "hat.cap", or null to take it off this heading. */

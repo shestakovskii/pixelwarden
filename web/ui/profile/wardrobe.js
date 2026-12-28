@@ -5,12 +5,11 @@ import { $, button as labelledButton, element, labelled, pixels } from "../dom.j
 import { applyI18n, t } from "../i18n/i18n.js";
 import { createTabs } from "../tabs.js";
 import { createFitting } from "./fitting.js";
-import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, openThings, sameLook, whole } from "./things.js";
+import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, nameOf, openThings, sameLook, whole } from "./things.js";
 
 const ICON = 64; // px
 const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
 const LOCK = "M2 4h1V2h1V1h1v1h1v2h1v4H1V4z";
-const keyOfLook = (name) => (["legend", "golden", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`);
 
 /** A pressable card: a picture, a name, one line below. */
 function card(key, attributes) {
@@ -80,7 +79,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   const { list, tabs } = createTabs(Object.fromEntries(panels), { label: "wardrobe.title" });
 
   // --- The fitting room, and all things below it ---
-  const fitting = createFitting({ store, warden, keyOf: keyOfLook });
+  const fitting = createFitting({ store, warden });
   const summary = element("summary");
   const everything = element("details", "", { class: "all-things" });
   everything.append(summary, list, ...panels.map(([, { panel }]) => panel));

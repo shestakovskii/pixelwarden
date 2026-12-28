@@ -63,6 +63,8 @@ export const whole = (look = {}) => Object.fromEntries(Object.keys(SLOTS).map((s
 export const sameLook = (a, b) => Object.keys(SLOTS).every((slot) => (a[slot] ?? null) === (b[slot] ?? null));
 /** The name of the whole look these clothes are, or undefined. Nothing on is no look. */
 export const lookNamed = (outfit) => Object.keys(LOOKS).find((name) => sameLook(outfit, LOOKS[name]));
+/** Its name in the language files: the first of them are offered when he is set up. */
+export const keyOfLook = (name) => (["legend", "golden", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`);
 export const nameOf = (slot, value) => `${slot}.${value}`;
 
 /** How often a thing drifts by, compared with the others. */
