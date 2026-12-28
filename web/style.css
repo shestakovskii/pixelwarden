@@ -832,6 +832,7 @@ html {
 }
 .mark :is(b, i) {
   font: 800 30px/1 var(--font);
+  white-space: nowrap;
 }
 .mark i {
   margin-inline-end: 6px;
@@ -2852,6 +2853,14 @@ label.switch {
     grid-template-columns: 64px minmax(0, 1fr);
     align-items: center;
     padding: 8px 12px;
+  }
+  .mark {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 14px;
+  }
+  .mark :is(b, i) {
+    font-size: 22px;
   }
   .run-steps li {
     grid-template-columns: minmax(0, 1fr);
