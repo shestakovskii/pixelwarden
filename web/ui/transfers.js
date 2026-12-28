@@ -1,17 +1,13 @@
-// Now and then a transfer flies over the Earth, or a sign comes up on it. Whoever stops it gets a thing for the warden.
+// Now and then a transfer flies by, or a sign comes up on the Earth. Whoever stops it gets a thing for the warden.
 // This is a drawing, the page says so too: nothing here is a payment.
 import { element, pixels } from "./dom.js";
-import { along, chooseWay } from "./flights.js";
 import { burst } from "./fx/fx.js";
 import { still } from "./motion.js";
 
-const FIRST = 2500; // ms after the Earth has come
-const PAUSE = [11_000, 22_000]; // ms between two of them
-const FLIGHT = 8; // seconds on the way
+const FIRST = 2500; // ms after the page has come
 const STAY = 13; // seconds a sign is there, and a transfer when nothing may move
 const SIGNS = 0.3; // how many of all are signs
 const HOLD = 0.2; // under the pointer it nearly waits
-const RISE = 0.36; // height of the bow for a way as long as the radius of the Earth
 const DOTS = 72;
 const TRAIL = 0.3; // of the way
 const CUBE = "M3 0h4v1H3zM1 1h2v1H1zM7 1h2v1H7zM0 2h1v6H0zM9 2h1v6H9zM1 3h2v1H1zM7 3h2v1H7zM3 4h4v1H3zM4 5h2v4H4zM1 8h2v1H1zM7 8h2v1H7zM3 9h4v1H3z";
@@ -19,53 +15,55 @@ const CUBE = "M3 0h4v1H3zM1 1h2v1H1zM7 1h2v1H7zM0 2h1v6H0zM9 2h1v6H9zM1 3h2v1H1z
 const between = ([low, high]) => low + Math.random() * (high - low);
 
 /**
- * ground(): where they fly now, { host, spot(point, height) }: spot gives { x, y, front, facing } inside the host.
- * places: [longitude, latitude] of dry land. keys: Enter on this element stops what is flying.
+ * fields: name -> function that gives the field to fly in, see flights.js. keys: name -> the element on which Enter
+ * stops what is flying there.
  * onStop(kind): it was stopped, "transfer" or "sign"; gives back [slot, value], what was inside.
  * drawIcon(canvas, slot, value): draws that thing.
  */
-export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
+export function createTransfers({ fields, keys, onStop, drawIcon }) {
   const canvas = element("canvas", "", { class: "flights", "aria-hidden": "true" });
   const context = canvas.getContext("2d");
   // Only for the pointer: from the keyboard it is Enter on the map, or the focus would vanish together with it.
   const button = element("span", "", { class: "flyer", "aria-hidden": "true" });
-  let active = false;
-  let due = 0; // when the next one may come
+  let active = null; // the name of the field that is on the page now
+  const due = {}; // name of a field -> when the next one may come there
   let timer = 0;
   let frame = 0;
   let before = 0;
-  let now = null; // { kind, field, way, share, age, x, y, seen }
+  let now = null; // { place, kind, field, way, share, age, x, y, seen }
   let over = false; // the pointer is on it
 
   function wait(least = 0) {
     clearTimeout(timer);
-    if (active) timer = setTimeout(begin, Math.max(due - performance.now(), least));
+    if (active) timer = setTimeout(begin, Math.max((due[active] ?? 0) - performance.now(), least));
   }
 
   function begin() {
-    const field = ground();
+    const field = fields[active]();
     const { top, bottom } = field.host.getBoundingClientRect();
-    const way = chooseWay(places, (point) => field.spot(point, 0).facing > 0.3);
+    const way = field.choose();
     if (!way || bottom < 80 || top > innerHeight - 80) {
       wait(3000);
       return;
     }
-    now = { kind: Math.random() < SIGNS ? "sign" : "transfer", field, way, share: 0, age: 0, x: 0, y: 0, seen: false };
+    now = { place: active, kind: field.signs && Math.random() < SIGNS ? "sign" : "transfer", field, way, share: 0, age: 0, x: 0, y: 0, seen: false };
     over = false;
     button.dataset.kind = now.kind;
     button.replaceChildren(now.kind === "sign" ? "!" : pixels(CUBE, 10));
-    field.host.append(canvas, button);
+    if (field.under) field.host.prepend(canvas, button);
+    else field.host.append(canvas, button);
     before = performance.now();
     frame = requestAnimationFrame(step);
   }
 
   /** It is gone, stopped or not. */
   function end() {
+    const { place, field } = now;
     cancelAnimationFrame(frame);
     canvas.remove();
     button.remove();
     now = null;
-    due = performance.now() + between(PAUSE);
+    due[place] = performance.now() + between(field.pause);
     wait();
   }
 
@@ -74,12 +72,12 @@ export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
     before = time;
     now.age += seconds;
     const flies = now.kind === "transfer" && !still.matches;
-    now.share = flies ? now.age / FLIGHT : 0.5;
-    if (now.field.host !== ground().host || (flies ? now.share >= 1 : now.age > STAY)) {
+    now.share = flies ? now.age / now.field.seconds : 0.5;
+    if (now.field.host !== fields[active]().host || (flies ? now.share >= 1 : now.age > STAY)) {
       end();
       return;
     }
-    draw(time, flies ? FLIGHT : STAY);
+    draw(time, flies ? now.field.seconds : STAY);
     frame = requestAnimationFrame(step);
   }
 
@@ -105,7 +103,7 @@ export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
 
   /** The place on the ground sends out squares, the sign stands above it. */
   function drawSign({ field, way }, time) {
-    const { x, y, front } = field.spot(way.a, 0);
+    const { x, y, front } = field.at(way, 0);
     const wave = still.matches ? 0.5 : (time / 1400) % 1;
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       square({ x: x + dx * (4 + wave * 14), y: y + dy * (4 + wave * 7), front }, 4, colours.blue, 1 - wave * 0.8);
@@ -115,7 +113,7 @@ export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
 
   /** The whole way in faint dots, a bright tail behind the cube. */
   function drawWay({ field, way, share }) {
-    const at = (part) => field.spot(along(way.a, way.b, part), Math.sin(Math.PI * part) * way.angle * RISE);
+    const at = (part) => field.at(way, part);
     for (let i = 0; i <= DOTS; i++) {
       const behind = (share - i / DOTS) / TRAIL;
       if ((behind < 0 || behind >= 1) && i % 3 === 0) square(at(i / DOTS), 3, colours.blue, 0.75);
@@ -138,7 +136,9 @@ export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
     button.style.translate = `${x}px ${y}px`;
     button.style.visibility = front ? "" : "hidden";
     // It comes and goes softly.
-    canvas.style.opacity = button.style.opacity = still.matches ? 1 : Math.min(now.age * 3, (life - now.age) * 3, 1);
+    const strength = still.matches ? 1 : Math.min(now.age * 3, (life - now.age) * 3, 1);
+    canvas.style.opacity = strength * now.field.faint;
+    button.style.opacity = strength;
   }
 
   /** What was inside comes out and fades. */
@@ -173,17 +173,19 @@ export function createTransfers({ ground, places, keys, onStop, drawIcon }) {
   button.addEventListener("click", stop);
   button.addEventListener("pointerenter", () => (over = true));
   button.addEventListener("pointerleave", () => (over = false));
-  keys.addEventListener("keydown", (event) => {
-    if (!now || event.repeat || !["Enter", " "].includes(event.key)) return;
-    event.preventDefault();
-    stop();
-  });
+  for (const [name, node] of Object.entries(keys)) {
+    node.addEventListener("keydown", (event) => {
+      if (!now || active !== name || event.repeat || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      stop();
+    });
+  }
 
   return {
-    /** Is the Earth on the page now, with nothing over it? */
-    setActive(wanted) {
-      if (wanted === active) return;
-      active = wanted;
+    /** The field that is on the page now, with nothing over it, or null. */
+    setActive(name) {
+      if (name === active) return;
+      active = name;
       if (now) end();
       wait(FIRST);
     },

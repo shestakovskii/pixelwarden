@@ -483,9 +483,11 @@ button.example:hover {
   right: 3vw;
   width: 48vw;
 }
+/* The stage under him minds the pointer, and so does what flies behind him. */
 #warden {
   top: calc(var(--bar) + 76px);
   bottom: 0;
+  pointer-events: none;
 }
 #plate {
   top: calc(var(--bar) + 6px);
@@ -877,6 +879,74 @@ html {
   align-items: center;
   gap: 12px;
   margin-top: 32px;
+}
+/* With figures there are two rows: he, the line and the company; below them who they are. */
+.figure,
+.party-note {
+  display: none;
+}
+.party {
+  grid-row: 1;
+}
+.wire.has-figures {
+  gap: 12px 16px;
+}
+.has-figures .figure {
+  position: relative;
+  display: block;
+  grid-row: 1;
+  border: 2px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--bg));
+}
+.figure canvas {
+  display: block;
+  width: 152px;
+  height: 184px;
+  image-rendering: pixelated;
+}
+/* A small house: this one is a company. */
+.figure svg {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 40px;
+  padding: 6px;
+  background: var(--blue);
+  color: var(--bg);
+  shape-rendering: crispEdges;
+}
+.wire[data-state="tripped"] #figure-shop {
+  border-color: var(--danger);
+}
+.wire[data-state="tripped"] #figure-shop svg {
+  background: var(--danger);
+}
+.has-figures .party {
+  display: grid;
+  grid-row: 2;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  width: 0;
+  min-width: 100%;
+}
+.has-figures .party-note {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.beam {
+  grid-area: 1 / 2;
+}
+#figure-shop,
+#figure-shop + .party {
+  grid-column: 3;
+}
+.wire:not(.has-figures) #figure-shop + .party {
+  grid-row: 1;
 }
 .post {
   padding: 12px 18px;
@@ -2146,6 +2216,17 @@ label.switch {
   .post {
     padding: 10px 12px;
     font-size: 17px;
+  }
+  .wire.has-figures {
+    gap: 10px;
+  }
+  .figure canvas {
+    width: 76px;
+    height: 92px;
+  }
+  .figure svg {
+    width: 26px;
+    padding: 4px;
   }
   #welcome .looks button {
     padding-inline: 4px;

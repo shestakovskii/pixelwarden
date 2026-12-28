@@ -23,6 +23,8 @@
   "story.all": "Chaque étape et sa transaction",
   "story.you": "Vous",
   "story.shop": "Boutique",
+  "story.company": "Entreprise d'exemple",
+  "story.yours": "Votre gardien",
   "story.run": "Lancer en direct sur testnet",
   "story.running": "En cours...",
   "story.again": "Relancer",

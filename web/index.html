@@ -119,9 +119,21 @@
           <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
         <div class="wire" id="wire" data-state="idle">
-          <span class="post" data-i18n="story.you">You</span>
+          <!-- figures.js draws them once there is a warden; without him the names stand at the ends of the line. -->
+          <span class="figure" id="figure-you" aria-hidden="true"><canvas width="76" height="92"></canvas></span>
+          <span class="party">
+            <span class="post" data-i18n="story.you">You</span>
+            <span class="party-note" id="figure-you-name"></span>
+          </span>
           <span class="beam" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="post" data-i18n="story.shop">Shop</span>
+          <span class="figure" id="figure-shop" aria-hidden="true">
+            <canvas width="76" height="92"></canvas>
+            <svg viewBox="0 0 9 9"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H8v4H6V6H3v3H1V5H0V4h1V3h1V2h1V1h1z" /></svg>
+          </span>
+          <span class="party">
+            <span class="post" data-i18n="story.shop">Shop</span>
+            <span class="party-note" data-i18n="story.company">Example company</span>
+          </span>
         </div>
         <span class="neon-line" aria-hidden="true"></span>
         <p class="wire-label" id="wire-label" role="status"></p>

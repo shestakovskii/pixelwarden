@@ -23,6 +23,8 @@
   "story.all": "Every step and its transaction",
   "story.you": "You",
   "story.shop": "Shop",
+  "story.company": "Example company",
+  "story.yours": "Your warden",
   "story.run": "Run it live on testnet",
   "story.running": "Running...",
   "story.again": "Run it again",

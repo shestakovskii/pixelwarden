@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GRID, addAliases, aggregate, landOf, lookupZone, nearest, parseCoord, parseZoneTab, project, steps } from "../web/ui/map/geo.js";
-import { along, chooseWay, onGlobe } from "../web/ui/flights.js";
+import { acrossPage, along, chooseWay, onGlobe, overGlobe } from "../web/ui/flights.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../web/ui/map/${name}`, import.meta.url), "utf8"));
 
@@ -61,4 +61,23 @@ test("transfers fly between two seen places of dry land", () => {
   const way = chooseWay(land, ([, , z]) => z > 0.3);
   assert.ok(way.a[2] > 0.3 && way.b[2] > 0.3 && way.angle >= 0.45 && way.angle <= 1.5);
   assert.equal(chooseWay(land, () => false), null);
+});
+
+test("a transfer crosses the first page behind the warden, over the globe it stays on the seen side", () => {
+  const host = {};
+  const page = acrossPage(host, () => ({ left: 500, top: 100, width: 480, height: 700 }));
+  for (let i = 0; i < 50; i++) {
+    const way = page.choose();
+    assert.ok(Math.abs(page.at(way, 0).x - page.at(way, 1).x) > 400);
+    for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+      const { x, y } = page.at(way, share);
+      assert.ok(x > 500 && x < 980 && y > 100 && y < 800, `${x} ${y}`);
+    }
+  }
+  const spot = ([x, y, z], height) => ({ x: x * (1 + height), y: y * (1 + height), front: z > 0, facing: z });
+  const globe = overGlobe(host, spot, [[0, 0], [40, 20], [180, 0]]);
+  const way = globe.choose();
+  assert.ok(way.a[2] > 0.3 && way.b[2] > 0.3);
+  assert.ok(Math.hypot(globe.at(way, 0.5).x, globe.at(way, 0.5).y) > 0);
+  assert.equal(overGlobe(host, () => ({ facing: -1 }), [[0, 0], [40, 20]]).choose(), null);
 });

@@ -7,7 +7,9 @@ import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
+import { acrossPage, overGlobe } from "./ui/flights.js";
 import { burst, initFx } from "./ui/fx/fx.js";
+import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
@@ -82,7 +84,7 @@ function countDown(left) {
 function tellWarden() {
   warden?.setMood(mood);
   warden?.setTask(task());
-  transfers?.setActive(mood === "earth" && !task());
+  transfers?.setActive(task() ? null : { idle: "page", earth: "earth" }[mood] ?? null);
   if ($("plate").dataset.text === nameOnPlate()) return;
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
@@ -175,11 +177,14 @@ createPages();
 await decorate("The warden", startWarden);
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.
 if (map && warden?.hasPlanet) {
+  const places = landOf(mapData.grid);
   transfers = createTransfers({
-    // On a narrow page he stands behind the words, so they fly over the small map.
-    ground: () => (innerWidth > 860 ? { host: $("stage"), spot: warden.earthSpot } : { host: map.root, spot: map.spot }),
-    places: landOf(mapData.grid),
-    keys: map.canvas,
+    fields: {
+      page: () => acrossPage($("stage"), () => $("warden").getBoundingClientRect()),
+      // On a narrow page he stands behind the words, so they fly over the small map.
+      earth: () => (innerWidth > 860 ? overGlobe($("stage"), warden.earthSpot, places) : overGlobe(map.root, map.spot, places)),
+    },
+    keys: { earth: map.canvas },
     onStop: openCatch,
     drawIcon: warden.drawIcon,
   });
@@ -227,6 +232,7 @@ async function startWarden() {
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
   createWardrobe({ store, warden: created, portrait: profile.portrait, entrance: profile.wardrobeTab, headings: headings.keys });
   welcome.setWarden(created);
+  createFigures({ store, warden: created });
   share.render(); // now the kept cards can be drawn
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);
