@@ -13,6 +13,9 @@ const FRONT = 20; // how far his face stands in front of the middle
 const CROWN = 27; // the top of the picture when he wears no hat
 const PIVOT = [0, -14, -2];
 
+/** The window without its scroll bar: what a canvas over the whole page really covers. */
+const windowSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
+
 const poseShader = /* glsl */ `
   uniform vec3 uHead; // yaw, pitch, roll
   uniform vec3 uBody;
@@ -214,7 +217,7 @@ export function createScene(canvas, tones) {
     distance = Math.max((top - BOTTOM) / 2 / TAN, WIDTH / 2 / (TAN * aspect)) + FRONT;
     camera.aspect = aspect;
     camera.position.set(0, (top + BOTTOM) / 2, distance);
-    if (wide) camera.setViewOffset(box.width, box.height, -box.left, -box.top, innerWidth, innerHeight);
+    if (wide) camera.setViewOffset(box.width, box.height, -box.left, -box.top, ...windowSize());
     else camera.clearViewOffset();
     camera.updateMatrixWorld();
   }
@@ -258,7 +261,7 @@ export function createScene(canvas, tones) {
       box = area;
       top = Math.max(highest, CROWN);
       frameCamera(wide);
-      const [width, height] = wide ? [innerWidth, innerHeight] : [box.width, box.height];
+      const [width, height] = wide ? windowSize() : [box.width, box.height];
       const ratio = Math.min(devicePixelRatio || 1, 2);
       uniforms.uPixels.value = (box.height * ratio) / (2 * TAN);
       const size = `${width}:${height}:${ratio}`;

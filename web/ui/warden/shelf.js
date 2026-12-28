@@ -39,15 +39,18 @@ export function createShelf({ store, warden }) {
     });
     const onMove = (event) => {
       if (pressed?.id !== event.pointerId) return;
-      if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < DRAG) return;
+      const [dx, dy] = [event.clientX - pressed.x, event.clientY - pressed.y];
+      if (Math.hypot(dx, dy) < DRAG) return;
+      if (event.pointerType === "touch" && Math.abs(dx) > Math.abs(dy)) return; // a finger that scrolls the shelf
       pressed = null;
       dragged = warden.take(slot, value, event);
     };
     // A quick mouse may already be outside the button at its first move.
     window.addEventListener("pointermove", onMove);
     for (const name of ["pointerup", "pointercancel"]) window.addEventListener(name, () => (pressed = null));
-    button.addEventListener("click", () => {
-      if (!dragged) store.wear(slot, store.data.outfit[slot] === value ? null : value);
+    button.addEventListener("click", (event) => {
+      // The click after a drag does not count; one from the keyboard (detail 0) always does.
+      if (!dragged || event.detail === 0) store.wear(slot, store.data.outfit[slot] === value ? null : value);
       dragged = false;
     });
   }
@@ -100,7 +103,12 @@ export function createShelf({ store, warden }) {
     open() {
       scrollTo({ top: 0 });
       toggle(true);
-      things[0].button.focus({ preventScroll: true });
+      // Lower on the page the shelf stays hidden until the scroll has brought the warden back.
+      new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        things[0].button.focus({ preventScroll: true });
+      }).observe(root);
     },
   };
 }

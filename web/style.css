@@ -125,7 +125,6 @@ code {
   }
   a,
   button,
-  select,
   label.switch,
   label.switch input,
   summary {
@@ -582,8 +581,7 @@ label .optional,
 label .note {
   font-weight: 400;
 }
-input:not([type="checkbox"]),
-select {
+input:not([type="checkbox"]) {
   display: block;
   width: 100%;
   min-height: 48px;
@@ -594,9 +592,6 @@ select {
   background: var(--bg);
   color: var(--ink);
   font: 16px var(--mono);
-}
-select {
-  font-family: var(--font);
 }
 input::placeholder {
   color: var(--soft);
@@ -941,6 +936,8 @@ label.switch {
   display: block;
   width: 44px;
   height: 44px;
+  /* An outline, so black things show on black and white ones on white. */
+  filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
 }
 .is-dressing #warden:not(.is-background) {
   bottom: var(--shelf, 0px);

@@ -326,6 +326,14 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
   }
   listen(window, "pointerup", (event) => release(event, false));
   listen(window, "pointercancel", (event) => release(event, true));
+  // After a switch to another window the release may never arrive.
+  listen(window, "blur", () => {
+    if (!clothes?.held) return;
+    clothes.letGo({ cancelled: true });
+    showHand(false);
+    from = null;
+    wake();
+  });
 
   listen(container, "click", (event) => {
     if (!pulled) tapAt(event.clientX, event.clientY);
@@ -388,6 +396,7 @@ export async function createWarden(container, { outfit: first = {}, onWear = () 
     setOutfit(next = {}) {
       for (const slot of SLOTS) if (slot in next) outfit[slot] = next[slot] || null;
       dress();
+      showHand(Boolean(clothes?.held)); // a reset may have taken the thing out of the hand
       wake();
     },
     lookAt,
