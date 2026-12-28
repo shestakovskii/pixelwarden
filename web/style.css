@@ -1359,7 +1359,8 @@ footer .logo {
   background: none;
 }
 .is-profile main,
-.is-profile #rail {
+.is-profile #rail,
+.is-profile #plate-hint {
   opacity: 0;
 }
 .dialog-head {
