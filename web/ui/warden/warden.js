@@ -351,9 +351,9 @@ export async function createWarden(container, {
     // Not while something is in the hand: the picture would slide under it.
     const room = clothes.held ? crown.value : clothes.height + 4;
     crown.step(room, seconds);
-    raise();
     place();
     clothes.step(seconds, time, pose);
+    raise(); // after the step: without movement the frame in which the last thing lands is the last one
     view.draw(pose, clothes.ring);
 
     const busy =

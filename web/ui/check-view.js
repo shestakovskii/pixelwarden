@@ -9,6 +9,7 @@ import { failure } from "./failure.js";
 import { createFileView } from "./file-view.js";
 import { t } from "./i18n/i18n.js";
 import { createMound } from "./mound.js";
+import { still } from "./motion.js";
 import { explorerLink } from "./run-view.js";
 import { status, statusRow } from "./status.js";
 import { fetchShownWasm } from "./story-view.js";
@@ -163,6 +164,15 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     shown = result;
     answer();
   };
+  /** In a low window the answer is below the button that asked for it. Whoever has gone elsewhere stays there. */
+  function reveal() {
+    const asked = submit.getBoundingClientRect();
+    if (asked.top < 0 || asked.bottom > innerHeight) return;
+    const { top, bottom } = $("passport").getBoundingClientRect();
+    const free = document.querySelector(".top").offsetHeight + 24;
+    const down = Math.min(bottom + 24 - innerHeight, top - free);
+    if (down > 0) scrollBy({ top: down, behavior: still.matches ? "instant" : "smooth" });
+  }
 
   const file = createFileView({
     onChange: () => {
@@ -226,6 +236,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
         store.compareWithApproved(contractId, approval.accepted, passport.wasmHash);
       }
       show({ passport, approval, terms });
+      reveal();
       if (passport.wasm) readMore(passport, outdated);
       onRead();
     } catch (error) {

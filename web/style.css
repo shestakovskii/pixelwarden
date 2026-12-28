@@ -1696,6 +1696,7 @@ footer {
 /* It stands where the words were, so he stays in sight and can be dressed. */
 .sheet {
   --pad: 28px;
+  position: fixed; /* show() leaves it absolute: the page would jump to its top to show it */
   top: calc(var(--bar) + 4px);
   bottom: 20px;
   left: calc(var(--edge) - 28px);
