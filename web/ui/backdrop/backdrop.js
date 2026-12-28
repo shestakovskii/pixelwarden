@@ -80,6 +80,10 @@ export async function startBackdrop(canvas) {
   await Promise.all([flowers.decode(), document.fonts.load('700 12px "JetBrains Mono Variable"')]);
 
   let at = {};
+  // Kept here, because asking the page for them in every frame makes it lay itself out again.
+  let ratio = 1;
+  let scrolled = 0;
+  const readScroll = () => (scrolled = scrollY / innerHeight);
   let cell = [1, 1];
   function setUp() {
     const program = gl.createProgram();
@@ -111,7 +115,8 @@ export async function startBackdrop(canvas) {
   }
 
   function resize() {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    ratio = Math.min(devicePixelRatio || 1, 2);
+    readScroll();
     cell = CELL.map((side) => Math.round(side * ratio));
     canvas.width = Math.round(innerWidth * ratio);
     canvas.height = Math.round(innerHeight * ratio);
@@ -138,9 +143,8 @@ export async function startBackdrop(canvas) {
   let frame = 0;
   function draw() {
     if (gl.isContextLost()) return;
-    const ratio = canvas.width / innerWidth;
     gl.uniform1f(at.uTime, time);
-    gl.uniform1f(at.uScroll, scrollY / innerHeight);
+    gl.uniform1f(at.uScroll, scrolled);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -170,7 +174,10 @@ export async function startBackdrop(canvas) {
     resize();
     paint();
   });
-  addEventListener("scroll", () => still.matches && draw(), { passive: true });
+  addEventListener("scroll", () => {
+    readScroll();
+    if (still.matches) draw();
+  }, { passive: true });
   addEventListener("pw:theme", paint);
   document.addEventListener("visibilitychange", update);
   still.addEventListener("change", update);

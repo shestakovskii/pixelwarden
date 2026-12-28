@@ -1566,10 +1566,9 @@ label.switch {
 #wardrobe .quiet {
   padding-inline: 0;
 }
-.is-dragging,
-.is-dragging * {
-  cursor: grabbing !important;
-  user-select: none;
+/* The stage holds the pointer while it carries something. A rule for every element would restyle the whole page at each press. */
+.is-dragging #stage {
+  cursor: grabbing;
 }
 
 #notices {
