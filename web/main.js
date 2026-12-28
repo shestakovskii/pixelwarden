@@ -19,6 +19,7 @@ import { notify, settleNotices } from "./ui/notices.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
+import { createShare } from "./ui/profile/share.js";
 import { COLOURS, SLOTS, openThings } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
@@ -40,6 +41,7 @@ let warden = null;
 let transfers = null;
 let running = false;
 let mood = "idle";
+let guest = null; // the card of another warden that is open now: ours shows how that one looks
 
 /** The page is complete without its decoration, so a failure there must not stop it. */
 async function decorate(name, start) {
@@ -53,13 +55,14 @@ async function decorate(name, start) {
 
 /** What he does because of something that matters more than the place on the page. */
 const task = () => (document.querySelector("dialog[open]") ? "portrait" : running ? "working" : null);
-const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : store.data.plate || "PixelWarden");
+const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : (guest ?? store.data).plate || "PixelWarden");
 
 function dressWarden() {
   setLetters($("plate"), nameOnPlate());
-  warden?.setOutfit(store.data.outfit);
-  warden?.setColour(store.data.colour);
-  warden?.setLocked(store.data.locked);
+  const { outfit, colour } = guest ?? store.data;
+  warden?.setOutfit(outfit);
+  warden?.setColour(colour);
+  warden?.setLocked(store.data.locked || Boolean(guest));
 }
 
 // Whoever keeps touching him sees the plate count down to the secret.
@@ -107,6 +110,15 @@ store.addEventListener("change", dressWarden);
 const readRunning = (id) => readCode(testnet.server, id);
 const profile = createProfile({ store, readCode: readRunning, onOpen: onDialog });
 const welcome = createWelcome({ store, readCode: readRunning, openProfile: profile.open, onOpen: onDialog });
+const share = createShare({
+  store,
+  onOpen: onDialog,
+  onGuest: (card) => {
+    guest = card;
+    dressWarden();
+  },
+  draw: (canvas, outfit, colour) => warden?.drawPortrait(canvas, outfit, colour),
+});
 $("profile-open").addEventListener("click", () => (store.started ? profile.open() : welcome.open()));
 $("start").addEventListener("click", (event) => {
   if (store.started) return; // he is set up already, so this leads to the story
@@ -171,6 +183,7 @@ if (map && warden) {
 }
 dressWarden();
 tellWarden();
+share.openLink();
 decode($("plate"));
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));

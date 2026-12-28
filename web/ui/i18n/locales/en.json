@@ -235,5 +235,20 @@
   "wardrobe.colour.rose": "Rose",
   "wardrobe.colour.amber": "Amber",
   "warden.alt": "A guard made of pixels who follows your pointer",
-  "footer.license": "MIT license"
+  "footer.license": "MIT license",
+  "share.title": "Share and take along",
+  "share.note": "The link holds only his name, clothes, colour, first day and how many contracts he watches. No addresses. The file holds the whole profile.",
+  "share.copy": "Copy the link to his card",
+  "share.copied": "Copied. Whoever opens the link sees his card.",
+  "share.save": "Save the profile to a file",
+  "share.load": "Load a profile from a file",
+  "share.loaded": "Loaded. The profile from the file has replaced the one that was here.",
+  "share.undo": "Bring the earlier one back",
+  "share.bad": "This is not a PixelWarden profile file. Nothing was changed.",
+  "card.title": "A warden's card",
+  "card.watches": "Contracts watched: {count}",
+  "card.note": "This card came with a link. Its maker decided what it says, and nobody has checked it.",
+  "card.keep": "Keep the card",
+  "card.drop": "Remove the card",
+  "card.kept": "Cards you keep"
 }

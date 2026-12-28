@@ -235,5 +235,20 @@
   "wardrobe.colour.rose": "Rosa",
   "wardrobe.colour.amber": "Bernstein",
   "warden.alt": "Ein Wächter aus Pixeln, der deinem Zeiger folgt",
-  "footer.license": "MIT-Lizenz"
+  "footer.license": "MIT-Lizenz",
+  "share.title": "Teilen und mitnehmen",
+  "share.note": "Der Link enthält nur seinen Namen, Kleidung, Farbe, den ersten Tag und die Zahl der beobachteten Verträge. Keine Adressen. Die Datei enthält das ganze Profil.",
+  "share.copy": "Link zu seiner Karte kopieren",
+  "share.copied": "Kopiert. Wer den Link öffnet, sieht seine Karte.",
+  "share.save": "Profil in eine Datei speichern",
+  "share.load": "Profil aus einer Datei laden",
+  "share.loaded": "Geladen. Das Profil aus der Datei hat das bisherige ersetzt.",
+  "share.undo": "Das frühere zurückholen",
+  "share.bad": "Das ist keine Profildatei von PixelWarden. Nichts wurde geändert.",
+  "card.title": "Karte eines Wächters",
+  "card.watches": "Beobachtete Verträge: {count}",
+  "card.note": "Diese Karte kam mit einem Link. Wer sie erstellt hat, bestimmt den Inhalt, und niemand hat ihn geprüft.",
+  "card.keep": "Karte behalten",
+  "card.drop": "Karte entfernen",
+  "card.kept": "Behaltene Karten"
 }

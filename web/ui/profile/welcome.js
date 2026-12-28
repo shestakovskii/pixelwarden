@@ -4,8 +4,8 @@ import examples from "../../examples.json";
 import { addDither } from "../dither.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
+import { PLATE_LIMIT } from "./card.js";
 import { sinceText } from "./profile.js";
-import { PLATE_LIMIT } from "./store.js";
 import { LOOKS, isOpen, sameLook, whole } from "./things.js";
 
 const picture = () => element("canvas", "", { class: "portrait", "aria-hidden": "true", width: 84, height: 84 });
@@ -96,6 +96,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   head.append(place, later);
   dialog.replaceChildren(head, title, lead, form, labelled("profile.local", { class: "note local" }, "p"));
 
+  const paintHim = () => warden?.drawPortrait(portrait, store.data.outfit, store.data.colour);
   function render() {
     const { title: titleKey, text, parts } = steps[step];
     const done = step === last;
@@ -117,7 +118,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
       ? t("welcome.guards", { contract: short(store.data.contracts.at(-1).id) })
       : t("welcome.guardsNothing");
     for (const { choice, wears } of looks) choice.setAttribute("aria-pressed", String(wears()));
-    warden?.drawPortrait(portrait);
+    paintHim();
     applyI18n(dialog);
   }
 
@@ -176,7 +177,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
 
   function paint() {
     for (const { canvas, outfit } of looks) warden?.drawPortrait(canvas, outfit);
-    warden?.drawPortrait(portrait);
+    paintHim();
   }
   window.addEventListener("pw:theme", paint);
 

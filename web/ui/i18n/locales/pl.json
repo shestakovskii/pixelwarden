@@ -235,5 +235,20 @@
   "wardrobe.colour.rose": "Różowy",
   "wardrobe.colour.amber": "Bursztynowy",
   "warden.alt": "Strażnik z pikseli, który śledzi Twój wskaźnik",
-  "footer.license": "Licencja MIT"
+  "footer.license": "Licencja MIT",
+  "share.title": "Udostępnij i zabierz ze sobą",
+  "share.note": "Link zawiera tylko jego imię, ubranie, kolor, pierwszy dzień i liczbę obserwowanych kontraktów. Bez adresów. Plik zawiera cały profil.",
+  "share.copy": "Kopiuj link do jego karty",
+  "share.copied": "Skopiowano. Kto otworzy link, zobaczy jego kartę.",
+  "share.save": "Zapisz profil do pliku",
+  "share.load": "Wczytaj profil z pliku",
+  "share.loaded": "Wczytano. Profil z pliku zastąpił ten, który tu był.",
+  "share.undo": "Przywróć poprzedni",
+  "share.bad": "To nie jest plik profilu PixelWarden. Nic nie zmieniono.",
+  "card.title": "Karta strażnika",
+  "card.watches": "Obserwowane kontrakty: {count}",
+  "card.note": "Ta karta przyszła z linkiem. Jej treść wybrał autor i nikt jej nie sprawdził.",
+  "card.keep": "Zachowaj kartę",
+  "card.drop": "Usuń kartę",
+  "card.kept": "Zachowane karty"
 }

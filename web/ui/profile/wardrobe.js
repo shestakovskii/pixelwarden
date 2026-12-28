@@ -115,8 +115,7 @@ export function createWardrobe({ store, warden, portrait: big }) {
   $("profile-open").replaceChildren(portrait);
 
   function drawPortraits() {
-    warden.drawPortrait(portrait);
-    warden.drawPortrait(big);
+    for (const canvas of [portrait, big]) warden.drawPortrait(canvas, store.data.outfit, store.data.colour);
   }
   function paint() {
     const size = Math.round(ICON * Math.min(devicePixelRatio || 1, 2));

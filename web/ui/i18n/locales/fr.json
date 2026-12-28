@@ -235,5 +235,20 @@
   "wardrobe.colour.rose": "Rose",
   "wardrobe.colour.amber": "Ambre",
   "warden.alt": "Un gardien en pixels qui suit votre pointeur",
-  "footer.license": "Licence MIT"
+  "footer.license": "Licence MIT",
+  "share.title": "Partager et emporter",
+  "share.note": "Le lien ne contient que son nom, ses vêtements, sa couleur, son premier jour et le nombre de contrats surveillés. Aucune adresse. Le fichier contient tout le profil.",
+  "share.copy": "Copier le lien vers sa carte",
+  "share.copied": "Copié. Toute personne qui ouvre le lien voit sa carte.",
+  "share.save": "Enregistrer le profil dans un fichier",
+  "share.load": "Charger un profil depuis un fichier",
+  "share.loaded": "Chargé. Le profil du fichier a remplacé celui qui était ici.",
+  "share.undo": "Rétablir le précédent",
+  "share.bad": "Ce n'est pas un fichier de profil PixelWarden. Rien n'a été modifié.",
+  "card.title": "Carte d'un gardien",
+  "card.watches": "Contrats surveillés : {count}",
+  "card.note": "Cette carte est arrivée avec un lien. Son auteur a choisi ce qu'elle dit et personne ne l'a vérifié.",
+  "card.keep": "Garder la carte",
+  "card.drop": "Retirer la carte",
+  "card.kept": "Cartes gardées"
 }

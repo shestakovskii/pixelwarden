@@ -1,11 +1,15 @@
+import { cleanCard, cleanColour, cleanPlate, isDay, sameCard } from "./card.js";
 import { COLOURS, DEEDS, SLOTS, isOpen, openThings, whole } from "./things.js";
 
-export const PLATE_LIMIT = 16;
 export const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
 
 const KINDS = ["watch", "change", "accept", "unwatch"];
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const LAST_MOMENT = 8.64e15; // of the calendar: a later time cannot be shown
+const CARDS = 24; // of others, that are kept
+const WATCHED = 50; // contracts taken from a file; each is asked for every round
+const ADDRESS = /^C[A-Z2-7]{55}$/;
+const FILE = 1; // the version of the file format
 export const KEY = "pixelwarden.profile";
 const FIRST_COLOUR = Object.keys(COLOURS)[0];
 const empty = () => ({
@@ -21,6 +25,7 @@ const empty = () => ({
   fresh: [], // names of things that were won and not looked at yet
   days: {}, // day -> [times the contracts were checked, changes seen]
   events: [], // newest first: { time, kind, id }
+  cards: [], // of other wardens, see card.js
 });
 
 const text = (value) => (typeof value === "string" ? value : "");
@@ -45,21 +50,21 @@ function cleanLook({ outfit, colour }, deeds) {
     const value = outfit?.[slot];
     return [slot, values.includes(value) && isOpen(deeds, slot, value) ? value : null];
   });
-  return { outfit: Object.fromEntries(known), colour: Object.hasOwn(COLOURS, colour) ? colour : FIRST_COLOUR };
+  return { outfit: Object.fromEntries(known), colour: cleanColour(colour) };
 }
 
 /** Saved data can be old or edited by hand, so only known fields and values are kept. */
 function clean(saved) {
   const profile = empty();
   if (!saved || typeof saved !== "object") return profile;
-  if (DAY.test(saved.since)) profile.since = saved.since;
+  if (isDay(saved.since)) profile.since = saved.since;
   if (Array.isArray(saved.contracts)) {
     profile.contracts = saved.contracts
       .filter((entry) => text(entry?.id) && text(entry?.accepted))
       .map(({ id, accepted, noted }) => ({ id, accepted, now: null, noted: text(noted) }));
   }
   profile.notify = saved.notify === true;
-  profile.plate = [...text(saved.plate)].slice(0, PLATE_LIMIT).join("");
+  profile.plate = cleanPlate(saved.plate);
   for (const deed of DEEDS) profile.deeds[deed] = count(saved.deeds?.[deed]);
   // Profiles from before the rare things: whoever watches a contract has done that already.
   if (profile.contracts.length) profile.deeds.watched ||= 1;
@@ -67,12 +72,13 @@ function clean(saved) {
   if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
   profile.locked = saved.locked === true;
   if (Array.isArray(saved.fresh)) profile.fresh = openThings(profile.deeds).filter((name) => saved.fresh.includes(name));
+  if (Array.isArray(saved.cards)) profile.cards = saved.cards.map(cleanCard).filter(Boolean).slice(0, CARDS);
   for (const [day, entry] of Object.entries(saved.days ?? {})) {
-    if (DAY.test(day) && Array.isArray(entry)) profile.days[day] = [count(entry[0]), count(entry[1])];
+    if (isDay(day) && Array.isArray(entry)) profile.days[day] = [count(entry[0]), count(entry[1])];
   }
   if (Array.isArray(saved.events)) {
     profile.events = saved.events
-      .filter((event) => count(event?.time) && KINDS.includes(event.kind) && text(event.id))
+      .filter((event) => count(event?.time) && event.time <= LAST_MOMENT && KINDS.includes(event.kind) && text(event.id))
       .slice(0, EVENTS)
       .map(({ time, kind, id }) => ({ time, kind, id }));
   }
@@ -143,6 +149,37 @@ export class ProfileStore extends EventTarget {
   /** Name and look as on the first day. What was won stays his. */
   resetWarden() {
     this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null });
+  }
+
+  keepCard(card) {
+    this.dropCard(card);
+    this.update({ cards: [card, ...this.data.cards].slice(0, CARDS) });
+  }
+
+  dropCard(card) {
+    this.update({ cards: this.data.cards.filter((other) => !sameCard(other, card)) });
+  }
+
+  /** The whole profile as the text of a file. */
+  toFile() {
+    return JSON.stringify({ pixelwarden: FILE, ...this.data }, null, 1);
+  }
+
+  /** The profile of a file takes the place of this one. False when it is no such file; then nothing changes. */
+  fromFile(content) {
+    let saved;
+    try {
+      saved = JSON.parse(content);
+    } catch {
+      return false;
+    }
+    if (saved?.pixelwarden !== FILE) return false;
+    const next = clean(saved);
+    next.contracts = next.contracts.filter(({ id }) => ADDRESS.test(id)).slice(0, WATCHED);
+    next.notify = this.data.notify; // it belongs to this browser, which has to allow it
+    this.data = next;
+    this.#save();
+    return true;
   }
 
   /** The visitor has done something that may bring a rare thing, see DEEDS. Gives back what it brought. */

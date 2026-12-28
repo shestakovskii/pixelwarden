@@ -540,8 +540,8 @@ export async function createWarden(container, {
       clothes?.rain();
       wake();
     },
-    /** He, small and from the front. look, light: other clothes, by slot, and another colour than now. */
-    drawPortrait(target, look = outfit, light = colour) {
+    /** He, small and from the front. look: clothes by slot; light: another colour than now. */
+    drawPortrait(target, look, light = colour) {
       const portrait = createFlat(target, { portrait: true });
       portrait.resize(target.width, target.height);
       portrait.setPieces(pieces(look));

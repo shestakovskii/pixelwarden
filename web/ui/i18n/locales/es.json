@@ -235,5 +235,20 @@
   "wardrobe.colour.rose": "Rosa",
   "wardrobe.colour.amber": "Ámbar",
   "warden.alt": "Un guardián de píxeles que sigue tu puntero",
-  "footer.license": "Licencia MIT"
+  "footer.license": "Licencia MIT",
+  "share.title": "Compartir y llevar contigo",
+  "share.note": "El enlace solo contiene su nombre, ropa, color, primer día y cuántos contratos vigila. Ninguna dirección. El archivo contiene todo el perfil.",
+  "share.copy": "Copiar el enlace a su tarjeta",
+  "share.copied": "Copiado. Quien abra el enlace verá su tarjeta.",
+  "share.save": "Guardar el perfil en un archivo",
+  "share.load": "Cargar un perfil de un archivo",
+  "share.loaded": "Cargado. El perfil del archivo ha sustituido al que había aquí.",
+  "share.undo": "Recuperar el anterior",
+  "share.bad": "Este no es un archivo de perfil de PixelWarden. No se ha cambiado nada.",
+  "card.title": "Tarjeta de un guardián",
+  "card.watches": "Contratos vigilados: {count}",
+  "card.note": "Esta tarjeta llegó con un enlace. Quien la hizo decidió lo que dice y nadie lo ha comprobado.",
+  "card.keep": "Guardar la tarjeta",
+  "card.drop": "Quitar la tarjeta",
+  "card.kept": "Tarjetas guardadas"
 }

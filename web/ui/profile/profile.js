@@ -3,7 +3,8 @@ import { applyI18n, getLocale, t } from "../i18n/i18n.js";
 import { notify } from "../notices.js";
 import { status } from "../status.js";
 import { createCalendar } from "./calendar.js";
-import { PLATE_LIMIT, dayOf } from "./store.js";
+import { PLATE_LIMIT } from "./card.js";
+import { dayOf } from "./store.js";
 
 const ROUND = 30_000;
 const STATES = { waiting: "info", same: "ok", changed: "bad" };
@@ -94,6 +95,7 @@ export function createProfile({ store, readCode, onOpen }) {
   // wardrobe.js fills it once the warden is there.
   const wardrobe = element("section", "", { id: "wardrobe" });
   wardrobe.hidden = true;
+  const share = element("section", "", { id: "share" }); // share.js fills it
 
   // --- What happened ---
   const calendar = createCalendar(store);
@@ -118,6 +120,7 @@ export function createProfile({ store, readCode, onOpen }) {
     labelled("history.title", {}, "h3"),
     calendar.node,
     events,
+    share,
     labelled("profile.local", { class: "note local" }, "p"),
   );
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EVENTS, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
+import { cardOf, readCard, writeCard } from "../web/ui/profile/card.js";
 
 function memory(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -185,4 +186,58 @@ test("a profile from before the rare things keeps its clothes and gets what it h
   const { data } = new ProfileStore(memory({ "pixelwarden.profile": saved }));
   assert.deepEqual([data.outfit.hat, data.outfit.suit, data.colour, data.locked], ["tophat", "space", "blue", false]);
   assert.equal(data.deeds.watched, 1);
+});
+
+test("a profile goes to a file and comes back", () => {
+  const id = `C${"A".repeat(55)}`;
+  const store = new ProfileStore(memory());
+  store.watch(id, "old");
+  store.update({ plate: "Ana", colour: "mint" });
+  store.wear("hat", "cap");
+  const other = new ProfileStore(memory());
+  other.update({ notify: true });
+  assert.equal(other.fromFile(store.toFile()), true);
+  assert.deepEqual(other.data.contracts, [{ id, accepted: "old", now: null, noted: "" }]);
+  assert.deepEqual([other.data.plate, other.data.colour, other.data.outfit.hat], ["Ana", "mint", "cap"]);
+  assert.equal(other.data.notify, true); // stays as this browser has it
+  assert.deepEqual(other.data.events, store.data.events);
+});
+
+test("a broken or foreign file changes nothing, a doctored one is cleaned", () => {
+  const store = new ProfileStore(memory());
+  store.update({ plate: "Ana" });
+  for (const bad of ["", "{", "null", "[]", "7", '{"plate":"Eve"}', '{"pixelwarden":2}']) assert.equal(store.fromFile(bad), false, bad);
+  assert.equal(store.data.plate, "Ana");
+  const many = Array.from({ length: 90 }, () => ({ id: `C${"B".repeat(55)}`, accepted: "x" }));
+  assert.equal(store.fromFile(JSON.stringify({
+    pixelwarden: 1, since: "2026-99-99", plate: "a\u202Eb\u0000", contracts: [{ id: "javascript:1", accepted: "x" }, ...many],
+    days: { "2026-13-41": [1, 1] }, events: [{ time: 9e15, kind: "watch", id: "C1" }], cards: [null, 5, { plate: "Bo", outfit: { hat: "bomb" } }],
+  })), true);
+  const { since, plate, contracts, days, events, cards } = store.data;
+  assert.deepEqual([since, plate, contracts.length, days, events], [null, "ab", 50, {}, []]);
+  assert.deepEqual(cards.map((card) => [card.plate, card.outfit.hat]), [["Bo", null]]);
+});
+
+test("a card goes through a link", () => {
+  const store = new ProfileStore(memory(), () => new Date(2026, 11, 28));
+  store.update({ plate: "Ana & Bo #1", outfit: { ...store.data.outfit, hat: "cap" }, colour: "rose" });
+  store.watch("C1", "x");
+  const card = cardOf(store.data);
+  assert.deepEqual(readCard(writeCard(card)), card);
+  assert.equal(card.watches, 1);
+  assert.ok(!writeCard(card).includes("C1"));
+  assert.deepEqual(readCard(writeCard(cardOf(new ProfileStore(memory()).data))).plate, "");
+  assert.equal(readCard("#network"), null);
+  const odd = readCard("#card=1&name=%3Cb%3E" + "x".repeat(90) + "&since=2026-99-99&hat=__proto__&colour=constructor&watches=-5");
+  assert.deepEqual([odd.plate.length, odd.since, odd.outfit.hat, odd.colour, odd.watches], [16, null, null, "blue", 0]);
+});
+
+test("cards of others are kept once each", () => {
+  const store = new ProfileStore(memory());
+  const card = readCard("#card=1&name=Bo&hat=crown");
+  store.keepCard(card);
+  store.keepCard(readCard("#card=1&name=Bo&hat=crown"));
+  assert.equal(store.data.cards.length, 1);
+  store.dropCard(card);
+  assert.equal(store.data.cards.length, 0);
 });

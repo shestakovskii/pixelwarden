@@ -1703,6 +1703,17 @@ label.switch {
   gap: 4px 24px;
   margin-top: 8px;
 }
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+#share input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#share .quiet,
 #wardrobe .quiet {
   padding-inline: 0;
 }
