@@ -10,7 +10,8 @@ through PixelWarden fails with `CodeChanged`, and the money stays with you.
 1. Open <https://shestakovskii.github.io/pixelwarden/> and press **See it live, free**, then **Run it live on testnet**.
    Your browser makes throwaway accounts and plays the whole story in about a minute.
 2. Look at the three tiles: the same 5 XLM after the swap. Signed before it: kept. Signed after it: kept. Sent without
-   PixelWarden: gone. **Every step and its transaction** links each step to stellar.expert.
+   PixelWarden: gone. **Every step and its transaction** links the transactions to stellar.expert. One step has none: a
+   new payment is refused before it is sent.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
 
 ## 2. In a terminal, about three minutes
@@ -19,7 +20,7 @@ You need Node 22.12 or newer. No wallet, no keys, no Rust.
 
 ```sh
 npm ci
-npm run verify   # asks the ledger whether the README is true, sends nothing
+npm run verify   # compares contract, code, examples and recorded transactions with the ledger, sends nothing
 npm run demo     # plays the story with new accounts, stops with an error if a balance or an error code is wrong
 ```
 
@@ -36,7 +37,7 @@ npm run demo     # plays the story with new accounts, stops with an error if a b
 | Nobody can replace PixelWarden itself | `npm run verify` | no admin, no upgrade function | |
 
 The contract is one file of about 540 lines: [`contracts/tripwire/src/lib.rs`](contracts/tripwire/src/lib.rs).
-Its 33 tests run against real Wasm swaps: `cargo test -p tripwire`.
+It has 33 tests, and those about a swap replace real Wasm: `cargo test -p tripwire` (this one needs Rust).
 
 ## What it does not do
 
@@ -44,5 +45,5 @@ Only transfers and calls sent through PixelWarden are protected. The same code d
 were tried with our own demo vault only. The page does not connect a wallet; it plays with throwaway accounts.
 The full list is under [Limits](README.md#limits).
 
-The code, texts and translations were written with Claude (Anthropic), directed by the author. All of it was made
-between 28 and 29 December 2026.
+The code, texts and translations were written with Claude (Anthropic), directed by the author. Work on it began on
+28 December 2026.

@@ -31,7 +31,7 @@ const FAINT = 0.62; // what drifts by stays in the background until the pointer 
 // it they begin. Sides: 0 left, 1 right, 2 bottom, 3 top.
 const LANES = [
   { size: 1, spin: 0.35, from: [0, 0.84], to: [1, 0.55], at: 0.83 },
-  { size: 0.9, spin: -0.3, from: [3, 0.52], to: [2, 0.44], at: 0.3 },
+  { size: 0.9, spin: -0.3, from: [3, 0.53], to: [2, 0.5], at: 0.3 }, // between the words and him
 ];
 // The box around a thing: its colour, how strong it is, how often it beats in a second (never more than twice) and how deep.
 const KINDS = {
@@ -416,7 +416,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.rest = between(PAUSE);
   }
 
-  /** Whether a thing in its box would lie in front of the words. On a narrow page they are everywhere. */
+  /** Whether a thing in its box would lie in front of the words. On a narrow page all of this is a faint shadow behind them. */
   function overWords(point) {
     const { x, size } = view.toPage(point);
     return x - size * BOX * 0.7 < view.wordsEnd;
@@ -426,6 +426,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   function plan(lane, time, quiet) {
     let { from, to, at } = lane;
     let [a, b] = ends(lane);
+    let fits = !lane.known || !quiet;
     for (let i = 0; lane.known && i < 60; i++) {
       const sides = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
       [from, to] = [[sides[0], between([0.12, 0.88])], [sides[1], between([0.12, 0.88])]];
@@ -438,12 +439,13 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         const seen = view.toWorld(x, y, 0);
         if ((seen.y < 32 && Math.abs(seen.x) < 38) || overWords(place)) continue;
       }
+      fits = true;
       break;
     }
     lane.known = true;
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
-    box(lane, lane.wanted ? ready(lane.wanted) : choose());
+    box(lane, !fits ? null : lane.wanted ? ready(lane.wanted) : choose());
     lane.wanted = null;
   }
 
@@ -457,7 +459,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       lane.wanted = `${item.slot}.${item.value}`;
       plan(lane, time, true);
     }
-    lane.way.settled = true;
+    lane.way.settled = view.wordsEnd; // in another window the words are somewhere else
   }
 
   /** The lane that is free, or the one whose thing has been there longest, free now. */
@@ -514,8 +516,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         if (lane.known && lane.rest > 0 && !quiet) continue;
         plan(lane, time, quiet);
       }
-      if (!quiet) lane.way.settled = false;
-      else if (!lane.way.settled) clearWords(lane, time);
+      if (!quiet) lane.way.settled = null;
+      else if (lane.way.settled !== view.wordsEnd) clearWords(lane, time);
       const { item, way } = lane;
       const [a, b] = ends(way);
       const length = a.distanceTo(b);

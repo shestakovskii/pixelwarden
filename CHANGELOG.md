@@ -11,14 +11,15 @@ Contract, with a new address on testnet:
 
 Tools:
 
-- `npm run verify` asks the ledger whether the README and the recorded runs are true, without keys.
+- `npm run verify` compares the contract, its code, the examples, the recorded transactions and the published page with
+  what the README says, without keys.
 
 Page:
 
 - The same 5 XLM three ways: signed before the swap, signed after it, and without PixelWarden.
 - "Your own rules": limits, a guarded deposit and the next version, live on testnet.
-- The passport of a contract shows who can replace its code and what is known about earlier changes. It says so when
-  that cannot be read from the ledger.
+- The passport of a contract shows who seems to be able to replace its code (a hint from names, not a proof) and the
+  changes of the last days. It says so when that cannot be found.
 - The answer of a check comes into sight by itself, also in a low window.
 - The profile is saved as a picture with the data and a checksum inside, and loaded from it. The card of a warden is a
   picture too, with a company and a country if the visitor likes.
@@ -26,7 +27,7 @@ Page:
   the warden changes the page, and there are four things to put behind him.
 - A new way of turning pages, a menu next to the name, a globe with both poles, a garden on a page of its own.
 - Fixed: after some rest the figure was drawn up to 13 times for each frame. Now it is once.
-- Fixed: opening the profile no longer moves the page. With movement paused, nothing stays in front of the words.
+- Fixed: opening the profile or starting a live run no longer moves the page. With movement paused, things no longer stop in front of the words.
 
 ## 0.0.3 (28 December 2026)
 

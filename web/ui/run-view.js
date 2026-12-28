@@ -59,6 +59,8 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
   };
 
   async function run() {
+    // The list keeps its height while it fills again, or the page would move under the reader.
+    nodes.list.style.minHeight = `${nodes.list.offsetHeight}px`;
     show({ steps: [], note: ["story.preparing"], button: "story.running", running: true, failed: false, live: true });
     onRun(true);
     try {
@@ -72,6 +74,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
       const note = failure("story.failed", error);
       show({ note, failed: true, ...(!state.steps.length && record) }); // with nothing to show, the recorded run comes back
     } finally {
+      nodes.list.style.minHeight = "";
       show({ button: "story.again", running: false });
       onRun(false);
     }
