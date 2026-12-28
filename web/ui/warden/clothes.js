@@ -1,6 +1,6 @@
-// The warden's clothes as things: they drift by in cages of dots, can be caught and put on him,
-// pulled off, swung in the hand and thrown away. On him and off him they go as a stream of grains,
-// so nothing solid is ever pushed through him.
+// The warden's clothes as things: now and then one drifts by, folded. It can be caught and put on him, pulled off,
+// swung in the hand and thrown away. On him and off him they go as a stream of grains, which unfolds them on the way
+// to him and folds them on the way back, so nothing solid is ever pushed through him.
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { slice } from "./figure.js";
 import { ON_HEAD, SLOTS } from "./model.js";
@@ -15,25 +15,24 @@ const NEAR_FROM_AIR = 34; // a scarf let go on his face counts too
 const THROW = 130; // faster than this is a throw even close to him
 const LONGEST_FLIGHT = 6000;
 const PULL = 6; // px: less than this is a touch, not a pull
-const STREAM = { on: 720, off: 460, dust: 900 }; // ms
-const IN_HAND = 0.62; // a thing in the hand is smaller than on him, so it never covers the page...
-const HAND_RADIUS = 14; // ...and the big ones are smaller still
+const STREAM = { on: 860, off: 640, dust: 900 }; // ms
+const IN_HAND = 0.85; // a thing in the hand is smaller than on him, so it never covers the page...
+const HAND_RADIUS = 13; // ...and the big ones are smaller still
 const HAND_DEPTH = 36; // in front of everything he has
-const GROW = 420; // ms: a caught thing takes the size it has in the hand
+const GLIDE = 620; // ms: a caught thing comes to the hand and turns to the viewer
+const FOLLOW = 26; // how closely a thing keeps to the pointer, per second
 const BEHIND = -26; // the depth where things drift by
-const CAGE = 13; // cubes
+const IN_AIR = 7.5; // cubes: half the size of what drifts by
 const FAINT = 0.62; // what drifts by stays in the background until the pointer comes near
 
-// What may be in the air at once: two things to catch and two empty cages. The first crossing is given,
-// so there is something to see at once; `at` is where in it they begin. Sides: 0 left, 1 right, 2 bottom, 3 top.
+// What may be in the air at once. The first crossing is given, so there is something to see at once; `at` is where in
+// it they begin. Sides: 0 left, 1 right, 2 bottom, 3 top.
 const LANES = [
-  { thing: true, size: 0.92, spin: 0.35, from: [0, 0.84], to: [1, 0.55], at: 0.83 },
-  { thing: true, size: 0.85, spin: -0.3, from: [3, 0.24], to: [2, 0.12], at: 0.3 },
-  { thing: false, size: 0.38, spin: 0.7, from: [2, 0.92], to: [3, 0.7], at: 0.25 },
-  { thing: false, size: 0.3, spin: -0.8, from: [1, 0.3], to: [0, 0.4], at: 0.72 },
+  { size: 1, spin: 0.35, from: [0, 0.84], to: [1, 0.55], at: 0.83 },
+  { size: 0.9, spin: -0.3, from: [3, 0.24], to: [2, 0.12], at: 0.3 },
 ];
-const PACE = [0.7, 1.15]; // cubes per second, the slowest and the fastest
-const PAUSE = [7, 20]; // seconds until the next one sets out
+const PACE = [0.8, 1.3]; // cubes per second, the slowest and the fastest
+const PAUSE = [25, 60]; // seconds until the next one sets out
 
 const AXIS = new Vector3(0, 0, 1);
 const ONE = new Vector3(1, 1, 1);
@@ -47,19 +46,20 @@ const ORDER = {
   earrings: ({ y }) => (y + 13) / 13,
   // Around the neck from the knot, then the tail comes down.
   scarf: ({ x, y, z }) => (x < -3 && z > 6 && y < -31 ? 0.72 + (-31 - y) / 60 : (Math.abs(Math.atan2(x, z + 2) + 0.5) / Math.PI) * 0.62),
-  suit: ({ x }) => 1 - Math.abs(x) / 36, // it closes from the shoulders to the buttons
+  suit: ({ y }) => (-20 - y) / 42, // from the collar down
 };
 /** The bow of the way through the air: hats come down from above, the rest from the front. */
 const ARC = {
   hat: new Vector3(0, 17, 9), glasses: new Vector3(0, 0, 15), earrings: new Vector3(0, 2, 12),
-  scarf: new Vector3(0, 0, 10), suit: new Vector3(0, 0, 18),
+  scarf: new Vector3(0, 0, 10), suit: new Vector3(0, 9, 15),
 };
 
 /**
- * view: the scene; parts: cubes by "slot.value"; onWear(slot, value or null): the visitor changed the
+ * view: the scene; parts, packed: cubes by "slot.value", worn and folded; often(name): how often a thing drifts by,
+ * compared with the others; onWear(slot, value or null): the visitor changed the
  * outfit by hand; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
+export function createClothes({ view, parts, packed, canHave, often, onWear, onPop, onDrop }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -70,33 +70,37 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
   let locked = false; // he keeps on what he wears
   let hidden = false; // while he is the Earth there is nobody to dress
   const lanes = LANES.map((lane) => ({
-    ...lane, item: null, cage: view.addCage(), way: null, rest: 0, grown: 0, radius: 0, place: new Vector3(),
+    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(),
   }));
 
   // --- One thing ---
   const measures = {};
   /** The size of a thing is needed for every copy of it, but found once. */
   function measure(name) {
-    if (measures[name]) return measures[name];
-    const low = new Vector3(Infinity, Infinity, Infinity);
-    const high = low.clone().negate();
-    for (const cube of parts[name]) {
-      low.min(cube);
-      high.max(cube);
-    }
-    const centre = low.clone().add(high).divideScalar(2);
-    return (measures[name] = { low, centre, top: high.y, radius: high.distanceTo(low) / 2 });
+    const sizeOf = (cubes) => {
+      const low = new Vector3(Infinity, Infinity, Infinity);
+      const high = low.clone().negate();
+      for (const cube of cubes) {
+        low.min(cube);
+        high.max(cube);
+      }
+      const centre = low.clone().add(high).divideScalar(2);
+      return { low, centre, top: high.y, radius: high.distanceTo(low) / 2 };
+    };
+    return (measures[name] ??= { ...sizeOf(parts[name]), folded: sizeOf(packed[name]) });
   }
 
+  const shapeOf = (name) => ({ worn: parts[name], folded: packed[name] });
   function make(slot, value) {
     const name = `${slot}.${value}`;
-    const { low, centre, top, radius } = measure(name);
-    const mesh = view.addCloth(name, parts[name], ORDER[slot]);
+    const { low, centre, top, radius, folded } = measure(name);
+    const mesh = view.addCloth(name, shapeOf(name), ORDER[slot]);
     mesh.userData.arc = ARC[slot];
     mesh.userData.wrap = slot === "scarf" ? 1 : 0;
     return {
-      slot, value, cubes: parts[name], centre, top, radius, mesh,
-      hand: Math.min(IN_HAND, HAND_RADIUS / radius),
+      slot, value, cubes: parts[name], centre, top, radius, mesh, folded,
+      grip: new Vector3(folded.centre.x, folded.top - 1, folded.centre.z), // where the hand holds it
+      hand: Math.min(IN_HAND, HAND_RADIUS / folded.radius),
       size: 1,
       // Hats grow from the head up, the rest from its middle.
       root: slot === "hat" ? new Vector3(centre.x, low.y + 4, centre.z) : centre,
@@ -134,6 +138,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     const state = item.mesh.userData;
     state.flow = share;
     state.scatter = dusty ? 1 : 0;
+    state.folded = !dusty;
     state.home.copy(homeOf(item));
     if (dusty) {
       // A cloud around the place it has on him.
@@ -152,6 +157,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     if (flow.share !== (flow.dir > 0 ? 1 : 0)) return;
     item.flow = null;
     state.flow = -1;
+    state.folded = flow.dir < 0;
     flow.done?.();
   }
 
@@ -169,10 +175,11 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
   function drop(item, speed, spin) {
     item.flow = null;
     item.mesh.userData.flow = -1;
+    item.mesh.userData.folded = true;
     falling.push({
       item, speed, spin,
       start: performance.now(),
-      place: item.centre.clone().applyMatrix4(item.mesh.matrix),
+      place: item.folded.centre.clone().applyMatrix4(item.mesh.matrix),
       turn: turnOf(item),
     });
   }
@@ -236,6 +243,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     return null;
   }
 
+  const UPRIGHT = new Quaternion();
   /** How big something in the hand is, so that it looks as big as `size` would at his own depth. */
   const nearer = (size) => size * (view.toPage({ x: 0, y: 0, z: 0 }).size / view.toPage({ x: 0, y: 0, z: HAND_DEPTH }).size);
 
@@ -244,32 +252,29 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     const found = hit(x, y, slack);
     if (!found) return false;
     const { item, lane, cell } = found;
-    const turn = turnOf(item);
     const size = nearer(item.hand);
-    const arm = item.centre.clone().sub(cell).applyQuaternion(turn).multiplyScalar(size);
-    const long = Math.hypot(arm.x, arm.y);
-    const angle = long < 2 ? 0 : Math.atan2(arm.x, -arm.y); // 0 = hangs straight down
     held = {
-      item, cell, pointer, turn, angle, size, x, y,
+      item, cell, pointer, size, x, y,
+      angle: 0, // it hangs straight down
       near: lane ? NEAR_FROM_AIR : NEAR_HOME,
       pulled: Boolean(lane), // a worn thing stays on him until the hand moves
       begin: [x, y],
-      first: angle,
-      arm: Math.max(long, ARM),
+      arm: Math.max((item.grip.y - item.folded.centre.y) * size, ARM),
       spin: 0,
       place: view.toWorld(x, y, HAND_DEPTH),
       speed: 0,
       trail: [{ time: performance.now(), x, y }],
     };
     if (lane) {
-      item.pop = null;
-      const now = lane.radius / item.radius;
-      const seen = view.toPage(lane.place).size / view.toPage({ x: 0, y: 0, z: HAND_DEPTH }).size;
-      held.grow = { start: performance.now(), from: now * seen };
-      item.mesh.userData.faint = 0;
       item.mesh.userData.thin = false;
+      held.glide = {
+        start: performance.now(),
+        place: item.grip.clone().applyMatrix4(item.mesh.matrix),
+        turn: turnOf(item),
+        size: item.mesh.matrix.getMaxScaleOnAxis(),
+        faint: item.mesh.userData.faint,
+      };
       send(lane);
-      onPop(x, y); // the cage breaks
     }
     return true;
   }
@@ -281,7 +286,8 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     held.trail = [...held.trail.filter((point) => time - point.time < 90), { time, x, y }];
     if (held.pulled || Math.hypot(x - held.begin[0], y - held.begin[1]) <= PULL) return;
     held.pulled = true;
-    held.item.mesh.userData.loose.copy(held.item.mesh.matrix); // the hand may open before the next frame
+    held.place = view.toWorld(x, y, HAND_DEPTH);
+    pose(held.item.mesh.userData.loose, held.place, UPRIGHT, held.item.grip, scale.setScalar(held.size)); // the hand may open before the next frame
     startFlow(held.item, 1, -1, STREAM.off, false);
   }
 
@@ -327,7 +333,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     }
     if (item.flow) item.mesh.matrix.copy(item.mesh.userData.loose);
     // Its middle also has the speed of the swing.
-    const arm = item.centre.clone().applyMatrix4(item.mesh.matrix).sub(place);
+    const arm = item.folded.centre.clone().applyMatrix4(item.mesh.matrix).sub(place);
     speed.x -= spin * arm.y;
     speed.y += spin * arm.x;
     drop(item, speed, clamp(spin - speed.x * 0.01, -9, 9));
@@ -343,8 +349,11 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     for (const slot of SLOTS) if (worn[slot]) busy.add(`${slot}.${worn[slot].value}`);
     const free = Object.keys(parts).filter((name) => !busy.has(name) && canHave(name));
     if (!free.length) return null;
-    const [slot, value] = free[Math.floor(Math.random() * free.length)].split(".");
+    // Some things come often, some seldom.
+    let ticket = Math.random() * free.reduce((sum, name) => sum + often(name), 0);
+    const [slot, value] = (free.find((name) => (ticket -= often(name)) < 0) ?? free.at(-1)).split(".");
     const item = make(slot, value);
+    item.mesh.userData.folded = true;
     item.mesh.userData.faint = FAINT;
     item.mesh.userData.thin = true; // small and far away
     return item;
@@ -379,7 +388,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     lane.known = true;
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
-    if (lane.thing) lane.item = choose();
+    lane.item = choose();
   }
 
   /** The two ends of a way in his world. The window may have changed since it was planned. */
@@ -398,7 +407,6 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     for (const lane of lanes) {
       if (!lane.way) {
         lane.rest -= seconds;
-        lane.cage.visible = false;
         lane.radius = 0;
         if (lane.known && lane.rest > 0 && !quiet) continue;
         plan(lane, time, quiet);
@@ -414,33 +422,28 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
         continue;
       }
       // It appears from nothing at one side and is gone at the other.
-      const wanted = hidden || (lane.thing && !item) ? 0 : clamp((Math.min(share, 1 - share) * length) / 7, 0, 1);
+      const wanted = hidden || !item ? 0 : clamp((Math.min(share, 1 - share) * length) / 7, 0, 1);
       lane.grown += quiet ? wanted - lane.grown : clamp(wanted - lane.grown, -seconds * 3, seconds * 3);
-      const size = lane.grown * lane.size;
+      lane.faint += ((hovered === lane ? 0 : FAINT) - lane.faint) * (quiet ? 1 : Math.min(seconds * 7, 1));
+      const size = lane.grown * lane.size * (1.12 - (lane.faint / FAINT) * 0.12) * IN_AIR; // it comes a little nearer under the pointer
       lane.place.lerpVectors(a, b, share);
       lane.place.y += Math.sin(time * 0.35 + way.phase) * 1.6;
-      lane.radius = size * CAGE * 0.62;
+      lane.radius = size * 1.1;
       const turned = way.phase + time * lane.spin * 0.5;
-      turn.setFromEuler(tilt.set(0.35 + Math.sin(turned * 0.7) * 0.25, turned, 0.12));
-      lane.cage.visible = size > 0.01;
-      lane.cage.matrix.compose(lane.place, turn, scale.setScalar(Math.max(size * CAGE, 0.001)));
-      lane.cage.matrixWorldNeedsUpdate = true;
-      const faint = hovered === lane ? 0 : FAINT;
-      const state = lane.cage.userData;
-      state.faint += (faint - state.faint) * (quiet ? 1 : Math.min(seconds * 7, 1));
       if (!item) continue;
-      item.mesh.userData.faint = state.faint;
-      item.mesh.visible = size > 0.01;
+      item.mesh.userData.faint = lane.faint;
+      item.mesh.visible = size > 0.05;
       turn.setFromEuler(tilt.set(0.08, Math.sin(turned) * 0.7, Math.sin(turned * 0.6) * 0.12));
-      put(item, lane.place, turn, item.centre, scale.setScalar(Math.max((size * CAGE * 0.5) / item.radius, 0.001)));
+      put(item, lane.place, turn, item.folded.centre, scale.setScalar(Math.max(size / item.folded.radius, 0.001)));
     }
   }
 
   // --- Every frame ---
 
   function swing(seconds) {
-    const { item, cell, arm, grow } = held;
-    const next = view.toWorld(held.x, held.y, HAND_DEPTH);
+    const { item, arm, glide } = held;
+    // It follows the hand like something with a weight.
+    const next = held.place.clone().lerp(view.toWorld(held.x, held.y, HAND_DEPTH), 1 - Math.exp(-FOLLOW * seconds));
     const speed = held.speed + ((next.x - held.place.x) / seconds - held.speed) * 0.5;
     const push = clamp((speed - held.speed) / seconds, -1800, 1800);
     held.speed = speed;
@@ -451,14 +454,19 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
       held.spin = clamp(held.spin + (pull * seconds) / 2, -14, 14);
       held.angle += (held.spin * seconds) / 2;
     }
-    turn.setFromAxisAngle(AXIS, held.angle - held.first).multiply(held.turn);
+    turn.setFromAxisAngle(AXIS, held.angle);
     item.size = held.size;
-    if (grow) {
-      const share = clamp((performance.now() - grow.start) / GROW, 0, 1);
-      item.size = grow.from + (held.size - grow.from) * share * share * (3 - 2 * share);
-      if (share === 1) held.grow = null;
+    place.copy(next);
+    if (glide) {
+      const passed = clamp((performance.now() - glide.start) / GLIDE, 0, 1);
+      const share = 1 - (1 - passed) ** 3;
+      item.size = glide.size + (held.size - glide.size) * share;
+      item.mesh.userData.faint = glide.faint * (1 - share);
+      place.lerpVectors(glide.place, next, share);
+      turn.slerp(glide.turn, 1 - share);
+      if (passed === 1) held.glide = null;
     }
-    put(item, next, turn, cell, scale.setScalar(item.size));
+    put(item, place, turn, item.grip, scale.setScalar(item.size));
     if (!item.flow) return;
     item.mesh.userData.loose.copy(item.mesh.matrix);
     stream(item, seconds);
@@ -491,9 +499,9 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
     flight.speed.y -= FALL * seconds;
     flight.place.addScaledVector(flight.speed, seconds);
     flight.turn.premultiply(turn.setFromAxisAngle(AXIS, flight.spin * seconds));
-    put(item, flight.place, flight.turn, item.centre, scale.setScalar(item.size));
+    put(item, flight.place, flight.turn, item.folded.centre, scale.setScalar(item.size));
     const seen = view.toPage(flight.place);
-    const reach = item.radius * item.size * seen.size;
+    const reach = item.folded.radius * item.size * seen.size;
     const gone = seen.x < -reach || seen.x > innerWidth + reach || seen.y > innerHeight + reach;
     if (!gone && time - flight.start < LONGEST_FLIGHT) return true;
     view.removeCloth(item.mesh);
@@ -502,7 +510,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
 
   return {
     setOutfit, grab, move, letGo, hit,
-    prepare: (name) => view.prepare(name, parts[name], ORDER[name.split(".")[0]]),
+    prepare: (name) => view.prepare(name, shapeOf(name), ORDER[name.split(".")[0]]),
     /** Every thing there is falls from the sky at once. */
     rain() {
       const { left, right } = view.air(0);
@@ -511,7 +519,7 @@ export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
         const item = make(slot, value);
         item.size = item.hand;
         const start = new Vector3(left + Math.random() * (right - left), 40 + Math.random() * 60, HAND_DEPTH);
-        put(item, start, turn.identity(), item.centre, scale.setScalar(item.size));
+        put(item, start, turn.identity(), item.folded.centre, scale.setScalar(item.size));
         drop(item, new Vector3((Math.random() - 0.5) * 20, 20, 0), (Math.random() - 0.5) * 5);
       }
     },

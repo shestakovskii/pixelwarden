@@ -21,7 +21,7 @@ import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
-import { COLOURS, SLOTS, openThings } from "./ui/profile/things.js";
+import { COLOURS, SLOTS, often, openThings } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { initSettings } from "./ui/settings.js";
@@ -214,6 +214,7 @@ async function startWarden() {
     outfit: store.data.outfit,
     colours: COLOURS,
     canHave: (name) => store.isOpen(name),
+    often,
     onWear: (slot, value) => store.wear(slot, value),
     onDrop: (...drop) => Boolean(headings?.take(...drop)),
     onPop: burst,

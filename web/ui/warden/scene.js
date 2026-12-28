@@ -297,12 +297,16 @@ const moteVertex = /* glsl */ `
 
 // The light on cloth, for its solid cubes and for the grains on them.
 const clothShader = /* glsl */ `
-  attribute vec4 aLook;   // tone, openness, ring (1 the collar ring, 2 what it covers), random
+  attribute vec4 aLook;   // tone, openness (to 255), ring (1 the collar ring, 2 what it covers), random (to 255)
   attribute vec3 aFacing; // direction of the surface
+  attribute vec3 aFolded; // the same three for the folded thing: where, what, which way
+  attribute vec4 aFoldedLook;
+  attribute vec3 aFoldedFacing;
   attribute float aRank;  // when it sets out, see ORDER in clothes.js
   uniform mat4 uLoose, uHome; // the two ends of the stream: in the hand or in the air, and on him
   uniform float uFlow;    // below 0 no stream, 0 all loose, 1 all on him
   uniform float uFaint, uScatter, uWrap;
+  uniform float uFolded;  // 1: folded while it is loose
   uniform vec3 uArc;
   uniform vec3 uShadow[TONES];
   uniform vec3 uLit[TONES];
@@ -310,20 +314,21 @@ const clothShader = /* glsl */ `
   ${poseShader}
 
   // How much of a grain or cube is there at all.
-  float present(float height) {
-    float size = aLook.z > 1.5 ? 1. - uRing : aLook.z > 0.5 ? uRing : 1.;
+  float present(vec4 look) {
+    float size = look.z > 1.5 ? 1. - uRing : look.z > 0.5 ? uRing : 1.;
     return size * (1. - smoothstep(0., 0.4, globe));
   }
-  vec3 facingOf(mat4 m) {
-    return mat3(normalize(m[0].xyz), normalize(m[1].xyz), normalize(m[2].xyz)) * aFacing;
+  vec3 facingOf(mat4 m, vec3 way) {
+    return mat3(normalize(m[0].xyz), normalize(m[1].xyz), normalize(m[2].xyz)) * way;
   }
   float flown(float rank) { return clamp(uFlow * 2.2 - rank * 1.2, 0., 1.); }
-  vec3 cloth(vec3 soft) {
-    float light = smoothstep(-0.5, 1., dot(soft, normalize(vec3(-0.72, 0.5, 0.52)))) * mix(0.4, 1., aLook.y);
-    int tone = int(aLook.x + 0.5);
+  vec3 cloth(vec3 soft, vec4 look) {
+    float open = look.y / 255.;
+    float light = smoothstep(-0.5, 1., dot(soft, normalize(vec3(-0.72, 0.5, 0.52)))) * mix(0.4, 1., open);
+    int tone = int(look.x + 0.5);
     vec3 color = mix(uShadow[tone], uLit[tone], clamp(light, 0., 1.));
     float edge = pow(1. - clamp(soft.z, 0., 1.), 2.2);
-    color = mix(color, uBlue, edge * clamp(soft.x + 0.35, 0., 1.) * aLook.y * 0.7);
+    color = mix(color, uBlue, edge * clamp(soft.x + 0.35, 0., 1.) * open * 0.7);
     color = mix(color, uInk, uLight * edge * 0.55); // white things need an outline on a white page
     return mix(color, uDangerColor * (0.4 + light * 0.7), uDanger * 0.55);
   }
@@ -334,16 +339,20 @@ const cubeVertex = /* glsl */ `
   uniform vec3 uPage;
   ${clothShader}
   void main() {
-    vec3 cell = instanceMatrix[3].xyz;
-    float size = present(cell.y);
     mat4 at = modelMatrix;
+    float size = 1.;
+    bool folded = uFolded > 0.5;
     if (uFlow >= 0.) {
       // The solid cubes go before the grains leave and come back after they have landed.
       float t = flown(aRank);
       at = t < 0.5 ? uLoose : uHome;
-      size *= t < 0.5 ? (1. - smoothstep(0., 0.12, t)) * (1. - uScatter) : smoothstep(0.9, 1., t);
+      folded = folded && t < 0.5;
+      size = t < 0.5 ? (1. - smoothstep(0., 0.12, t)) * (1. - uScatter) : smoothstep(0.9, 1., t);
     }
-    vColor = mix(uPage, cloth(facingOf(at)), mix(0.2, 0.5, uLight) * (1. - uFaint * 0.6));
+    vec4 look = folded ? aFoldedLook : aLook;
+    vec3 cell = folded ? aFolded : instanceMatrix[3].xyz;
+    size *= present(look);
+    vColor = mix(uPage, cloth(facingOf(at, folded ? aFoldedFacing : aFacing), look), mix(0.2, 0.5, uLight) * (1. - uFaint * 0.6));
     gl_Position = projectionMatrix * viewMatrix * at * vec4(cell + position * size * 0.96, 1.);
   }
 `;
@@ -357,47 +366,39 @@ const grainVertex = /* glsl */ `
   varying vec4 vColor;
   ${clothShader}
   void main() {
-    vec3 soft = facingOf(modelMatrix);
-    vec3 world = (modelMatrix * vec4(position, 1.)).xyz;
+    float folded = step(0.5, uFolded);
+    vec3 from = mix(position, aFolded, folded); // as it is while it is loose
+    vec3 looseFacing = mix(aFacing, aFoldedFacing, folded);
+    vec4 look = folded > 0.5 ? aFoldedLook : aLook;
+    float own = aLook.w / 255.;
+    vec3 soft = facingOf(modelMatrix, looseFacing);
+    vec3 world = (modelMatrix * vec4(from, 1.)).xyz;
     float scale = length(modelMatrix[0].xyz);
-    float there = present(position.y) * (1. - uFaint * 0.55);
+    float there = 1. - uFaint * 0.55;
     float shine = 0.42 + 0.58 * aSeed;
     if (uFlow >= 0.) {
-      float t = flown(aRank + (aLook.w - 0.5) * 0.14);
+      float t = flown(aRank + (own - 0.5) * 0.14);
+      if (t > 0.5) look = aLook;
       // A scarf lands at its knot and runs around the neck from there.
       float round = atan(position.x, position.z + 2.);
       float along = mix(-0.5, round, smoothstep(0.45, 1., t));
       vec3 tied = vec3(sin(along), 0., cos(along)) * length(position.xz + vec2(0., 2.)) + vec3(0., position.y, -2.);
       vec3 home = (uHome * vec4(mix(position, tied, uWrap * (1. - uScatter)), 1.)).xyz;
-      vec3 wild = vec3(sin(aSeed * 41. + uTime), cos(aLook.w * 53. + uTime * 0.8), sin(aLook.w * 29.)) * uScatter * 9. * (1. - t);
+      vec3 wild = vec3(sin(aSeed * 41. + uTime), cos(own * 53. + uTime * 0.8), sin(own * 29.)) * uScatter * 9. * (1. - t);
       float way = smoothstep(0., mix(1., 0.6, uWrap), t);
       float bow = sin(t * 3.14159);
-      world = mix((uLoose * vec4(position, 1.)).xyz, home, way) + bow * uArc + wild;
-      world += vec3(sin(aSeed * 60.), cos(aSeed * 47.), sin(aLook.w * 38.)) * bow * 2.2;
-      soft = normalize(mix(facingOf(uLoose), facingOf(uHome), t) + vec3(0., 0., 0.001 + bow * 0.6));
+      world = mix((uLoose * vec4(from, 1.)).xyz, home, way) + bow * uArc + wild;
+      world += vec3(sin(aSeed * 60.), cos(aSeed * 47.), sin(own * 38.)) * bow * 2.2;
+      soft = normalize(mix(facingOf(uLoose, looseFacing), facingOf(uHome, aFacing), t) + vec3(0., 0., 0.001 + bow * 0.6));
       scale = mix(length(uLoose[0].xyz), length(uHome[0].xyz), t);
       there *= mix(1., smoothstep(0., 0.5, t), uScatter);
     }
+    there *= present(look);
     vec4 seen = viewMatrix * vec4(world, 1.);
-    vColor = vec4(cloth(soft) * mix(0.75 + 0.5 * aSeed, 1., uLight), shine * there);
+    vColor = vec4(cloth(soft, look) * mix(0.75 + 0.5 * aSeed, 1., uLight), shine * there);
     gl_Position = projectionMatrix * seen;
     gl_PointSize = max((0.24 + 0.2 * aSeed) * scale * uPixels / -seen.z, 1.);
     if (soft.z < -0.3 || there < 0.02) gl_Position = vec4(2., 2., 2., 1.);
-  }
-`;
-
-// A cage of dots around a thing that drifts by.
-const cageVertex = /* glsl */ `
-  varying vec4 vColor;
-  uniform float uFaint;
-  ${poseShader}
-  void main() {
-    vec4 seen = viewMatrix * modelMatrix * vec4(position, 1.);
-    float scale = length(modelMatrix[0].xyz);
-    float corner = step(1.45, abs(position.x) + abs(position.y) + abs(position.z));
-    vColor = vec4(mix(uBlue, uInk, corner), (0.45 + 0.5 * corner) * (1. - uFaint * 0.55) * (1. - globe) * smoothstep(0., 3., scale));
-    gl_Position = projectionMatrix * seen;
-    gl_PointSize = max((0.3 + 0.25 * corner) * uPixels / -seen.z, 1.);
   }
 `;
 
@@ -436,6 +437,7 @@ export function createScene(canvas, tones, world) {
     uFaint: { value: 0 },
     uScatter: { value: 0 },
     uWrap: { value: 0 },
+    uFolded: { value: 0 },
     uArc: { value: new Vector3() },
     uLoose: { value: new Matrix4() },
     uHome: { value: new Matrix4() },
@@ -485,16 +487,7 @@ export function createScene(canvas, tones, world) {
   const defines = { TONES: tones };
   const cubeMaterial = shader(cubeVertex, cubeFragment, { defines });
   const grainMaterial = shader(grainVertex, plainFragment, { defines, ...grains });
-  const cageMaterial = shader(cageVertex, plainFragment, grains);
-  const cageGeometry = new BufferGeometry();
-  const EDGE = 9;
-  const edges = [];
-  for (let i = 0; i <= EDGE; i++) {
-    const along = i / EDGE - 0.5;
-    for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) edges.push(along, a, b, a, along, b, a, b, along);
-  }
-  cageGeometry.setAttribute("position", new BufferAttribute(new Float32Array(edges), 3));
-  garbage.push(cube, cubeMaterial, grainMaterial, cageMaterial, cageGeometry);
+  garbage.push(cube, cubeMaterial, grainMaterial);
 
   // --- The camera ---
   let box = { left: 0, top: 0, width: 1, height: 1 }; // his place on the page
@@ -518,7 +511,7 @@ export function createScene(canvas, tones, world) {
 
   /** What one thing has for itself. Written into the shared uniforms just before each of its parts is drawn. */
   const ownState = () => ({
-    flow: -1, faint: 0, scatter: 0, wrap: 0, thin: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
+    flow: -1, faint: 0, scatter: 0, wrap: 0, folded: false, thin: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
   });
   function owned(part, state) {
     part.frustumCulled = false;
@@ -528,6 +521,7 @@ export function createScene(canvas, tones, world) {
       uniforms.uFaint.value = state.faint;
       uniforms.uScatter.value = state.scatter;
       uniforms.uWrap.value = state.wrap;
+      uniforms.uFolded.value = state.folded ? 1 : 0;
       uniforms.uArc.value = state.arc;
       uniforms.uLoose.value = state.loose;
       uniforms.uHome.value = state.home;
@@ -539,36 +533,48 @@ export function createScene(canvas, tones, world) {
     };
   }
 
-  /** Grains strewn over the front of the cubes. */
-  function strew(cubes, rank) {
-    const each = Math.min(36, Math.max(7, Math.round((innerWidth < 760 ? 15_000 : 30_000) / cubes.length)));
+  const lookOf = (item, own) => [item.tone, item.open * 255, item.ring, own * 255];
+  const bytes = (values) => new Uint8Array(values);
+  const ways = (values) => new Int8Array(values); // directions, 127 = 1
+
+  /** Grains strewn over the front of the cubes. `folded`: for every cube the one it is while the thing is folded. */
+  function strew(cubes, folded, rank) {
+    const each = Math.min(36, Math.max(6, Math.round((innerWidth < 760 ? 13_000 : 26_000) / cubes.length)));
     const roll = dice(cubes.length);
     const total = cubes.length * each;
     // One grain for every cube, then the next for every cube: any first part of them covers the whole thing.
-    const place = new Float32Array(total * 3);
-    const look = new Float32Array(total * 4);
-    const facing = new Float32Array(total * 3);
+    const states = [cubes, folded].map((list) => ({
+      list, place: new Float32Array(total * 3), look: bytes(total * 4), facing: ways(total * 4),
+    }));
     const seed = new Float32Array(total);
     const ranks = new Float32Array(total);
     const own = cubes.map(rank);
     let i = 0;
     for (let k = 0; k < each; k++) {
-      for (const [number, item] of cubes.entries()) {
-        const n = item.normal;
+      for (let number = 0; number < cubes.length; number++) {
         const away = [roll() - 0.5, roll() - 0.5, roll() - 0.5].map((value) => value * 1.7);
-        const up = away[0] * n[0] + away[1] * n[1] + away[2] * n[2];
-        const lift = 0.62 + roll() ** 6 * 1.1 - up;
-        place.set([item.x + away[0] + n[0] * lift, item.y + away[1] + n[1] * lift, item.z + away[2] + n[2] * lift], i * 3);
-        look.set([item.tone, item.open, item.ring, roll()], i * 4);
-        facing.set(n, i * 3);
+        const high = 0.62 + roll() ** 6 * 1.1;
+        const chance = roll();
+        for (const { list, place, look, facing } of states) {
+          const item = list[number];
+          const n = item.normal;
+          const lift = high - (away[0] * n[0] + away[1] * n[1] + away[2] * n[2]);
+          place.set([item.x + away[0] + n[0] * lift, item.y + away[1] + n[1] * lift, item.z + away[2] + n[2] * lift], i * 3);
+          look.set(lookOf(item, chance), i * 4);
+          facing.set(n.map((value) => value * 127), i * 4);
+        }
         ranks[i] = own[number];
         seed[i++] = roll();
       }
     }
+    const [worn, loose] = states;
     const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(place, 3));
-    geometry.setAttribute("aLook", new BufferAttribute(look, 4));
-    geometry.setAttribute("aFacing", new BufferAttribute(facing, 3));
+    geometry.setAttribute("position", new BufferAttribute(worn.place, 3));
+    geometry.setAttribute("aLook", new BufferAttribute(worn.look, 4));
+    geometry.setAttribute("aFacing", new BufferAttribute(worn.facing, 4, true));
+    geometry.setAttribute("aFolded", new BufferAttribute(loose.place, 3));
+    geometry.setAttribute("aFoldedLook", new BufferAttribute(loose.look, 4));
+    geometry.setAttribute("aFoldedFacing", new BufferAttribute(loose.facing, 4, true));
     geometry.setAttribute("aSeed", new BufferAttribute(seed, 1));
     geometry.setAttribute("aRank", new BufferAttribute(ranks, 1));
     return geometry;
@@ -577,22 +583,30 @@ export function createScene(canvas, tones, world) {
   // Tens of thousands of grains take a while to strew, so it is done once for each thing, before it is needed.
   const patterns = new Map();
   const home = new Map(); // which pattern a mesh is made from
-  function patternOf(name, cubes, rank) {
+  /** shape: { worn, folded }, two lists of cubes. Every cube has a place in both, so one can turn into the other. */
+  function patternOf(name, shape, rank) {
     if (patterns.has(name)) return patterns.get(name);
+    const count = Math.max(shape.worn.length, shape.folded.length);
+    const [cubes, folded] = [shape.worn, shape.folded].map((list) =>
+      Array.from({ length: count }, (_, i) => list[Math.floor((i * list.length) / count)]),
+    );
     const solid = cube.clone();
-    const places = new InstancedBufferAttribute(new Float32Array(cubes.length * 16), 16);
-    const look = new Float32Array(cubes.length * 4);
-    const facing = new Float32Array(cubes.length * 3);
+    const places = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
     const matrix = new Matrix4();
-    cubes.forEach((item, i) => {
-      look.set([item.tone, item.open, item.ring, seedOf(item)], i * 4);
-      facing.set(item.normal, i * 3);
-      matrix.makeTranslation(item.x, item.y, item.z).toArray(places.array, i * 16);
-    });
-    solid.setAttribute("aLook", new InstancedBufferAttribute(look, 4));
-    solid.setAttribute("aFacing", new InstancedBufferAttribute(facing, 3));
+    cubes.forEach((item, i) => matrix.makeTranslation(item.x, item.y, item.z).toArray(places.array, i * 16));
+    for (const [prefix, list] of [["a", cubes], ["aFolded", folded]]) {
+      const look = bytes(count * 4);
+      const facing = ways(count * 4);
+      list.forEach((item, i) => {
+        look.set(lookOf(item, seedOf(item)), i * 4);
+        facing.set(item.normal.map((value) => value * 127), i * 4);
+      });
+      solid.setAttribute(`${prefix}Look`, new InstancedBufferAttribute(look, 4));
+      solid.setAttribute(`${prefix}Facing`, new InstancedBufferAttribute(facing, 4, true));
+    }
+    solid.setAttribute("aFolded", new InstancedBufferAttribute(Float32Array.from(folded.flatMap(({ x, y, z }) => [x, y, z])), 3));
     solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
-    const pattern = { solid, places, count: cubes.length, grains: strew(cubes, rank), spare: [] };
+    const pattern = { solid, places, count, grains: strew(cubes, folded, rank), spare: [] };
     garbage.push(pattern.solid, pattern.grains);
     patterns.set(name, pattern);
     return pattern;
@@ -606,8 +620,8 @@ export function createScene(canvas, tones, world) {
      * A piece of clothing. The caller moves it by writing to mesh.matrix, and changes what else is its own
      * in mesh.userData, see ownState.
      */
-    addCloth(name, cubes, rank) {
-      const pattern = patternOf(name, cubes, rank);
+    addCloth(name, shape, rank) {
+      const pattern = patternOf(name, shape, rank);
       const { solid, places, count, grains, spare } = pattern;
       // The graphics card keeps something for every mesh there ever was, so those taken off are used again.
       const used = spare.pop();
@@ -635,15 +649,6 @@ export function createScene(canvas, tones, world) {
       if (!mesh.parent) return;
       scene.remove(mesh);
       home.get(mesh).spare.push(mesh);
-    },
-    /** An empty cage of dots with sides of length 1. */
-    addCage() {
-      const cage = new Points(cageGeometry, cageMaterial);
-      cage.userData = ownState();
-      owned(cage, cage.userData);
-      cage.renderOrder = 2;
-      scene.add(cage);
-      return cage;
     },
     /** The colours he will have. They are there at once the first time, later step() brings them. */
     setPalette({ shadow, lit, blue, danger, ink, page, light }, atOnce) {

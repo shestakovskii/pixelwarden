@@ -5,3 +5,4 @@ test_snapshots/
 .env.*
 *.log
 web/dist/
+__pycache__/

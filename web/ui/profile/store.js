@@ -79,7 +79,10 @@ function clean(saved) {
   Object.assign(profile, cleanLook(saved, profile.deeds));
   if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
   profile.locked = saved.locked === true;
-  if (Array.isArray(saved.fresh)) profile.fresh = openThings(profile.deeds).filter((name) => saved.fresh.includes(name));
+  if (Array.isArray(saved.fresh)) {
+    const his = openThings(profile.deeds);
+    profile.fresh = [...new Set(saved.fresh)].filter((name) => his.includes(name)); // in the order in which he got them
+  }
   if (Array.isArray(saved.cards)) profile.cards = saved.cards.map(cleanCard).filter(Boolean).slice(0, CARDS);
   const own = openThings(profile.deeds).filter((name) => ON_WORDS.includes(name.split(".")[0]));
   for (const [key, name] of Object.entries(saved.words ?? {})) {

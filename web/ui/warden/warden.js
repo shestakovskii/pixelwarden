@@ -63,7 +63,7 @@ function addCanvas(parent, style) {
  * container: his place on the page. stage: the layer over the whole window that he and the things move in.
  * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
  * outfit: what he wears from the start, by slot. colours: the lights he can have, by name, see things.js.
- * canHave(name): may this thing drift by?
+ * canHave(name): may this thing drift by? often(name): how often, compared with the others.
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onDrop(slot, value, x, y): a thing was let go there; true when the page has taken it.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
@@ -71,7 +71,7 @@ function addCanvas(parent, style) {
  * onTurn(longitude, latitude): the Earth shows this side now.
  */
 export async function createWarden(container, {
-  stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true,
+  stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1,
   onWear = () => {}, onDrop = () => false, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
 }) {
   const model = await loadModel();
@@ -88,7 +88,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, canHave, onWear, onPop, onDrop });
+      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, onWear, onPop, onDrop });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;

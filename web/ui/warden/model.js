@@ -1,4 +1,5 @@
-// Reads model.json (made by tools/warden/build.py): every piece of clothing is a list of cubes.
+// Reads model.json (made by tools/warden/build.py): every piece of clothing is a list of cubes, once as it is worn
+// and once as it lies folded, bent or rolled up while nobody wears it.
 const BYTES = 5;
 export const RING = 1;
 export const UNDER_RING = 2;
@@ -10,7 +11,7 @@ function unpack({ count, data }) {
   const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
   const cubes = [];
   for (let i = 0; i < count; i++) {
-    const [x, y, z, look, facing] = bytes.subarray(i * BYTES, i * BYTES + BYTES);
+    const [x, y, z, look, facing] = Array.from({ length: BYTES }, (_, k) => bytes[i + k * count]);
     cubes.push({
       x: x - 64,
       y: y - 64,
@@ -46,5 +47,6 @@ export async function loadModel() {
     ...parts["suit.space"].map((cube) => ({ ...cube, ring: taken.has(place(cube)) ? UNDER_RING : 0 })),
     ...spaceRing.map((cube) => ({ ...cube, ring: RING })),
   ];
-  return { tones: json.tones, parts };
+  const packed = Object.fromEntries(Object.entries(json.packed).map(([name, part]) => [name, unpack(part)]));
+  return { tones: json.tones, parts, packed };
 }
