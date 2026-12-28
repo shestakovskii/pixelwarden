@@ -14,7 +14,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uPicture, uLetters;
 uniform vec2 uSize, uCell, uPointer;
-uniform float uTime, uScale, uWide, uCount, uStrength, uScroll, uCalm;
+uniform float uTime, uScale, uWide, uCount, uStrength, uCalm;
 uniform vec4 uKind; // how much of the flowers, the stars, the grid and nothing at all; together 1
 uniform vec3 uInk, uBlue, uQuiet;
 uniform vec3 uRings[${RINGS}]; // a press: where, and how many seconds ago
@@ -27,18 +27,17 @@ void main() {
   vec2 cell = floor(pixel / uCell);
   vec2 middle = (cell + .5) * uCell;
 
-  // The picture covers the window and drifts a little while the page scrolls.
+  // The picture covers the window. It stays where it is while the page turns.
   vec2 at = middle / uSize;
   float wide = uSize.x / uSize.y / (16. / 9.);
   vec2 cover = wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.);
-  vec2 uv = (at - .5) * cover * .9 + .5 + vec2(0., uScroll * .05);
+  vec2 uv = (at - .5) * cover * .9 + .5;
   uv += .0035 * vec2(sin(uv.y * 14. + uTime * .7), cos(uv.x * 12. + uTime * .55)); // petals sway
   float seed = random(cell);
-  // Stars: few, each with a size and a rhythm of its own. They pass slower than the page.
-  vec2 far = floor(cell + vec2(0., uScroll * 14.));
-  float star = step(.982, random(far)) * (.35 + .65 * random(far + 11.)) * (.7 + .3 * sin(uTime * (.4 + random(far + 7.) * 1.1) + random(far + 3.) * 40.));
+  // Stars: few, each with a size and a rhythm of its own.
+  float star = step(.982, seed) * (.35 + .65 * random(cell + 11.)) * (.7 + .3 * sin(uTime * (.4 + random(cell + 7.) * 1.1) + random(cell + 3.) * 40.));
   // The grid: thin lines with brighter crossings, and a slow light over it.
-  vec2 square = mod(cell + vec2(0., floor(uScroll * 6.)), vec2(13., 8.));
+  vec2 square = mod(cell, vec2(13., 8.));
   float lines = max(step(square.x, .5), step(square.y, .5));
   float net = lines * (.2 + .22 * sin(at.x * 5. + at.y * 6. - uTime * .5)) + step(square.x + square.y, .5) * .45;
   float light = texture(uPicture, uv).r * uKind.x + star * uKind.y + max(net, 0.) * uKind.z;
@@ -83,10 +82,7 @@ export async function startBackdrop(canvas, first) {
   const flowers = await loadPicture(flowersUrl);
 
   let at = {};
-  // Kept here, because asking the page for them in every frame makes it lay itself out again.
   let ratio = 1;
-  let scrolled = 0;
-  const readScroll = () => (scrolled = scrollY / innerHeight);
   function setUp() {
     at = setUpGl(gl, FRAGMENT, flowers);
     resize();
@@ -94,7 +90,6 @@ export async function startBackdrop(canvas, first) {
   }
 
   function resize() {
-    readScroll();
     ratio = resizeGl(gl, at, [innerWidth, innerHeight], CELL);
     gl.uniform1f(at.uCalm, innerWidth > 760 ? 0.26 : 0.4);
     gl.uniform1f(at.uWide, innerWidth > 760 ? 1 : 0);
@@ -121,7 +116,6 @@ export async function startBackdrop(canvas, first) {
     if (gl.isContextLost()) return;
     gl.uniform4f(at.uKind, ...shares);
     gl.uniform1f(at.uTime, time);
-    gl.uniform1f(at.uScroll, scrolled);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
     rings = rings.filter(({ start }) => time - start < RING_LIFE);
     const values = new Float32Array(RINGS * 3).fill(-1);
@@ -167,10 +161,6 @@ export async function startBackdrop(canvas, first) {
     resize();
     paint();
   });
-  addEventListener("scroll", () => {
-    readScroll();
-    if (still.matches) draw();
-  }, { passive: true });
   addEventListener("pw:theme", paint);
   document.addEventListener("visibilitychange", update);
   still.addEventListener("change", update);

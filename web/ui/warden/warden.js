@@ -12,9 +12,11 @@ const PITCH_DOWN = 0.26;
 const LEAN = 0.13;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
-const REST = 6000;
+const REST = 14_000; // ms without the pointer until he looks around by himself
 const GLANCE = [4200, 9000]; // ms from one look of his own to the next
 const GLANCE_MS = 1500; // he turns slowly when nobody asks him to
+const SHY = 2500; // ms: when the page opens he looks straight ahead at least this long...
+const NOTICE = 1800; // ...and then takes up the pointer slowly
 const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reason to turn
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
@@ -23,21 +25,29 @@ const WORD = "warden";
 const TAPS = 5;
 const SLEEPY = 60_000; // without a pointer or a key
 
-/** What he does in each part of the page. follow: how much he minds the pointer; look: where he turns by himself. */
+/**
+ * What he does in each part of the page. He minds the pointer everywhere alike, or his gaze would jump with every new
+ * page; only asleep he does not: look is where his head goes then.
+ */
 const MOODS = {
   idle: {},
-  listening: { ripple: 0.35, follow: 0.7, look: [-0.45, -0.1] },
-  scanning: { scan: 1, follow: 0.35 },
+  listening: { ripple: 0.35 },
+  scanning: { scan: 1 },
   earth: { globe: 1 },
-  guarding: { orbit: 1, follow: 0.8 },
-  fading: { scatter: 1, follow: 0.6, look: [0.4, 0.1] },
-  reading: { read: 1, follow: 0.3, look: [-0.35, -0.75] },
-  speaking: { ripple: 1, follow: 0.7 },
-  portrait: { halo: 1, follow: 0.55 },
-  working: { stream: 1, follow: 0.3, look: [0, 0.35] },
-  asleep: { sleep: 1, follow: 0, look: [0.25, -1] },
+  guarding: { orbit: 1 },
+  fading: { scatter: 1 },
+  reading: { read: 1 },
+  speaking: { ripple: 1 },
+  garden: {},
+  portrait: { halo: 1 },
+  working: { stream: 1 },
+  asleep: { sleep: 1, look: [0.12, -0.5] },
 };
+const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
+const APART = ["idle", "asleep", "portrait"];
 const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
+const BARE = 27; // the top of the picture when he wears no hat
+const HEAD_TOP = 26; // with the grains that hang over it
 const TOUCH_SLACK = 12; // px around a cube that still count as the cube
 const WHOLE_PAGE = "display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
 const IN_BOX = "display:block;width:100%;height:100%;pointer-events:none";
@@ -77,6 +87,8 @@ const STILL = {
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onDrop(slot, value, x, y): a thing was let go there; true when the page has taken it.
  * seek(slot, value, x, y): the place of the page that draws a thing out of the hand there, or null.
+ * floor(): the lowest line of the window that is his; what falls stops there.
+ * onTop(y): the line of the window where he, his hat or the Earth begins.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onTurn(longitude, latitude): the Earth shows this side now.
@@ -84,7 +96,7 @@ const STILL = {
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, onTaps = () => {}, onTurn = () => {}, isWhole = () => false,
+  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, onTaps = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -100,7 +112,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek });
+      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
@@ -189,6 +201,13 @@ export async function createWarden(container, {
   let trail = [{ time: 0, x: 0, y: 0 }]; // where he was asked to look, newest last
   let lastPointer = performance.now();
   let lastSign = lastPointer; // the last pointer, key or scroll
+  const opened = lastPointer;
+  let noticed = null; // when he first took notice of the visitor
+  let presses = []; // when the last ones were
+  let shiver = 0; // 0 to 1: somebody presses again and again next to him
+  let away = false; // he is not on this page
+  let awaySince = 0;
+  let highest = 0; // see onTop
   let nextGlance = 0;
   let glance = null; // { from, to, start }: a slow look of his own
   let resting = { x: -1e4, y: -1e4 }; // where the pointer was when he last minded it
@@ -207,6 +226,7 @@ export async function createWarden(container, {
   function lookAround(time) {
     if (!nextGlance || time > nextGlance) {
       const thing = Math.random() < 0.45 && clothes?.inSight;
+      noticed ??= time;
       const to = thing ? towards(thing.x, thing.y) : Math.random() < 0.35 ? [0, 0] : [Math.random() * 1.1 - 0.55, Math.random() * 0.5 - 0.2];
       glance = { from: trail.at(-1), to, start: time };
       nextGlance = time + GLANCE[0] + Math.random() * (GLANCE[1] - GLANCE[0]);
@@ -230,9 +250,10 @@ export async function createWarden(container, {
     const { left, top, width, height } = container.getBoundingClientRect();
     return { x: left + width / 2, y: top + height * 0.35, radius: width * 0.25 };
   }
-  function lookAt(clientX, clientY) {
+  function lookAt(clientX, clientY, pressed = false) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
     lastSign = performance.now();
+    if (pressed || lastSign - opened > SHY) noticed ??= lastSign;
     if (Math.hypot(clientX - resting.x, clientY - resting.y) < DEAD && lastSign - lastPointer > 400) return;
     resting = { x: clientX, y: clientY };
     lastPointer = lastSign;
@@ -256,8 +277,10 @@ export async function createWarden(container, {
   let frame = 0;
   let before = 0;
 
+  /** He has faded out: from here on there is nothing to draw. */
+  const gone = () => away && performance.now() - awaySince > 400;
   const wake = () => {
-    if (!frame && !flat && !document.hidden && !events.signal.aborted) {
+    if (!frame && !flat && !gone() && !document.hidden && !events.signal.aborted) {
       before = 0;
       frame = requestAnimationFrame(tick);
     }
@@ -265,19 +288,20 @@ export async function createWarden(container, {
 
   function tick(time) {
     frame = 0;
-    if (document.hidden || flat || events.signal.aborted) return;
+    if (document.hidden || flat || gone() || events.signal.aborted) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
     const quiet = still.matches;
     if (!quiet) clock += seconds;
     const mood = MOODS[moodName()];
-    const follow = mood.follow ?? 1;
-    const own = mood.look ?? [0, 0];
-    const mix = (point) => ({ x: point.x * follow + own[0] * (1 - follow * 0.5), y: point.y * follow + own[1] * (1 - follow * 0.5) });
+    const since = noticed === null ? 0 : clamp((time - noticed) / NOTICE, 0, 1);
+    const minds = quiet ? 1 : since * since * (3 - 2 * since);
+    const mix = ({ x, y }) => (mood.look ? { x: mood.look[0], y: mood.look[1] } : { x: x * minds, y: y * minds });
     let changing = false;
     const doing = {};
     for (const name of EFFECTS) {
-      const wanted = mood[name] ?? 0;
+      // A hat would lie right under the band of light that runs over his head.
+      const wanted = name === "scan" && outfit.hat ? 0 : (mood[name] ?? 0);
       if (quiet) Object.assign(effects[name], { value: wanted, speed: 0 });
       doing[name] = clamp(effects[name].step(wanted, seconds), 0, 1);
       changing ||= effects[name].moving(wanted);
@@ -326,13 +350,15 @@ export async function createWarden(container, {
       onTurn(...planet.facing);
     }
 
+    shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-4 * seconds);
+    const [side, roll] = [Math.sin(clock * 71), Math.sin(clock * 83 + 1)].map((value) => value * shiver * 0.022);
     const pose = {
       head: [
-        clamp(headX * YAW + shake, -0.85, 0.85),
+        clamp(headX * YAW + shake + side, -0.85, 0.85),
         clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) + nod + doing.sleep * 0.12, -0.42, 0.4),
-        -headX * LEAN + doing.sleep * 0.1,
+        -headX * LEAN + doing.sleep * 0.1 + roll,
       ],
-      body: [bodyX * 0.24, 0, 0],
+      body: [bodyX * 0.24, 0, roll * 0.4],
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
       breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45,
       time: clock,
@@ -348,10 +374,12 @@ export async function createWarden(container, {
       whole: clamp(whole.value, 0, 1),
       morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
     };
-    // Not while something is in the hand: the picture would slide under it.
-    const room = clothes.held ? crown.value : clothes.height + 4;
+    // The Earth wears no hat. And not while something is in the hand: the picture would slide under it.
+    const room = clothes.held ? crown.value : earth ? BARE : Math.max(clothes.height + 4, BARE);
     crown.step(room, seconds);
     place();
+    tellTop(doing.globe);
+    clothes.empty = innerWidth <= NARROW && !APART.includes(moodName());
     clothes.step(seconds, time, pose);
     raise(); // after the step: without movement the frame in which the last thing lands is the last one
     view.draw(pose, clothes.ring);
@@ -364,11 +392,34 @@ export async function createWarden(container, {
     if (!frame && (!quiet || busy)) frame = requestAnimationFrame(tick);
   }
 
+  /** Where he begins: the top of his hat or his head, on the way to the Earth something in between. */
+  function tellTop(globe) {
+    const own = view.toPage({ x: 0, y: Math.max(crown.value - 4, HEAD_TOP), z: 0 }).y;
+    const earth = view.toPage({ x: 0, y: view.planet.y + view.planet.radius, z: 0 }).y;
+    const top = own + (earth - own) * globe;
+    if (Math.abs(top - highest) < 0.5) return;
+    highest = top;
+    onTop(top);
+  }
+  /** Quick presses next to him: what drifts there is pushed away, and he shivers a little. */
+  function startle(x, y) {
+    if (still.matches || flat || !view || moodName() === "earth") return;
+    const { x: middle, y: height, radius } = headArea();
+    if (Math.hypot(x - middle, y - height) > radius * 3.2) return;
+    clothes.push(x, y);
+    shiver = Math.min(shiver + 0.4, 1);
+  }
+
   // --- Input ---
   listen(window, "pointermove", (event) => {
     if (event.pointerType !== "touch") lookAt(event.clientX, event.clientY);
   }, { passive: true });
-  listen(window, "pointerdown", (event) => lookAt(event.clientX, event.clientY), { passive: true });
+  listen(window, "pointerdown", (event) => {
+    lookAt(event.clientX, event.clientY, true);
+    const time = performance.now();
+    presses = [...presses.filter((press) => time - press < 1200), time];
+    if (presses.length > 1 && !clothes?.held) startle(event.clientX, event.clientY);
+  }, { passive: true });
 
   let taps = [];
   function tapAt(x, y) {
@@ -543,8 +594,14 @@ export async function createWarden(container, {
     setLocked(locked) {
       if (clothes) clothes.locked = locked;
     },
-    lookAt,
     react,
+    /** The page has no room for him: he is drawn no more until he comes back. */
+    setAway(next) {
+      if (next === away) return;
+      away = next;
+      awaySince = performance.now();
+      wake();
+    },
     /** Is he, or something he wears, at this point of the page? */
     covers: (x, y) => Boolean(clothes && !flat && clothes.covers(x, y)),
     /** The part of the page the visitor is in: a name from MOODS. */
@@ -640,7 +697,7 @@ export async function createWarden(container, {
     },
   };
 
-  crown.value = 27;
+  crown.value = BARE;
   paint();
   dress();
   measure();

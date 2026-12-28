@@ -11,6 +11,7 @@ const WIDTH = 74;
 const BOTTOM = -52;
 const FRONT = 20; // how far his face stands in front of the middle
 const CROWN = 27; // the top of the picture when he wears no hat
+const RETREAT = 0.35; // for a tall hat the camera goes back this part of the way, for the rest he sinks
 const PIVOT = [0, -14, -2];
 const AIR_TOP = 60; // px, about the height of the header
 const PLANET = { x: 0, y: -13, z: 0, radius: 33 };
@@ -69,7 +70,7 @@ const dustVertex = /* glsl */ `
     mat3 rotation = poseTurn(share);
     vec3 facing = rotation * normal;
     // Most grains lie on him, a few hang in the air next to him.
-    vec3 place = position + normal * (pow(aSeed.y, 9.) * 3.6 + (aSeed.z - 0.5) * 0.4);
+    vec3 place = position + normal * (pow(aSeed.y, 9.) * 2.2 + (aSeed.z - 0.5) * 0.4);
     float fade = 1.;
     float extra = 0.; // light added by what he is doing
     float cold = 0.;  // and how blue it is
@@ -119,11 +120,11 @@ const dustVertex = /* glsl */ `
     if (uMorph > 0.) {
       float t = clamp(uMorph * 1.5 - aSeed.y * 0.5, 0., 1.);
       float lift = sin(t * 3.14159);
-      float round = lift * (aSeed.z - 0.35) * 1.5;
-      place += normal * lift * (1.5 + 11. * aSeed.x * aSeed.x);
+      float round = lift * (aSeed.z - 0.35) * 0.9;
+      place += normal * lift * (0.8 + 5. * aSeed.x * aSeed.x);
       place.xz = mat2(cos(round), sin(round), -sin(round), cos(round)) * place.xz;
-      place.y += lift * (aSeed.z - 0.5) * 10.;
-      extra += lift * 0.4 * aSeed.x;
+      place.y += lift * (aSeed.z - 0.5) * 5.;
+      fade *= 1. - lift * 0.55;
       cold = max(cold, lift * step(0.6, aSeed.z));
     }
 
@@ -131,19 +132,19 @@ const dustVertex = /* glsl */ `
     if (scatter > 0.) {
       float side = smoothstep(-3., 24., position.x + (aSeed.x - 0.5) * 16.) * scatter;
       float gone = fract(aSeed.y * 5. + uTime * 0.09 * (0.5 + aSeed.z));
-      place += side * gone * vec3(26. + aSeed.x * 14., 5. + sin(aSeed.z * 30. + uTime) * 8., (aSeed.z - 0.5) * 24.);
+      place += side * gone * vec3(14. + aSeed.x * 9., 3. + sin(aSeed.z * 30. + uTime) * 4., (aSeed.z - 0.5) * 14.);
       fade *= 1. - side * smoothstep(0.25, 1., gone);
-      extra += side * 0.18 * aSeed.x;
+      extra += side * 0.08 * aSeed.x;
       cold = max(cold, side * 0.5);
     }
     // Working: the crown gives off sparks.
     if (stream > 0.) {
-      float up = step(0.8, aSeed.z) * smoothstep(-6., 10., position.y) * stream;
+      float up = step(0.88, aSeed.z) * smoothstep(-6., 10., position.y) * stream;
       float rise = fract(aSeed.x * 9. + uTime * 0.42 * (0.6 + aSeed.y));
-      place.y += up * rise * 24.;
-      place.x *= 1. + up * rise * 0.35;
+      place.y += up * rise * 15.;
+      place.x *= 1. + up * rise * 0.2;
       fade *= 1. - up * rise;
-      extra += up * 0.7;
+      extra += up * 0.35;
       cold = max(cold, up);
     }
 
@@ -280,21 +281,25 @@ const moteVertex = /* glsl */ `
     glow = mix(glow, (0.35 + 0.6 * aSeed.y) * dash, here);
 
     // A round frame for the portrait.
-    float turnAngle = aSeed.x * 6.28318 + uTime * 0.12;
-    float reach = 29. + (aSeed.z < 0.7 ? floor(aSeed.y * 3.) * 0.7 : 3. + aSeed.y * 7. * aSeed.w);
-    vec3 frame = vec3(cos(turnAngle) * reach, 1. + sin(turnAngle) * reach, -14.);
+    // It is made of squares, two rows of them, and each square of grains. Lights run along it.
+    float cells = 84.;
+    float cell = floor(aSeed.x * cells);
+    float row = step(0.6, aSeed.z);
+    float turnAngle = (cell + 0.5 * row) / cells * 6.28318 + uTime * 0.05;
+    vec3 frame = vec3(cos(turnAngle), sin(turnAngle), 0.) * (29. + row * 2.2) + vec3(0., 1., -14.);
+    frame.xy += (vec2(fract(aSeed.x * cells), aSeed.y) - 0.5) * (1.3 - row * 0.5);
     here = clamp(halo * 1.6 - aSeed.y * 0.6, 0., 1.);
     here = here * here * (3. - 2. * here);
     place = mix(place, frame, here);
-    float arc = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(turnAngle * 2. - uTime * 0.9), 2.);
-    glow = mix(glow, arc * (aSeed.z < 0.7 ? 0.9 : 0.4), here);
+    float run = fract(cell / cells * 3. - uTime * 0.16 * (1. - 2. * row));
+    glow = mix(glow, (0.22 + 0.75 * run * run * run) * (1. - row * 0.35), here);
     blue = mix(blue, 0.5 + 0.5 * sin(turnAngle + 0.6), here);
 
     // While something runs, the air streams up past him.
     float rise = fract(aSeed.y + uTime * 0.16 * (0.5 + aSeed.w));
     vec3 flow = vec3((aSeed.x - 0.5) * mix(92., 46., rise), mix(-56., 36., rise), -8. - aSeed.z * 26.);
     place = mix(place, flow, stream);
-    glow = mix(glow, 0.6 * sin(rise * 3.14159) * (0.3 + aSeed.w), stream);
+    glow = mix(glow, 0.32 * sin(rise * 3.14159) * (0.3 + aSeed.w), stream);
 
     // Asleep: slow breath rises from him.
     place.y += sleep * sin(uTime * 0.4 + aSeed.x * 20.) * 3.;
@@ -414,10 +419,11 @@ const grainVertex = /* glsl */ `
     if (uMorph > 0. && uOn > 0.5) {
       float t = clamp(uMorph * 1.5 - own * 0.5, 0., 1.);
       float lift = sin(t * 3.14159);
-      float round = lift * (aSeed - 0.35) * 1.5;
-      world += soft * lift * (1.5 + 11. * aSeed * aSeed);
+      float round = lift * (aSeed - 0.35) * 0.9;
+      world += soft * lift * (0.8 + 5. * aSeed * aSeed);
       world.xz = mat2(cos(round), sin(round), -sin(round), cos(round)) * world.xz;
-      world.y += lift * (fract(own * 7.) - 0.5) * 10.;
+      world.y += lift * (fract(own * 7.) - 0.5) * 5.;
+      there *= 1. - lift * 0.55;
       soft = normalize(soft + vec3(0., 0., lift));
     }
     there *= present(look);
@@ -561,10 +567,11 @@ export function createScene(canvas, tones, world) {
 
   function frameCamera() {
     const aspect = box.width / box.height;
-    distance = Math.max((top - BOTTOM) / 2 / TAN, WIDTH / 2 / (TAN * aspect)) + FRONT;
+    distance = Math.max((CROWN + (top - CROWN) * RETREAT - BOTTOM) / 2 / TAN, WIDTH / 2 / (TAN * aspect)) + FRONT;
     camera.aspect = aspect;
-    // His lower edge is the lower edge of the picture, however narrow it is.
-    camera.position.set(0, BOTTOM + (distance - FRONT) * TAN, distance);
+    // His lower edge is the lower edge of the picture, however narrow it is, or a little below it under a tall hat.
+    const half = (distance - FRONT) * TAN;
+    camera.position.set(0, Math.max(BOTTOM + half, top - half), distance);
     camera.setViewOffset(box.width, box.height, -box.left, -box.top, ...windowSize());
     camera.updateMatrixWorld();
   }
@@ -804,11 +811,11 @@ export function createScene(canvas, tones, world) {
       frame.renderOrder = 2;
       frame.userData = { faint: 0, color: uniforms.uInk.value, strength: 1, beat: [0, 0], rainbow: 0 };
       frame.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
-        const { faint, color, strength, beat, rainbow, calm } = frame.userData;
+        const { faint, color, strength, beat, rainbow } = frame.userData;
         const { r, g, b } = color ?? uniforms.uInk.value;
         uniforms.uFaint.value = faint;
         uniforms.uKind.value.set(r, g, b, strength);
-        uniforms.uPulse.value.set(...(calm ? [0, 0] : beat));
+        uniforms.uPulse.value.set(...beat);
         uniforms.uRainbow.value = rainbow;
         material.uniformsNeedUpdate = true;
       };

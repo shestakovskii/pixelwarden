@@ -21,12 +21,14 @@ import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
+import { keepAbove } from "./ui/strip.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
 import { COLOURS, SLOTS, lookNamed, often, openThings, rarityOf } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
+import { startWaves } from "./ui/wave.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { choices, inStudio } from "./ui/choices.js";
 import { tintPage } from "./ui/tint.js";
@@ -83,6 +85,7 @@ function dressWarden() {
   showBackdrop?.(store.data.backdrop);
 }
 
+const plateFrom = 100; // px: under the bar and the hint
 // Whoever keeps touching him sees the plate count down to the secret.
 let plateTimer;
 function countDown(left) {
@@ -98,6 +101,10 @@ function countDown(left) {
 function tellWarden() {
   warden?.setMood(mood);
   warden?.setTask(task());
+  // In the garden there are only flowers, unless he is being dressed there.
+  const away = mood === "garden" && !task();
+  document.documentElement.toggleAttribute("data-away", away);
+  warden?.setAway(away);
   transfers?.setActive(!task() && mood === "earth" ? "earth" : null);
   if ($("plate").dataset.text === nameOnPlate()) return;
   clearTimeout(plateTimer);
@@ -187,12 +194,13 @@ createCheck({
 });
 
 const map = await decorate("The map", () =>
-  createMap($("map"), { onYou: (x, y) => warden?.lookAt(x, y) }),
+  createMap($("map")),
 );
 translatePage(map);
 window.addEventListener("pw:locale", () => translatePage(map));
 await decorate("The effects", initFx);
 decorate("The gradients", startDither);
+decorate("The waves", startWaves);
 decorate("The flowers", async () => {
   showBackdrop = await startBackdrop($("backdrop"), store.data.backdrop);
   showBackdrop?.(store.data.backdrop);
@@ -267,6 +275,11 @@ async function startWarden() {
     often,
     rarityOf,
     onSplash: splash,
+    floor: keepAbove(document.querySelector(".strip"), $("stage")),
+    onTop: (y) => {
+      const line = Math.max(y - $("plate").offsetHeight - 14, plateFrom);
+      $("plate").style.top = innerWidth > 860 ? `${Math.round(line)}px` : "";
+    },
     onWear: (slot, value) => {
       store.wear(slot, value);
       if (value) tellWorn(`${slot}.${value}`);

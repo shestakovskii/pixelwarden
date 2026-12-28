@@ -27,12 +27,17 @@ const IN_AIR = 7.5; // cubes: half the size of what drifts by
 const BOX = 14.5; // cubes: the box around it
 const FAINT = 0.62; // what drifts by stays in the background until the pointer comes near
 
-// What may be in the air at once. The first crossing is given, so there is something to see at once; `at` is where in
-// it they begin. Sides: 0 left, 1 right, 2 bottom, 3 top.
+// What may be in the air at once.
 const LANES = [
-  { size: 1, spin: 0.35, from: [0, 0.84], to: [1, 0.55], at: 0.83 },
-  { size: 0.9, spin: -0.3, from: [3, 0.53], to: [2, 0.5], at: 0.3 }, // between the words and him
+  { size: 1, spin: 0.35 },
+  { size: 0.9, spin: -0.3 },
 ];
+const SIDES = [0, 1, 2, 3]; // left, right, bottom, top
+const FIRST = [0.25, 0.6]; // how far on its way a thing is when the page opens, so there is something to see at once
+const RING = 31; // cubes: the ring around him, see moteVertex in scene.js. What drifts by goes around it
+const RING_AT = { x: 0, y: 1, z: -14 };
+const PUSH = 26; // cubes: how far a press next to him sends a thing
+const PUSH_BACK = 1.6; // and how soon it comes back, per second
 // The box around a thing: its colour, how strong it is, how often it beats in a second (never more than twice) and how deep.
 const KINDS = {
   common: { color: null, strength: 0.5, beat: [0, 0] },
@@ -48,6 +53,7 @@ const SWIM = 1500; // ms it bobs there before it rises into the air again
 const RISE = 1100; // ms to come from there to the depth where things drift
 const PACE = [0.8, 1.3]; // cubes per second, the slowest and the fastest
 const PAUSE = [25, 60]; // seconds until the next one sets out
+const BACK = [0.5, 5]; // the same after a time without movement
 
 const AXIS = new Vector3(0, 0, 1);
 const ONE = new Vector3(1, 1, 1);
@@ -76,19 +82,22 @@ const ARC = {
  * onWear(slot, value or null): the visitor changed the
  * outfit by hand; seek(slot, value, x, y): the place of the page that draws it out of a hand there, { x, y, width } or null; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek }) {
+export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor = () => innerHeight }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
   let falling = [];
   let leaving = []; // taken off by a button: they go to dust on him
   let held = null;
+  let lastSide = null; // where the last thing came from
   let hovered = null;
   let locked = false; // he keeps on what he wears
   let hidden = false; // while he is the Earth there is nobody to dress
+  let resting = false; // movement is not wanted
+  let empty = false; // nothing drifts by: there are words where he stands
   let clock = 0; // his own time, as in step()
   const lanes = LANES.map((lane) => ({
-    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(), frame: view.addFrame(),
+    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(), pushed: new Vector3(), frame: view.addFrame(),
   }));
 
   // --- One thing ---
@@ -413,55 +422,28 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.way = null;
     lane.glide = null;
     lane.grown = 0;
+    lane.pushed.set(0, 0, 0);
     lane.rest = between(PAUSE);
   }
 
-  /** Whether a thing in its box would lie in front of the words. On a narrow page all of this is a faint shadow behind them. */
+  /** Whether a thing in its box would lie in front of the words. */
   function overWords(point) {
     const { x, size } = view.toPage(point);
-    return x - size * BOX * 0.7 < view.wordsEnd;
+    return x - size * BOX * 0.8 < view.wordsEnd;
   }
 
-  /** A straight way from one side of the air to another. It may cross the words from side to side, but not go along them. */
-  function plan(lane, time, quiet) {
-    let { from, to, at } = lane;
-    let [a, b] = ends(lane);
-    let fits = !lane.known || !quiet;
-    for (let i = 0; lane.known && i < 60; i++) {
-      const sides = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-      [from, to] = [[sides[0], between([0.12, 0.88])], [sides[1], between([0.12, 0.88])]];
-      [a, b] = ends({ from, to });
-      if (!quiet) {
-        at = 0;
-        if ((from[0] > 1 && overWords(a)) || (to[0] > 1 && overWords(b))) continue; // below and above only next to them
-      } else {
-        // When nothing moves, it is simply there: not behind him and not in front of the words.
-        at = between([0.2, 0.8]);
-        const { x, y } = view.toPage(place.lerpVectors(a, b, at));
-        const seen = view.toWorld(x, y, 0);
-        if ((seen.y < 32 && Math.abs(seen.x) < 38) || overWords(place)) continue;
-      }
-      fits = true;
-      break;
-    }
-    lane.known = true;
+  /** A straight way from one side of the air to another, never from the side the last one came from. */
+  function plan(lane, time) {
+    const [side, other] = SIDES.filter((one) => one !== lastSide).sort(() => Math.random() - 0.5);
+    lastSide = side;
+    const from = [side, between([0.12, 0.88])];
+    const to = [other, between([0.12, 0.88])];
+    const [a, b] = ends({ from, to });
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
-    lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
-    box(lane, !fits ? null : lane.wanted ? ready(lane.wanted) : choose());
-    if (fits) lane.wanted = null;
-  }
-
-  /** Movement has just stopped: what is in front of the words then goes to another place, or it would stay there. */
-  function clearWords(lane, time) {
-    const { item, way } = lane;
-    const [a, b] = ends(way);
-    if (item && overWords(place.lerpVectors(a, b, ((time - way.start) * way.pace) / a.distanceTo(b)))) {
-      view.removeCloth(item.mesh);
-      send(lane);
-      lane.wanted = `${item.slot}.${item.value}`;
-      plan(lane, time, true);
-    }
-    lane.way.settled = view.wordsEnd; // in another window the words are somewhere else
+    lane.way.start = time - ((lane.known ? 0 : between(FIRST)) * a.distanceTo(b)) / lane.way.pace;
+    lane.known = true;
+    box(lane, lane.wanted ? ready(lane.wanted) : choose());
+    lane.wanted = null;
   }
 
   /** The lane that is free, or the one whose thing has been there longest, free now. */
@@ -477,13 +459,11 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   function rise(flight, time) {
     const { item } = flight;
     const lane = emptyLane();
-    const { left, right } = view.air(BEHIND);
+    const { left, right } = air();
     const seen = view.toPage(flight.place);
     const share = clamp((view.toWorld(seen.x, seen.y, BEHIND).x - left) / (right - left), 0.05, 0.95);
     lane.known = true;
-    // From below the words it goes across them to the other side, not up along them.
-    const [below] = ends({ from: [2, share], to: [3, share] });
-    const to = overWords(below) ? [1, between([0.3, 0.8])] : Math.random() < 0.5 ? [3, between([0.65, 0.88])] : [share < 0.5 ? 1 : 0, between([0.3, 0.8])];
+    const to = Math.random() < 0.5 ? [3, between([0.65, 0.88])] : [share < 0.5 ? 1 : 0, between([0.3, 0.8])];
     lane.way = { from: [2, share], to, start: time - 5, pace: PACE[1] * 1.6, phase: Math.random() * 9 };
     lane.grown = 1;
     lane.faint = 0;
@@ -499,9 +479,14 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.wanted = name;
   }
 
+  /** Where things drift: from the end of the words to the right end of the window. */
+  function air() {
+    const { left, right, low, high } = view.air(BEHIND);
+    return { left: Math.max(left, view.toWorld(view.wordsEnd, 0, BEHIND).x + BOX * 0.8), right, low, high };
+  }
   /** The two ends of a way in his world. The window may have changed since it was planned. */
   function ends({ from, to }) {
-    const { left, right, low, high } = view.air(BEHIND);
+    const { left, right, low, high } = air();
     const point = ([side, share]) =>
       side < 2
         ? new Vector3(side ? right : left, low + (high - low) * share, BEHIND)
@@ -509,25 +494,53 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     return [point(from), point(to)];
   }
 
+  /** Whoever presses next to him pushes away what drifts there. */
+  function push(x, y) {
+    const from = view.toWorld(x, y, BEHIND);
+    for (const { item, place: at, pushed } of lanes) {
+      if (!item) continue;
+      const gap = at.clone().sub(from).setZ(0);
+      const force = Math.exp(-((gap.length() / 45) ** 2));
+      pushed.addScaledVector(gap.normalize(), PUSH * force).clampLength(0, PUSH * 1.5);
+    }
+  }
+  /** Around the ring a thing goes in a bow, just as wide as it has to be. */
+  function goAround(at, a, b, strength) {
+    const middle = view.toPage(RING_AT);
+    const centre = view.toWorld(middle.x, middle.y, BEHIND);
+    const need = ((RING * middle.size) / view.toPage(at).size + BOX * 0.75) * strength;
+    const way = b.clone().sub(a).normalize();
+    const [dx, dy] = [at.x - centre.x, at.y - centre.y];
+    const along = dx * way.x + dy * way.y;
+    const beside = dy * way.x - dx * way.y; // how far to the left of the middle it passes
+    const lack = need - Math.abs(beside);
+    if (lack <= 0) return;
+    const out = lack * Math.exp(-((along / (need * 1.1)) ** 2)) * (beside < 0 ? -1 : 1);
+    at.x -= way.y * out;
+    at.y += way.x * out;
+  }
+
   const tilt = new Euler();
   const turn = new Quaternion();
-  function drift({ time, quiet }, seconds) {
+  function drift({ time, effects }, seconds) {
     clock = time;
     for (const lane of lanes) {
       lane.frame.visible = false;
-      if (!quiet && lane.way && !lane.item) {
-        // There was no room for it while nothing moved.
+      // While nothing moves there is nothing in the air. It comes back soon after.
+      if (resting || empty) {
+        if (lane.item) view.removeCloth(lane.item.mesh);
+        if (hovered === lane) hovered = null;
         send(lane);
-        if (lane.wanted) lane.rest = 0;
+        lane.rest = between(BACK);
+        lane.radius = 0;
+        continue;
       }
       if (!lane.way) {
         lane.rest -= seconds;
         lane.radius = 0;
-        if (lane.known && lane.rest > 0 && !quiet) continue;
-        plan(lane, time, quiet);
+        if (lane.known && lane.rest > 0 && !lane.wanted) continue;
+        plan(lane, time);
       }
-      if (!quiet) lane.way.settled = null;
-      else if (lane.way.settled !== view.wordsEnd) clearWords(lane, time);
       const { item, way } = lane;
       const [a, b] = ends(way);
       const length = a.distanceTo(b);
@@ -540,11 +553,15 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       }
       // It appears from nothing at one side and is gone at the other.
       const wanted = hidden || !item ? 0 : clamp((Math.min(lane.glide ? 1 : share, 1 - share) * length) / 7, 0, 1);
-      lane.grown += quiet ? wanted - lane.grown : clamp(wanted - lane.grown, -seconds * 3, seconds * 3);
-      lane.faint += ((hovered === lane ? 0 : FAINT) - lane.faint) * (quiet ? 1 : Math.min(seconds * 7, 1));
+      lane.grown += clamp(wanted - lane.grown, -seconds * 3, seconds * 3);
+      lane.faint += ((hovered === lane ? 0 : FAINT) - lane.faint) * Math.min(seconds * 7, 1);
       const size = lane.grown * lane.size * (1.12 - (lane.faint / FAINT) * 0.12) * IN_AIR; // it comes a little nearer under the pointer
       lane.place.lerpVectors(a, b, share);
       lane.place.y += Math.sin(time * 0.35 + way.phase) * 1.6;
+      const ring = Math.max(effects?.halo ?? 0, effects?.orbit ?? 0);
+      if (ring > 0) goAround(lane.place, a, b, ring);
+      lane.place.add(lane.pushed.multiplyScalar(Math.exp(-PUSH_BACK * seconds)));
+      lane.place.x = Math.max(lane.place.x, air().left); // but never over the words
       lane.radius = size * 1.1;
       const turned = way.phase + time * lane.spin * 0.5;
       if (!item) continue;
@@ -555,7 +572,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       let boxed = 1;
       if (lane.glide) {
         // Out of the water: from there to its lane, and the box comes around it.
-        const passed = quiet ? 1 : clamp((performance.now() - lane.glide.start) / RISE, 0, 1);
+        const passed = clamp((performance.now() - lane.glide.start) / RISE, 0, 1);
         const part = passed * passed * (3 - 2 * passed);
         place.lerpVectors(lane.glide.place, lane.place, part);
         turn.slerp(lane.glide.turn, 1 - part);
@@ -567,7 +584,6 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       const { frame } = lane;
       frame.visible = size > 0.05 && boxed > 0.05;
       frame.userData.faint = lane.faint;
-      frame.userData.calm = quiet;
       frame.matrix.compose(place, turn, scale.setScalar((size / IN_AIR) * BOX * boxed));
       frame.matrixWorldNeedsUpdate = true;
     }
@@ -652,15 +668,16 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     const { item, speed } = flight;
     // The lower edge of the window is water: what falls there goes under, comes up and swims for a moment.
     const own = item.folded.radius * item.size;
-    const level = view.toWorld(0, innerHeight, flight.place.z).y;
+    const level = view.toWorld(0, floor(), flight.place.z).y;
     const deep = level + own * 0.35 - flight.place.y;
     speed.y -= FALL * seconds;
-    const sinks = hidden && flight.wet && time - flight.wet > SWIM; // nobody is here to catch it any more
+    // Nobody is here to catch it any more, or it would rise in front of the words.
+    const sinks = (hidden || empty || resting || overWords(flight.place)) && flight.wet && time - flight.wet > SWIM;
     if (deep > 0 && !sinks) {
       if (!flight.wet) {
         flight.wet = time;
         const seen = view.toPage(flight.place);
-        if (!flight.rain || Math.random() < 0.3) onSplash(seen.x, innerHeight, clamp(-speed.y / 160, 0.4, 1.2));
+        if (!flight.rain || Math.random() < 0.3) onSplash(seen.x, floor(), clamp(-speed.y / 160, 0.4, 1.2));
         speed.y *= 0.45;
       }
       speed.y += (FALL + Math.min(deep / own, 1.5) * WATER) * seconds;
@@ -673,8 +690,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     put(item, flight.place, flight.turn, item.folded.centre, scale.setScalar(item.size));
     const seen = view.toPage(flight.place);
     const reach = own * seen.size;
-    const gone = seen.x < -reach || seen.x > innerWidth + reach || (sinks && seen.y > innerHeight + reach) || (flight.rain && flight.wet && time - flight.wet > 260);
-    if (flight.wet && !flight.rain && !gone && !hidden && time - flight.wet > SWIM) {
+    const gone = seen.x < -reach || seen.x > innerWidth + reach || (sinks && seen.y > floor() + reach) || (flight.rain && flight.wet && time - flight.wet > 260);
+    if (flight.wet && !flight.rain && !gone && !sinks && time - flight.wet > SWIM) {
       rise(flight, clock);
       return false;
     }
@@ -697,7 +714,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
   }
 
   return {
-    setOutfit, grab, move, letGo, hit, release, fallThrough,
+    setOutfit, grab, move, letGo, hit, release, push, fallThrough,
     /** The middle of a thing that drifts by, as a point of the page, or null. */
     get inSight() {
       const seen = lanes.filter(({ item, grown }) => item && grown > 0.8).map(({ place }) => view.toPage(place));
@@ -730,6 +747,9 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     set hidden(value) {
       hidden = value;
     },
+    set empty(value) {
+      empty = value;
+    },
     /** Call after the pose has changed. */
     step(seconds, time, now) {
       view.poseMatrix(now, 1, home.head);
@@ -737,6 +757,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       for (const slot of SLOTS) if (worn[slot] && !(held?.pulled && worn[slot] === held.item)) settle(worn[slot], seconds, time);
       for (const { item } of leaving) settle(item, seconds, time);
       if (held?.pulled) swing(seconds);
+      resting = now.quiet;
       drift(now, seconds);
       falling = falling.filter((flight) => fly(flight, seconds, time));
     },

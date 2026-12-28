@@ -8,6 +8,7 @@ const PULL = 90; // px: ...that add up to this
 const PAUSE = 260; // ms without the wheel: the next movement is a new one
 const REST = TURN + 30; // ms from one turn to the next
 const SPIN = 110; // ms: notches closer together than this are one spin of the wheel
+const PLACE = "pixelwarden.place"; // where he was when the page was closed or loaded anew
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
 /** onTurn(chapter, dir): the page turns to this one now, dir 1 is down, so whatever goes with it can start. */
@@ -22,6 +23,7 @@ export function createPages({ onTurn = () => {} } = {}) {
   let free = false; // this movement began at the edge, so it may turn the page
   let spent = false; // this movement has already turned a page
   let timer = 0;
+  let stand = null; // the chapter the visitor is in, how far, and the layout this was read in
 
   /** Where each chapter starts and where its last line is at the bottom of the window. */
   function places() {
@@ -35,6 +37,30 @@ export function createPages({ onTurn = () => {} } = {}) {
   }
   const indexAt = (all, y) => Math.max(0, all.findLastIndex(({ start }) => start <= y + innerHeight / 2));
 
+  /** Texts of another language, another window: heights change, but the visitor stays where he was. */
+  const layout = () => `${root.clientWidth}:${root.scrollHeight}`;
+  function remember() {
+    if (root.dataset.turn || (stand && stand.layout !== layout())) return;
+    const all = places();
+    const index = indexAt(all, scrollY);
+    stand = { index, offset: scrollY - all[index].start, layout: layout() };
+  }
+  function keepPlace() {
+    if (root.dataset.turn) return; // the turn ends at the right place by itself, see settle()
+    const now = layout();
+    if (stand && stand.layout !== now) {
+      const { start, end } = places()[stand.index];
+      // On the way between two chapters he stays between them.
+      scrollTo({ top: stand.offset > 0 ? start + Math.min(stand.offset, Math.max(end - start, innerHeight / 2 - 1)) : start + stand.offset, behavior: "instant" });
+      stand.layout = now;
+    }
+    remember();
+  }
+  const settle = () => {
+    stand = null;
+    remember();
+  };
+
   /** The old page leaves, `jump` scrolls while nothing is seen, then the new page comes, in the way that is its own. */
   function turn(dir, goal, jump) {
     clearTimeout(timer);
@@ -47,6 +73,7 @@ export function createPages({ onTurn = () => {} } = {}) {
       root.dataset.turn = "jump";
       jump();
       delete root.dataset.turn;
+      settle();
       return;
     }
     busyUntil = performance.now() + REST;
@@ -60,6 +87,7 @@ export function createPages({ onTurn = () => {} } = {}) {
       timer = setTimeout(() => {
         turns.stop();
         delete root.dataset.turn;
+        settle();
       }, COME);
     }, LEAVE);
   }
@@ -74,9 +102,44 @@ export function createPages({ onTurn = () => {} } = {}) {
 
   const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio");
 
+  // Without movement the page scrolls as any page does. With it again, no chapter is left standing half in the window.
+  still.addEventListener("change", () => {
+    if (still.matches) return;
+    const all = places();
+    const { start, end } = all[indexAt(all, scrollY)];
+    scrollTo({ top: Math.min(Math.max(scrollY, start), end), behavior: "smooth" });
+  });
+  addEventListener("scroll", remember, { passive: true });
+  // The browser would go back to a number of pixels, and only once the page is long enough.
+  addEventListener("pagehide", () => {
+    if (!stand) return;
+    history.scrollRestoration = "manual";
+    try {
+      sessionStorage.setItem(PLACE, JSON.stringify([stand.index, stand.offset]));
+    } catch {
+      // No storage: it begins at the top.
+    }
+  });
+  addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) history.scrollRestoration = "auto"; // it was only asleep, nothing has moved
+  });
+  try {
+    const [index, offset] = JSON.parse(sessionStorage.getItem(PLACE)) ?? [];
+    const { type } = performance.getEntriesByType("navigation")[0] ?? {};
+    if (chapters[index] && ["reload", "back_forward"].includes(type)) {
+      stand = { index, offset, layout: "" };
+      keepPlace();
+    }
+  } catch {
+    // Nothing kept.
+  }
+  history.scrollRestoration = "auto";
+  const heights = new ResizeObserver(keepPlace);
+  for (const chapter of chapters) heights.observe(chapter);
+
   addEventListener("wheel", (event) => {
     if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #notices, #studio")) event.preventDefault();
-    if (event.ctrlKey || event.shiftKey || elsewhere(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (still.matches || event.ctrlKey || event.shiftKey || elsewhere(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerHeight : 1);
     const dir = Math.sign(delta);
     if (!dir) return;
@@ -104,7 +167,7 @@ export function createPages({ onTurn = () => {} } = {}) {
     if (!free) {
       // Only as far as the edge of this chapter.
       aim = Math.min(Math.max(aim + delta, Math.min(here.start, scrollY)), Math.max(here.end, scrollY));
-      scrollTo({ top: aim, behavior: still.matches || size < NOTCH ? "instant" : "smooth" });
+      scrollTo({ top: aim, behavior: size < NOTCH ? "instant" : "smooth" });
       return;
     }
     sum += size;
@@ -113,13 +176,13 @@ export function createPages({ onTurn = () => {} } = {}) {
 
   addEventListener("keydown", (event) => {
     const dir = { PageDown: 1, PageUp: -1 }[event.key];
-    if (!dir || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
+    if (!dir || still.matches || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
     const all = places();
     const here = all[indexAt(all, scrollY)];
     event.preventDefault();
     if (performance.now() < busyUntil) return;
     if (dir > 0 ? scrollY >= here.end - 2 : scrollY <= here.start + 2) turnBy(dir);
-    else scrollTo({ top: Math.min(Math.max(scrollY + dir * innerHeight * 0.85, here.start), here.end), behavior: still.matches ? "instant" : "smooth" });
+    else scrollTo({ top: Math.min(Math.max(scrollY + dir * innerHeight * 0.85, here.start), here.end), behavior: "smooth" });
   });
 
   // Links to chapters turn the page too. The address changes as with any link, so "back" works.

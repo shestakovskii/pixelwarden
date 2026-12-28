@@ -569,6 +569,14 @@ button.example:hover {
   z-index: 0;
   user-select: none;
 }
+/* He is not in the garden. */
+[data-motion="on"] #stage {
+  transition: opacity 0.24s;
+}
+html[data-away] #stage {
+  opacity: 0;
+  pointer-events: none;
+}
 #stage.is-near {
   cursor: grab;
 }
@@ -590,11 +598,11 @@ button.example:hover {
   pointer-events: none;
 }
 #plate {
-  top: calc(var(--bar) + 6px);
+  top: calc(var(--bar) + 34px); /* main.js lets it stand on him */
   z-index: 1;
   padding: 0 16px;
   color: var(--ink);
-  font: 700 clamp(24px, 2.6vw, 38px) / 1.2 var(--pixel-font);
+  font: 700 clamp(22px, 2.1vw, 32px) / 1.2 var(--pixel-font);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -604,7 +612,7 @@ button.example:hover {
   font-style: normal;
 }
 #plate-hint {
-  top: calc(var(--bar) + 54px);
+  top: calc(var(--bar) + 12px);
   z-index: 1;
   padding: 0 16px;
   color: var(--soft);
@@ -613,7 +621,8 @@ button.example:hover {
   pointer-events: none;
   transition: opacity 0.4s;
 }
-html:not([data-chapter="hero"]) #plate-hint {
+html:not([data-chapter="hero"]) #plate-hint,
+[data-motion="off"] #plate-hint {
   opacity: 0;
 }
 [data-motion="on"] #plate i {
@@ -771,7 +780,10 @@ h1 span {
 }
 h1 span + span {
   color: var(--blue);
-  text-shadow: var(--neon);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 60%, transparent), 0 0 24px color-mix(in srgb, var(--blue) 35%, transparent);
+}
+[data-theme="light"] h1 span + span {
+  text-shadow: none;
 }
 .lead {
   max-width: 40em;
@@ -800,6 +812,7 @@ h1 span + span {
   scroll-margin-top: calc(-1 * var(--bar));
 }
 html {
+  overflow-anchor: none; /* pages.js keeps the place */
   scroll-padding-top: var(--bar);
 }
 /* "01 Product": where in the page this is. */
@@ -1667,7 +1680,7 @@ footer {
 .chapter > .strip {
   position: relative;
   margin-top: 24px;
-  padding: 26px var(--edge) 18px;
+  padding: 16px var(--edge) 12px;
   background: var(--bg);
 }
 /* It ends in loose squares, as the bar at the top does. */
@@ -1701,7 +1714,7 @@ footer {
 .foot-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 20px 28px;
+  gap: 14px 28px;
 }
 .foot-links nav {
   display: grid;
@@ -1709,12 +1722,12 @@ footer {
   justify-items: start;
 }
 .foot-links h3 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--soft);
   font: 500 14px/1.4 var(--font);
 }
 .foot-links a {
-  padding: 5px 0;
+  padding: 3px 0;
   color: var(--ink);
   font-size: 15px;
   line-height: 1.4;
@@ -1728,8 +1741,8 @@ footer {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 26px;
-  margin-top: 26px;
-  padding-top: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 2px solid var(--line);
   color: var(--soft);
   font-size: 14px;

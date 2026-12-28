@@ -6,21 +6,23 @@ const FRAME = 1000 / 8;
 // Ordered dithering (Bayer, 4 by 4): which squares light up first.
 const ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16);
 
-const cards = new Map(); // element -> { canvas, seen, phase }
+const PULSE = 1.4; // seconds the squares need to fill a card and to go back
+const cards = new Map(); // element -> { canvas, seen, phase, pulse } pulse: when it was filled, on the clock
 let timer = 0;
 let clock = 5;
 
-function draw({ canvas, phase }, color) {
+function draw({ canvas, phase, pulse }, color) {
   const { width, height } = canvas;
   if (!width || !height) return;
   const context = canvas.getContext("2d");
   context.clearRect(0, 0, width, height);
   context.fillStyle = color;
   const [x0, y0] = [width * (0.86 + 0.1 * Math.sin(clock * 0.35 + phase)), height * (0.9 + 0.2 * Math.cos(clock * 0.27 + phase))];
+  const full = clock - pulse < PULSE ? Math.sin((Math.PI * Math.max(clock - pulse, 0)) / PULSE) : 0;
   const reach = Math.max(width * 0.62, height * 0.9);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const light = 0.85 - Math.hypot(x - x0, (y - y0) * 1.3) / reach;
+      const light = 0.85 - Math.hypot(x - x0, (y - y0) * 1.3) / reach + full * 0.9;
       if (light > ORDER[(y % 4) * 4 + (x % 4)]) context.fillRect(x, y, 1, 1);
     }
   }
@@ -60,9 +62,15 @@ export function addDither(node) {
   canvas.className = "dither";
   canvas.setAttribute("aria-hidden", "true");
   node.prepend(canvas);
-  cards.set(node, { canvas, seen: false, phase: cards.size * 1.7 });
+  cards.set(node, { canvas, seen: false, phase: cards.size * 1.7, pulse: -PULSE });
   sizes.observe(node);
   views.observe(node);
+}
+
+/** A wave has come to this card: its squares spread over it and go back. */
+export function fill(node) {
+  const card = cards.get(node);
+  if (card) card.pulse = clock;
 }
 
 export function startDither() {

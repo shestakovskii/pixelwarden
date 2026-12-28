@@ -7,8 +7,7 @@ const STEEPEST = 1.45; // nearly the pole
 const SWAY = 1.5; // how far it turns by itself, to both sides
 const PACES = [0.03, 0.2]; // how fast: another speed now and then
 const PACE_TIME = [4, 10]; // seconds with one speed
-const POLE = 0.35; // how often it shows a pole then
-const NOD = 0.45; // how soon it leans to another side by itself
+const NOD = 0.2; // how soon it leans to another side by itself
 const REST = 6; // seconds it stands still after somebody has turned it
 const FRESH = 90; // ms: an older movement of the hand gives no push
 
@@ -48,11 +47,11 @@ export function createPlanet(longitude) {
     rest = REST;
   }
 
-  /** Another speed, and sometimes the north or the south comes into sight. A chosen place stays in the middle. */
+  /** Another speed and another side. A chosen place stays in the middle. */
   function change() {
     paceLeft = between(PACE_TIME);
     nextPace = between(PACES);
-    const lean = Math.random() < POLE ? (Math.random() < 0.5 ? 1.15 : -1) : Math.random() * 0.7 - 0.2;
+    const lean = Math.random() * 0.6 - 0.05; // a little: a globe that turns to a pole seems to fall
     nextNod = mark ? 0 : lean - tilt.value;
   }
 

@@ -9,7 +9,7 @@ const STEP = 12; // degrees for one press of an arrow key
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const FRAME = 50; // ms, about 20 frames a second is enough for squares
 
-export function createMap(container, { onYou } = {}) {
+export function createMap(container) {
   const { cols, rows, cells } = data.grid;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const you = lookupZone(zone, zones);
@@ -186,14 +186,6 @@ export function createMap(container, { onYou } = {}) {
     visible = entry.isIntersecting;
     update();
   });
-  const youOnScreen = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      const box = entry.boundingClientRect;
-      onYou?.(box.x + box.width / 2, box.y + box.height / 2);
-    },
-    { threshold: 1 },
-  );
 
   function send(lon, lat) {
     aim = { place: [lon, lat], time: performance.now() };
@@ -221,7 +213,6 @@ export function createMap(container, { onYou } = {}) {
   theme();
   resize.observe(canvas);
   onScreen.observe(canvas);
-  if (dot) youOnScreen.observe(dot);
 
   return {
     root,
@@ -255,7 +246,6 @@ export function createMap(container, { onYou } = {}) {
       cancelAnimationFrame(raf);
       resize.disconnect();
       onScreen.disconnect();
-      youOnScreen.disconnect();
       removeEventListener("pw:theme", theme);
       removeEventListener("pw:locale", text);
       document.removeEventListener("visibilitychange", update);
