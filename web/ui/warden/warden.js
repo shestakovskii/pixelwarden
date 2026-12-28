@@ -11,6 +11,8 @@ const LEAN = 0.13;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
 const REST = 6000;
+const MORPH = 1050; // ms: he comes apart and together again when the page turns
+const COLOURS = 9; // per second, how fast new colours come
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
 const WORD = "warden";
 const TAPS = 5;
@@ -128,9 +130,11 @@ export async function createWarden(container, {
     dressed = true;
     flat?.view.setPieces(pieces());
   }
+  let painted = false;
   function paint() {
     const palette = readPalette(container, model.tones);
-    view?.setPalette(palette);
+    view?.setPalette(palette, !painted || still.matches || Boolean(flat));
+    painted = true;
     flat?.view.setPalette(palette);
   }
   const crown = new Spring(12); // the top of the picture: it makes room for tall hats
@@ -160,8 +164,14 @@ export async function createWarden(container, {
   const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 3.2 : 4.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
+  let morph = null; // when it began
+  let shape = "idle";
   function change() {
-    if (clothes) clothes.hidden = moodName() === "earth";
+    const name = moodName();
+    if (clothes) clothes.hidden = name === "earth";
+    // The Earth has its own way of coming and going.
+    if (name !== shape && name !== "earth" && shape !== "earth" && !still.matches) morph = performance.now();
+    shape = name;
     wake();
   }
 
@@ -277,6 +287,10 @@ export async function createWarden(container, {
       }
     }
 
+    const morphed = morph === null ? 1 : (time - morph) / MORPH;
+    if (morphed >= 1) morph = null;
+    const fading = view.fade(quiet ? 1 : 1 - Math.exp(-COLOURS * seconds));
+
     const pose = {
       head: [
         clamp(headX * YAW + shake, -0.85, 0.85),
@@ -293,6 +307,7 @@ export async function createWarden(container, {
       danger,
       wave,
       waveAt,
+      morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
     };
     // Not while something is in the hand: the picture would slide under it.
     const room = clothes.held ? crown.value : clothes.height + 4;
@@ -303,7 +318,7 @@ export async function createWarden(container, {
     view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || changing || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      reaction || morph !== null || fading || changing || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     if (!quiet || busy) frame = requestAnimationFrame(tick);
@@ -496,5 +511,18 @@ export async function createWarden(container, {
   paint();
   dress();
   measure();
+  if (clothes) prepareClothes();
   return warden;
+
+  /** One thing at a time while the page has nothing else to do. */
+  function prepareClothes() {
+    const later = window.requestIdleCallback ?? ((work) => setTimeout(work, 60));
+    const names = Object.keys(model.parts);
+    const next = () => {
+      if (events.signal.aborted || !names.length) return;
+      clothes.prepare(names.pop());
+      later(next);
+    };
+    later(next);
+  }
 }

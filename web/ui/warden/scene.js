@@ -12,7 +12,9 @@ const BOTTOM = -52;
 const FRONT = 20; // how far his face stands in front of the middle
 const CROWN = 27; // the top of the picture when he wears no hat
 const PIVOT = [0, -14, -2];
-const GRAINS = 56_000;
+const AIR_LEFT = 0.37; // of the width of the window
+const AIR_TOP = 60; // px, about the height of the header
+const GRAINS = 60_000;
 const MOTES = 5_200;
 
 /** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
@@ -53,7 +55,7 @@ const poseShader = /* glsl */ `
 const dustVertex = /* glsl */ `
   attribute vec3 aSeed;
   attribute vec4 aSpot; // the same grain on the globe, and what it is there
-  uniform float uWave, uSpin;
+  uniform float uWave, uSpin, uMorph;
   uniform vec3 uWaveAt, uLamp;
   varying vec4 vColor;
   ${poseShader}
@@ -103,13 +105,23 @@ const dustVertex = /* glsl */ `
       cold = max(cold, text * 0.8);
     }
 
-    // The lower edge blows away: grains sink, spread and go out.
-    float low = smoothstep(-28., -56., position.y + (aSeed.x - 0.5) * 16.);
-    float trip = fract(aSeed.z * 7. + uTime * 0.045 * (0.6 + aSeed.y));
-    place.x += low * (place.x * trip * 0.55 + sin(uTime * 0.5 + aSeed.y * 40.) * 1.6);
-    place.y -= low * low * trip * 13.;
-    place.z += low * (aSeed.y - 0.5) * 18. * trip;
-    fade *= 1. - low * mix(0.35, 1., trip);
+    // Where the arms lie against the chest, and the light on the chest: the body goes on below the neck.
+    float arm = (abs(position.x) - 21.5 - (position.y + 50.) * 0.06) / 0.55;
+    float below = smoothstep(-39., -49., position.y) * step(0., position.z);
+    extra += below * exp(-arm * arm) * 0.5 * aSeed.x;
+    extra += smoothstep(-26., -40., position.y) * 0.07 * aSeed.x;
+
+    // A new page: he comes apart into a whirl of grains and is put together again.
+    if (uMorph > 0.) {
+      float t = clamp(uMorph * 1.5 - aSeed.y * 0.5, 0., 1.);
+      float lift = sin(t * 3.14159);
+      float round = lift * (aSeed.z - 0.35) * 1.5;
+      place += normal * lift * (1.5 + 11. * aSeed.x * aSeed.x);
+      place.xz = mat2(cos(round), sin(round), -sin(round), cos(round)) * place.xz;
+      place.y += lift * (aSeed.z - 0.5) * 10.;
+      extra += lift * 0.4 * aSeed.x;
+      cold = max(cold, lift * step(0.6, aSeed.z));
+    }
 
     // Limits: one side of him is not covered and drifts off.
     if (scatter > 0.) {
@@ -185,7 +197,7 @@ const solidVertex = /* glsl */ `
   ${poseShader}
   void main() {
     float share = follow(position.y);
-    vAlpha = smoothstep(-47., -31., position.y) * (1. - smoothstep(0., 0.35, globe));
+    vAlpha = 1. - smoothstep(0., 0.35, globe);
     vAlpha *= 1. - scatter * smoothstep(0., 18., position.x);
     gl_Position = projectionMatrix * viewMatrix * vec4(pose(position, share, poseTurn(share)), 1.);
   }
@@ -264,6 +276,11 @@ const moteVertex = /* glsl */ `
 const clothShader = /* glsl */ `
   attribute vec4 aLook;   // tone, openness, ring (1 the collar ring, 2 what it covers), random
   attribute vec3 aFacing; // direction of the surface
+  attribute float aRank;  // when it sets out, see ORDER in clothes.js
+  uniform mat4 uLoose, uHome; // the two ends of the stream: in the hand or in the air, and on him
+  uniform float uFlow;    // below 0 no stream, 0 all loose, 1 all on him
+  uniform float uFaint, uScatter, uWrap;
+  uniform vec3 uArc;
   uniform vec3 uShadow[TONES];
   uniform vec3 uLit[TONES];
   uniform float uRing;
@@ -277,6 +294,7 @@ const clothShader = /* glsl */ `
   vec3 facingOf(mat4 m) {
     return mat3(normalize(m[0].xyz), normalize(m[1].xyz), normalize(m[2].xyz)) * aFacing;
   }
+  float flown(float rank) { return clamp(uFlow * 2.2 - rank * 1.2, 0., 1.); }
   vec3 cloth(vec3 soft) {
     float light = smoothstep(-0.5, 1., dot(soft, normalize(vec3(-0.72, 0.5, 0.52)))) * mix(0.4, 1., aLook.y);
     int tone = int(aLook.x + 0.5);
@@ -294,9 +312,16 @@ const cubeVertex = /* glsl */ `
   ${clothShader}
   void main() {
     vec3 cell = instanceMatrix[3].xyz;
-    float size = present(cell.y) * step(-46. + aLook.w * 8., cell.y);
-    vColor = mix(uPage, cloth(facingOf(modelMatrix)), mix(0.2, 0.5, uLight));
-    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(cell + position * size * 0.96, 1.);
+    float size = present(cell.y);
+    mat4 at = modelMatrix;
+    if (uFlow >= 0.) {
+      // The solid cubes go before the grains leave and come back after they have landed.
+      float t = flown(aRank);
+      at = t < 0.5 ? uLoose : uHome;
+      size *= t < 0.5 ? (1. - smoothstep(0., 0.12, t)) * (1. - uScatter) : smoothstep(0.9, 1., t);
+    }
+    vColor = mix(uPage, cloth(facingOf(at)), mix(0.2, 0.5, uLight) * (1. - uFaint * 0.6));
+    gl_Position = projectionMatrix * viewMatrix * at * vec4(cell + position * size * 0.96, 1.);
   }
 `;
 const cubeFragment = /* glsl */ `
@@ -309,16 +334,28 @@ const grainVertex = /* glsl */ `
   varying vec4 vColor;
   ${clothShader}
   void main() {
-    vec3 place = position;
-    float low = smoothstep(-32., -56., place.y + (aLook.w - 0.5) * 14.);
-    float trip = fract(aSeed * 7. + uTime * 0.045 * (0.6 + aLook.w));
-    place.x += low * place.x * trip * 0.5;
-    place.y -= low * low * trip * 12.;
     vec3 soft = facingOf(modelMatrix);
-    vec4 seen = viewMatrix * modelMatrix * vec4(place, 1.);
+    vec3 world = (modelMatrix * vec4(position, 1.)).xyz;
     float scale = length(modelMatrix[0].xyz);
-    float there = present(place.y) * (1. - low * mix(0.3, 1., trip));
+    float there = present(position.y) * (1. - uFaint * 0.55);
     float shine = 0.42 + 0.58 * aSeed;
+    if (uFlow >= 0.) {
+      float t = flown(aRank + (aLook.w - 0.5) * 0.14);
+      // A scarf lands at its knot and runs around the neck from there.
+      float round = atan(position.x, position.z + 2.);
+      float along = mix(-0.5, round, smoothstep(0.45, 1., t));
+      vec3 tied = vec3(sin(along), 0., cos(along)) * length(position.xz + vec2(0., 2.)) + vec3(0., position.y, -2.);
+      vec3 home = (uHome * vec4(mix(position, tied, uWrap * (1. - uScatter)), 1.)).xyz;
+      vec3 wild = vec3(sin(aSeed * 41. + uTime), cos(aLook.w * 53. + uTime * 0.8), sin(aLook.w * 29.)) * uScatter * 9. * (1. - t);
+      float way = smoothstep(0., mix(1., 0.6, uWrap), t);
+      float bow = sin(t * 3.14159);
+      world = mix((uLoose * vec4(position, 1.)).xyz, home, way) + bow * uArc + wild;
+      world += vec3(sin(aSeed * 60.), cos(aSeed * 47.), sin(aLook.w * 38.)) * bow * 2.2;
+      soft = normalize(mix(facingOf(uLoose), facingOf(uHome), t) + vec3(0., 0., 0.001 + bow * 0.6));
+      scale = mix(length(uLoose[0].xyz), length(uHome[0].xyz), t);
+      there *= mix(1., smoothstep(0., 0.5, t), uScatter);
+    }
+    vec4 seen = viewMatrix * vec4(world, 1.);
     vColor = vec4(cloth(soft) * mix(0.75 + 0.5 * aSeed, 1., uLight), shine * there);
     gl_Position = projectionMatrix * seen;
     gl_PointSize = max((0.24 + 0.2 * aSeed) * scale * uPixels / -seen.z, 1.);
@@ -329,12 +366,13 @@ const grainVertex = /* glsl */ `
 // A cage of dots around a thing that drifts by.
 const cageVertex = /* glsl */ `
   varying vec4 vColor;
+  uniform float uFaint;
   ${poseShader}
   void main() {
     vec4 seen = viewMatrix * modelMatrix * vec4(position, 1.);
     float scale = length(modelMatrix[0].xyz);
     float corner = step(1.45, abs(position.x) + abs(position.y) + abs(position.z));
-    vColor = vec4(mix(uBlue, uInk, corner), (0.45 + 0.5 * corner) * (1. - globe) * smoothstep(0., 3., scale));
+    vColor = vec4(mix(uBlue, uInk, corner), (0.45 + 0.5 * corner) * (1. - uFaint * 0.55) * (1. - globe) * smoothstep(0., 3., scale));
     gl_Position = projectionMatrix * seen;
     gl_PointSize = max((0.3 + 0.25 * corner) * uPixels / -seen.z, 1.);
   }
@@ -357,6 +395,7 @@ export function createScene(canvas, tones, world) {
     uDanger: { value: 0 },
     uLight: { value: 0 },
     uWave: { value: 0 },
+    uMorph: { value: 0 },
     uWaveAt: { value: new Vector3(0, 0, 16) },
     uLamp: { value: new Vector3(0, 0, 1) },
     uPixels: { value: 1 },
@@ -367,6 +406,13 @@ export function createScene(canvas, tones, world) {
     uShadow: { value: colors() },
     uLit: { value: colors() },
     uRing: { value: 1 },
+    uFlow: { value: -1 },
+    uFaint: { value: 0 },
+    uScatter: { value: 0 },
+    uWrap: { value: 0 },
+    uArc: { value: new Vector3() },
+    uLoose: { value: new Matrix4() },
+    uHome: { value: new Matrix4() },
     ...Object.fromEntries(EFFECTS.map((name) => [name, { value: 0 }])),
   };
   const shader = (vertexShader, fragmentShader, extra = {}) =>
@@ -425,12 +471,14 @@ export function createScene(canvas, tones, world) {
   let top = CROWN;
   let distance = 1;
   let shown = "";
+  let wanted = null; // colours on their way
 
   function frameCamera() {
     const aspect = box.width / box.height;
     distance = Math.max((top - BOTTOM) / 2 / TAN, WIDTH / 2 / (TAN * aspect)) + FRONT;
     camera.aspect = aspect;
-    camera.position.set(0, (top + BOTTOM) / 2, distance);
+    // His lower edge is the lower edge of the picture, however narrow it is.
+    camera.position.set(0, BOTTOM + (distance - FRONT) * TAN, distance);
     camera.setViewOffset(box.width, box.height, -box.left, -box.top, ...windowSize());
     camera.updateMatrixWorld();
   }
@@ -438,8 +486,31 @@ export function createScene(canvas, tones, world) {
   const euler = new Euler();
   const back = new Matrix4().makeTranslation(-PIVOT[0], -PIVOT[1], -PIVOT[2]);
 
+  /** What one thing has for itself. Written into the shared uniforms just before each of its parts is drawn. */
+  const ownState = () => ({
+    flow: -1, faint: 0, scatter: 0, wrap: 0, thin: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
+  });
+  function owned(part, state) {
+    part.frustumCulled = false;
+    part.matrixAutoUpdate = false;
+    part.onBeforeRender = (_renderer, _scene, _camera, geometry, material) => {
+      uniforms.uFlow.value = state.flow;
+      uniforms.uFaint.value = state.faint;
+      uniforms.uScatter.value = state.scatter;
+      uniforms.uWrap.value = state.wrap;
+      uniforms.uArc.value = state.arc;
+      uniforms.uLoose.value = state.loose;
+      uniforms.uHome.value = state.home;
+      material.uniformsNeedUpdate = true;
+      // A thing that is seen small needs only a third of its grains.
+      if (material === grainMaterial) {
+        geometry.setDrawRange(0, state.thin ? Math.ceil(geometry.attributes.position.count / 3) : Infinity);
+      }
+    };
+  }
+
   /** Grains strewn over the front of the cubes. */
-  function strew(cubes) {
+  function strew(cubes, rank) {
     const each = Math.min(36, Math.max(7, Math.round((innerWidth < 760 ? 15_000 : 30_000) / cubes.length)));
     const roll = dice(cubes.length);
     const total = cubes.length * each;
@@ -448,9 +519,11 @@ export function createScene(canvas, tones, world) {
     const look = new Float32Array(total * 4);
     const facing = new Float32Array(total * 3);
     const seed = new Float32Array(total);
+    const ranks = new Float32Array(total);
+    const own = cubes.map(rank);
     let i = 0;
     for (let k = 0; k < each; k++) {
-      for (const item of cubes) {
+      for (const [number, item] of cubes.entries()) {
         const n = item.normal;
         const away = [roll() - 0.5, roll() - 0.5, roll() - 0.5].map((value) => value * 1.7);
         const up = away[0] * n[0] + away[1] * n[1] + away[2] * n[2];
@@ -458,6 +531,7 @@ export function createScene(canvas, tones, world) {
         place.set([item.x + away[0] + n[0] * lift, item.y + away[1] + n[1] * lift, item.z + away[2] + n[2] * lift], i * 3);
         look.set([item.tone, item.open, item.ring, roll()], i * 4);
         facing.set(n, i * 3);
+        ranks[i] = own[number];
         seed[i++] = roll();
       }
     }
@@ -466,65 +540,90 @@ export function createScene(canvas, tones, world) {
     geometry.setAttribute("aLook", new BufferAttribute(look, 4));
     geometry.setAttribute("aFacing", new BufferAttribute(facing, 3));
     geometry.setAttribute("aSeed", new BufferAttribute(seed, 1));
+    geometry.setAttribute("aRank", new BufferAttribute(ranks, 1));
     return geometry;
   }
 
+  // Tens of thousands of grains take a while to strew, so it is done once for each thing, before it is needed.
+  const patterns = new Map();
+  function patternOf(name, cubes, rank) {
+    if (patterns.has(name)) return patterns.get(name);
+    const solid = cube.clone();
+    const places = new InstancedBufferAttribute(new Float32Array(cubes.length * 16), 16);
+    const look = new Float32Array(cubes.length * 4);
+    const facing = new Float32Array(cubes.length * 3);
+    const matrix = new Matrix4();
+    cubes.forEach((item, i) => {
+      look.set([item.tone, item.open, item.ring, seedOf(item)], i * 4);
+      facing.set(item.normal, i * 3);
+      matrix.makeTranslation(item.x, item.y, item.z).toArray(places.array, i * 16);
+    });
+    solid.setAttribute("aLook", new InstancedBufferAttribute(look, 4));
+    solid.setAttribute("aFacing", new InstancedBufferAttribute(facing, 3));
+    solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
+    const pattern = { solid, places, count: cubes.length, grains: strew(cubes, rank) };
+    garbage.push(pattern.solid, pattern.grains);
+    patterns.set(name, pattern);
+    return pattern;
+  }
+
   return {
-    /** A new piece of clothing. The caller moves it by writing to mesh.matrix. */
-    addCloth(cubes) {
-      const geometry = cube.clone();
-      const mesh = new InstancedMesh(geometry, cubeMaterial, cubes.length);
-      const look = new Float32Array(cubes.length * 4);
-      const facing = new Float32Array(cubes.length * 3);
-      const matrix = new Matrix4();
-      cubes.forEach((item, i) => {
-        look.set([item.tone, item.open, item.ring, seedOf(item)], i * 4);
-        facing.set(item.normal, i * 3);
-        mesh.setMatrixAt(i, matrix.makeTranslation(item.x, item.y, item.z));
-      });
-      geometry.setAttribute("aLook", new InstancedBufferAttribute(look, 4));
-      geometry.setAttribute("aFacing", new InstancedBufferAttribute(facing, 3));
-      const cover = new Points(strew(cubes), grainMaterial);
+    /** Gets a thing ready, so that the frame in which it is needed does not have to. */
+    prepare: patternOf,
+    /**
+     * A piece of clothing. The caller moves it by writing to mesh.matrix, and changes what else is its own
+     * in mesh.userData, see ownState.
+     */
+    addCloth(name, cubes, rank) {
+      const { solid, places, count, grains } = patternOf(name, cubes, rank);
+      const mesh = new InstancedMesh(solid, cubeMaterial, 0);
+      mesh.instanceMatrix = places;
+      mesh.count = count;
+      mesh.userData = ownState();
+      const cover = new Points(grains, grainMaterial);
       cover.renderOrder = 4;
       mesh.add(cover);
-      for (const part of [mesh, cover]) {
-        part.frustumCulled = false;
-        part.matrixAutoUpdate = false;
-      }
+      owned(mesh, mesh.userData);
+      owned(cover, mesh.userData);
       scene.add(mesh);
       return mesh;
     },
-    /** A thing that is seen small needs only a third of its grains. */
-    thinCloth(mesh, thin) {
-      const { geometry } = mesh.children[0];
-      geometry.setDrawRange(0, thin ? Math.ceil(geometry.attributes.position.count / 3) : Infinity);
-    },
     removeCloth(mesh) {
-      scene.remove(mesh);
-      mesh.children[0].geometry.dispose();
-      mesh.geometry.dispose();
-      mesh.dispose();
+      scene.remove(mesh); // its pattern stays for the next one of its kind
     },
     /** An empty cage of dots with sides of length 1. */
     addCage() {
       const cage = new Points(cageGeometry, cageMaterial);
-      cage.frustumCulled = false;
-      cage.matrixAutoUpdate = false;
+      cage.userData = ownState();
+      owned(cage, cage.userData);
       cage.renderOrder = 2;
       scene.add(cage);
       return cage;
     },
-    removeCage(cage) {
-      scene.remove(cage);
+    /** The colours he will have. They are there at once the first time, later step() brings them. */
+    setPalette({ shadow, lit, blue, danger, ink, page, light }, atOnce) {
+      const pair = (uniform, color) => [uniform.value, new Color().setRGB(...color)];
+      wanted = {
+        light: light ? 1 : 0,
+        colors: [
+          ...shadow.map((color, i) => [uniforms.uShadow.value[i], new Color().setRGB(...color)]),
+          ...lit.map((color, i) => [uniforms.uLit.value[i], new Color().setRGB(...color)]),
+          pair(uniforms.uBlue, blue), pair(uniforms.uInk, ink), pair(uniforms.uPage, page), pair(uniforms.uDangerColor, danger),
+        ],
+      };
+      if (atOnce) this.fade(1);
     },
-    setPalette({ shadow, lit, blue, danger, ink, page, light }) {
-      shadow.forEach((color, i) => uniforms.uShadow.value[i].setRGB(...color));
-      lit.forEach((color, i) => uniforms.uLit.value[i].setRGB(...color));
-      uniforms.uBlue.value.setRGB(...blue);
-      uniforms.uInk.value.setRGB(...ink);
-      uniforms.uPage.value.setRGB(...page);
-      uniforms.uLight.value = light ? 1 : 0;
-      uniforms.uDangerColor.value.setRGB(...danger);
+    /** One step towards the wanted colours; true while there is something left to do. */
+    fade(share) {
+      if (!wanted) return false;
+      const { light, colors: pairs } = wanted;
+      uniforms.uLight.value += (light - uniforms.uLight.value) * share;
+      for (const [now, goal] of pairs) now.lerp(goal, share);
+      if (Math.abs(light - uniforms.uLight.value) > 0.004 || pairs.some(([now, goal]) => Math.abs(now.r - goal.r) + Math.abs(now.g - goal.g) + Math.abs(now.b - goal.b) > 0.01)) return true;
+      uniforms.uLight.value = light;
+      for (const [now, goal] of pairs) now.copy(goal);
+      wanted = null;
+      return false;
     },
     /** area: his box on the page; highest: the top of the picture. */
     place(area, highest) {
@@ -558,9 +657,12 @@ export function createScene(canvas, tones, world) {
         z,
       );
     },
-    /** From the left side of his box to the right side of the window, at depth z. */
-    span(z) {
-      return [this.toWorld(box.left, 0, z).x, this.toWorld(windowSize()[0], 0, z).x];
+    /** The part of the window where things may fly, at depth z. On a wide page it begins in the words, on a narrow one it is his box. */
+    air(z) {
+      const [width, height] = windowSize();
+      const from = this.toWorld(...(width > 860 ? [width * AIR_LEFT, AIR_TOP] : [0, box.top]), z);
+      const to = this.toWorld(width, height, z);
+      return { left: from.x, right: to.x, low: to.y, high: from.y };
     },
     /** The same movement as pose() in the shader, for a rigid part: share 1 = head, 0 = shoulders. */
     poseMatrix(pose, share, target) {
@@ -583,6 +685,7 @@ export function createScene(canvas, tones, world) {
       uniforms.uSpin.value = pose.spin;
       uniforms.uDanger.value = pose.danger;
       uniforms.uWave.value = pose.wave;
+      uniforms.uMorph.value = pose.morph;
       uniforms.uWaveAt.value.set(...pose.waveAt);
       uniforms.uLamp.value.set(...pose.lamp).normalize();
       uniforms.uRing.value = ring ? 1 : 0;

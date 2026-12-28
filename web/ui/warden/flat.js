@@ -57,12 +57,12 @@ export function createFlat(canvas, { portrait = false } = {}) {
     const top = portrait ? 40 : Math.max(27, ...pieces.flat().map((cube) => cube.y + 4));
     const step = portrait ? 1 : Math.max(1, Math.floor(Math.min(width / WIDTH, height / (top - BOTTOM))));
     const middle = Math.round(width / 2);
-    const zero = Math.round((height + (top + BOTTOM) * step) / 2);
+    // He stands on the lower edge of the picture; the small portrait is cut around his face.
+    const zero = portrait ? Math.round((height + (top + BOTTOM) * step) / 2) : height + (BOTTOM + 1) * step;
     for (let y = 23; y > BOTTOM; y--) {
       const { wide } = slice(y);
       for (let x = -Math.round(wide); x <= Math.round(wide); x++) {
         const noise = Math.abs(Math.sin(x * 12.99 + y * 78.23) * 43758.55) % 1;
-        if (y - BOTTOM < noise * 12) continue;
         const rim = Math.min(Math.abs(x) / Math.max(wide, 1), 1) ** 7 * (0.4 + noise * 0.6);
         context.fillStyle = css(between(palette.page, x > 0 ? palette.blue : palette.ink, Math.max(rim, noise * (portrait ? 0.5 : 0.22))));
         context.fillRect(middle + (x - 0.5) * step, zero - (y + 0.5) * step, step, step);

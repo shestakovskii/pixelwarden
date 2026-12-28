@@ -11,11 +11,14 @@ direction the surface faces: an octahedral map with 4 bits per axis.
 """
 import base64
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 
-OUT = Path(__file__).resolve().parents[2] / "web" / "ui" / "warden" / "model.json"
+WARDEN = Path(__file__).resolve().parents[2] / "web" / "ui" / "warden"
+OUT = WARDEN / "model.json"
+LOWEST = -62  # below the edge of every picture
 
 # Tone numbers. web/ui/warden/palette.js gives them colours in the same order.
 TONES = [
@@ -25,7 +28,7 @@ TONES = [
 T = {name: number for number, name in enumerate(TONES)}
 
 x, y, z = np.meshgrid(
-    np.arange(-42, 43), np.arange(-60, 48), np.arange(-28, 38), indexing="ij"
+    np.arange(-42, 43), np.arange(-70, 48), np.arange(-28, 38), indexing="ij"
 )
 x, y, z = (axis.astype(np.float64) for axis in (x, y, z))
 ax = np.abs(x)
@@ -78,17 +81,12 @@ def soften(solid, radius):
 
 
 # --- The warden's head and body: not written out, the clothes are cut to fit them ---
-# These numbers repeat PROFILE of web/ui/warden/figure.js: height, half width, back, front.
-levels, halves, backs, fronts = np.array([
-    (-58, 32, -8.4, 10), (-48, 32, -8.4, 10), (-41, 31, -8.4, 9.8), (-36, 28.3, -8.4, 9.2),
-    (-32, 24, -8.3, 8.4), (-29, 18.5, -8, 7.6), (-26, 12, -7.5, 6.6), (-23, 8.6, -7, 6.3),
-    (-19, 7.7, -6.8, 6.4), (-15, 8, -7, 7.3), (-12, 9, -7.8, 9.6), (-8, 11, -9.5, 12.4),
-    (-3, 13.6, -12, 15), (2, 15.2, -13.5, 16.2), (8, 15.6, -14, 16.4), (14, 14.6, -13.5, 15.3),
-    (18.5, 12, -11.5, 13.2), (21.5, 8, -8, 9.5), (23, 4, -4, 6),
-]).T
+# PROFILE of figure.js: height, half width, back, front. The crown itself has no width, so it is left out.
+listed = re.search(r"PROFILE = \[(.*?)\];", (WARDEN / "figure.js").read_text(encoding="utf-8"), re.S).group(1)
+levels, halves, backs, fronts = np.array(json.loads(f"[{listed.strip().rstrip(',')}]"))[:0:-1].T
 back, front_ = np.interp(y, levels, backs), np.interp(y, levels, fronts)
 figure = (x / np.interp(y, levels, halves)) ** 2 + ((2 * z - back - front_) / (front_ - back)) ** 2 <= 1
-figure &= y <= 23
+figure &= (y <= 23) & (y >= LOWEST)
 head = figure & (y >= -19)
 cranium = blob(0, 6, -1, 14.4, 15, 16, 2.5)  # hats are grown from this squarer shape
 hat_line = y > 9 + 0.2 * z
@@ -96,9 +94,10 @@ hat_line = y > 9 + 0.2 * z
 neck = ((x / 8.4) ** 2 + ((z + 2) / 8.6) ** 2 <= 1) & (y <= -12) & (y >= -34)
 ring = (np.abs(x / 33) ** 2.5 + np.abs((z + 2) / 13) ** 2.5) ** (1 / 2.5)
 top = -29 - 5 * (ax / 33) ** 1.5 - 9 * (1 - np.sqrt(np.clip(1 - ring ** 4, 0, 1)))
-torso = (ring <= 1) & (y <= top) & (y >= -54)
+torso = (ring <= 1) & (y <= top)
 torso |= rod((0, -30, -2), (22, -35, -2), 8.5, 4, mirror=True)  # slope from the neck
-torso |= grow(figure, 1) & (y >= -54) & (y <= -26)  # nothing of him shows through a suit
+torso |= grow(figure, 1) & (y <= -25)  # nothing of him shows through a suit
+torso &= y >= LOWEST
 front = z > 2
 
 # --- Hats ----------------------------------------------------------------
@@ -176,7 +175,7 @@ tuxedo = torso.copy()
 tuxedo_tone = np.full(x.shape, T["tux"])
 opening = 9.5 - (-30 - y) * 0.36
 tuxedo_tone[front & (ax <= opening)] = T["shirt"]
-tuxedo_tone[front & (x == 0) & (y % 5 == 0) & (y > -52)] = T["tux"]
+tuxedo_tone[front & (x == 0) & (y % 5 == 0)] = T["tux"]
 lapel = grow(torso, 1.4) & front & (ax > opening) & (ax <= opening + 5 + (y > -38) * 1.5) & (y <= -31)
 wing = grow(neck, 1.8) & ~neck & (y >= -31) & (y <= -25) & ((ax > 2 + (y + 31) * 0.7) | ~front)
 bow = front & (z <= 15) & (z >= 9) & (np.abs(y + 31) <= 0.8 + np.clip(ax - 1, 0, 9) * 0.45) & (ax <= 8)
@@ -214,7 +213,7 @@ def pack(solid, tone, around=person, inside=head, thin=False):
     openness = np.clip((1 - soften(solid | around, 3)) / 0.62, 0, 1)
     slope = -np.stack(np.gradient(soften(solid if thin else filled, 2)))
     slope /= np.maximum(np.linalg.norm(slope, axis=0), 1e-6)
-    keep = solid & ~buried
+    keep = solid & ~buried & (y > LOWEST + 1)
     if not thin:
         keep &= slope[2] > -0.7  # the back is never turned to the viewer
     n = slope[:, keep]
@@ -237,10 +236,21 @@ def without(solid):
     return solid & ~head
 
 
+def lined(hat):
+    """A dark floor inside a hat. On his head it is hidden; in the hand nobody looks into an empty shell."""
+    floor = head & ~grow(~head, 1) & hat_line & (y <= 10.2 + 0.2 * z)
+    down = 7 * 16 + 0  # the octahedral map of (0, -1, 0)
+    count = int(floor.sum())
+    rows = np.stack([x[floor] + 64, y[floor] + 64, z[floor] + 64,
+                     np.full(count, T["tux"] + 32), np.full(count, down)], axis=1).astype(np.uint8)
+    data = base64.b64decode(hat["data"]) + rows.tobytes()
+    return {"count": hat["count"] + count, "data": base64.b64encode(data).decode()}
+
+
 parts = {
-    "hat.cap": pack(without(cap), cap_tone),
-    "hat.tophat": pack(without(tophat), tophat_tone),
-    "hat.beanie": pack(without(beanie), beanie_tone),
+    "hat.cap": lined(pack(without(cap), cap_tone)),
+    "hat.tophat": lined(pack(without(tophat), tophat_tone)),
+    "hat.beanie": lined(pack(without(beanie), beanie_tone)),
     "glasses.round": pack(without(round_glasses), round_tone, thin=True),
     "glasses.visor": pack(without(visor), visor_tone, thin=True),
     "earrings.studs": pack(without(studs), metal_tone, thin=True),
