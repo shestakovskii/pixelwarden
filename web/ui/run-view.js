@@ -24,20 +24,24 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
   const record = { steps: recorded.steps, live: false };
   let state = { ...record, note: ["story.recorded", { day }], button: "story.run", running: false, failed: false };
 
-  function stepItem(step) {
+  /** A step that has not come yet is there too, dimmed: the page is never empty, and nothing moves when it comes. */
+  function stepItem(step, waits) {
     const item = element("li");
     item.append(element("span", t(`${texts}.${step.id}`)));
     if (step.tx) item.append(explorerLink(t("story.transaction"), `tx/${step.tx}`));
     if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
     if (step.reason) {
-      item.className = "refused";
+      if (!waits) item.className = "refused";
       item.append(statusRow([status("bad", t("story.refused"), step.reason)]));
     }
+    item.classList.toggle("waiting", waits);
     return item;
   }
 
   function render() {
-    nodes.list.replaceChildren(...state.steps.map(stepItem));
+    const { steps } = state;
+    nodes.list.replaceChildren(...recorded.steps.map((known, i) => stepItem(steps[i] ?? known, i >= steps.length)));
+    if (state.running) nodes.list.children[steps.length]?.classList.add("next");
     nodes.status.replaceChildren(
       status(state.running ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
     );
@@ -59,11 +63,8 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
   };
 
   async function run() {
-    // The list keeps its height while it fills again, or the page would move under the reader.
-    nodes.list.style.minHeight = `${nodes.list.offsetHeight}px`;
     show({ steps: [], note: ["story.preparing"], button: "story.running", running: true, failed: false, live: true });
     onRun(true);
-    let cut = false; // it stopped on the way: the shorter list keeps the height, or the page would move now
     try {
       for await (const step of play()) {
         show({ steps: [...state.steps, step], note: ["story.live"] });
@@ -73,10 +74,8 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
       onDone();
     } catch (error) {
       const note = failure("story.failed", error);
-      cut = state.steps.length > 0;
       show({ note, failed: true, ...(!state.steps.length && record) }); // with nothing to show, the recorded run comes back
     } finally {
-      if (!cut) nodes.list.style.minHeight = "";
       show({ button: "story.again", running: false });
       onRun(false);
     }

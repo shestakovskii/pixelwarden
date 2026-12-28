@@ -25,6 +25,7 @@
   --pixel-font: "Pixelify Sans", system-ui, sans-serif;
 
   --bar: 68px;
+  --head: clamp(24px, 5svh, 64px); /* from the bar at the top to the number of a page */
   --edge: clamp(20px, 7vw, 150px);
   --column: min(44vw, 760px);
   --px: 4px;
@@ -495,6 +496,12 @@ button.example:hover {
   color: var(--blue);
   font: 800 18px/1.1 var(--font);
 }
+.panel a > b i {
+  display: block;
+  margin-top: 3px;
+  color: var(--soft);
+  font: 500 12px/1 var(--font);
+}
 .panel a > span > * {
   display: block;
 }
@@ -505,7 +512,7 @@ button.example:hover {
   font-weight: 400;
 }
 .panel [aria-current="true"],
-.panel [aria-current="true"] :is(b, small) {
+.panel [aria-current="true"] :is(b, i, small) {
   color: #ffffff;
 }
 .panel [aria-current="true"]::before,
@@ -783,13 +790,13 @@ h1 span + span {
 
 /* ---- Chapters ---- */
 
+/* Every page begins at the same height, so its number is always at the same place. */
 .chapter {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   width: var(--column);
   min-height: 100svh;
-  padding: calc(var(--bar) + 24px) 0 48px;
+  padding: calc(var(--bar) + var(--head)) 0 48px;
   scroll-margin-top: calc(-1 * var(--bar));
 }
 html {
@@ -798,7 +805,7 @@ html {
 /* "01 Product": where in the page this is. */
 .mark {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   margin-bottom: 14px;
   color: var(--ink);
@@ -808,17 +815,41 @@ html {
 }
 .mark b {
   color: var(--blue);
-  font: 800 34px/0.8 var(--font);
   text-shadow: var(--neon);
+}
+.mark :is(b, i) {
+  font: 800 30px/1 var(--font);
 }
 .mark i {
   margin-inline-end: 6px;
   color: var(--soft);
-  font: 500 16px/1 var(--font);
+  font-weight: 500;
+}
+/* Two squares, the lit one is this half. */
+.part {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.part::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 8px;
+  margin-inline-end: 8px;
+  background: linear-gradient(90deg, var(--first) 8px, transparent 0 12px, var(--second) 0);
+  --first: var(--blue);
+  --second: var(--line);
+}
+.part[data-part="2"]::before {
+  --first: var(--line);
+  --second: var(--blue);
 }
 .mark::after {
   content: "";
   flex: 1;
+  align-self: center;
   height: 4px;
   background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
   mask: linear-gradient(90deg, #000, transparent);
@@ -882,6 +913,10 @@ html {
   width: 8px;
   height: 8px;
   background: var(--soft);
+}
+#rail .is-part::before {
+  width: 4px;
+  height: 4px;
 }
 #rail a:hover::before {
   background: var(--ink);
@@ -1217,6 +1252,30 @@ html {
   left: 4px;
   width: 4px;
   background: linear-gradient(var(--line) 50%, transparent 0) 0 0 / 4px 8px;
+}
+/* Not there yet: what comes is said, but nothing to press and nothing in colour. */
+.run-steps li.waiting {
+  color: var(--soft);
+  font-weight: 400;
+  opacity: 0.6;
+}
+.run-steps li.waiting::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+.run-steps li.waiting > :not(:first-child) {
+  visibility: hidden;
+}
+.run-steps li.next {
+  opacity: 1;
+}
+[data-motion="on"] .run-steps li.next::before {
+  animation: next-step 0.8s steps(2) infinite;
+}
+@keyframes next-step {
+  50% {
+    background: var(--blue);
+  }
 }
 .run-steps li.refused {
   color: var(--danger);
@@ -1595,13 +1654,12 @@ footer {
   pointer-events: none;
 }
 #contact {
-  justify-content: start;
   width: 100%;
   padding-bottom: 0;
 }
 .foot {
   width: min(var(--column), 100% - 2 * var(--edge));
-  margin: auto var(--edge);
+  margin: 0 var(--edge) auto;
 }
 .foot .actions {
   margin-top: 26px;
@@ -1622,11 +1680,13 @@ footer {
 }
 #garden-page {
   position: relative;
-  justify-content: start;
   align-items: start;
   width: 100%;
-  padding: calc(var(--bar) + 7svh) var(--edge) var(--garden);
+  padding: calc(var(--bar) + var(--head)) var(--edge) var(--garden);
   --garden: clamp(220px, 52svh, 620px);
+}
+#garden-page .mark {
+  width: var(--column);
 }
 #garden-page h2 {
   max-width: var(--column);
@@ -2498,12 +2558,17 @@ label.switch {
   }
 }
 /* A laptop window: every page fits in it, in the longer languages too. */
+@media (min-width: 861px) and (max-height: 860px), (min-width: 861px) and (max-width: 1700px) and (max-height: 940px) {
+  :root {
+    --head: 1.6svh;
+  }
+}
 @media (min-width: 861px) and (max-height: 940px) {
   h2 {
     font-size: clamp(34px, min(4vw, 5.6svh), 60px);
   }
   .chapter {
-    padding: calc(var(--bar) + 8px) 0 16px;
+    padding-bottom: 16px;
   }
   .mark {
     margin-bottom: 8px;
@@ -2559,8 +2624,8 @@ label.switch {
     width: min(100%, 60svh);
     margin-block: 10px 6px;
   }
-  .mark b {
-    font-size: 28px;
+  .mark :is(b, i) {
+    font-size: 26px;
   }
 }
 /* A low window, such as a small laptop with a zoomed page: the first button stays in sight. */

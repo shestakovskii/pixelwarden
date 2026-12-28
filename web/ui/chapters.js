@@ -9,6 +9,7 @@ export function createChapters({ onChapter }) {
   const marks = chapters.map((chapter) => {
     const title = chapter.querySelector("h1, h2");
     const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": title.id });
+    link.classList.toggle("is-part", Boolean(chapter.dataset.partOf)); // the second half of the one before
     rail.append(link);
     return link;
   });
@@ -23,9 +24,7 @@ export function createChapters({ onChapter }) {
       else marks[i].removeAttribute("aria-current");
     });
     const links = [...document.querySelectorAll("#menu .panel a[href^='#']")];
-    // An entry may lead to a part of a chapter: it stays marked after it was chosen.
-    const part = links.find(({ hash }) => hash === location.hash && chapter.contains(document.querySelector(hash)));
-    markEntry(part ?? links.find(({ hash }) => hash === `#${chapter.id}`) ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf}`));
+    markEntry(links.find(({ hash }) => hash === `#${chapter.id}`) ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf}`));
     onChapter(chapter);
   }
 
