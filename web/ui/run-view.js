@@ -5,6 +5,8 @@ import { failure } from "./failure.js";
 import { t } from "./i18n/i18n.js";
 import { status, statusRow } from "./status.js";
 
+const TURN = 30; // seconds the visitor has for his turn
+
 export const explorerLink = (text, path) =>
   element("a", text, { href: `${TESTNET.explorer}/${path}`, target: "_blank", rel: "noopener" });
 
@@ -16,12 +18,14 @@ export async function fetchBytes(url) {
 
 /**
  * nodes: { section, button, list, status, note }. texts: where the sentences of the steps are, such as "story.step".
- * codes: show the hash of the code under a step. play(): the live run, yields steps.
+ * codes: show the hash of the code under a step. play({ ask }): the live run, yields steps. ask(button, note) hands the
+ * button to the visitor and waits for a press, but not for ever.
  * onShow(steps): the list has changed. onStep(step), onDone(), onRun(now): only of a live run.
  */
 export function createRun({ nodes, texts, codes = false, recorded, play, onShow, onStep, onDone, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
   const record = { steps: recorded.steps, live: false };
+  let answer = null; // set while it is the visitor's turn
   let state = { ...record, note: ["story.recorded", { day }], button: "story.run", running: false, failed: false };
 
   /** A step that has not come yet is there too, dimmed: the page is never empty, and nothing moves when it comes. */
@@ -53,7 +57,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     const caption = nodes.button.querySelector("span");
     caption.dataset.i18n = state.button;
     caption.textContent = t(state.button);
-    nodes.button.disabled = state.running;
+    nodes.button.disabled = state.running && !answer;
     nodes.section.classList.toggle("is-running", state.running);
     onShow?.(state.steps);
   }
@@ -63,11 +67,27 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     render();
   };
 
+  /** The visitor's turn. Whoever does not press has watched long enough: it goes on by itself. */
+  function ask(button, note) {
+    return new Promise((resolve) => {
+      let left = TURN;
+      const timer = setInterval(() => (--left ? tell() : answer()), 1000);
+      const tell = () => show({ button, note: [note, { left }] });
+      answer = () => {
+        clearInterval(timer);
+        answer = null;
+        show({ button: "story.running", note: ["story.live"] });
+        resolve();
+      };
+      tell();
+    });
+  }
+
   async function run() {
     show({ steps: [], note: ["story.preparing"], button: "story.running", running: true, failed: false, live: true });
     onRun(true);
     try {
-      for await (const step of play()) {
+      for await (const step of play({ ask })) {
         show({ steps: [...state.steps, step], note: ["story.live"] });
         onStep(step);
       }
@@ -82,7 +102,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     }
   }
 
-  nodes.button.addEventListener("click", run);
+  nodes.button.addEventListener("click", () => (answer ? answer() : run()));
   window.addEventListener("pw:locale", render);
   render();
 }

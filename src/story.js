@@ -15,8 +15,9 @@ const call = (contractId, method, ...params) => new Contract(contractId).call(me
  * Plays the whole story on testnet with throwaway accounts and yields each step
  * once the ledger has confirmed it. Runs both in Node and in the browser.
  * `reviewedWasm` and `replacementWasm` are the demo payee before and after the swap.
+ * `beforeSwap` is awaited before the owner swaps the code: on the page the visitor gives the word.
  */
-export async function* playStory(testnet, { tripwire, reviewedWasm, replacementWasm }) {
+export async function* playStory(testnet, { tripwire, reviewedWasm, replacementWasm, beforeSwap = () => {} }) {
   const token = Asset.native().contractId(TESTNET.passphrase);
   const payer = Keypair.random();
   const admin = Keypair.random();
@@ -47,6 +48,7 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
   expect((await received()) === AMOUNT, "the first payment did not arrive");
   yield { id: "paid", tx: sent.hash };
 
+  await beforeSwap();
   // Signed while the approved code still runs, sent after the swap.
   const signedBeforeSwap = await testnet.sign(payer, pay());
 

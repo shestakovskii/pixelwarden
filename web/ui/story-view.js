@@ -42,9 +42,9 @@ export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
     texts: "story.step",
     codes: true,
     recorded: recordedStory,
-    async *play() {
+    async *play({ ask }) {
       const [reviewedWasm, replacementWasm] = await Promise.all([reviewedUrl, replacementUrl].map(fetchBytes));
-      yield* playStory(testnet, { tripwire, reviewedWasm, replacementWasm });
+      yield* playStory(testnet, { tripwire, reviewedWasm, replacementWasm, beforeSwap: () => ask("hero.lever", "story.yourTurn") });
     },
     onShow(steps) {
       // The recorded story stays at its point: the code was swapped, the payment refused.

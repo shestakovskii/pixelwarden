@@ -163,6 +163,19 @@
             <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
           </div>
         </div>
+        <!-- lever.js: recorded transactions, played back by the visitor's hand. -->
+        <div id="swap">
+          <button id="lever" class="quiet" type="button" role="switch" aria-checked="false" aria-label="Swap the shop's code" data-i18n-attr="aria-label:hero.lever">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <g class="lever-stick"><path d="M8 5h2v9H8z" /><path class="lever-knob" d="M7 1h4v1h1v4h-1v1H7V6H6V2h1z" /></g>
+              <path class="lever-base" d="M5 12h8v1h1v2h2v3H2v-3h2v-2h1z" />
+            </svg>
+          </button>
+          <div>
+            <p class="lever-head"><span id="lever-code"></span> <button id="lever-play" class="quiet" type="button" data-i18n="hero.play">Play it all</button></p>
+            <p id="lever-text" role="status"></p>
+          </div>
+        </div>
       </section>
 
       <section class="chapter" data-mood="listening" id="story" aria-labelledby="story-title">

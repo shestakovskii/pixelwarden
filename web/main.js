@@ -17,6 +17,7 @@ import { createLegal } from "./ui/legal.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { landOf, lookupZone } from "./ui/map/geo.js";
+import { createLever } from "./ui/lever.js";
 import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
@@ -189,6 +190,13 @@ for (const create of [createStory, createRules]) {
     },
   });
 }
+createLever({
+  onStep: (good) => warden?.react(good ? "ok" : "refused"),
+  onSwap: (lever) => {
+    const { left, top, width, height } = lever.getBoundingClientRect();
+    burst(left + width / 2, top + height / 2);
+  },
+});
 createCheck({
   testnet,
   tripwire,

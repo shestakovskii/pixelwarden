@@ -15,7 +15,7 @@ const FINE = 4; // CSS pixels of a frame for one of its canvas: its line is thin
 const MOST = 200; // canvas pixels along a side
 
 // What always has a moving frame, and what gets one while it is pointed at.
-const FRAMED = "#profile-open, .figure, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
+const FRAMED = "#profile-open, #swap, .figure, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }
