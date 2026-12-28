@@ -416,21 +416,27 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.rest = between(PAUSE);
   }
 
+  /** Whether a thing in its box would lie in front of the words. On a narrow page they are everywhere. */
+  function overWords(point) {
+    const { x, size } = view.toPage(point);
+    return x - size * BOX * 0.7 < view.wordsEnd;
+  }
+
   /** A straight way from one side of the air to another. The left side runs through the words. */
   function plan(lane, time, quiet) {
     let { from, to, at } = lane;
     let [a, b] = ends(lane);
-    for (let i = 0; lane.known && i < 20; i++) {
+    for (let i = 0; lane.known && i < 60; i++) {
       const sides = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
       [from, to] = [[sides[0], between([0.12, 0.88])], [sides[1], between([0.12, 0.88])]];
       [a, b] = ends({ from, to });
       if (!quiet) at = 0;
       else {
-        // When nothing moves, it is simply there, and not behind him.
+        // When nothing moves, it is simply there: not behind him and not in front of the words.
         at = between([0.2, 0.8]);
         const { x, y } = view.toPage(place.lerpVectors(a, b, at));
         const seen = view.toWorld(x, y, 0);
-        if (seen.y < 32 && Math.abs(seen.x) < 38) continue;
+        if ((seen.y < 32 && Math.abs(seen.x) < 38) || overWords(place)) continue;
       }
       break;
     }
@@ -439,6 +445,19 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
     box(lane, lane.wanted ? ready(lane.wanted) : choose());
     lane.wanted = null;
+  }
+
+  /** Movement has just stopped: what is in front of the words then goes to another place, or it would stay there. */
+  function clearWords(lane, time) {
+    const { item, way } = lane;
+    const [a, b] = ends(way);
+    if (item && overWords(place.lerpVectors(a, b, ((time - way.start) * way.pace) / a.distanceTo(b)))) {
+      view.removeCloth(item.mesh);
+      send(lane);
+      lane.wanted = `${item.slot}.${item.value}`;
+      plan(lane, time, true);
+    }
+    lane.way.settled = true;
   }
 
   /** The lane that is free, or the one whose thing has been there longest, free now. */
@@ -495,6 +514,8 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         if (lane.known && lane.rest > 0 && !quiet) continue;
         plan(lane, time, quiet);
       }
+      if (!quiet) lane.way.settled = false;
+      else if (!lane.way.settled) clearWords(lane, time);
       const { item, way } = lane;
       const [a, b] = ends(way);
       const length = a.distanceTo(b);

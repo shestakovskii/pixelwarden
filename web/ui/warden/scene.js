@@ -873,6 +873,10 @@ export function createScene(canvas, tones, world) {
         z,
       );
     },
+    /** Where his part of the page begins; the words are on the left of it. */
+    get wordsEnd() {
+      return box.left;
+    },
     /** The part of the window where things may fly, at depth z. On a narrow page it is his box. */
     air(z) {
       const [width, height] = windowSize();
