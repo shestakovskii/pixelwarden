@@ -241,3 +241,18 @@ test("cards of others are kept once each", () => {
   store.dropCard(card);
   assert.equal(store.data.cards.length, 0);
 });
+
+test("headings wear what is his, until the reset", () => {
+  const storage = memory();
+  const store = new ProfileStore(storage);
+  store.dressWord("map.title", "hat.cap");
+  store.dressWord("hero.title2", "glasses.round");
+  assert.deepEqual(new ProfileStore(storage).data.words, { "map.title": "hat.cap", "hero.title2": "glasses.round" });
+  store.dressWord("map.title", null);
+  assert.deepEqual(store.data.words, { "hero.title2": "glasses.round" });
+  const words = { "map.title": "hat.crown", "about.title": "suit.space", "<b>.title": "hat.cap", "limits.title": "hat.cap" };
+  store.fromFile(JSON.stringify({ pixelwarden: 1, words }));
+  assert.deepEqual(store.data.words, { "limits.title": "hat.cap" });
+  store.resetWarden();
+  assert.deepEqual(store.data.words, {});
+});

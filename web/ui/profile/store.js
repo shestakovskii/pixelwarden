@@ -1,5 +1,5 @@
 import { cleanCard, cleanColour, cleanPlate, isDay, sameCard } from "./card.js";
-import { COLOURS, DEEDS, SLOTS, isOpen, openThings, whole } from "./things.js";
+import { COLOURS, DEEDS, ON_WORDS, SLOTS, isOpen, openThings, whole } from "./things.js";
 
 export const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
@@ -9,6 +9,7 @@ const LAST_MOMENT = 8.64e15; // of the calendar: a later time cannot be shown
 const CARDS = 24; // of others, that are kept
 const WATCHED = 50; // contracts taken from a file; each is asked for every round
 const ADDRESS = /^C[A-Z2-7]{55}$/;
+const HEADING = /^[a-z]{1,20}\.title\d?$/;
 const FILE = 1; // the version of the file format
 export const KEY = "pixelwarden.profile";
 const FIRST_COLOUR = Object.keys(COLOURS)[0];
@@ -25,6 +26,7 @@ const empty = () => ({
   fresh: [], // names of things that were won and not looked at yet
   days: {}, // day -> [times the contracts were checked, changes seen]
   events: [], // newest first: { time, kind, id }
+  words: {}, // key of a heading -> the thing on its end, like "hat.cap"
   cards: [], // of other wardens, see card.js
 });
 
@@ -73,6 +75,10 @@ function clean(saved) {
   profile.locked = saved.locked === true;
   if (Array.isArray(saved.fresh)) profile.fresh = openThings(profile.deeds).filter((name) => saved.fresh.includes(name));
   if (Array.isArray(saved.cards)) profile.cards = saved.cards.map(cleanCard).filter(Boolean).slice(0, CARDS);
+  const own = openThings(profile.deeds).filter((name) => ON_WORDS.includes(name.split(".")[0]));
+  for (const [key, name] of Object.entries(saved.words ?? {})) {
+    if (HEADING.test(key) && own.includes(name)) profile.words[key] = name;
+  }
   for (const [day, entry] of Object.entries(saved.days ?? {})) {
     if (isDay(day) && Array.isArray(entry)) profile.days[day] = [count(entry[0]), count(entry[1])];
   }
@@ -146,9 +152,15 @@ export class ProfileStore extends EventTarget {
     if (this.data.own) this.dress(this.data.own.outfit, this.data.own.colour);
   }
 
-  /** Name and look as on the first day. What was won stays his. */
+  /** Name, look and headings as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null });
+    this.update({ plate: "", outfit: whole(), colour: FIRST_COLOUR, locked: false, own: null, words: {} });
+  }
+
+  /** name: a thing like "hat.cap", or null to take it off this heading. */
+  dressWord(key, name) {
+    const { [key]: _, ...words } = this.data.words;
+    this.update({ words: name ? { ...words, [key]: name } : words });
   }
 
   keepCard(card) {

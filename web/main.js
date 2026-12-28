@@ -8,6 +8,7 @@ import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
 import { burst, initFx } from "./ui/fx/fx.js";
+import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
@@ -39,6 +40,7 @@ const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
 let transfers = null;
+let headings = null;
 let running = false;
 let mood = "idle";
 let guest = null; // the card of another warden that is open now: ours shows how that one looks
@@ -212,6 +214,7 @@ async function startWarden() {
     colours: COLOURS,
     canHave: (name) => store.isOpen(name),
     onWear: (slot, value) => store.wear(slot, value),
+    onDrop: (...drop) => Boolean(headings?.take(...drop)),
     onPop: burst,
     onTaps: countDown,
     onTurn: (lon, lat) => map?.setFacing(lon, lat),
@@ -219,7 +222,8 @@ async function startWarden() {
   warden = created;
   dressWarden();
   if (created.hasPlanet) map?.setSteer(created.turnTo);
-  createWardrobe({ store, warden: created, portrait: profile.portrait });
+  headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
+  createWardrobe({ store, warden: created, portrait: profile.portrait, headings: headings.keys });
   welcome.setWarden(created);
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);

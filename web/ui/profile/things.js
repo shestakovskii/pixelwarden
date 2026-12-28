@@ -40,6 +40,9 @@ export const LOOKS = {
   wonder: { hat: "wizard", earrings: "stars" },
 };
 
+/** What a heading of the page can wear. */
+export const ON_WORDS = ["hat", "glasses"];
+
 export const whole = (look = {}) => Object.fromEntries(Object.keys(SLOTS).map((slot) => [slot, look[slot] ?? null]));
 export const sameLook = (a, b) => Object.keys(SLOTS).every((slot) => (a[slot] ?? null) === (b[slot] ?? null));
 export const nameOf = (slot, value) => `${slot}.${value}`;

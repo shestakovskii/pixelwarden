@@ -65,13 +65,14 @@ function addCanvas(parent, style) {
  * outfit: what he wears from the start, by slot. colours: the lights he can have, by name, see things.js.
  * canHave(name): may this thing drift by?
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
+ * onDrop(slot, value, x, y): a thing was let go there; true when the page has taken it.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onTurn(longitude, latitude): the Earth shows this side now.
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true,
-  onWear = () => {}, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
+  onWear = () => {}, onDrop = () => false, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -87,7 +88,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, canHave, onWear, onPop });
+      clothes = createClothes({ view, parts: model.parts, canHave, onWear, onPop, onDrop });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
@@ -141,6 +142,7 @@ export async function createWarden(container, {
     const now = clothes.held ? "held" : clothes.loose ? "loose" : "";
     if (now === raised) return;
     raised = now;
+    document.documentElement.classList.toggle("is-holding", now === "held");
     stage.style.zIndex = now ? "10" : "";
     stage.style.pointerEvents = now === "loose" ? "none" : "";
   }
@@ -546,6 +548,12 @@ export async function createWarden(container, {
       portrait.resize(target.width, target.height);
       portrait.setPieces(pieces(look));
       portrait.setPalette(paletteOf(light));
+    },
+    /** How many cubes a thing is wide and high. */
+    sizeOf(slot, value) {
+      const cubes = model.parts[`${slot}.${value}`];
+      const [xs, ys] = [cubes.map(({ x }) => x), cubes.map(({ y }) => y)];
+      return { width: Math.max(...xs) - Math.min(...xs) + 1, height: Math.max(...ys) - Math.min(...ys) + 1 };
     },
     drawIcon(target, slot, value) {
       const cubes = model.parts[`${slot}.${value}`];

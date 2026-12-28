@@ -530,6 +530,50 @@ html:not([data-chapter="hero"]) #plate-hint {
   }
 }
 
+/* ---- Things on the ends of the headings: a mark without a size, so no line ever breaks because of it ---- */
+.word-end {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0.4em; /* it stands on the line of the letters and never makes the line higher */
+}
+.word-end.after-dot {
+  left: -0.24em;
+}
+.word-end canvas {
+  position: absolute;
+  bottom: 0.48em;
+  left: -0.24em;
+  translate: -50% 0;
+  rotate: 9deg;
+  transform-origin: bottom;
+  image-rendering: pixelated;
+  cursor: var(--cursor-hand, pointer);
+}
+.word-end .word-glasses {
+  bottom: 0.1em;
+  left: -0.42em;
+  rotate: none;
+}
+[data-motion="on"] .word-end canvas {
+  animation: word-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+@keyframes word-pop {
+  from {
+    scale: 0;
+  }
+}
+/* While something is in the hand, the headings show where it can go. */
+.is-holding .word-end:not(:has(canvas))::after {
+  content: "";
+  position: absolute;
+  bottom: 0.5em;
+  left: -0.6em;
+  width: 0.7em;
+  height: 0.34em;
+  border: 2px dashed var(--blue);
+}
+
 /* ---- Transfers and signs over the Earth ---- */
 .flights {
   position: absolute;
@@ -1504,12 +1548,14 @@ footer .logo {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
+#share .looks button,
 #welcome .looks button {
   position: static;
   justify-self: center;
   outline: none;
   color: var(--ink);
 }
+#share .looks button::before,
 #welcome .looks button::before {
   z-index: 0;
   clip-path: none;
@@ -1707,7 +1753,13 @@ label.switch {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 12px;
+  margin: 12px 0;
+}
+#share .looks {
+  margin-top: 12px;
+}
+#card > p {
+  margin: 20px 0;
 }
 #share input {
   width: 100%;

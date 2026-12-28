@@ -25,8 +25,8 @@ function card(key, attributes) {
   return { node, canvas, line, progress };
 }
 
-/** portrait: the canvas of the profile's head, painted together with the round button. */
-export function createWardrobe({ store, warden, portrait: big }) {
+/** headings: the keys of those that can wear something. portrait: the canvas of the profile's head, painted together with the round button. */
+export function createWardrobe({ store, warden, portrait: big, headings }) {
   const root = $("wardrobe");
   const wears = (slot, value) => store.data.outfit[slot] === value;
 
@@ -97,8 +97,14 @@ export function createWardrobe({ store, warden, portrait: big }) {
   const keep = labelledButton("wardrobe.keep", () => store.keepLook(), { class: "quiet" });
   const back = labelledButton("wardrobe.back", () => store.backToLook(), { class: "quiet" });
   const reset = labelledButton("profile.reset", () => store.resetWarden(), { class: "quiet" });
+  /** Hats for all of them, or everything off: the way without a mouse. */
+  const words = labelledButton("words.dress", () => {
+    const hats = SLOTS.hat.filter((value) => isOpen(store.data.deeds, "hat", value));
+    const hatFor = (key, i) => [key, nameOf("hat", hats[i % hats.length])];
+    store.update({ words: Object.keys(store.data.words).length ? {} : Object.fromEntries(headings.map(hatFor)) });
+  }, { class: "quiet" });
   const foot = element("div", "", { class: "wardrobe-foot" });
-  foot.append(keep, back, reset);
+  foot.append(keep, back, words, reset);
   root.replaceChildren(
     labelled("wardrobe.title", {}, "h3"),
     list,
@@ -160,6 +166,8 @@ export function createWardrobe({ store, warden, portrait: big }) {
     root.classList.toggle("is-locked", fixed);
     // Not `disabled`: the button that was just pressed would lose the focus.
     const kept = Boolean(own && sameLook(own.outfit, outfit) && own.colour === colour);
+    words.dataset.i18n = Object.keys(store.data.words).length ? "words.undress" : "words.dress";
+    words.textContent = t(words.dataset.i18n);
     keep.setAttribute("aria-disabled", String(kept));
     back.setAttribute("aria-disabled", String(!own || kept || fixed));
   }

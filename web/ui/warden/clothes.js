@@ -57,9 +57,9 @@ const ARC = {
 
 /**
  * view: the scene; parts: cubes by "slot.value"; onWear(slot, value or null): the visitor changed the
- * outfit by hand; onPop(x, y): something has just appeared on him at this point of the page.
+ * outfit by hand; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, canHave, onWear, onPop }) {
+export function createClothes({ view, parts, canHave, onWear, onPop, onDrop }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -314,6 +314,15 @@ export function createClothes({ view, parts, canHave, onWear, onPop }) {
       if (worn[item.slot]) leave(worn[item.slot]);
       worn[item.slot] = item;
       onWear(item.slot, item.value);
+      return;
+    }
+    if (!cancelled && onDrop(item.slot, item.value, x, y)) {
+      item.flow = null;
+      view.removeCloth(item.mesh);
+      if (wasWorn) {
+        worn[item.slot] = null;
+        onWear(item.slot, null);
+      }
       return;
     }
     if (item.flow) item.mesh.matrix.copy(item.mesh.userData.loose);
