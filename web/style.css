@@ -162,6 +162,35 @@ code {
   overflow-wrap: anywhere;
 }
 
+::selection {
+  background: var(--button);
+  color: #fff;
+}
+/* Square scroll bars in the page's colours. A finger has none, and forced colours keep the system's own. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid var(--bg);
+    background: color-mix(in srgb, var(--soft) 60%, var(--bg));
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--blue);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--bg);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: color-mix(in srgb, var(--soft) 60%, var(--bg)) var(--bg);
+    }
+  }
+}
+
 /* Pixel cursor. fx.js draws it in the page's colours; without it the native one stays. */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   html {
