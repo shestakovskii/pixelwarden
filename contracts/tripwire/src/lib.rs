@@ -49,6 +49,8 @@ pub enum Error {
     InvalidLimits = 12,
     /// There is no next version to withdraw.
     NoNext = 13,
+    /// With limits set, the call tried to let the target spend more of the token later.
+    AllowanceGrew = 14,
 }
 
 /// What an owner allows for one target, besides its code. All parts are optional.
@@ -58,8 +60,10 @@ pub struct Limits {
     /// The only token that `guarded_transfer` may move, and the one that is counted.
     pub token: Address,
     pub per_payment: Option<i128>,
+    /// A day begins with its first payment and ends 24 hours later, so two payments
+    /// around its end may together be more than this.
     pub per_day: Option<i128>,
-    /// Unix time in seconds. From then on nothing passes.
+    /// Unix time in seconds. From then on nothing passes through Tripwire.
     pub until: Option<u64>,
 }
 
@@ -202,7 +206,7 @@ impl Tripwire {
 
     /// Sets what `owner` allows for `target`, or lifts it with `None`. It can be done
     /// before the approval, so there is no moment without limits. What was paid
-    /// today still counts, unless the limits name another token now.
+    /// today still counts, unless the limits name another token now or were lifted.
     pub fn set_limits(
         env: Env,
         owner: Address,
@@ -288,6 +292,7 @@ impl Tripwire {
     }
 
     /// Compares the approved code with the code running now. Needs no signature.
+    /// It says nothing about the limits: a payment may still be refused, see `terms`.
     pub fn check(env: Env, owner: Address, target: Address) -> Report {
         let store = env.storage().persistent();
         let approved = approved_hash(&env, &DataKey::Approval(owner.clone(), target.clone()));
@@ -359,7 +364,8 @@ impl Tripwire {
     /// target earlier needs no signature, so the target can still spend that.
     ///
     /// With limits, what the owner has less of the limited token after the call is
-    /// what the call has cost. Other tokens are not counted here.
+    /// what the call has cost. The call fails if it gives the target a larger allowance
+    /// of that token. Other tokens and allowances for others are not looked at.
     pub fn guarded_call(
         env: Env,
         owner: Address,
@@ -370,16 +376,23 @@ impl Tripwire {
         owner.require_auth();
         require_approved_code(&env, &owner, &target)?;
         let limits = open_limits(&env, &owner, &target)?;
-        let balance = |limits: &Limits| TokenClient::new(&env, &limits.token).balance(&owner);
-        let before = limits.as_ref().map(balance);
+        let state = |limits: &Limits| {
+            let token = TokenClient::new(&env, &limits.token);
+            (token.balance(&owner), token.allowance(&owner, &target))
+        };
+        let before = limits.as_ref().map(state);
         // The target numbers its errors itself, so its 2 must not look like CodeChanged.
         let answer = env
             .try_invoke_contract::<Val, soroban_sdk::Error>(&target, &function, args)
             .ok()
             .and_then(Result::ok)
             .ok_or(Error::TargetFailed)?;
-        if let (Some(limits), Some(before)) = (limits, before) {
-            let cost = before.saturating_sub(balance(&limits));
+        if let (Some(limits), Some((had, allowed))) = (limits, before) {
+            let (has, allows) = state(&limits);
+            if allows > allowed {
+                return Err(Error::AllowanceGrew);
+            }
+            let cost = had.saturating_sub(has);
             if cost > 0 {
                 count(&env, &owner, &target, &limits, cost)?;
             }

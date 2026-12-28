@@ -7,7 +7,7 @@ use soroban_sdk::{
         storage::Persistent as _, Address as _, Events as _, Ledger as _, MockAuth, MockAuthInvoke,
     },
     token::StellarAssetClient,
-    vec, ContractExecutable, ContractExecutableRef, Event as _, IntoVal, String,
+    vec, ContractExecutable, ContractExecutableRef, Event as _, IntoVal, String, TryFromVal,
 };
 
 mod till {
@@ -721,4 +721,95 @@ fn limits_and_next_versions_publish_events() {
         wasm_hash: next,
     };
     assert_eq!(own(), [taken.to_xdr(&s.env, &s.tripwire.address)]);
+}
+
+/// A target that asks for an allowance instead of taking money at once.
+#[contract]
+struct Borrower;
+
+#[contractimpl]
+impl Borrower {
+    pub fn borrow(env: Env, owner: Address, token: Address, amount: i128) {
+        TokenClient::new(&env, &token).approve(
+            &owner,
+            &env.current_contract_address(),
+            &amount,
+            &100,
+        );
+    }
+}
+
+#[test]
+fn with_limits_a_call_cannot_leave_an_allowance_behind() {
+    let mut s = setup();
+    s.target = s.env.register(Borrower, ());
+    s.hash = s
+        .tripwire
+        .check(&s.owner, &s.target)
+        .current
+        .expect("a contract of the test has a code hash too");
+    s.approve();
+    let borrow = |amount: i128| {
+        let args: Vec<Val> = (&s.owner, &s.token.address, amount).into_val(&s.env);
+        s.tripwire
+            .try_guarded_call(&s.owner, &s.target, &Symbol::new(&s.env, "borrow"), &args)
+            .map(|_| ())
+            .map_err(|e| e.unwrap())
+    };
+    s.limit(None, Some(100), None);
+    assert_eq!(borrow(500), Err(Error::AllowanceGrew));
+    assert_eq!(s.token.allowance(&s.owner, &s.target), 0);
+    // Without limits the owner's signature alone decides, and taking an allowance back is always fine.
+    s.tripwire.set_limits(&s.owner, &s.target, &None);
+    assert_eq!(borrow(500), Ok(()));
+    s.limit(None, Some(100), None);
+    assert_eq!(borrow(0), Ok(()));
+    assert_eq!(s.token.allowance(&s.owner, &s.target), 0);
+}
+
+#[test]
+fn a_deposit_follows_time_and_next_version_too() {
+    let (s, _vault) = vault_setup();
+    s.at(1_000);
+    s.approve();
+    s.limit(None, None, Some(2_000));
+    s.at(2_000);
+    assert_eq!(s.try_deposit(100), Err(Error::Expired));
+    s.tripwire.set_limits(&s.owner, &s.target, &None);
+
+    // The next version has no such function: the call fails, so it is not accepted yet either.
+    s.tripwire
+        .approve_next(&s.owner, &s.target, &s.uploaded_next(), &3_000);
+    s.swap_code();
+    s.at(2_999);
+    assert_eq!(s.try_deposit(100), Err(Error::NextTooEarly));
+    s.at(3_000);
+    assert_eq!(s.try_deposit(100), Err(Error::TargetFailed));
+    assert_eq!(s.status(), Status::NextAccepted);
+    let version = s.tripwire.guarded_call(
+        &s.owner,
+        &s.target,
+        &Symbol::new(&s.env, "version"),
+        &vec![&s.env],
+    );
+    assert_eq!(u32::try_from_val(&s.env, &version), Ok(2));
+    assert_eq!(s.status(), Status::Unchanged);
+}
+
+#[test]
+fn another_token_or_lifted_limits_begin_a_new_day() {
+    let s = setup();
+    s.approve();
+    s.limit(None, Some(100), None);
+    assert_eq!(s.try_pay(100), Ok(()));
+    let spent = || s.tripwire.terms(&s.owner, &s.target).1;
+    assert_eq!(spent(), 100);
+    let mut other = s.limits(None, Some(100), None);
+    other.token = Address::generate(&s.env);
+    s.tripwire.set_limits(&s.owner, &s.target, &Some(other));
+    assert_eq!(spent(), 0);
+    s.limit(None, Some(100), None);
+    assert_eq!(s.try_pay(100), Ok(()));
+    s.tripwire.set_limits(&s.owner, &s.target, &None);
+    assert_eq!(spent(), 0);
 }

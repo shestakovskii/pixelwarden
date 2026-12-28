@@ -10,6 +10,7 @@ import {
   nativeToScVal,
   rpc,
   scValToNative,
+  xdr,
 } from "@stellar/stellar-sdk";
 
 export const TESTNET = {
@@ -26,12 +27,30 @@ export const TRIPWIRE_ERRORS = {
   4: "UnexpectedCode",
   5: "InvalidAmount",
   6: "TargetFailed",
+  7: "Expired",
+  8: "OverPaymentLimit",
+  9: "OverDayLimit",
+  10: "OtherToken",
+  11: "NextTooEarly",
+  12: "InvalidLimits",
+  13: "NoNext",
+  14: "AllowanceGrew",
 };
 
 export const args = {
   address: (value) => new Address(value).toScVal(),
   bytes: (value) => nativeToScVal(value, { type: "bytes" }),
   i128: (value) => nativeToScVal(value, { type: "i128" }),
+  u64: (value) => nativeToScVal(value, { type: "u64" }),
+  symbol: (value) => nativeToScVal(value, { type: "symbol" }),
+  list: (...values) => xdr.ScVal.scvVec(values),
+  /** Limits of the Tripwire contract. perPayment, perDay: smallest units; until: seconds; null: no such limit. */
+  limits: ({ token, perPayment = null, perDay = null, until = null }) => {
+    const optional = (value, type) => (value === null ? xdr.ScVal.scvVoid() : args[type](value));
+    // The ledger wants the names in the order of the alphabet.
+    const parts = { per_day: optional(perDay, "i128"), per_payment: optional(perPayment, "i128"), token: args.address(token), until: optional(until, "u64") };
+    return xdr.ScVal.scvMap(Object.entries(parts).map(([key, val]) => new xdr.ScMapEntry({ key: args.symbol(key), val })));
+  },
 };
 
 export const toHex = (bytes) =>

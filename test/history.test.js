@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { canReplaceItself, namedKeepers, readHistory, readKeepers, signaturesNeeded } from "../src/history.js";
+import { args, fromHex } from "../src/network.js";
+
+const wasm = (name) => readFile(new URL(`../wasm/${name}.wasm`, import.meta.url));
+const hash = (letter) => letter.repeat(64);
+const code = (letter) => args.list(args.symbol("Wasm"), args.bytes(fromHex(hash(letter))));
+const update = (before, after, at) => ({ topic: [args.symbol("executable_update"), code(before), code(after)], ledgerClosedAt: at, txHash: at });
+const other = { topic: [args.symbol("something_else")], ledgerClosedAt: "x", txHash: "x" };
+
+function serverWith(events, latestLedger = 25_000) {
+  const asked = [];
+  return {
+    asked,
+    getHealth: async () => ({ latestLedger, oldestLedger: 1_000, oldestLedgerCloseTime: "1000" }),
+    getEvents: async ({ startLedger, endLedger }) => {
+      asked.push([startLedger, endLedger]);
+      return { events: events[asked.length - 1] ?? [] };
+    },
+  };
+}
+
+test("the whole time the server remembers is asked for, without gaps", async () => {
+  const server = serverWith([]);
+  const { since, changes } = await readHistory(server, "C1");
+  assert.equal(since, new Date(1_000_000).toISOString());
+  assert.deepEqual(changes, []);
+  assert.deepEqual(server.asked, [[1_020, 11_020], [11_020, 21_020], [21_020, 31_020]]);
+});
+
+test("changes are listed newest first, and one that was taken back is marked", async () => {
+  const { changes } = await readHistory(serverWith([[update("a", "b", "t1"), other], [update("b", "a", "t2")], [update("a", "c", "t3")]]), "C1");
+  assert.deepEqual(changes.map(({ at, before, after, undone }) => [at, before[0], after[0], undone]), [
+    ["t3", "a", "c", false],
+    ["t2", "b", "a", false],
+    ["t1", "a", "b", true],
+  ]);
+});
+
+test("code that cannot replace itself is recognised in real contracts", async () => {
+  assert.equal(await canReplaceItself(await wasm("demo_till")), true);
+  assert.equal(await canReplaceItself(await wasm("demo_till_swapped")), false);
+  assert.equal(await canReplaceItself(await wasm("tripwire")), false);
+});
+
+test("the heaviest signers count first", () => {
+  assert.equal(signaturesNeeded([1], 0), 1);
+  assert.equal(signaturesNeeded([1, 1, 1], 2), 2);
+  assert.equal(signaturesNeeded([0, 1, 5], 5), 1);
+  assert.equal(signaturesNeeded([1, 1], 3), null);
+  assert.equal(signaturesNeeded([0], 0), null);
+});
+
+test("keepers are addresses under a telling name, and a missing account is unknown, not an error", async () => {
+  const [admin, buyer] = [Keypair.random().publicKey(), Keypair.random().publicKey()];
+  const entry = (name, val) => ({ key: args.list(args.symbol(name)), val });
+  const storage = [entry("Admin", args.address(admin)), entry("Buyer", args.address(buyer)), entry("Owner", nativeToScVal(5, { type: "u32" }))];
+  assert.deepEqual(namedKeepers(storage), [{ name: "Admin", address: admin }]);
+  assert.deepEqual(namedKeepers(undefined), []);
+
+  const server = (getAccountEntry) => ({ getContractInstance: async () => ({ storage }), getAccountEntry });
+  const signers = [{ weight: 1 }, { weight: 1 }];
+  const known = await readKeepers(server(async () => ({ thresholds: { value: Uint8Array.of(1, 0, 2, 3) }, signers })), "C1", await wasm("demo_till"));
+  assert.deepEqual(known, { replaceable: true, keepers: [{ name: "Admin", address: admin, signatures: 2 }] });
+  const gone = async () => { throw new Error("Account not found: G"); };
+  assert.equal((await readKeepers(server(gone), "C1", await wasm("demo_till"))).keepers[0].signatures, null);
+  const offline = async () => { throw new Error("Failed to fetch"); };
+  await assert.rejects(readKeepers(server(offline), "C1", await wasm("demo_till")), /Failed to fetch/);
+});
+
+test("limits are written the way the contract reads them", () => {
+  const token = "CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE";
+  const parts = xdr.ScVal.fromXDR(args.limits({ token, perPayment: 5n }).toXDR()).map;
+  assert.deepEqual((parts.value ?? parts).map(({ key }) => String(key.sym?.value ?? key.sym)), ["per_day", "per_payment", "token", "until"]);
+});

@@ -11,6 +11,8 @@
   "scripts": {
     "demo": "node scripts/demo.js",
     "demo:vault": "node scripts/demo-vault.js",
+    "demo:rules": "node scripts/demo-rules.js",
+    "verify": "node scripts/verify.js",
     "watch": "node scripts/watch.js",
     "deploy": "node scripts/deploy.js",
     "test": "node --test",
