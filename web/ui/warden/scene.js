@@ -1,7 +1,7 @@
 // Draws the warden with three.js. He, his clothes and the air around him are all grains of dust.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
-  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderer,
+  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
 } from "three";
 import { dice, dust, globe, solid } from "./figure.js";
 
@@ -12,11 +12,12 @@ const BOTTOM = -52;
 const FRONT = 20; // how far his face stands in front of the middle
 const CROWN = 27; // the top of the picture when he wears no hat
 const PIVOT = [0, -14, -2];
-const AIR_LEFT = 0.37; // of the width of the window
 const AIR_TOP = 60; // px, about the height of the header
 const PLANET = { x: 0, y: -13, z: 0, radius: 33 };
 const GRAINS = 60_000;
-const MOTES = 5_200;
+const MOTES = 7_000;
+const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
+const FRAME_DOTS = 9; // along an edge of the box around it
 
 /** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
 export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
@@ -239,11 +240,12 @@ const coreFragment = /* glsl */ `
 const moteVertex = /* glsl */ `
   attribute vec4 aSeed;
   varying vec4 vColor;
+  uniform vec2 uAir; // the left and the right end of the window in his world
   ${poseShader}
 
   void main() {
     float wander = uTime * (0.4 + aSeed.w);
-    vec3 air = vec3((aSeed.x - 0.5) * 150., mix(-60., 40., pow(aSeed.y, 1.5)), -42. + aSeed.z * 60.);
+    vec3 air = vec3(mix(uAir.x, uAir.y, aSeed.x), mix(-60., 40., pow(aSeed.y, 1.5)), -42. + aSeed.z * 60.);
     air += vec3(sin(wander * 0.31 + aSeed.y * 50.), cos(wander * 0.23 + aSeed.x * 50.), sin(wander * 0.19)) * 5.;
     float low = smoothstep(5., -55., air.y);
     float glow = (0.05 + 0.28 * low) * (0.4 + aSeed.w) * (0.75 + 0.25 * sin(uTime * 1.3 + aSeed.x * 80.));
@@ -307,6 +309,7 @@ const clothShader = /* glsl */ `
   uniform float uFlow;    // below 0 no stream, 0 all loose, 1 all on him
   uniform float uFaint, uScatter, uWrap;
   uniform float uFolded;  // 1: folded while it is loose
+  uniform float uOn, uMorph; // 1: it is on him, so it comes apart with him when the page turns
   uniform vec3 uArc;
   uniform vec3 uShadow[TONES];
   uniform vec3 uLit[TONES];
@@ -321,7 +324,7 @@ const clothShader = /* glsl */ `
   vec3 facingOf(mat4 m, vec3 way) {
     return mat3(normalize(m[0].xyz), normalize(m[1].xyz), normalize(m[2].xyz)) * way;
   }
-  float flown(float rank) { return clamp(uFlow * 2.2 - rank * 1.2, 0., 1.); }
+  float flown(float rank) { return clamp(uFlow * 1.6 - rank * 0.6, 0., 1.); }
   vec3 cloth(vec3 soft, vec4 look) {
     float open = look.y / 255.;
     float light = smoothstep(-0.5, 1., dot(soft, normalize(vec3(-0.72, 0.5, 0.52)))) * mix(0.4, 1., open);
@@ -340,15 +343,16 @@ const cubeVertex = /* glsl */ `
   ${clothShader}
   void main() {
     mat4 at = modelMatrix;
-    float size = 1.;
+    // In the air there are only grains: solid cubes would show the thing as a dark shape over what is behind it.
+    float size = 1. - clamp(uFaint / ${FAINT.toFixed(2)}, 0., 1.);
     bool folded = uFolded > 0.5;
     if (uFlow >= 0.) {
-      // The solid cubes go before the grains leave and come back after they have landed.
-      float t = flown(aRank);
-      at = t < 0.5 ? uLoose : uHome;
-      folded = folded && t < 0.5;
-      size = t < 0.5 ? (1. - smoothstep(0., 0.12, t)) * (1. - uScatter) : smoothstep(0.9, 1., t);
+      // All solid cubes go before the grains leave and come back when they have landed, so the thing is never in two pieces.
+      at = uFlow < 0.5 ? uLoose : uHome;
+      folded = folded && uFlow < 0.5;
+      size *= uFlow < 0.5 ? (1. - smoothstep(0., 0.12, uFlow)) * (1. - uScatter) : smoothstep(0.9, 1., uFlow);
     }
+    if (uMorph > 0.) size *= 1. - uOn * smoothstep(0., 0.12, uMorph) * (1. - smoothstep(0.86, 1., uMorph));
     vec4 look = folded ? aFoldedLook : aLook;
     vec3 cell = folded ? aFolded : instanceMatrix[3].xyz;
     size *= present(look);
@@ -393,12 +397,44 @@ const grainVertex = /* glsl */ `
       scale = mix(length(uLoose[0].xyz), length(uHome[0].xyz), t);
       there *= mix(1., smoothstep(0., 0.5, t), uScatter);
     }
+    // A new page: his clothes come apart with him, in the same whirl.
+    if (uMorph > 0. && uOn > 0.5) {
+      float t = clamp(uMorph * 1.5 - own * 0.5, 0., 1.);
+      float lift = sin(t * 3.14159);
+      float round = lift * (aSeed - 0.35) * 1.5;
+      world += soft * lift * (1.5 + 11. * aSeed * aSeed);
+      world.xz = mat2(cos(round), sin(round), -sin(round), cos(round)) * world.xz;
+      world.y += lift * (fract(own * 7.) - 0.5) * 10.;
+      soft = normalize(soft + vec3(0., 0., lift));
+    }
     there *= present(look);
     vec4 seen = viewMatrix * vec4(world, 1.);
     vColor = vec4(cloth(soft, look) * mix(0.75 + 0.5 * aSeed, 1., uLight), shine * there);
     gl_Position = projectionMatrix * seen;
     gl_PointSize = max((0.24 + 0.2 * aSeed) * scale * uPixels / -seen.z, 1.);
     if (soft.z < -0.3 || there < 0.02) gl_Position = vec4(2., 2., 2., 1.);
+  }
+`;
+
+// A box of dots around a thing that drifts by. The rarer the thing, the more its box glows and beats.
+const frameVertex = /* glsl */ `
+  varying vec4 vColor;
+  uniform float uFaint;
+  uniform vec4 uKind;  // its colour, and how strong the box is
+  uniform vec2 uPulse; // beats per second, and how deep they are
+  uniform float uRainbow;
+  ${poseShader}
+  void main() {
+    vec4 seen = viewMatrix * modelMatrix * vec4(position, 1.);
+    float scale = length(modelMatrix[0].xyz);
+    float corner = step(1.45, abs(position.x) + abs(position.y) + abs(position.z));
+    vec3 color = mix(uKind.rgb, uInk, corner * 0.5);
+    float along = dot(position, vec3(1., 1.4, 0.8));
+    color = mix(color, 0.55 + 0.45 * cos(6.283 * (uTime * 0.12 + along * 0.3 + vec3(0., 0.33, 0.67))), uRainbow);
+    float beat = 1. - uPulse.y * (0.5 + 0.5 * cos(6.28318 * uPulse.x * uTime));
+    vColor = vec4(color, (0.5 + 0.5 * corner) * uKind.a * beat * (1. - uFaint * 0.4) * (1. - smoothstep(0., 0.4, globe)) * smoothstep(0., 3., scale));
+    gl_Position = projectionMatrix * seen;
+    gl_PointSize = max((0.34 + 0.3 * corner) * uPixels / -seen.z, 1.);
   }
 `;
 
@@ -438,6 +474,11 @@ export function createScene(canvas, tones, world) {
     uScatter: { value: 0 },
     uWrap: { value: 0 },
     uFolded: { value: 0 },
+    uOn: { value: 0 },
+    uAir: { value: new Vector2(-75, 75) },
+    uKind: { value: new Vector4(1, 1, 1, 1) },
+    uPulse: { value: new Vector2() },
+    uRainbow: { value: 0 },
     uArc: { value: new Vector3() },
     uLoose: { value: new Matrix4() },
     uHome: { value: new Matrix4() },
@@ -487,7 +528,15 @@ export function createScene(canvas, tones, world) {
   const defines = { TONES: tones };
   const cubeMaterial = shader(cubeVertex, cubeFragment, { defines });
   const grainMaterial = shader(grainVertex, plainFragment, { defines, ...grains });
-  garbage.push(cube, cubeMaterial, grainMaterial);
+  const frameMaterial = shader(frameVertex, plainFragment, grains);
+  const frameGeometry = new BufferGeometry();
+  const edges = [];
+  for (let i = 0; i <= FRAME_DOTS; i++) {
+    const along = i / FRAME_DOTS - 0.5;
+    for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) edges.push(along, a, b, a, along, b, a, b, along);
+  }
+  frameGeometry.setAttribute("position", new BufferAttribute(new Float32Array(edges), 3));
+  garbage.push(cube, cubeMaterial, grainMaterial, frameMaterial, frameGeometry);
 
   // --- The camera ---
   let box = { left: 0, top: 0, width: 1, height: 1 }; // his place on the page
@@ -511,7 +560,7 @@ export function createScene(canvas, tones, world) {
 
   /** What one thing has for itself. Written into the shared uniforms just before each of its parts is drawn. */
   const ownState = () => ({
-    flow: -1, faint: 0, scatter: 0, wrap: 0, folded: false, thin: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
+    flow: -1, faint: 0, scatter: 0, wrap: 0, folded: false, thin: false, on: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
   });
   function owned(part, state) {
     part.frustumCulled = false;
@@ -522,6 +571,7 @@ export function createScene(canvas, tones, world) {
       uniforms.uScatter.value = state.scatter;
       uniforms.uWrap.value = state.wrap;
       uniforms.uFolded.value = state.folded ? 1 : 0;
+      uniforms.uOn.value = state.on ? 1 : 0;
       uniforms.uArc.value = state.arc;
       uniforms.uLoose.value = state.loose;
       uniforms.uHome.value = state.home;
@@ -650,6 +700,25 @@ export function createScene(canvas, tones, world) {
       scene.remove(mesh);
       home.get(mesh).spare.push(mesh);
     },
+    /** An empty box of dots with sides of length 1. The caller moves it and tells its colour in userData, see KINDS in clothes.js. */
+    addFrame() {
+      const frame = new Points(frameGeometry, frameMaterial);
+      frame.frustumCulled = false;
+      frame.matrixAutoUpdate = false;
+      frame.renderOrder = 2;
+      frame.userData = { faint: 0, color: uniforms.uInk.value, strength: 1, beat: [0, 0], rainbow: 0 };
+      frame.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
+        const { faint, color, strength, beat, rainbow } = frame.userData;
+        const { r, g, b } = color ?? uniforms.uInk.value;
+        uniforms.uFaint.value = faint;
+        uniforms.uKind.value.set(r, g, b, strength);
+        uniforms.uPulse.value.set(...beat);
+        uniforms.uRainbow.value = rainbow;
+        material.uniformsNeedUpdate = true;
+      };
+      scene.add(frame);
+      return frame;
+    },
     /** The colours he will have. They are there at once the first time, later step() brings them. */
     setPalette({ shadow, lit, blue, danger, ink, page, light }, atOnce) {
       const pair = (uniform, color) => [uniform.value, new Color().setRGB(...color)];
@@ -681,6 +750,7 @@ export function createScene(canvas, tones, world) {
       top = Math.max(highest, CROWN);
       frameCamera();
       const [width, height] = windowSize();
+      uniforms.uAir.value.set(this.toWorld(0, 0, -20).x, this.toWorld(width, 0, -20).x);
       const ratio = Math.min(devicePixelRatio || 1, 2);
       uniforms.uPixels.value = (box.height * ratio) / (2 * TAN);
       const size = `${width}:${height}:${ratio}`;
@@ -707,10 +777,10 @@ export function createScene(canvas, tones, world) {
         z,
       );
     },
-    /** The part of the window where things may fly, at depth z. On a wide page it begins in the words, on a narrow one it is his box. */
+    /** The part of the window where things may fly, at depth z. On a narrow page it is his box. */
     air(z) {
       const [width, height] = windowSize();
-      const from = this.toWorld(...(width > 860 ? [width * AIR_LEFT, AIR_TOP] : [0, box.top]), z);
+      const from = this.toWorld(...(width > 860 ? [0, AIR_TOP] : [0, box.top]), z);
       const to = this.toWorld(width, height, z);
       return { left: from.x, right: to.x, low: to.y, high: from.y };
     },

@@ -8,8 +8,8 @@ import { startGarden } from "./ui/backdrop/garden.js";
 import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
-import { acrossPage, overGlobe } from "./ui/flights.js";
-import { burst, initFx } from "./ui/fx/fx.js";
+import { overGlobe } from "./ui/flights.js";
+import { burst, initFx, splash } from "./ui/fx/fx.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -25,7 +25,7 @@ import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
-import { COLOURS, SLOTS, THINGS, often, openThings } from "./ui/profile/things.js";
+import { COLOURS, SLOTS, often, openThings, rarityOf } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { choices, inStudio } from "./ui/choices.js";
@@ -98,7 +98,7 @@ function countDown(left) {
 function tellWarden() {
   warden?.setMood(mood);
   warden?.setTask(task());
-  transfers?.setActive(task() ? null : { idle: "page", earth: "earth" }[mood] ?? null);
+  transfers?.setActive(!task() && mood === "earth" ? "earth" : null);
   if ($("plate").dataset.text === nameOnPlate()) return;
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
@@ -151,14 +151,13 @@ function offer(key, name) {
 /** For a message about a thing. Without the warden there is nobody to draw it. */
 function pictureOf(name) {
   const [slot, value] = name.split(".");
-  return warden && { rarity: THINGS[slot][value].rarity, draw: (canvas) => warden.drawIcon(canvas, slot, value) };
+  return warden && { rarity: rarityOf(name), draw: (canvas) => warden.drawIcon(canvas, slot, value) };
 }
 let lastWorn = () => {};
 /** He has something new on. Only the newest of these messages stays. */
 function tellWorn(name) {
   lastWorn();
-  const [slot, value] = name.split(".");
-  const words = () => t("wardrobe.worn", { thing: `${t(`wardrobe.${name}`)}, ${t(`wardrobe.rarity.${THINGS[slot][value].rarity}`)}` });
+  const words = () => t("wardrobe.worn", { thing: `${t(`wardrobe.${name}`)}, ${t(`wardrobe.rarity.${rarityOf(name)}`)}` });
   lastWorn = notify("ok", words, null, pictureOf(name));
 }
 store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wardrobe.won", name)));
@@ -208,9 +207,10 @@ createChapters({
 const legal = createLegal({ onOpen: onDialog });
 createPages({
   // He changes while the page turns, not after it.
-  onTurn: (chapter) => {
+  onTurn: (chapter, dir) => {
     mood = chapter.dataset.mood;
     tellWarden();
+    if (dir > 0) warden?.fallThrough();
   },
 });
 
@@ -220,7 +220,7 @@ if (map && warden?.hasPlanet) {
   const places = landOf(mapData.grid);
   transfers = createTransfers({
     fields: {
-      page: () => acrossPage($("stage"), () => $("warden").getBoundingClientRect(), warden.covers),
+
       // On a narrow page he stands behind the words, so they fly over the small map.
       earth: () => (innerWidth > 860 ? overGlobe($("stage"), warden.earthSpot, places) : overGlobe(map.root, map.spot, places)),
     },
@@ -257,13 +257,15 @@ async function startWarden() {
   const you = lookupZone(Intl.DateTimeFormat().resolvedOptions().timeZone, zones);
   const created = await create($("warden"), {
     stage: $("stage"),
-    world: mapData,
+    world: { grid: mapData.globe, places: mapData.places },
     longitude: you?.[0] ?? 0,
     seeThrough: new URLSearchParams(location.search).get("planet") === "clear",
     outfit: store.data.outfit,
     colours: COLOURS,
     canHave: (name) => store.isOpen(name),
     often,
+    rarityOf,
+    onSplash: splash,
     onWear: (slot, value) => {
       store.wear(slot, value);
       if (value) tellWorn(`${slot}.${value}`);

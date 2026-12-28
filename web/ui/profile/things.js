@@ -69,6 +69,11 @@ export function often(name) {
   return THINGS[slot][value].often;
 }
 
+export function rarityOf(name) {
+  const [slot, value] = name.split(".");
+  return THINGS[slot][value].rarity;
+}
+
 /** Is this thing his already, after these deeds? */
 export function isOpen(deeds, slot, value) {
   const { deed, need } = THINGS[slot][value];

@@ -10,7 +10,7 @@ const REST = TURN + 30; // ms from one turn to the next
 const SPIN = 110; // ms: notches closer together than this are one spin of the wheel
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
-/** onTurn(chapter): the page turns to this one now, so whatever goes with it can start. */
+/** onTurn(chapter, dir): the page turns to this one now, dir 1 is down, so whatever goes with it can start. */
 export function createPages({ onTurn = () => {} } = {}) {
   const root = document.documentElement;
   const chapters = [...document.querySelectorAll("[data-mood]")];
@@ -40,7 +40,7 @@ export function createPages({ onTurn = () => {} } = {}) {
     clearTimeout(timer);
     turns.stop();
     sum = 0;
-    onTurn(goal);
+    onTurn(goal, dir);
     goal.classList.add("is-seen"); // it comes in once, not piece by piece on top of that
     if (still.matches) {
       busyUntil = performance.now() + REST / 2;

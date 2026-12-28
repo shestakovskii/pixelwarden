@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GRID, addAliases, aggregate, landOf, lookupZone, nearest, parseCoord, parseZoneTab, project, steps } from "../web/ui/map/geo.js";
-import { acrossPage, along, chooseWay, onGlobe, overGlobe } from "../web/ui/flights.js";
+import { along, chooseWay, onGlobe, overGlobe } from "../web/ui/flights.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../web/ui/map/${name}`, import.meta.url), "utf8"));
 
@@ -40,7 +40,7 @@ test("lines are staircases to the nearest visible places", () => {
 
 test("built data is consistent and anonymous", () => {
   const data = json("data.json");
-  assert.deepEqual(Object.keys(data), ["grid", "places", "nodes", "day"]);
+  assert.deepEqual(Object.keys(data), ["grid", "globe", "places", "nodes", "day"]);
   assert.equal(data.grid.cells.length, GRID.rows);
   assert.ok(data.grid.cells.every((row) => row.length === GRID.cols && /^[01]+$/.test(row)));
   assert.equal(data.places.reduce((sum, p) => sum + p[2], 0), data.nodes);
@@ -63,17 +63,15 @@ test("transfers fly between two seen places of dry land", () => {
   assert.equal(chooseWay(land, () => false), null);
 });
 
-test("a transfer crosses the first page behind the warden, over the globe it stays on the seen side", () => {
+test("the globe has both ends of the Earth: ice in the south, sea in the north", () => {
+  const { cells, cols, rows, north, south } = json("data.json").globe;
+  const isLand = (lon, lat) => cells[Math.floor(((north - lat) / (north - south)) * rows)][Math.floor(((lon + 180) / 360) * cols)] === "1";
+  for (const [lon, lat] of [[0, -80], [90, -75], [-120, -78], [179, -87], [-40, 72], [20, 50], [135, -25]]) assert.ok(isLand(lon, lat), `${lon} ${lat}`);
+  for (const [lon, lat] of [[0, 88], [-150, 85], [0, -60], [-150, 0]]) assert.ok(!isLand(lon, lat), `${lon} ${lat}`);
+});
+
+test("a transfer over the globe stays on the seen side", () => {
   const host = {};
-  const page = acrossPage(host, () => ({ left: 500, top: 100, width: 480, height: 700 }));
-  for (let i = 0; i < 50; i++) {
-    const way = page.choose();
-    assert.ok(Math.abs(page.at(way, 0).x - page.at(way, 1).x) > 400);
-    for (const share of [0, 0.25, 0.5, 0.75, 1]) {
-      const { x, y } = page.at(way, share);
-      assert.ok(x > 500 && x < 980 && y > 100 && y < 800, `${x} ${y}`);
-    }
-  }
   const spot = ([x, y, z], height) => ({ x: x * (1 + height), y: y * (1 + height), front: z > 0, facing: z });
   const globe = overGlobe(host, spot, [[0, 0], [40, 20], [180, 0]]);
   const way = globe.choose();

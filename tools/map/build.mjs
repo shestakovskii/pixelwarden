@@ -40,22 +40,26 @@ function isLand(lon, lat) {
   return inside;
 }
 
-const { cols, rows, north, south } = GRID;
+
+// The outline of Antarctica in the file is open towards the pole: south of its coast everything is ice on land.
+const isGround = (lon, lat) => lat < -84 || isLand(lon, lat);
 const sub = [1 / 6, 1 / 2, 5 / 6];
-const cells = Array.from({ length: rows }, (_, r) =>
+const cellsOf = ({ cols, rows, north, south }) => Array.from({ length: rows }, (_, r) =>
   Array.from({ length: cols }, (_, c) => {
     let hits = 0;
     for (const dy of sub)
       for (const dx of sub)
-        if (isLand(((c + dx) / cols) * 360 - 180, north - ((r + dy) / rows) * (north - south))) hits++;
+        if (isGround(((c + dx) / cols) * 360 - 180, north - ((r + dy) / rows) * (north - south))) hits++;
     return hits >= 4 ? "1" : "0";
   }).join(""),
 );
+// The flat map leaves out the ends of the Earth, the globe has all of it.
+const WHOLE = { cols: 180, rows: 90, north: 90, south: -90 };
 
 const nodes = JSON.parse(read("nodes.json"));
 const { places, nodes: count } = aggregate(nodes);
 const day = nodes.filter((n) => n.active === true).map((n) => n.dateUpdated).sort().at(-1).slice(0, 10);
-write("data.json", { grid: { ...GRID, cells }, places, nodes: count, day });
+write("data.json", { grid: { ...GRID, cells: cellsOf(GRID) }, globe: { ...WHOLE, cells: cellsOf(WHOLE) }, places, nodes: count, day });
 
 // zone.tab keeps one point per country zone, so it wins over the merged zone1970.tab.
 const zones = addAliases({ ...parseZoneTab(read("zone1970.tab")), ...parseZoneTab(read("zone.tab")) }, read("backward"));

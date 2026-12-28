@@ -13,6 +13,9 @@ const LEAN = 0.13;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
 const REST = 6000;
+const GLANCE = [4200, 9000]; // ms from one look of his own to the next
+const GLANCE_MS = 1500; // he turns slowly when nobody asks him to
+const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reason to turn
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
@@ -63,7 +66,8 @@ function addCanvas(parent, style) {
  * container: his place on the page. stage: the layer over the whole window that he and the things move in.
  * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
  * outfit: what he wears from the start, by slot. colours: the lights he can have, by name, see things.js.
- * canHave(name): may this thing drift by? often(name): how often, compared with the others.
+ * canHave(name): may this thing drift by? often(name): how often, compared with the others. rarityOf(name): how rare it is.
+ * onSplash(x, y, strength): something has fallen on the lower edge of the window.
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onDrop(slot, value, x, y): a thing was let go there; true when the page has taken it.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
@@ -71,8 +75,8 @@ function addCanvas(parent, style) {
  * onTurn(longitude, latitude): the Earth shows this side now.
  */
 export async function createWarden(container, {
-  stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1,
-  onWear = () => {}, onDrop = () => false, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
+  stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
+  onWear = () => {}, onSplash = () => {}, onDrop = () => false, onPop = () => {}, onTaps = () => {}, onTurn = () => {},
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -88,7 +92,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, onWear, onPop, onDrop });
+      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
@@ -163,6 +167,7 @@ export async function createWarden(container, {
     stage.classList.toggle("is-earth", name === "earth" && Boolean(view));
     // The Earth has its own way of coming and going.
     if (name !== shape && name !== "earth" && shape !== "earth" && !still.matches) morph = performance.now();
+    if (name === "earth" && shape !== "earth") planet.begin();
     shape = name;
     wake();
   }
@@ -175,13 +180,33 @@ export async function createWarden(container, {
   let lastPointer = performance.now();
   let lastSign = lastPointer; // the last pointer, key or scroll
   let nextGlance = 0;
+  let glance = null; // { from, to, start }: a slow look of his own
+  let resting = { x: -1e4, y: -1e4 }; // where the pointer was when he last minded it
 
-  // x and y from -1 to 1; y above 0 = up.
+  // x and y from -1 to 1; y above 0 = up. It does not wake him: the frame that is being drawn calls it too.
   function aim(x, y, time = performance.now()) {
     trail.push({ time, x, y });
     const old = trail.findLastIndex((point) => point.time <= time - BODY_DELAY);
     if (old > 0) trail = trail.slice(old);
-    wake();
+  }
+  const towards = (x, y) => {
+    const head = headArea();
+    return [Math.tanh((x - head.x) / (innerWidth * 0.38)), Math.tanh((head.y - y) / (innerHeight * 0.45))];
+  };
+  /** Mostly he looks around a little, sometimes after a thing that drifts by, sometimes at the visitor. */
+  function lookAround(time) {
+    if (!nextGlance || time > nextGlance) {
+      const thing = Math.random() < 0.45 && clothes?.inSight;
+      const to = thing ? towards(thing.x, thing.y) : Math.random() < 0.35 ? [0, 0] : [Math.random() * 1.1 - 0.55, Math.random() * 0.5 - 0.2];
+      glance = { from: trail.at(-1), to, start: time };
+      nextGlance = time + GLANCE[0] + Math.random() * (GLANCE[1] - GLANCE[0]);
+    }
+    if (!glance) return;
+    const share = Math.min((time - glance.start) / GLANCE_MS, 1);
+    const part = share * share * (3 - 2 * share);
+    const { from, to } = glance;
+    aim(from.x + (to[0] - from.x) * part, from.y + (to[1] - from.y) * part, time);
+    if (share === 1) glance = null;
   }
   function trailAt(time) {
     return trail.findLast((point) => point.time <= time) ?? trail[0];
@@ -197,13 +222,14 @@ export async function createWarden(container, {
   }
   function lookAt(clientX, clientY) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
-    const head = headArea();
-    lastPointer = lastSign = performance.now();
-    aim(
-      Math.tanh((clientX - head.x) / (innerWidth * 0.38)),
-      Math.tanh((head.y - clientY) / (innerHeight * 0.45)),
-      lastPointer,
-    );
+    lastSign = performance.now();
+    if (Math.hypot(clientX - resting.x, clientY - resting.y) < DEAD && lastSign - lastPointer > 400) return;
+    resting = { x: clientX, y: clientY };
+    lastPointer = lastSign;
+    glance = null;
+    nextGlance = 0;
+    aim(...towards(clientX, clientY), lastPointer);
+    wake();
   }
 
   // --- Reactions ---
@@ -247,11 +273,7 @@ export async function createWarden(container, {
       changing ||= effects[name].moving(wanted);
     }
 
-    if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST && time > nextGlance) {
-      nextGlance = time + 1600 + Math.random() * 2200;
-      const home = Math.random() < 0.3;
-      aim(home ? 0 : Math.random() * 1.8 - 0.9, home ? 0 : Math.random() * 0.8 - 0.3, time);
-    }
+    if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
     const now = mix(trailAt(time));
     const forHead = mix(trailAt(time - HEAD_DELAY));
     const forBody = mix(trailAt(time - BODY_DELAY));
@@ -322,7 +344,8 @@ export async function createWarden(container, {
       reaction || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
-    if (!quiet || busy) frame = requestAnimationFrame(tick);
+    // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
+    if (!frame && (!quiet || busy)) frame = requestAnimationFrame(tick);
   }
 
   // --- Input ---
@@ -537,6 +560,10 @@ export async function createWarden(container, {
     },
     onSecret(callback) {
       onSecret = callback;
+    },
+    /** The page turned down: what is falling just now goes on falling there. */
+    fallThrough() {
+      if (!flat && !still.matches) clothes?.fallThrough();
     },
     /** This thing, "slot.value", drifts by now. */
     release(name) {

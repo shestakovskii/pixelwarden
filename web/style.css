@@ -637,16 +637,7 @@ html:not([data-chapter="hero"]) #plate-hint {
   cursor: var(--cursor-hand, pointer);
   user-select: none;
 }
-.flyer svg {
-  width: 36px;
-  height: 36px;
-  padding: 3px;
-  background: var(--bg);
-  box-shadow: 0 0 0 2px var(--blue), var(--neon);
-}
-.flyer:hover svg {
-  background: var(--blue);
-}
+
 .flyer[data-kind="sign"] {
   background: linear-gradient(var(--blue), var(--blue)) center / 28px 34px no-repeat, linear-gradient(var(--blue), var(--blue)) center / 34px 28px no-repeat;
   color: var(--bg);

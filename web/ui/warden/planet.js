@@ -4,12 +4,16 @@ import { Spring } from "./spring.js";
 const GLIDE = 3.2; // stiffness: how soon it stops after a push, and how fast it goes to a place
 const TILT = 0.38; // it is seen a little from the north at first
 const STEEPEST = 1.45; // nearly the pole
-const SWAY = 0.9; // how far it turns by itself, to both sides
-const SWAY_SPEED = 0.12;
+const SWAY = 1.5; // how far it turns by itself, to both sides
+const PACES = [0.03, 0.2]; // how fast: another speed now and then
+const PACE_TIME = [4, 10]; // seconds with one speed
+const POLE = 0.35; // how often it shows a pole then
+const NOD = 0.45; // how soon it leans to another side by itself
 const REST = 6; // seconds it stands still after somebody has turned it
 const FRESH = 90; // ms: an older movement of the hand gives no push
 
 const RAD = Math.PI / 180;
+const between = ([low, high]) => low + Math.random() * (high - low);
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 /** The same angle between -PI and PI. */
 const wrap = (angle) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
@@ -21,7 +25,12 @@ export function createPlanet(longitude) {
   tilt.value = TILT;
   const goal = { yaw: yaw.value, tilt: TILT };
   let sway = 0; // phase of its own slow turning
-  let eager = 1; // 0 to 1: that turning starts softly
+  let eager = 0; // 0 to 1: that turning starts softly
+  let pace = PACES[0];
+  let nextPace = pace;
+  let paceLeft = between(PACE_TIME);
+  let nod = 0; // how much it leans by itself, on top of the tilt
+  let nextNod = 0;
   let rest = 0;
   let mark = null; // the chosen place
   let glow = 0;
@@ -31,13 +40,29 @@ export function createPlanet(longitude) {
   /** Somebody turns it, so its own turning stops where it is. */
   function settle() {
     yaw.value = wrap(yaw.value + drift());
+    tilt.value += nod;
+    nod = nextNod = 0;
     goal.yaw = yaw.value;
     goal.tilt = tilt.value;
     sway = eager = 0;
     rest = REST;
   }
 
+  /** Another speed, and sometimes the north or the south comes into sight. A chosen place stays in the middle. */
+  function change() {
+    paceLeft = between(PACE_TIME);
+    nextPace = between(PACES);
+    const lean = Math.random() < POLE ? (Math.random() < 0.5 ? 1.15 : -1) : Math.random() * 0.7 - 0.2;
+    nextNod = mark ? 0 : lean - tilt.value;
+  }
+
   return {
+    /** He becomes the Earth again: it starts softly. */
+    begin() {
+      if (rest || mark) return;
+      eager = 0;
+      pace = PACES[0];
+    },
     get held() {
       return hand;
     },
@@ -48,7 +73,7 @@ export function createPlanet(longitude) {
       return yaw.value + drift();
     },
     get tilt() {
-      return tilt.value;
+      return tilt.value + nod;
     },
     /** The chosen place as a point of the unit globe, and how bright it is. */
     get mark() {
@@ -56,12 +81,12 @@ export function createPlanet(longitude) {
     },
     /** The middle of the side that is seen, in degrees. */
     get facing() {
-      return [wrap(-this.yaw) / RAD, tilt.value / RAD];
+      return [wrap(-this.yaw) / RAD, this.tilt / RAD];
     },
     /** A point of the unit globe as it is turned now: x to the right, y up, z to the visitor. The same as in the shader. */
     turned([x, y, z]) {
       const [cs, sn] = [Math.cos(this.yaw), Math.sin(this.yaw)];
-      const [ct, st] = [Math.cos(tilt.value), Math.sin(tilt.value)];
+      const [ct, st] = [Math.cos(this.tilt), Math.sin(this.tilt)];
       const near = z * cs - x * sn;
       return [x * cs + z * sn, y * ct - near * st, y * st + near * ct];
     },
@@ -117,7 +142,11 @@ export function createPlanet(longitude) {
       rest = Math.max(rest - seconds, 0);
       if (rest) return;
       eager += (1 - eager) * (1 - Math.exp(-0.5 * seconds));
-      sway += SWAY_SPEED * eager * seconds;
+      paceLeft -= seconds;
+      if (paceLeft <= 0) change();
+      pace += (nextPace - pace) * (1 - Math.exp(-0.6 * seconds));
+      nod += (nextNod - nod) * (1 - Math.exp(-NOD * seconds)) * eager;
+      sway += pace * eager * seconds;
     },
   };
 }

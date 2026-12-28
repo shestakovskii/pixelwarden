@@ -1,7 +1,7 @@
 // The warden's clothes as things: now and then one drifts by, folded. It can be caught and put on him, pulled off,
 // swung in the hand and thrown away. On him and off him they go as a stream of grains, which unfolds them on the way
 // to him and folds them on the way back, so nothing solid is ever pushed through him.
-import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { slice } from "./figure.js";
 import { ON_HEAD, SLOTS } from "./model.js";
 
@@ -23,14 +23,28 @@ const GLIDE = 620; // ms: a caught thing comes to the hand and turns to the view
 const FOLLOW = 26; // how closely a thing keeps to the pointer, per second
 const BEHIND = -26; // the depth where things drift by
 const IN_AIR = 7.5; // cubes: half the size of what drifts by
+const BOX = 14.5; // cubes: the box around it
 const FAINT = 0.62; // what drifts by stays in the background until the pointer comes near
 
 // What may be in the air at once. The first crossing is given, so there is something to see at once; `at` is where in
 // it they begin. Sides: 0 left, 1 right, 2 bottom, 3 top.
 const LANES = [
   { size: 1, spin: 0.35, from: [0, 0.84], to: [1, 0.55], at: 0.83 },
-  { size: 0.9, spin: -0.3, from: [3, 0.24], to: [2, 0.12], at: 0.3 },
+  { size: 0.9, spin: -0.3, from: [3, 0.52], to: [2, 0.44], at: 0.3 },
 ];
+// The box around a thing: its colour, how strong it is, how often it beats in a second (never more than twice) and how deep.
+const KINDS = {
+  common: { color: null, strength: 0.5, beat: [0, 0] },
+  uncommon: { color: new Color(0x6fbf73), strength: 0.7, beat: [0.3, 0.3] },
+  rare: { color: new Color(0x4c9dff), strength: 0.85, beat: [0.5, 0.45] },
+  epic: { color: new Color(0xb06cff), strength: 1, beat: [0.8, 0.55] },
+  legendary: { color: new Color(0xffc53d), strength: 1, beat: [1.2, 0.65] },
+  secret: { color: new Color(0xff5fa8), strength: 1, beat: [1.6, 0.6], rainbow: 1 },
+};
+const WATER = 95; // cubes per second squared: how hard the lower edge of the page pushes a thing up
+const WATER_LOSS = 3.2;
+const SWIM = 1500; // ms it bobs there before it rises into the air again
+const RISE = 1100; // ms to come from there to the depth where things drift
 const PACE = [0.8, 1.3]; // cubes per second, the slowest and the fastest
 const PAUSE = [25, 60]; // seconds until the next one sets out
 
@@ -57,10 +71,11 @@ const ARC = {
 
 /**
  * view: the scene; parts, packed: cubes by "slot.value", worn and folded; often(name): how often a thing drifts by,
- * compared with the others; onWear(slot, value or null): the visitor changed the
+ * compared with the others; rarityOf(name): see KINDS; onSplash(x, y, strength): it fell on the lower edge of the window;
+ * onWear(slot, value or null): the visitor changed the
  * outfit by hand; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, packed, canHave, often, onWear, onPop, onDrop }) {
+export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash }) {
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -70,8 +85,9 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   let hovered = null;
   let locked = false; // he keeps on what he wears
   let hidden = false; // while he is the Earth there is nobody to dress
+  let clock = 0; // his own time, as in step()
   const lanes = LANES.map((lane) => ({
-    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(),
+    ...lane, item: null, way: null, rest: 0, grown: 0, radius: 0, faint: FAINT, place: new Vector3(), frame: view.addFrame(),
   }));
 
   // --- One thing ---
@@ -173,12 +189,14 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     });
   }
 
-  function drop(item, speed, spin) {
+  function drop(item, speed, spin, rain = false) {
     item.flow = null;
+    item.mesh.userData.on = false;
     item.mesh.userData.flow = -1;
     item.mesh.userData.folded = true;
     falling.push({
-      item, speed, spin,
+      item, speed, spin, rain,
+      wet: 0, // when it fell into the water
       start: performance.now(),
       place: item.folded.centre.clone().applyMatrix4(item.mesh.matrix),
       turn: turnOf(item),
@@ -296,6 +314,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     held.trail = [...held.trail.filter((point) => time - point.time < 90), { time, x, y }];
     if (held.pulled || Math.hypot(x - held.begin[0], y - held.begin[1]) <= PULL) return;
     held.pulled = true;
+    held.item.mesh.userData.on = false;
     held.place = view.toWorld(x, y, HAND_DEPTH);
     pose(held.item.mesh.userData.loose, held.place, UPRIGHT, held.item.grip, scale.setScalar(held.size)); // the hand may open before the next frame
     startFlow(held.item, 1, -1, STREAM.off, false);
@@ -362,6 +381,13 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     item.mesh.userData.thin = true; // small and far away
     return item;
   }
+  /** Something else is in this lane now, so its box shows how rare that is. */
+  function box(lane, item) {
+    lane.item = item;
+    if (!item) return;
+    const { color, strength, beat, rainbow = 0 } = KINDS[rarityOf(`${item.slot}.${item.value}`)] ?? KINDS.common;
+    Object.assign(lane.frame.userData, { color, strength, beat, rainbow });
+  }
 
   /** Another thing that he does not wear and that is not in the air already, or nothing. */
   function choose() {
@@ -378,6 +404,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   function send(lane) {
     lane.item = null;
     lane.way = null;
+    lane.glide = null;
     lane.grown = 0;
     lane.rest = between(PAUSE);
   }
@@ -403,16 +430,38 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     lane.known = true;
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
-    lane.item = lane.wanted ? ready(lane.wanted) : choose();
+    box(lane, lane.wanted ? ready(lane.wanted) : choose());
     lane.wanted = null;
+  }
+
+  /** The lane that is free, or the one whose thing has been there longest, free now. */
+  function emptyLane() {
+    const lane = lanes.find(({ item }) => !item) ?? lanes.toSorted((a, b) => a.way.start - b.way.start)[0];
+    if (lane.item) view.removeCloth(lane.item.mesh);
+    if (hovered === lane) hovered = null;
+    send(lane);
+    return lane;
+  }
+
+  /** A thing that has fallen rises out of the water and drifts on, in a box again. */
+  function rise(flight, time) {
+    const { item } = flight;
+    const lane = emptyLane();
+    const { left, right } = view.air(BEHIND);
+    const seen = view.toPage(flight.place);
+    const share = clamp((view.toWorld(seen.x, seen.y, BEHIND).x - left) / (right - left), 0.05, 0.95);
+    lane.known = true;
+    lane.way = { from: [2, share], to: [Math.random() < 0.5 ? 3 : share < 0.5 ? 1 : 0, between([0.3, 0.8])], start: time - 5, pace: PACE[1] * 1.6, phase: Math.random() * 9 };
+    lane.grown = 1;
+    lane.faint = 0;
+    lane.glide = { start: performance.now(), place: flight.place.clone(), turn: flight.turn.clone(), size: item.size };
+    box(lane, item);
+    item.mesh.userData.thin = true;
   }
 
   /** This thing drifts by next, and at once: in place of the older one, from where its lane is in sight. */
   function release(name) {
-    const lane = lanes.toSorted((a, b) => (a.way?.start ?? 0) - (b.way?.start ?? 0))[0];
-    if (lane.item) view.removeCloth(lane.item.mesh);
-    if (hovered === lane) hovered = null;
-    send(lane);
+    const lane = emptyLane();
     lane.known = false;
     lane.wanted = name;
   }
@@ -430,7 +479,9 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   const tilt = new Euler();
   const turn = new Quaternion();
   function drift({ time, quiet }, seconds) {
+    clock = time;
     for (const lane of lanes) {
+      lane.frame.visible = false;
       if (!lane.way) {
         lane.rest -= seconds;
         lane.radius = 0;
@@ -448,7 +499,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
         continue;
       }
       // It appears from nothing at one side and is gone at the other.
-      const wanted = hidden || !item ? 0 : clamp((Math.min(share, 1 - share) * length) / 7, 0, 1);
+      const wanted = hidden || !item ? 0 : clamp((Math.min(lane.glide ? 1 : share, 1 - share) * length) / 7, 0, 1);
       lane.grown += quiet ? wanted - lane.grown : clamp(wanted - lane.grown, -seconds * 3, seconds * 3);
       lane.faint += ((hovered === lane ? 0 : FAINT) - lane.faint) * (quiet ? 1 : Math.min(seconds * 7, 1));
       const size = lane.grown * lane.size * (1.12 - (lane.faint / FAINT) * 0.12) * IN_AIR; // it comes a little nearer under the pointer
@@ -460,7 +511,25 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
       item.mesh.userData.faint = lane.faint;
       item.mesh.visible = size > 0.05;
       turn.setFromEuler(tilt.set(0.08, Math.sin(turned) * 0.7, Math.sin(turned * 0.6) * 0.12));
-      put(item, lane.place, turn, item.folded.centre, scale.setScalar(Math.max(size / item.folded.radius, 0.001)));
+      let own = Math.max(size / item.folded.radius, 0.001);
+      let boxed = 1;
+      if (lane.glide) {
+        // Out of the water: from there to its lane, and the box comes around it.
+        const passed = quiet ? 1 : clamp((performance.now() - lane.glide.start) / RISE, 0, 1);
+        const part = passed * passed * (3 - 2 * passed);
+        place.lerpVectors(lane.glide.place, lane.place, part);
+        turn.slerp(lane.glide.turn, 1 - part);
+        own = lane.glide.size + (own - lane.glide.size) * part;
+        boxed = part;
+        if (passed === 1 && share * length > 7) lane.glide = null;
+      } else place.copy(lane.place);
+      put(item, place, turn, item.folded.centre, scale.setScalar(own));
+      const { frame } = lane;
+      frame.visible = size > 0.05 && boxed > 0.05;
+      frame.userData.faint = lane.faint;
+      if (quiet) frame.userData.beat = [0, 0];
+      frame.matrix.compose(place, turn, scale.setScalar((size / IN_AIR) * BOX * boxed));
+      frame.matrixWorldNeedsUpdate = true;
     }
   }
 
@@ -500,6 +569,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
 
   function settle(item, seconds, time) {
     const matrix = homeOf(item);
+    item.mesh.userData.on = true;
     turn.setFromRotationMatrix(matrix);
     if (item.flow) stream(item, seconds);
     const share = item.pop ? clamp((time - item.pop.start) / POP, 0, 1) : 1;
@@ -521,21 +591,60 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   }
 
   function fly(flight, seconds, time) {
-    const { item } = flight;
-    flight.speed.y -= FALL * seconds;
-    flight.place.addScaledVector(flight.speed, seconds);
+    const { item, speed } = flight;
+    // The lower edge of the window is water: what falls there goes under, comes up and swims for a moment.
+    const own = item.folded.radius * item.size;
+    const level = view.toWorld(0, innerHeight, flight.place.z).y;
+    const deep = level + own * 0.35 - flight.place.y;
+    speed.y -= FALL * seconds;
+    const sinks = hidden && flight.wet && time - flight.wet > SWIM; // nobody is here to catch it any more
+    if (deep > 0 && !sinks) {
+      if (!flight.wet) {
+        flight.wet = time;
+        const seen = view.toPage(flight.place);
+        if (!flight.rain || Math.random() < 0.3) onSplash(seen.x, innerHeight, clamp(-speed.y / 160, 0.4, 1.2));
+        speed.y *= 0.45;
+      }
+      speed.y += (FALL + Math.min(deep / own, 1.5) * WATER) * seconds;
+      speed.multiplyScalar(Math.exp(-WATER_LOSS * seconds));
+      flight.spin *= Math.exp(-WATER_LOSS * seconds);
+    }
+    flight.place.addScaledVector(speed, seconds);
     flight.turn.premultiply(turn.setFromAxisAngle(AXIS, flight.spin * seconds));
+    if (flight.wet && !flight.rain) flight.turn.slerp(UPRIGHT, 1 - Math.exp(-2.5 * seconds));
     put(item, flight.place, flight.turn, item.folded.centre, scale.setScalar(item.size));
     const seen = view.toPage(flight.place);
-    const reach = item.folded.radius * item.size * seen.size;
-    const gone = seen.x < -reach || seen.x > innerWidth + reach || seen.y > innerHeight + reach;
+    const reach = own * seen.size;
+    const gone = seen.x < -reach || seen.x > innerWidth + reach || (sinks && seen.y > innerHeight + reach) || (flight.rain && flight.wet && time - flight.wet > 260);
+    if (flight.wet && !flight.rain && !gone && !hidden && time - flight.wet > SWIM) {
+      rise(flight, clock);
+      return false;
+    }
     if (!gone && time - flight.start < LONGEST_FLIGHT) return true;
     view.removeCloth(item.mesh);
     return false;
   }
 
+  /** The page was turned down while something fell or swam: it falls through to the new page, from the top. */
+  function fallThrough() {
+    for (const flight of falling) {
+      if (flight.rain) continue;
+      const seen = view.toPage(flight.place);
+      const top = -flight.item.folded.radius * flight.item.size * seen.size;
+      flight.place.y = view.toWorld(seen.x, top, flight.place.z).y;
+      flight.speed.y = Math.max(flight.speed.y, -70);
+      flight.wet = 0;
+      flight.start = performance.now();
+    }
+  }
+
   return {
-    setOutfit, grab, move, letGo, hit, release,
+    setOutfit, grab, move, letGo, hit, release, fallThrough,
+    /** The middle of a thing that drifts by, as a point of the page, or null. */
+    get inSight() {
+      const seen = lanes.filter(({ item, grown }) => item && grown > 0.8).map(({ place }) => view.toPage(place));
+      return seen[Math.floor(Math.random() * seen.length)] ?? null;
+    },
     prepare: (name) => view.prepare(name, shapeOf(name), ORDER[name.split(".")[0]]),
     /** Every thing there is falls from the sky at once. */
     rain() {
@@ -546,7 +655,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
         item.size = item.hand;
         const start = new Vector3(left + Math.random() * (right - left), 40 + Math.random() * 60, HAND_DEPTH);
         put(item, start, turn.identity(), item.folded.centre, scale.setScalar(item.size));
-        drop(item, new Vector3((Math.random() - 0.5) * 20, 20, 0), (Math.random() - 0.5) * 5);
+        drop(item, new Vector3((Math.random() - 0.5) * 20, 20, 0), (Math.random() - 0.5) * 5, true);
       }
     },
     set locked(value) {
