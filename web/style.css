@@ -1823,6 +1823,24 @@ dd p {
 .ways p {
   margin-top: 4px;
 }
+.ways.past {
+  gap: 12px;
+  margin-top: 16px;
+}
+.ways.past h3::before {
+  content: none;
+}
+.ways.past li {
+  padding: 14px 20px;
+}
+.ways.past .fact {
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 6px;
+}
+.ways.past + .note {
+  margin-top: 14px;
+}
 .ways .fact {
   display: flex;
   align-items: baseline;

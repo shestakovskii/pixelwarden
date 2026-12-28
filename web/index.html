@@ -82,8 +82,12 @@
               <span><span data-i18n="nav.network">The network</span><small data-i18n="nav.network.note">The computers that compare the code</small></span>
             </a>
             <a href="#limits">
-              <b aria-hidden="true">05</b>
+              <b aria-hidden="true">05<i>1/2</i></b>
               <span><span data-i18n="limits.title">What it does not do</span><small data-i18n="nav.limits.note">What stays your own decision</small></span>
+            </a>
+            <a href="#past">
+              <b aria-hidden="true">05<i>2/2</i></b>
+              <span><span data-i18n="past.title">It has happened before</span><small data-i18n="nav.past.note">Three thefts by swapped code</small></span>
             </a>
           </div>
         </div>
@@ -309,7 +313,7 @@
       </section>
 
       <section class="chapter" data-mood="fading" id="limits" aria-labelledby="limits-title">
-        <p class="mark" aria-hidden="true"><b>05</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 08</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <ul class="limits">
           <li data-i18n="limits.1">It protects only transfers sent through PixelWarden. A direct transfer is not checked.</li>
@@ -317,6 +321,32 @@
           <li data-i18n="limits.3">It does not bring back money you sent before the swap.</li>
           <li data-i18n="limits.4">It compares code, not data. An admin can still change settings the code allows.</li>
         </ul>
+        <a class="quiet onward" href="#past" data-i18n="limits.more">Has this ever happened?</a>
+      </section>
+
+      <!-- The second half of page 05: why anyone should care. Each number is from the source it links. -->
+      <section class="chapter" data-mood="reading" data-part-of="limits" id="past" aria-labelledby="past-title">
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 08</i> <span data-i18n="limits.title">What it does not do</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
+        <h2 id="past-title" data-i18n="past.title">It has happened before</h2>
+        <p data-i18n="past.lead">These three were not on Stellar, but the trick is the same: new code at an old address.</p>
+        <ul class="ways past">
+          <li data-dither>
+            <h3 data-i18n="past.1.title">Bybit, 21 February 2025</h3>
+            <p><span data-i18n="past.1.text">The code behind the exchange's wallet was replaced, and the new code sent everything away.</span> <a href="https://www.certik.com/blog/bybit-incident-technical-analysis" target="_blank" rel="noopener">CertiK</a></p>
+            <p class="fact"><b data-i18n="past.1.sum">≈ $1.46 billion</b> <span data-i18n="past.1.fact">stolen</span></p>
+          </li>
+          <li data-dither>
+            <h3 data-i18n="past.2.title">PAID Network, 5 March 2021</h3>
+            <p><span data-i18n="past.2.text">With the owner's key the code of the token was swapped, and some of the new coins were sold.</span> <a href="https://www.certik.com/blog/paid-network-post-mortem" target="_blank" rel="noopener">CertiK</a></p>
+            <p class="fact"><b data-i18n="past.2.sum">59,471,745</b> <span data-i18n="past.2.fact">PAID made out of nothing</span></p>
+          </li>
+          <li data-dither>
+            <h3 data-i18n="past.3.title">Ankr, 1 December 2022</h3>
+            <p><span data-i18n="past.3.text">A stolen key put in new code that made coins without asking for permission.</span> <a href="https://www.ankr.com/blog/the-abnbc-token-report/" target="_blank" rel="noopener">Ankr</a></p>
+            <p class="fact"><b data-i18n="past.3.sum">≈ $5 million</b> <span data-i18n="past.3.fact">of damage, by Ankr's own estimate</span></p>
+          </li>
+        </ul>
+        <p class="note" data-i18n="past.honest">PixelWarden stops new payments to swapped code. It does not save money that is already inside a contract, and it was not there in these three cases.</p>
       </section>
 
       <section class="chapter" data-mood="reading" id="resources" aria-labelledby="resources-title">
