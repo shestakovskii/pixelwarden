@@ -538,6 +538,12 @@ export async function createWarden(container, {
     onSecret(callback) {
       onSecret = callback;
     },
+    /** This thing, "slot.value", drifts by now. */
+    release(name) {
+      if (flat) return;
+      clothes?.release(name);
+      wake();
+    },
     /** All his things fall from the sky. */
     rain() {
       if (flat) return;

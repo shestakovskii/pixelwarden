@@ -1,12 +1,16 @@
-// His wardrobe in the profile: things by kind, his colour and whole looks. Also the way to dress him without a mouse.
+// His wardrobe in the profile: the fitting room, and below it everything there is with the way to get it.
+// Also the way to dress him without a mouse. The other two ways to show it are in choices.js.
+import { choices } from "../choices.js";
 import { $, button as labelledButton, element, labelled, pixels } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { createTabs } from "../tabs.js";
-import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, sameLook, whole } from "./things.js";
+import { createFitting } from "./fitting.js";
+import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, nameOf, openThings, sameLook, whole } from "./things.js";
 
 const ICON = 64; // px
 const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
 const LOCK = "M2 4h1V2h1V1h1v1h1v2h1v4H1V4z";
+const keyOfLook = (name) => (["legend", "golden", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`);
 
 /** A pressable card: a picture, a name, one line below. */
 function card(key, attributes) {
@@ -50,8 +54,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
     return colour;
   });
   const looks = Object.entries(LOOKS).map(([name, look]) => {
-    const key = ["legend", "golden", "wonder"].includes(name) ? `wardrobe.look.${name}` : `welcome.look.${name}`;
-    const entry = { look, parts: Object.entries(look), ...card(key, { "data-whole": name }) };
+    const entry = { look, parts: Object.entries(look), ...card(keyOfLook(name), { "data-whole": name }) };
     entry.node.addEventListener("click", () => {
       if (entry.parts.every(([slot, value]) => isOpen(store.data.deeds, slot, value))) {
         store.dress(sameLook(store.data.outfit, look) ? whole() : whole(look));
@@ -62,17 +65,31 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
 
   // --- The tabs ---
   const panelOf = (name, slots) => {
-    const panel = element("ul");
+    const all = element("ul");
     const inside = name === "colours" ? colours : name === "looks" ? looks : things.filter(({ slot }) => slots.includes(slot));
-    panel.append(...inside.map(({ node }) => {
+    all.append(...inside.map(({ node }) => {
       const item = element("li");
       item.append(node);
       return item;
     }));
+    const panel = element("div");
+    panel.append(labelled(`wardrobe.tab.${name}`, { class: "shelf-title", "aria-hidden": "true" }, "p"), all);
     return panel;
   };
   const panels = Object.entries(TABS).map(([name, slots]) => [name, { panel: panelOf(name, slots), key: `wardrobe.tab.${name}` }]);
   const { list, tabs } = createTabs(Object.fromEntries(panels), { label: "wardrobe.title" });
+
+  // --- The fitting room, and all things below it ---
+  const fitting = createFitting({ store, warden, keyOf: keyOfLook });
+  const summary = element("summary");
+  const everything = element("details", "", { class: "all-things" });
+  everything.append(summary, list, ...panels.map(([, { panel }]) => panel));
+  const arrange = () => {
+    everything.open = choices.wardrobe !== "fitting";
+    fitting.node.hidden = everything.open;
+  };
+  choices.addEventListener("change", arrange);
+  arrange();
 
   // --- The lock and his usual look ---
   const locked = element("input", "", { type: "checkbox", name: "locked", "aria-describedby": "lock-note" });
@@ -91,8 +108,8 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   const foot = element("div", "", { class: "wardrobe-foot" });
   foot.append(keep, back, words, reset);
   root.replaceChildren(
-    list,
-    ...panels.map(([, { panel }]) => panel),
+    fitting.node,
+    everything,
     lock,
     labelled("wardrobe.lockNote", { class: "note", id: "lock-note" }, "p"),
     foot,
@@ -148,6 +165,8 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
       tabs[name].classList.toggle("is-new", fresh.some((thing) => slots.includes(thing.split(".")[0])));
     }
     entrance.classList.toggle("is-new", fresh.length > 0);
+    summary.textContent = t("wardrobe.all", { done: openThings(deeds).length, of: things.length });
+    fitting.write();
     locked.checked = fixed;
     root.classList.toggle("is-locked", fixed);
     // Not `disabled`: the button that was just pressed would lose the focus.
@@ -167,7 +186,10 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   }
   store.addEventListener("change", change);
   window.addEventListener("pw:locale", write);
-  window.addEventListener("pw:theme", paint);
+  window.addEventListener("pw:theme", () => {
+    paint();
+    fitting.repaint();
+  });
   applyI18n(root);
   change();
 }

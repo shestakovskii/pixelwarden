@@ -1,5 +1,7 @@
 // The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
 import { still } from "../motion.js";
+import { BACKDROPS } from "../profile/things.js";
+import { isTinting } from "../tint.js";
 import flowersUrl from "./flowers.webp";
 import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
@@ -13,6 +15,7 @@ precision highp float;
 uniform sampler2D uPicture, uLetters;
 uniform vec2 uSize, uCell, uPointer;
 uniform float uTime, uScale, uWide, uCount, uStrength, uScroll, uCalm;
+uniform vec4 uKind; // how much of the flowers, the stars, the grid and nothing at all; together 1
 uniform vec3 uInk, uBlue, uQuiet;
 uniform vec3 uRings[${RINGS}]; // a press: where, and how many seconds ago
 out vec4 color;
@@ -30,10 +33,17 @@ void main() {
   vec2 cover = wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.);
   vec2 uv = (at - .5) * cover * .9 + .5 + vec2(0., uScroll * .05);
   uv += .0035 * vec2(sin(uv.y * 14. + uTime * .7), cos(uv.x * 12. + uTime * .55)); // petals sway
-  float light = texture(uPicture, uv).r;
+  float seed = random(cell);
+  // Stars: few, each with a size and a rhythm of its own. They pass slower than the page.
+  vec2 far = floor(cell + vec2(0., uScroll * 14.));
+  float star = step(.982, random(far)) * (.35 + .65 * random(far + 11.)) * (.7 + .3 * sin(uTime * (.4 + random(far + 7.) * 1.1) + random(far + 3.) * 40.));
+  // The grid: thin lines with brighter crossings, and a slow light over it.
+  vec2 square = mod(cell + vec2(0., floor(uScroll * 6.)), vec2(13., 8.));
+  float lines = max(step(square.x, .5), step(square.y, .5));
+  float net = lines * (.2 + .22 * sin(at.x * 5. + at.y * 6. - uTime * .5)) + step(square.x + square.y, .5) * .45;
+  float light = texture(uPicture, uv).r * uKind.x + star * uKind.y + max(net, 0.) * uKind.z;
 
   // Two slow waves run over the flowers: one lifts the light, the other the colour.
-  float seed = random(cell);
   float wave = .5 + .5 * sin(at.x * 7. + at.y * 4. - uTime * .55 + light * 2.5);
   float tide = .5 + .5 * sin(at.x * 5. - at.y * 9. + uTime * .37);
   float near = exp(-dot(middle - uPointer, middle - uPointer) / 26000.);
@@ -66,9 +76,10 @@ void main() {
   color = vec4(tint * alpha, alpha);
 }`;
 
-export async function startBackdrop(canvas) {
+/** first: a name from BACKDROPS, see profile/things.js. Gives back show(name): one goes over into the other. */
+export async function startBackdrop(canvas, first) {
   const gl = openGl(canvas);
-  if (!gl) return;
+  if (!gl) return null;
   const flowers = await loadPicture(flowersUrl);
 
   let at = {};
@@ -99,6 +110,8 @@ export async function startBackdrop(canvas) {
     draw();
   }
 
+  let kind = BACKDROPS.indexOf(first);
+  const shares = BACKDROPS.map((_, i) => (i === kind ? 1 : 0));
   const pointer = { x: -9999, y: -9999, wantX: -9999, wantY: -9999 };
   let rings = []; // { x, y, start } newest last
   let time = 40; // the first frame is already in the middle of the movement
@@ -106,6 +119,7 @@ export async function startBackdrop(canvas) {
   let frame = 0;
   function draw() {
     if (gl.isContextLost()) return;
+    gl.uniform4f(at.uKind, ...shares);
     gl.uniform1f(at.uTime, time);
     gl.uniform1f(at.uScroll, scrolled);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
@@ -118,8 +132,11 @@ export async function startBackdrop(canvas) {
   function tick(now) {
     frame = requestAnimationFrame(tick);
     if (now - before < FRAME) return;
-    time += Math.min((now - before) / 1000, 0.1);
+    const seconds = Math.min((now - before) / 1000, 0.1);
+    time += seconds;
     before = now;
+    shares.forEach((share, i) => (shares[i] += ((i === kind ? 1 : 0) - share) * Math.min(seconds * 5, 1)));
+    if (isTinting()) paint();
     pointer.x += (pointer.wantX - pointer.x) * 0.14;
     pointer.y += (pointer.wantY - pointer.y) * 0.14;
     draw();
@@ -160,4 +177,10 @@ export async function startBackdrop(canvas) {
   canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
   canvas.addEventListener("webglcontextrestored", setUp);
   update();
+  return (name) => {
+    kind = BACKDROPS.indexOf(name);
+    if (!still.matches) return;
+    shares.forEach((_, i) => (shares[i] = i === kind ? 1 : 0));
+    draw();
+  };
 }

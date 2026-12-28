@@ -4,6 +4,7 @@ import { t } from "./i18n/i18n.js";
 import { statusIcon } from "./status.js";
 
 const STAY = 7000; // ms
+const PICTURE = 120; // px
 const MOST = 3; // on screen at once; alarms are never pushed out
 const CROSS = "M1 1h2v1h1v1h1V2h1V1h2v2H7v1H6v1h1v1h1v2H6V7H5V6H4v1H3v1H1V6h1V5h1V4H2V3H1z";
 
@@ -52,10 +53,11 @@ function startTimer(node, leave) {
 /**
  * kind: "info", "ok" or "bad" (an alarm). text: the arguments of t(), or a function that gives the words.
  * action: { label, run } (label: a key of t()) adds a button that also closes the message.
+ * thing: { rarity, draw(canvas) } shows what it is about. Gives back a function that takes the message away.
  */
-export function notify(kind, text, action = null) {
+export function notify(kind, text, action = null, thing = null) {
   settleNotices();
-  const node = element("div", "", { class: `notice ${kind}`, ...(kind === "bad" && { role: "alert" }) });
+  const node = element("div", "", { class: `notice ${kind}`, ...(kind === "bad" && { role: "alert" }), ...(thing && { "data-rarity": thing.rarity }) });
   let stop = () => {};
   const leave = () => {
     stop();
@@ -72,6 +74,11 @@ export function notify(kind, text, action = null) {
   close.append(pixels(CROSS));
   close.addEventListener("click", leave);
   node.append(statusIcon(kind), words, ...(act ? [act] : []), close);
+  if (thing) {
+    const picture = element("canvas", "", { class: "notice-thing", "aria-hidden": "true", width: PICTURE, height: PICTURE });
+    thing.draw(picture);
+    node.prepend(picture);
+  }
   const write = () => {
     words.textContent = typeof text === "function" ? text() : t(...text);
     if (act) act.textContent = t(action.label);
@@ -84,4 +91,5 @@ export function notify(kind, text, action = null) {
   if (list.childElementCount >= MOST) passing?.querySelector(".close").click();
   list.append(node);
   if (kind !== "bad") stop = startTimer(node, leave);
+  return leave;
 }

@@ -175,13 +175,14 @@ export function createProfile({ store, readCode, onOpen }) {
     applyI18n(dialog);
   }
 
-  function open() {
+  function openAt(page) {
+    show(page);
     if (dialog.open) return;
-    show("overview");
     dialog.scrollTop = 0;
     showBeside(dialog);
     onOpen(true);
   }
+  const open = () => openAt("overview");
 
   function alertChange(id) {
     const message = ["profile.alert", { contract: short(id) }];
@@ -223,5 +224,5 @@ export function createProfile({ store, readCode, onOpen }) {
   window.addEventListener("pw:locale", render);
   render();
   watchForever();
-  return { open, portrait, wardrobeTab: tabs.wardrobe };
+  return { open, openAt, portrait, wardrobeTab: tabs.wardrobe };
 }

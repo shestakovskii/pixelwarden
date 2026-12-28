@@ -25,9 +25,11 @@ import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
-import { COLOURS, SLOTS, often, openThings } from "./ui/profile/things.js";
+import { COLOURS, SLOTS, THINGS, often, openThings } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { createWelcome } from "./ui/profile/welcome.js";
+import { choices, inStudio } from "./ui/choices.js";
+import { tintPage } from "./ui/tint.js";
 import { initSettings } from "./ui/settings.js";
 import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
@@ -40,11 +42,19 @@ function browserStorage() {
   }
 }
 
+/** Whoever tries looks in the studio does it with a copy, so the real profile stays as it is. */
+const STUDIO_KEY = `${KEY}.studio`;
+const copyOf = (storage) => storage && {
+  getItem: (key) => storage.getItem(STUDIO_KEY) ?? storage.getItem(key),
+  setItem: (_, value) => storage.setItem(STUDIO_KEY, value),
+};
+
 const testnet = new Testnet();
-const store = new ProfileStore(browserStorage());
+const store = new ProfileStore(inStudio ? copyOf(browserStorage()) : browserStorage());
 let warden = null;
 let transfers = null;
 let headings = null;
+let showBackdrop = null;
 let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
 let guest = null; // the card of another warden that is open now: ours shows how that one looks
@@ -69,6 +79,8 @@ function dressWarden() {
   warden?.setOutfit(outfit);
   warden?.setColour(colour);
   warden?.setLocked(store.data.locked || Boolean(guest));
+  tintPage(colour);
+  showBackdrop?.(store.data.backdrop);
 }
 
 // Whoever keeps touching him sees the plate count down to the secret.
@@ -134,11 +146,24 @@ $("start").addEventListener("click", (event) => {
 function offer(key, name) {
   const [slot, value] = name.split(".");
   const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
-  notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear);
+  notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear, pictureOf(name));
+}
+/** For a message about a thing. Without the warden there is nobody to draw it. */
+function pictureOf(name) {
+  const [slot, value] = name.split(".");
+  return warden && { rarity: THINGS[slot][value].rarity, draw: (canvas) => warden.drawIcon(canvas, slot, value) };
+}
+let lastWorn = () => {};
+/** He has something new on. Only the newest of these messages stays. */
+function tellWorn(name) {
+  lastWorn();
+  const [slot, value] = name.split(".");
+  const words = () => t("wardrobe.worn", { thing: `${t(`wardrobe.${name}`)}, ${t(`wardrobe.rarity.${THINGS[slot][value].rarity}`)}` });
+  lastWorn = notify("ok", words, null, pictureOf(name));
 }
 store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wardrobe.won", name)));
 window.addEventListener("storage", ({ key }) => {
-  if (key === KEY || key === null) store.reload();
+  if (key === (inStudio ? STUDIO_KEY : KEY) || key === null) store.reload();
 });
 for (const create of [createStory, createRules]) {
   create({
@@ -168,7 +193,10 @@ translatePage(map);
 window.addEventListener("pw:locale", () => translatePage(map));
 await decorate("The effects", initFx);
 decorate("The gradients", startDither);
-decorate("The flowers", () => startBackdrop($("backdrop")));
+decorate("The flowers", async () => {
+  showBackdrop = await startBackdrop($("backdrop"), store.data.backdrop);
+  showBackdrop?.(store.data.backdrop);
+});
 decorate("The garden", () => startGarden($("garden")));
 createChapters({
   onChapter: (chapter) => {
@@ -206,6 +234,9 @@ tellWarden();
 share.openLink();
 legal.openLink();
 decode($("plate"));
+if (inStudio) {
+  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, tellWorn, openProfile: profile.openAt, copy: STUDIO_KEY }));
+}
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));
 }, 9000);
@@ -233,7 +264,10 @@ async function startWarden() {
     colours: COLOURS,
     canHave: (name) => store.isOpen(name),
     often,
-    onWear: (slot, value) => store.wear(slot, value),
+    onWear: (slot, value) => {
+      store.wear(slot, value);
+      if (value) tellWorn(`${slot}.${value}`);
+    },
     onDrop: (...drop) => Boolean(headings?.take(...drop)),
     onPop: burst,
     onTaps: countDown,

@@ -11,9 +11,12 @@
   --ink: #f2f3f5;
   --soft: #a0a4ad;
   --line: #24262c;
-  --blue: #4c82ff;
-  --button: #2355e0;
-  --rim: #a9c2ff;
+  /* The colour of his light, on black and on white: the same pairs as COLOURS in ui/profile/things.js. */
+  --lamp: #4c82ff;
+  --lamp-deep: #1f4fd8;
+  --blue: var(--lamp);
+  --button: var(--lamp-deep);
+  --rim: color-mix(in srgb, var(--lamp) 50%, white);
   --danger: #ff6b6b;
   --flowers: 0.32; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
@@ -33,6 +36,40 @@
     calc(2 * var(--px)) 100%, calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px))
   );
 }
+:root[data-colour="ice"] {
+  --lamp: #7fe3ff;
+  --lamp-deep: #0a7ea4;
+}
+:root[data-colour="mint"] {
+  --lamp: #5df2b0;
+  --lamp-deep: #0b8457;
+}
+:root[data-colour="violet"] {
+  --lamp: #a98bff;
+  --lamp-deep: #6a3fd1;
+}
+:root[data-colour="rose"] {
+  --lamp: #ff7eb6;
+  --lamp-deep: #c2246b;
+}
+:root[data-colour="amber"] {
+  --lamp: #ffb84d;
+  --lamp-deep: #a85f00;
+}
+/* Registered, so that a new colour comes softly and everything mixed from it follows. */
+@property --lamp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4c82ff;
+}
+@property --lamp-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1f4fd8;
+}
+:root[data-tint] {
+  transition: --lamp 0.8s, --lamp-deep 0.8s;
+}
 [data-theme="light"] {
   color-scheme: light;
   --bg: #ffffff;
@@ -40,7 +77,7 @@
   --ink: #08090b;
   --soft: #54575f;
   --line: #d7d9de;
-  --blue: #1f4fd8;
+  --blue: var(--lamp-deep);
   --danger: #bd1230;
   --flowers: 0.267;
   --flowers-quiet: #6d7a93;
@@ -159,14 +196,14 @@ button,
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
 main button:not(.metal, .quiet, .example),
-dialog button:not(.quiet, .close, .thing, [role="tab"]),
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]),
 .metal {
   position: relative;
   isolation: isolate;
   color: var(--bg);
 }
 main button:not(.metal, .quiet, .example)::before,
-dialog button:not(.quiet, .close, .thing, [role="tab"])::before {
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -175,11 +212,11 @@ dialog button:not(.quiet, .close, .thing, [role="tab"])::before {
   background: var(--ink);
 }
 main button:not(.metal, .quiet, .example):hover::before,
-dialog button:not(.quiet, .close, .thing, [role="tab"]):hover::before {
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):hover::before {
   background: var(--soft);
 }
 main button:not(.metal):disabled::before,
-dialog button:not(.quiet, .thing):disabled::before {
+dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
   background: var(--soft);
 }
 
@@ -1916,6 +1953,129 @@ label.switch {
   height: 6px;
   background: var(--blue);
 }
+/* One row of the fitting room: what it is for, back, the picture, its name, on. */
+.fitting {
+  display: grid;
+  gap: 6px;
+}
+.fit-row {
+  display: grid;
+  grid-template-columns: 96px 48px 48px 1fr 48px;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 60px;
+  padding-inline-start: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.fit-label {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.25;
+}
+.fit-arrow {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--blue);
+}
+.fit-arrow svg {
+  width: 22px;
+  height: 22px;
+  shape-rendering: crispEdges;
+}
+.fit-arrow:hover {
+  background: var(--button);
+  color: #fff;
+}
+[data-motion="on"] .fit-arrow:active svg {
+  transform: scale(0.8);
+}
+.fit-arrow[aria-disabled="true"] {
+  background: none;
+  color: var(--line);
+  cursor: default;
+}
+.fit-row canvas {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px var(--soft));
+}
+.fit-words {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.fit-words b {
+  font-weight: 700;
+}
+.fit-row .thing-line {
+  color: color-mix(in srgb, var(--kind, var(--soft)) 75%, var(--ink));
+}
+/* How rare a thing is, by colour as well as by word. */
+[data-rarity="uncommon"] {
+  --kind: #6fbf73;
+}
+[data-rarity="rare"] {
+  --kind: #4c9dff;
+}
+[data-rarity="epic"] {
+  --kind: #b06cff;
+}
+[data-rarity="legendary"] {
+  --kind: #e0a526;
+}
+[data-rarity="secret"] {
+  --kind: #ff5fa8;
+}
+.all-things {
+  margin-top: 20px;
+}
+.all-things summary {
+  padding: 10px 0;
+  color: var(--soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+.all-things summary:hover {
+  color: var(--ink);
+}
+:root:not([data-wardrobe-style="fitting"]) .all-things summary {
+  display: none;
+}
+.shelf-title {
+  display: none;
+}
+/* All kinds at once, each a shelf that is scrolled sideways. */
+[data-wardrobe-style="shelves"] .all-things .tabs {
+  display: none;
+}
+[data-wardrobe-style="shelves"] .all-things [role="tabpanel"][hidden] {
+  display: block !important;
+}
+[data-wardrobe-style="shelves"] .shelf-title {
+  display: block;
+  margin-top: 14px;
+  color: var(--soft);
+  font-size: 13px;
+}
+[data-wardrobe-style="shelves"] #wardrobe ul {
+  grid-auto-columns: 124px;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  margin-top: 6px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+[data-wardrobe-style="shelves"] #wardrobe li {
+  scroll-snap-align: start;
+}
 #wardrobe ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
@@ -1955,13 +2115,11 @@ label.switch {
   font-size: 12px;
   line-height: 1.35;
 }
-.thing[data-rarity="rare"],
-.thing[data-rarity="secret"] {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 45%, var(--line));
+.thing[data-rarity]:not([data-rarity="common"]) {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kind) 45%, var(--line));
 }
-.thing[data-rarity="rare"] .thing-line,
-.thing[data-rarity="secret"] .thing-line {
-  color: color-mix(in srgb, var(--blue) 60%, var(--ink));
+.thing[data-rarity]:not([data-rarity="common"]) .thing-line {
+  color: color-mix(in srgb, var(--kind) 65%, var(--ink));
 }
 .thing:hover {
   box-shadow: inset 0 0 0 2px var(--soft);
@@ -2066,6 +2224,53 @@ label.switch {
 }
 .notice p {
   min-width: 0;
+}
+/* What it is about, as a picture: beside the words, large above them, or not at all. */
+.notice-thing {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
+}
+.notice:has(.notice-thing)[data-rarity]:not([data-rarity="common"]) {
+  --tone: var(--kind);
+}
+.notice:has(.notice-thing) .sign {
+  display: none;
+}
+[data-notice-style="picture"] .notice-thing {
+  grid-row: 1 / span 2;
+}
+[data-notice-style="big"] .notice-thing {
+  grid-column: 1 / span 2;
+  justify-self: center;
+  width: 120px;
+  height: 120px;
+}
+[data-notice-style="big"] .notice:has(.notice-thing) p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  padding-inline-end: 8px;
+  text-align: center;
+}
+[data-notice-style="big"] .notice:has(.notice-thing) .quiet {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+[data-notice-style="words"] .notice-thing {
+  display: none;
+}
+[data-notice-style="words"] .notice .sign {
+  display: grid;
+}
+[data-motion="on"] .notice-thing {
+  animation: show-thing 0.5s steps(8);
+}
+@keyframes show-thing {
+  from {
+    transform: translateY(-14px) scale(0.6);
+  }
 }
 .notice .quiet {
   grid-column: 2;
@@ -2334,6 +2539,11 @@ label.switch {
   }
   .tabs.pages {
     gap: 0 18px;
+  }
+  .fit-row {
+    grid-template-columns: 58px 36px 44px 1fr 36px;
+    gap: 0 6px;
+    padding-inline-start: 8px;
   }
   .chapter {
     min-height: 80svh;

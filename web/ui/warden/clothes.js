@@ -354,6 +354,15 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   }
 
   // --- What drifts by ---
+  function ready(name) {
+    const [slot, value] = name.split(".");
+    const item = make(slot, value);
+    item.mesh.userData.folded = true;
+    item.mesh.userData.faint = FAINT;
+    item.mesh.userData.thin = true; // small and far away
+    return item;
+  }
+
   /** Another thing that he does not wear and that is not in the air already, or nothing. */
   function choose() {
     const busy = new Set(lanes.map(({ item }) => item && `${item.slot}.${item.value}`));
@@ -362,12 +371,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     if (!free.length) return null;
     // Some things come often, some seldom.
     let ticket = Math.random() * free.reduce((sum, name) => sum + often(name), 0);
-    const [slot, value] = (free.find((name) => (ticket -= often(name)) < 0) ?? free.at(-1)).split(".");
-    const item = make(slot, value);
-    item.mesh.userData.folded = true;
-    item.mesh.userData.faint = FAINT;
-    item.mesh.userData.thin = true; // small and far away
-    return item;
+    return ready(free.find((name) => (ticket -= often(name)) < 0) ?? free.at(-1));
   }
 
   /** The lane has nothing now; the next thing sets out after a while. */
@@ -399,7 +403,18 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
     lane.known = true;
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - (at * a.distanceTo(b)) / lane.way.pace;
-    lane.item = choose();
+    lane.item = lane.wanted ? ready(lane.wanted) : choose();
+    lane.wanted = null;
+  }
+
+  /** This thing drifts by next, and at once: in place of the older one, from where its lane is in sight. */
+  function release(name) {
+    const lane = lanes.toSorted((a, b) => (a.way?.start ?? 0) - (b.way?.start ?? 0))[0];
+    if (lane.item) view.removeCloth(lane.item.mesh);
+    if (hovered === lane) hovered = null;
+    send(lane);
+    lane.known = false;
+    lane.wanted = name;
   }
 
   /** The two ends of a way in his world. The window may have changed since it was planned. */
@@ -520,7 +535,7 @@ export function createClothes({ view, parts, packed, canHave, often, onWear, onP
   }
 
   return {
-    setOutfit, grab, move, letGo, hit,
+    setOutfit, grab, move, letGo, hit, release,
     prepare: (name) => view.prepare(name, shapeOf(name), ORDER[name.split(".")[0]]),
     /** Every thing there is falls from the sky at once. */
     rain() {

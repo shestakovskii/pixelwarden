@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { EVENTS, KEY, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
 import { cardOf, readCard, writeCard } from "../web/ui/profile/card.js";
+import { COLOURS } from "../web/ui/profile/things.js";
 
 function memory(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -347,4 +349,13 @@ test("a moustache from before there was a place for the nose moves there, in pro
   assert.deepEqual([data.outfit.glasses, data.outfit.nose, data.outfit.hat, data.backdrop], [null, "moustache", "cap", "stars"]);
   const card = readCard("#card=1&glasses=moustache&backdrop=nowhere");
   assert.deepEqual([card.outfit.glasses, card.outfit.nose, card.backdrop], [null, "moustache", "flowers"]);
+});
+
+test("the page has the same colours as his light", () => {
+  const css = readFileSync(new URL("../web/style.css", import.meta.url), "utf8");
+  for (const [name, [lamp, deep]] of Object.entries(COLOURS)) {
+    const start = name === Object.keys(COLOURS)[0] ? ":root {" : `:root[data-colour="${name}"] {`;
+    const block = css.slice(css.indexOf(start), css.indexOf("}", css.indexOf(start)));
+    assert.ok(css.includes(start) && block.includes(`--lamp: ${lamp};`) && block.includes(`--lamp-deep: ${deep};`), name);
+  }
 });

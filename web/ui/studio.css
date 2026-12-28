@@ -1,0 +1,71 @@
+#studio {
+  position: fixed;
+  z-index: 19;
+  top: calc(var(--bar) + 8px);
+  right: 12px;
+  width: 264px;
+  border: 2px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+}
+#studio:not([open]) {
+  width: auto;
+}
+#studio summary {
+  touch-action: none;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.studio-body {
+  display: grid;
+  gap: 12px;
+  max-height: calc(100dvh - var(--bar) - 64px);
+  padding: 0 12px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#studio fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#studio legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--soft);
+}
+#studio button {
+  min-height: 32px;
+  padding: 5px 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kind, var(--line)) 60%, var(--line));
+  color: var(--ink);
+  font-size: 13px;
+}
+#studio button:hover {
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+#studio button[aria-pressed="true"] {
+  background: var(--button);
+  color: #fff;
+}
+#studio .studio-do {
+  flex-basis: 100%;
+}
+.studio-line {
+  min-height: 2.6em;
+  margin: 0;
+  color: var(--soft);
+  line-height: 1.3;
+}
+#studio textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
