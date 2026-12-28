@@ -610,6 +610,7 @@ html[data-away] #stage {
   pointer-events: none;
 }
 #plate i {
+  position: relative;
   display: inline-block;
   font-style: normal;
 }
@@ -630,19 +631,42 @@ html:not([data-chapter="hero"]) #plate-hint,
 [data-motion="on"] #plate i {
   animation: bob 3.2s ease-in-out calc(var(--i) * 0.14s) infinite;
 }
+/* The glow is a second letter that comes and goes: transform and opacity cost the browser nothing, a colour is painted anew for every picture. */
+#plate i::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  color: var(--blue);
+  text-shadow: var(--neon);
+  opacity: 0;
+}
+[data-motion="on"] #plate i::after {
+  animation: glow 3.2s ease-in-out calc(var(--i) * 0.14s) infinite;
+}
+html[data-away] #plate i,
+html[data-away] #plate i::after {
+  animation: none;
+}
 @keyframes bob {
   0%,
   100% {
     transform: none;
-    text-shadow: none;
   }
   25% {
     transform: translateY(-5px);
-    color: var(--blue);
-    text-shadow: var(--neon);
   }
   50% {
     transform: translateY(2px);
+  }
+}
+@keyframes glow {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
   }
 }
 

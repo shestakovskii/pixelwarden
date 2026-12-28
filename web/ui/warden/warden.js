@@ -1,5 +1,5 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
-import { TURN, still } from "../motion.js";
+import { TURN, createPace, still } from "../motion.js";
 import { createFlat, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
@@ -23,6 +23,9 @@ const COLOURS = 9; // per second, how fast new colours come
 const REACTION = { tap: 700, ok: 950, refused: 1100 };
 const WORD = "warden";
 const TAPS = 5;
+const QUICK = 10; // ms between two pictures of him at least: more than 60 to 80 a second nobody sees...
+const CALM = 28; // ...and while he only breathes, 30 are enough
+const CALM_AFTER = 3000; // ms without a pointer, a key or a scroll
 const SLEEPY = 60_000; // without a pointer or a key
 
 /**
@@ -275,20 +278,19 @@ export async function createWarden(container, {
 
   // --- Drawing ---
   let clock = 20; // seconds of his own time; it stands still when movement is not wanted
-  let frame = 0;
+  const pace = createPace();
   let before = 0;
 
   /** He has faded out: from here on there is nothing to draw. */
   const gone = () => away && performance.now() - awaySince > 400;
   const wake = () => {
-    if (!frame && !flat && !gone() && !document.hidden && !events.signal.aborted) {
+    if (!pace.waiting && !flat && !gone() && !document.hidden && !events.signal.aborted) {
       before = 0;
-      frame = requestAnimationFrame(tick);
+      pace.next(tick);
     }
   };
 
   function tick(time) {
-    frame = 0;
     if (document.hidden || flat || gone() || events.signal.aborted) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
@@ -390,7 +392,8 @@ export async function createWarden(container, {
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
-    if (!frame && (!quiet || busy)) frame = requestAnimationFrame(tick);
+    const calm = !reaction && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
+    if (!pace.waiting && (!quiet || busy)) pace.next(tick, calm ? CALM : QUICK, time);
   }
 
   /** Where he begins: the top of his hat or his head, on the way to the Earth something in between. */
@@ -689,7 +692,7 @@ export async function createWarden(container, {
     },
     destroy() {
       events.abort();
-      cancelAnimationFrame(frame);
+      pace.stop();
       sizes.disconnect();
       clothes?.stop();
       view?.destroy();

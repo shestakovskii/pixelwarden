@@ -4,6 +4,12 @@ import { still } from "./motion.js";
 const NOISE = "#%&@*+=<>/x01";
 const pick = () => NOISE[Math.floor(Math.random() * NOISE.length)];
 
+/** The same letter once more for its glow, see #plate in style.css. */
+function show(part, letter) {
+  part.textContent = letter;
+  part.dataset.letter = letter;
+}
+
 /** Splits a text into letters that style.css can move one by one. Screen readers get the whole text. */
 export function setLetters(node, text) {
   if (node.dataset.text === text) return;
@@ -12,7 +18,7 @@ export function setLetters(node, text) {
   shown.setAttribute("aria-hidden", "true");
   [...text].forEach((letter, i) => {
     const part = document.createElement("i");
-    part.textContent = letter === " " ? "\u00a0" : letter;
+    show(part, letter === " " ? "\u00a0" : letter);
     part.style.setProperty("--i", i);
     shown.append(part);
   });
@@ -33,7 +39,7 @@ export function decode(node, duration = 620) {
     const done = (time - start) / duration;
     letters.forEach((letter, i) => {
       const settled = done >= 1 || i / letters.length < done;
-      letter.textContent = settled || right[i] === "\u00a0" ? right[i] : pick();
+      show(letter, settled || right[i] === "\u00a0" ? right[i] : pick());
     });
     if (done < 1 && node.isConnected && letters[0].isConnected) setTimeout(() => requestAnimationFrame(step), 40);
   };

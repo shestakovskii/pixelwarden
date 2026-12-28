@@ -1,6 +1,6 @@
 // Pixel world map: land squares, places with public Stellar nodes, the visitor's region and the ways from it to the nearest nodes.
 import { t } from "../i18n/i18n.js";
-import { still as reduced } from "../motion.js";
+import { createPace, still as reduced } from "../motion.js";
 import data from "./data.json";
 import zones from "./zones.json";
 import { lookupZone, nearest, project, steps, unproject } from "./geo.js";
@@ -9,7 +9,7 @@ const STEP = 12; // degrees for one press of an arrow key
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const REGION = [6.5, 4.5]; // cells to each side: a time zone tells a region, not a place
 const WAYS = 5;
-const FRAME = 50; // ms, about 20 frames a second is enough for squares
+const FRAME = 45; // ms, about 20 frames a second is enough for squares
 
 export function createMap(container) {
   const { cols, rows, cells } = data.grid;
@@ -65,8 +65,7 @@ export function createMap(container) {
   let width = 0;
   let height = 0;
   let visible = false;
-  let raf = 0;
-  let last = 0;
+  const pace = createPace();
   let steer = null; // turns the big Earth; null when there is none
   let facing = null; // the cell in the middle of what it shows
   let aim = null; // where it was sent last, and when
@@ -139,18 +138,15 @@ export function createMap(container) {
   }
 
   function frame(time) {
-    raf = requestAnimationFrame(frame);
-    if (time - last < FRAME) return;
-    last = time;
+    pace.next(frame, FRAME, time);
     draw(time);
   }
 
   // Runs the loop only when it can be seen and motion is welcome; otherwise paints once.
   function update() {
-    cancelAnimationFrame(raf);
-    raf = 0;
+    pace.stop();
     draw(performance.now());
-    if (visible && !document.hidden && !reduced.matches) raf = requestAnimationFrame(frame);
+    if (visible && !document.hidden && !reduced.matches) pace.next(frame);
   }
 
   function theme() {
@@ -250,11 +246,11 @@ export function createMap(container) {
       const cell = project(lon, lat, data.grid);
       const same = facing && cell[0] === facing[0] && cell[1] === facing[1];
       facing = Object.assign(cell, { place: [lon, lat] });
-      if (!same && !raf && visible) draw(performance.now());
+      if (!same && !pace.waiting && visible) draw(performance.now());
     },
     stats: { nodes: data.nodes, places: data.places.length, day: data.day },
     destroy() {
-      cancelAnimationFrame(raf);
+      pace.stop();
       resize.disconnect();
       onScreen.disconnect();
       removeEventListener("pw:theme", theme);

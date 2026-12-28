@@ -1,12 +1,12 @@
 // The garden at the end of the page: a meadow (tools/flowers/garden.py) in letters. It grows when it is seen for the
 // first time and stays. It sways a little, and leans away from the pointer. It stands in front of the warden and never takes the pointer.
-import { still } from "../motion.js";
+import { createPace, still } from "../motion.js";
 import { isTinting } from "../tint.js";
 import gardenUrl from "./garden.webp";
 import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
 const CELL = [6, 10]; // CSS pixels
-const FRAME = 1000 / 24;
+const FRAME = 36; // ms, see backdrop.js
 const GROWS = 2.4; // seconds
 const NARROW = 860; // px: here he is only a shadow behind the words, so the garden is quieter too
 
@@ -57,7 +57,7 @@ export async function startGarden(canvas) {
   let ratio = 1;
   let time = 20;
   let before = 0;
-  let frame = 0;
+  const pace = createPace();
   let seen = false;
   let grown = 0; // 0 to 1, never back
   let box = { left: 0, top: 0 };
@@ -87,8 +87,7 @@ export async function startGarden(canvas) {
     paint();
   }
   function tick(now) {
-    frame = requestAnimationFrame(tick);
-    if (now - before < FRAME) return;
+    pace.next(tick, FRAME, now);
     const seconds = Math.min((now - before) / 1000, 0.1);
     before = now;
     time += seconds;
@@ -97,10 +96,10 @@ export async function startGarden(canvas) {
     draw();
   }
   function update() {
-    cancelAnimationFrame(frame);
+    pace.stop();
     if (seen && still.matches) grown = 1;
     if (seen) draw();
-    if (seen && !document.hidden && !still.matches) frame = requestAnimationFrame(tick);
+    if (seen && !document.hidden && !still.matches) pace.next(tick);
   }
 
   setUp();

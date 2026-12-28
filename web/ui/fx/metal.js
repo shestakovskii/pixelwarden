@@ -1,7 +1,9 @@
 // One hidden WebGL canvas makes the metal; every visible .metal button gets a 2D copy of it as its rim.
 // Without WebGL the CSS gradient from style.css stays.
 
-const FRAME = 1000 / 30;
+import { createPace } from "../motion.js";
+
+const FRAME = 30; // ms
 const WIDTH = 320;
 const HEIGHT = 80;
 const MAX_ACTIVE = 3;
@@ -75,7 +77,7 @@ export async function startMetal(reduced) {
 
   let clock = 4000;
   let last = 0;
-  let raf = 0;
+  const pace = createPace();
   let lost = false;
 
   // The shader's black would look like holes in the rim, so nothing gets darker than the palette,
@@ -110,8 +112,7 @@ export async function startMetal(reduced) {
   }
 
   function frame(time) {
-    raf = requestAnimationFrame(frame);
-    if (time - last < FRAME) return;
+    pace.next(frame, FRAME, time);
     clock += Math.min(time - last, 100);
     last = time;
     paint();
@@ -119,10 +120,9 @@ export async function startMetal(reduced) {
 
   // Paints once, and keeps going only if someone can see it and motion is welcome.
   function update() {
-    cancelAnimationFrame(raf);
-    raf = 0;
+    pace.stop();
     paint();
-    if (visible.size && !lost && !document.hidden && !reduced.matches) raf = requestAnimationFrame(frame);
+    if (visible.size && !lost && !document.hidden && !reduced.matches) pace.next(frame);
   }
 
   const seen = new IntersectionObserver((entries) => {

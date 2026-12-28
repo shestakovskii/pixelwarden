@@ -2,8 +2,9 @@
 // This is a drawing, the page says so too: nothing here is a payment.
 import { element } from "./dom.js";
 import { burst } from "./fx/fx.js";
-import { still } from "./motion.js";
+import { createPace, still } from "./motion.js";
 
+const FRAME = 28; // ms, as the Earth under it
 const FIRST = 2500; // ms after the page has come
 const STAY = 13; // seconds a sign is there
 const SIGNS = 0.3; // how many of all are signs
@@ -35,7 +36,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
   let active = null; // the name of the field that is on the page now
   const due = {}; // name of a field -> when the next one may come there
   let timer = 0;
-  let frame = 0;
+  const pace = createPace();
   let before = 0;
   let now = null; // { place, kind, field, way, share, age, x, y, seen }
   let over = false; // the pointer is on it
@@ -66,7 +67,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
   /** It is gone, stopped or not. */
   function end() {
     const { place, field } = now;
-    cancelAnimationFrame(frame);
+    pace.stop();
     canvas.remove();
     button.remove();
     now = null;
@@ -85,7 +86,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
       return;
     }
     draw(time, flies ? now.field.seconds : STAY);
-    frame = requestAnimationFrame(step);
+    pace.next(step, FRAME, time);
   }
 
   function clear(host) {

@@ -1,12 +1,12 @@
 // The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
-import { still } from "../motion.js";
+import { createPace, still } from "../motion.js";
 import { BACKDROPS } from "../profile/things.js";
 import { isTinting } from "../tint.js";
 import flowersUrl from "./flowers.webp";
 import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
 const CELL = [8, 13]; // CSS pixels
-const FRAME = 1000 / 24;
+const FRAME = 36; // ms: with the next picture of the screen that makes 20 to 24 a second
 const RINGS = 5; // presses that can be seen at once
 const RING_LIFE = 1.7; // seconds
 
@@ -111,7 +111,7 @@ export async function startBackdrop(canvas, first) {
   let rings = []; // { x, y, start } newest last
   let time = 40; // the first frame is already in the middle of the movement
   let before = 0;
-  let frame = 0;
+  const pace = createPace();
   function draw() {
     if (gl.isContextLost()) return;
     gl.uniform4f(at.uKind, ...shares);
@@ -124,8 +124,7 @@ export async function startBackdrop(canvas, first) {
     drawGl(gl);
   }
   function tick(now) {
-    frame = requestAnimationFrame(tick);
-    if (now - before < FRAME) return;
+    pace.next(tick, FRAME, now);
     const seconds = Math.min((now - before) / 1000, 0.1);
     time += seconds;
     before = now;
@@ -136,10 +135,10 @@ export async function startBackdrop(canvas, first) {
     draw();
   }
   function update() {
-    cancelAnimationFrame(frame);
+    pace.stop();
     if (still.matches) rings = []; // or the last one would stand on the page
     draw();
-    if (!document.hidden && !still.matches) frame = requestAnimationFrame(tick);
+    if (!document.hidden && !still.matches) pace.next(tick);
   }
 
   setUp();

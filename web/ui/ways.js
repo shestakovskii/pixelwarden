@@ -1,7 +1,7 @@
 // The ways from the visitor's region to the nearest nodes, drawn over the big Earth. The same ways are on the small map.
 import { along, angleOf, onGlobe } from "./flights.js";
 import { element } from "./dom.js";
-import { still } from "./motion.js";
+import { createPace, still } from "./motion.js";
 
 const STEP = 0.035; // radians from one dot to the next
 const RISE = 0.3; // height of a bow for a way as long as the radius of the globe
@@ -10,6 +10,7 @@ const REGION = 0.11; // radians: about 700 km, a time zone says no more than tha
 const REGION_DOTS = 26;
 const RUN = 2.6; // seconds a light needs for a way
 const TAIL = 0.16; // of the way
+const FRAME = 28; // ms, as he does while nobody touches anything
 const SHADE = 9; // px: a band in the colour of the page under each way, so it is seen over the white land and the nodes too
 
 /** Points of the unit globe on a circle around one of them. */
@@ -45,7 +46,7 @@ export function createWays({ host, area, spot, from, to }) {
     return { dots, phase: i / to.length };
   });
   let active = false;
-  let frame = 0;
+  const pace = createPace();
   let box = { left: 0, top: 0, width: 0, height: 0 };
   let colours = {};
 
@@ -99,15 +100,14 @@ export function createWays({ host, area, spot, from, to }) {
     }
   }
   function tick(time) {
-    frame = requestAnimationFrame(tick);
+    pace.next(tick, FRAME, time);
     draw(time);
   }
   function update() {
-    cancelAnimationFrame(frame);
-    frame = 0;
+    pace.stop();
     if (!active) return;
     draw(performance.now());
-    if (!document.hidden && !still.matches) frame = requestAnimationFrame(tick);
+    if (!document.hidden && !still.matches) pace.next(tick);
   }
 
   addEventListener("resize", () => {
@@ -135,7 +135,7 @@ export function createWays({ host, area, spot, from, to }) {
     },
     /** It was turned while nothing else moves. */
     turned() {
-      if (active && !frame) draw(performance.now());
+      if (active && !pace.waiting) draw(performance.now());
     },
   };
 }
