@@ -193,9 +193,9 @@ function offer(key, name) {
 /** For a message about a thing. Without the warden there is nobody to draw clothes. */
 function pictureOf(name) {
   const [slot, value] = name.split(".");
-  return (warden || slot === "backdrop") && { rarity: rarityOf(name), draw: (canvas) => drawAny(canvas, slot, value) };
+  return (warden || slot === "backdrop") && { rarity: rarityOf(name), turns: slot !== "backdrop", draw: (canvas, turn) => drawAny(canvas, slot, value, turn) };
 }
-const drawAny = (canvas, slot, value) => (slot === "backdrop" ? drawSign(canvas, value) : warden.drawIcon(canvas, slot, value));
+const drawAny = (canvas, slot, value, turn) => (slot === "backdrop" ? drawSign(canvas, value) : warden.drawIcon(canvas, slot, value, turn));
 let lastWorn = () => {};
 /** He has something new on. Only the newest of these messages stays. */
 function tellWorn(name) {

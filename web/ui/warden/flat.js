@@ -37,31 +37,48 @@ function paintCubes(context, cubes, palette, step, middle, zero) {
 // A thing by itself is seen from the side and from above, so its cubes are cubes.
 const ICON_YAW = -0.55; // radians
 const ICON_PITCH = 0.42;
-/** A cube has three sides that can be seen: which way they look, their corners from its middle, how bright they are. */
+/** The sides of a cube that can be seen from above: which way they look, and their corners from its middle. */
 const SIDES = [
-  { to: [0, 1, 0], corners: [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], light: 1.12 },
-  { to: [0, 0, 1], corners: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], light: 0.86 },
-  { to: [1, 0, 0], corners: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], light: 0.52 },
+  { to: [0, 1, 0], corners: [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]] },
+  { to: [0, 0, 1], corners: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+  { to: [1, 0, 0], corners: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]] },
+  { to: [0, 0, -1], corners: [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]] },
+  { to: [-1, 0, 0], corners: [[-1, -1, -1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1]] },
 ];
+/** How bright a side is. The light comes from above and from the left. */
+const lightOn = (up, right) => (up ? 1.12 : 0.73 - right * 0.25);
 const GAP = 0.53; // half a side of a cube, a little more than half, or lines of light would show between them
 
+const shells = new WeakMap();
+/** The sides with no other cube on them, measured from the axis the thing turns about; and how far the farthest is from it. */
+function shellOf(cubes) {
+  if (shells.has(cubes)) return shells.get(cubes);
+  const middleOf = (axis) => (Math.min(...cubes.map((cube) => cube[axis])) + Math.max(...cubes.map((cube) => cube[axis]))) / 2;
+  const [mx, mz] = [middleOf("x"), middleOf("z")];
+  const taken = new Set(cubes.map(({ x, y, z }) => `${x}:${y}:${z}`));
+  const sides = cubes.flatMap((cube) => SIDES
+    .filter(({ to }) => !taken.has(`${cube.x + to[0]}:${cube.y + to[1]}:${cube.z + to[2]}`))
+    .map(({ to, corners }) => ({ cube, to, at: [cube.x - mx, cube.y, cube.z - mz], corners: corners.map(([a, b, c]) => [cube.x - mx + a * GAP, cube.y + b * GAP, cube.z - mz + c * GAP]) })));
+  const shell = { sides, radius: Math.max(...cubes.map(({ x, z }) => Math.hypot(x - mx, z - mz))) + 0.75 };
+  shells.set(cubes, shell);
+  return shell;
+}
+/** The sides that can be seen with their corners on the picture, the far ones first. turn: radians from the way it is shown. */
+function seenOf(cubes, turn) {
+  const [cy, sy, cp, sp] = [Math.cos(ICON_YAW + turn), Math.sin(ICON_YAW + turn), Math.cos(ICON_PITCH), Math.sin(ICON_PITCH)];
+  const across = ([x, , z]) => x * cy + z * sy;
+  const towards = ([x, y, z]) => (z * cy - x * sy) * cp + y * sp;
+  const flat = (spot) => [across(spot), spot[1] * cp - (spot[2] * cy - spot[0] * sy) * sp];
+  return shellOf(cubes).sides
+    .filter(({ to }) => towards(to) > 0)
+    .map(({ cube, to, at, corners }) => ({ cube, light: lightOn(to[1], across(to)), near: towards(at) + to[1] * 0.1, corners: corners.map(flat) }))
+    .sort((a, b) => a.near - b.near);
+}
 const solids = new WeakMap();
-/** The sides that can be seen with their corners on the picture, the far ones first; and how large all of it is. */
+/** The way it is shown when it stands, and how large all of it is then. */
 function solidOf(cubes) {
   if (solids.has(cubes)) return solids.get(cubes);
-  const [cy, sy, cp, sp] = [Math.cos(ICON_YAW), Math.sin(ICON_YAW), Math.cos(ICON_PITCH), Math.sin(ICON_PITCH)];
-  const flat = ([x, y, z]) => [x * cy + z * sy, y * cp - (z * cy - x * sy) * sp];
-  const taken = new Set(cubes.map(({ x, y, z }) => `${x}:${y}:${z}`));
-  const sides = [];
-  for (const cube of cubes) {
-    const { x, y, z } = cube;
-    const near = (z * cy - x * sy) * cp + y * sp;
-    for (const { to, corners, light } of SIDES) {
-      if (taken.has(`${x + to[0]}:${y + to[1]}:${z + to[2]}`)) continue;
-      sides.push({ cube, light, near: near + to[1] * 0.1, corners: corners.map(([a, b, c]) => flat([x + a * GAP, y + b * GAP, z + c * GAP])) });
-    }
-  }
-  sides.sort((a, b) => a.near - b.near);
+  const sides = seenOf(cubes, 0);
   const spots = sides.flatMap(({ corners }) => corners);
   const range = (axis) => spots.reduce(([low, high], spot) => [Math.min(low, spot[axis]), Math.max(high, spot[axis])], [Infinity, -Infinity]);
   const solid = { sides, across: range(0), up: range(1) };
@@ -75,13 +92,17 @@ export function iconSize(cubes) {
   return { width: right - left, height: high - low };
 }
 
-/** One piece of clothing in the middle of the canvas; tiny ones stay small. */
-export function paintIcon(canvas, cubes, palette) {
+/** One piece of clothing in the middle of the canvas; tiny ones stay small. turn: radians, for one that turns; null: it stands. */
+export function paintIcon(canvas, cubes, palette, turn = null) {
   const context = canvas.getContext("2d");
   const { width, height } = canvas;
-  const { sides, across: [left, right], up: [low, high] } = solidOf(cubes);
-  const step = Math.min(width / Math.max(right - left, 14), height / Math.max(high - low, 14));
-  const middle = width / 2 - ((left + right) / 2) * step;
+  const { sides: standing, across: [left, right], up: [low, high] } = solidOf(cubes);
+  const turns = turn !== null;
+  const sides = turns ? seenOf(cubes, turn) : standing;
+  // What turns keeps its axis in the middle and is as large as it can be from every side.
+  const room = turns ? 2 * shellOf(cubes).radius : right - left;
+  const step = Math.min(width / Math.max(room, 14), height / Math.max((high - low) * (turns ? 1.06 : 1), 14));
+  const middle = width / 2 - (turns ? 0 : ((left + right) / 2) * step);
   const zero = height / 2 + ((low + high) / 2) * step;
   context.clearRect(0, 0, width, height);
   for (const { cube: { tone, open }, light, corners } of sides) {

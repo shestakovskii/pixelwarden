@@ -730,10 +730,11 @@ export async function createWarden(container, {
     sizeOf(slot, value) {
       return iconSize(model.parts[`${slot}.${value}`]);
     },
-    drawIcon(target, slot, value) {
+    /** turn: see paintIcon. */
+    drawIcon(target, slot, value, turn) {
       const name = `${slot}.${value}`;
       // One earring, or both would be two dots far apart.
-      paintIcon(target, slot === "earrings" ? cubesOf(name, "on one side", ({ x }) => x > 0) : model.parts[name], paletteOf(colour));
+      paintIcon(target, slot === "earrings" ? cubesOf(name, "on one side", ({ x }) => x > 0) : model.parts[name], paletteOf(colour), turn);
     },
   };
 

@@ -9,7 +9,7 @@ const CHOICES = {
   money: ["xlm", "notes", "dollar", "coins"],
   lever: ["arm", "slot", "knife", "wall"],
   rows: ["strip", "track", "count"],
-  press: ["mix", "hop", "blast", "pull", "glitch"],
+  press: ["glitch", "mix", "hop", "blast", "pull"],
 };
 export const inStudio = new URLSearchParams(location.search).has("studio");
 

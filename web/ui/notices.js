@@ -1,6 +1,7 @@
 // Messages in the corner of the page. An alarm stays until it is closed, the rest leave by themselves.
 import { element, pixels } from "./dom.js";
 import { t } from "./i18n/i18n.js";
+import { spin } from "./spin.js";
 import { statusIcon } from "./status.js";
 
 const STAY = 7000; // ms
@@ -53,14 +54,16 @@ function startTimer(node, leave) {
 /**
  * kind: "info", "ok" or "bad" (an alarm). text: the arguments of t(), or a function that gives the words.
  * action: { label, run } (label: a key of t()) adds a button that also closes the message.
- * thing: { rarity, draw(canvas) } shows what it is about. Gives back a function that takes the message away.
+ * thing: { rarity, turns, draw(canvas, turn) } shows what it is about, turning if it can. Gives back a function that takes the message away.
  */
 export function notify(kind, text, action = null, thing = null) {
   settleNotices();
   const node = element("div", "", { class: `notice ${kind}`, ...(kind === "bad" && { role: "alert" }), ...(thing && { "data-rarity": thing.rarity }) });
   let stop = () => {};
+  let turning = null;
   const leave = () => {
     stop();
+    turning?.stop();
     writers.delete(write);
     node.remove();
   };
@@ -76,7 +79,8 @@ export function notify(kind, text, action = null, thing = null) {
   node.append(statusIcon(kind), words, ...(act ? [act] : []), close);
   if (thing) {
     const picture = element("canvas", "", { class: "notice-thing", "aria-hidden": "true", width: PICTURE, height: PICTURE });
-    thing.draw(picture);
+    if (thing.turns) turning = spin((turn) => thing.draw(picture, turn));
+    else thing.draw(picture);
     node.prepend(picture);
   }
   const write = () => {

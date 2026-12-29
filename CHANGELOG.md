@@ -43,9 +43,11 @@ The page only, the contract is the same:
 - The plain white buttons are dark now, with an edge of moving silver.
 - The header works while the profile or another window is open: menus, language, theme and movement. A link in it
   closes the window and turns the page.
-- Quick presses on the page have four ways, one after another: the letters hop, fly apart, are drawn to the hand or get
-  mixed up. What drifts by and the warden go along. The ring of such a press runs over the whole window, and each
-  letter, word and button moves when the ring gets there. The page itself keeps its layout.
+- Quick presses on the page mix the letters up for a moment. What drifts by and the warden go along. The ring of such a
+  press runs over the whole window, and each letter, word and button moves when the ring gets there. The page itself
+  keeps its layout.
+- The coins on the line turn as they fly. A thing turns too: in the message about it, and in the fitting room when it is
+  put on or the pointer is over its row.
 - Who goes on pressing the warden: at six something happens to him, at ten his head turns, at fifteen he goes down.
 - The lever is a lever with a ball, and arrows show where to pull it.
 - The menus have the thick metal of the buttons, an outline marks the page of now, and they close as they open.

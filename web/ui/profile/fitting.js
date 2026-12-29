@@ -4,6 +4,7 @@ import { choices } from "../choices.js";
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { paintWhenSeen } from "../seen.js";
+import { spin } from "../spin.js";
 import { drawSign } from "./scenery.js";
 import { BACKDROPS, COLOURS, LOOKS, SLOTS, isOpen, keyOfLook, lookNamed, nameOf, rarityOf, sameLook, whole } from "./things.js";
 
@@ -42,8 +43,9 @@ export function createFitting({ store, warden }) {
     name: (value) => t(`wardrobe.${slot}.${value}`),
     ...kind(slot),
     all: values.length,
-    draw: (canvas, value) =>
-      value ? warden.drawIcon(canvas, slot, value) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
+    turns: true,
+    draw: (canvas, value, turn) =>
+      value ? warden.drawIcon(canvas, slot, value, turn) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
   }));
   const colour = {
     key: "wardrobe.tab.colours",
@@ -107,8 +109,19 @@ export function createFitting({ store, warden }) {
     });
     const side = element("div", "", { class: "fit-more", "aria-hidden": "true" }); // the arrows do the same, for everyone
     node.append(label, arrows[0], canvas, words, arrows[1], side);
-    return { ...row, node, canvas, nameNode: name, moreNode: more, arrows, side, small: new Map(), drawn: null };
+    const made = { ...row, node, canvas, nameNode: name, moreNode: more, arrows, side, small: new Map(), drawn: null, turning: null };
+    if (row.turns) {
+      node.addEventListener("pointerenter", () => turn(made));
+      node.addEventListener("pointerleave", () => made.turning?.finish());
+    }
+    return made;
   });
+  /** What he has on in this row turns: as long as the pointer is there, or once. */
+  function turn(row, once = false) {
+    const value = row.now();
+    row.turning?.stop();
+    row.turning = value ? spin((by) => row.draw(row.canvas, value, by), { seconds: once ? 1.4 : 4, once, wanted: () => row.canvas.getClientRects().length > 0 }) : null;
+  }
 
   const isHeld = (row) => store.data.locked && !row.free;
   const called = (row, value) => (value ? row.name(value) : t("wardrobe.nothing"));
@@ -167,10 +180,13 @@ export function createFitting({ store, warden }) {
       row.side.replaceChildren(...SIDES[choices.rows](row, values, values.indexOf(value)));
       const picture = `${value ?? (row.mixed && JSON.stringify(store.data.outfit))} ${store.data.colour}`;
       if (row.drawn === picture) continue;
+      const isNew = row.drawn !== null;
       row.drawn = picture;
+      row.turning?.stop();
       paintWhenSeen(canvas, () => {
         canvas.width = canvas.height = ICON; // that also clears it
-        row.draw(canvas, value);
+        if (row.turns && value && isNew) turn(row, !node.matches(":hover"));
+        else row.draw(canvas, value, row.turns ? 0 : undefined);
       });
     }
   }
