@@ -624,20 +624,32 @@ export function createScene(canvas, tones, world) {
     look[at + 2] = ring;
     look[at + 3] = own * 255;
   }
-  function writeFacing(facing, at, { normal }) {
+  function writeFacing(facing, at, normal) {
     for (let axis = 0; axis < 3; axis++) facing[at + axis] = normal[axis] * 127;
   }
   const bytes = (values) => new Uint8Array(values);
   const ways = (values) => new Int8Array(values); // directions, 127 = 1
 
+  const AHEAD = [0, 0, 1];
+  /**
+   * Which way the grains of each cube lie. A thin thing such as the rim of glasses looks to the side all along, so its
+   * front would be bare cubes: every other grain lies there, unless another cube is in front.
+   */
+  function sidesOf(cubes) {
+    const at = (x, y, z) => ((x + 128) * 256 + y + 128) * 256 + z + 128;
+    const taken = new Set(cubes.map(({ x, y, z }) => at(x, y, z)));
+    return cubes.map(({ x, y, z, normal }) => (normal[2] < 0.8 && !taken.has(at(x, y, z + 1)) ? AHEAD : normal));
+  }
+  const THIN = /^(glasses|nose|earrings)\./;
+
   /** Grains strewn over the front of the cubes. `folded`: for every cube the one it is while the thing is folded. */
-  function strew(cubes, folded, rank) {
+  function strew(cubes, folded, rank, thin) {
     const each = innerWidth < 760 ? GRAINS_EACH / 2 : GRAINS_EACH;
     const roll = dice(cubes.length);
     const total = cubes.length * each;
     // One grain for every cube, then the next for every cube: any first part of them covers the whole thing.
     const states = [cubes, folded].map((list) => ({
-      list, place: new Float32Array(total * 3), look: bytes(total * 4), facing: ways(total * 4),
+      list, fronts: thin ? sidesOf(list) : null, place: new Float32Array(total * 3), look: bytes(total * 4), facing: ways(total * 4),
     }));
     const seed = new Float32Array(total);
     const ranks = new Float32Array(total);
@@ -650,15 +662,16 @@ export function createScene(canvas, tones, world) {
         const z = (roll() - 0.5) * 1.7;
         const high = 0.62 + roll() ** 6 * 1.1;
         const chance = roll();
-        for (const { list, place, look, facing } of states) {
+        for (const { list, fronts, place, look, facing } of states) {
           const item = list[number];
-          const [a, b, c] = item.normal;
+          const normal = fronts && k % 2 ? fronts[number] : item.normal;
+          const [a, b, c] = normal;
           const lift = high - (x * a + y * b + z * c);
           place[i * 3] = item.x + x + a * lift;
           place[i * 3 + 1] = item.y + y + b * lift;
           place[i * 3 + 2] = item.z + z + c * lift;
           writeLook(look, i * 4, item, chance);
-          writeFacing(facing, i * 4, item);
+          writeFacing(facing, i * 4, normal);
         }
         ranks[i] = own[number];
         seed[i++] = roll();
@@ -696,14 +709,14 @@ export function createScene(canvas, tones, world) {
       const facing = ways(count * 4);
       list.forEach((item, i) => {
         writeLook(look, i * 4, item, seedOf(item));
-        writeFacing(facing, i * 4, item);
+        writeFacing(facing, i * 4, item.normal);
       });
       solid.setAttribute(`${prefix}Look`, new InstancedBufferAttribute(look, 4));
       solid.setAttribute(`${prefix}Facing`, new InstancedBufferAttribute(facing, 4, true));
     }
     solid.setAttribute("aFolded", new InstancedBufferAttribute(Float32Array.from(folded.flatMap(({ x, y, z }) => [x, y, z])), 3));
     solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
-    const pattern = { solid, places, count, grains: strew(cubes, folded, rank), spare: [] };
+    const pattern = { solid, places, count, grains: strew(cubes, folded, rank, THIN.test(name)), spare: [] };
     garbage.push(pattern.solid, pattern.grains);
     patterns.set(name, pattern);
     return pattern;

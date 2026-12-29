@@ -6,7 +6,8 @@ import { still } from "./motion.js";
 export function createChapters({ onChapter }) {
   const chapters = [...document.querySelectorAll("[data-mood]")];
   const rail = $("rail");
-  const marks = chapters.map((chapter) => {
+  // The secret page is on no list.
+  const marks = chapters.filter((chapter) => !("secret" in chapter.dataset)).map((chapter) => {
     const title = chapter.querySelector("h1, h2");
     const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": title.id });
     link.classList.toggle("is-part", Boolean(chapter.dataset.partOf)); // the second half of the one before
@@ -19,9 +20,9 @@ export function createChapters({ onChapter }) {
     if (!chapter || chapter === current) return;
     current = chapter;
     chapter.classList.add("is-seen");
-    chapters.forEach((other, i) => {
-      if (other === chapter) marks[i].setAttribute("aria-current", "true");
-      else marks[i].removeAttribute("aria-current");
+    marks.forEach((mark, i) => {
+      if (chapters[i] === chapter) mark.setAttribute("aria-current", "true");
+      else mark.removeAttribute("aria-current");
     });
     const links = [...document.querySelectorAll("#menu .panel a[href^='#']")];
     markEntry(links.find(({ hash }) => hash === `#${chapter.id}`) ?? links.find(({ hash }) => hash === `#${chapter.dataset.partOf}`));
@@ -41,7 +42,7 @@ export function createChapters({ onChapter }) {
     }
     layout = now;
     const line = innerHeight * 0.5;
-    choose(chapters.findLast((chapter) => chapter.getBoundingClientRect().top <= line) ?? chapters[0]);
+    choose(chapters.findLast((chapter) => !chapter.hidden && chapter.getBoundingClientRect().top <= line) ?? chapters[0]);
     // Anything that has come into the window is shown, also after a jump over several chapters.
     for (const chapter of chapters) {
       if (chapter.getBoundingClientRect().top < innerHeight * 0.85) chapter.classList.add("is-seen");

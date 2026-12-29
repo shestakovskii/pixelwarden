@@ -125,6 +125,20 @@ brackets_hook = (np.abs(ax - 15.5) <= 0.6) & (y >= -6) & (y <= -1) & (np.abs(z) 
 brackets |= brackets_hook
 brackets_tone = painted("badge", (z >= 1, "light"), (brackets_hook, "metal"))
 
+# A flower behind one ear only.
+def blossom(cx, cy, cz, size=1.0):
+    """A flower that looks at the viewer: petals, its middle and two leaves."""
+    u, v = (x - cx) / size, (y - cy) / size
+    r, angle = np.hypot(u, v), np.arctan2(u, v)
+    cup = np.abs(z - cz - r * 0.22) <= 1  # the petals bend forward
+    petals = (r <= 4.2 + 1.9 * np.cos(5 * angle)) & cup
+    heart_ = (r <= 1.9) & (np.abs(z - cz - 1) <= 1.4)
+    leaves = blob(cx + 3.6 * size, cy - 4.6 * size, cz - 1.4, 4 * size, 1.7 * size, 1) | blob(cx - 1.6 * size, cy - 5.4 * size, cz - 1.4, 1.7 * size, 3.6 * size, 1)
+    return petals | heart_ | leaves, painted("shirt", (leaves, "badge"), ((r > 3.2) & petals, "light"), (heart_, "gold"))
+
+
+flower, flower_tone = blossom(15.5, 4.5, 7)
+
 # --- How they lie when nobody wears them ----------------------------------
 def folded(solid, tone, stems="frame", low=-3):
     """Glasses with their arms folded behind them."""
@@ -179,4 +193,5 @@ EARRINGS = {
     "drops": {"worn": (drops, drops_tone), "packed": on_card(drops, drops_tone)},
     "brackets": {"worn": (brackets, brackets_tone), "packed": on_card(np.roll(brackets, 3, 1), brackets_tone, 0.8)},
     "moons": {"worn": (moons, moons_tone), "packed": on_card(moons, moons_tone, 0.85)},
+    "flower": {"worn": (flower, flower_tone), "packed": blossom(0, 1, 0, 1.6)},
 }

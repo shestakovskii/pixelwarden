@@ -2038,6 +2038,16 @@ footer {
   height: 4px;
   background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 0 / 8px 4px;
 }
+/* Whoever goes on where the page ends sees something grow, see sprouts.js. */
+#sprouts {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 #garden-page {
   position: relative;
   align-items: start;

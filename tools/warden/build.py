@@ -1,6 +1,7 @@
 """Builds the clothes of the PixelWarden (original artwork, made only of simple shapes).
 
-python tools/warden/build.py   (needs numpy; with the word "necks" only what goes around the neck is made anew)
+python tools/warden/build.py   (needs numpy; with the word "necks" only what goes around the neck is made anew,
+with "faces" only the glasses, the noses and the earrings)
 
 base.py has the grid and the body they are cut to fit, hats.py, faces.py, necks.py and suits.py the things.
 What goes around the neck is made once more for every suit ("over"), so that it lies on it.
@@ -125,10 +126,13 @@ if __name__ == "__main__":
     suits = import_module("suits")
     parts, packed, over = {}, {}, {}
     jobs = [("neck", suit) for suit in (None, *suits.SUITS)]
-    if sys.argv[1:] == ["necks"]:  # the rest stays as it was made
+    only = sys.argv[1:]
+    if only:  # the rest stays as it was made
         kept = json.loads(OUT.read_text(encoding="utf-8"))
-        parts, packed = kept["parts"], kept["packed"]
-    else:
+        parts, packed, over = kept["parts"], kept["packed"], kept["over"]
+    if only == ["faces"]:
+        jobs = [("kind", slot) for slot in ("glasses", "nose", "earrings")]
+    elif only != ["necks"]:
         jobs = [("kind", slot) for slot in KINDS] + jobs
     with ProcessPoolExecutor(max(1, min((os.cpu_count() or 2) // 2, 6))) as pool:
         for some_parts, some_packed, some_over in pool.map(made, jobs):

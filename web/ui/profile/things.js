@@ -16,7 +16,7 @@ export const THINGS = {
   },
   glasses: { round: free, visor: free, goggles: free, hearts: free, patch: seldom, pixel: rare("ran"), monocle: rare("watched", 2) },
   nose: { moustache: free, clown: free, plaster: seldom, carrot: rare("signs") },
-  earrings: { studs: free, hoops: free, cubes: free, drops: seldom, brackets: seldom, stars: rare("signs"), moons: epic("signs", 2) },
+  earrings: { studs: free, hoops: free, cubes: free, drops: seldom, brackets: seldom, stars: rare("signs"), moons: epic("signs", 2), flower: secret("garden") },
   scarf: { knit: free, bandana: free, tie: free, garland: seldom, lock: seldom, medal: rare("watched"), chain: legendary("ran", 2) },
   suit: { tuxedo: free, space: free, hoodie: free, guard: free, puffer: seldom, code: rare("ran"), cape: epic("stopped", 6), armour: legendary("checked", 6) },
 };
@@ -24,9 +24,10 @@ export const SLOTS = Object.fromEntries(Object.entries(THINGS).map(([slot, thing
 
 /**
  * What a visitor can do for a thing. checked: contracts looked up, watched: contracts added to the profile,
- * ran: the story run live, stopped: transfers caught on their way, signs: signs found on the Earth, secret: the secret.
+ * ran: the story run live, stopped: transfers caught on their way, signs: signs found on the Earth, secret: the secret,
+ * garden: the page that no menu leads to.
  */
-export const DEEDS = ["checked", "watched", "ran", "stopped", "signs", "secret"];
+export const DEEDS = ["checked", "watched", "ran", "stopped", "signs", "secret", "garden"];
 
 /** The colour of the light on him. The first one is the blue of the page. */
 export const COLOURS = {

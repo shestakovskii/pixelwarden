@@ -5,6 +5,7 @@ import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { startGarden } from "./ui/backdrop/garden.js";
+import { createSprouts } from "./ui/sprouts.js";
 import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
@@ -246,7 +247,9 @@ createPages({
     mood = chapter.dataset.mood;
     tellWarden();
     if (dir > 0) warden?.fallThrough();
+    if ("secret" in chapter.dataset && !store.data.deeds.garden) store.deed("garden");
   },
+  onPush: createSprouts($("sprouts")),
 });
 
 await decorate("The warden", startWarden);

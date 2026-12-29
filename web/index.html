@@ -401,7 +401,7 @@
     <footer>
       <section class="chapter" data-mood="speaking" id="contact" aria-labelledby="footer-title">
         <div class="foot">
-          <p class="mark" aria-hidden="true"><b>08</b><i>/ 08</i> <span>PixelWarden</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
+          <p class="mark" aria-hidden="true"><b>08</b><i>/ 08</i> <span>PixelWarden</span></p>
           <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>
           <p data-i18n="footer.lead">First time here? Watch how a swap is stopped, then check the contract you pay yourself. Both are free and need no account.</p>
           <div class="actions">
@@ -410,6 +410,7 @@
           </div>
         </div>
         <div class="strip">
+        <canvas id="sprouts" aria-hidden="true"></canvas>
         <div class="foot-links">
           <nav aria-labelledby="foot-product">
             <h3 id="foot-product" data-i18n="nav.product">Product</h3>
@@ -443,10 +444,11 @@
         </div>
         </div>
       </section>
-      <!-- One turn of the page further: only the garden. He is gone from here. -->
-      <section class="chapter" data-mood="garden" data-part-of="contact" id="garden-page" aria-labelledby="garden-title">
-        <p class="mark" aria-hidden="true"><b>08</b><i>/ 08</i> <span>PixelWarden</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
+      <!-- A secret: nothing leads here but going on where the page ends, see pages.js. Only the garden; he is gone from here. -->
+      <section class="chapter" data-mood="garden" data-secret id="garden-page" aria-labelledby="garden-title" hidden>
+        <p class="mark" aria-hidden="true"><b>??</b><i>/ 08</i> <span data-i18n="garden.mark">Secret garden</span></p>
         <h2 id="garden-title" data-i18n="garden.title">Approve once. PixelWarden keeps watch.</h2>
+        <p data-i18n="garden.note">You went on where the page ends. Take a flower for your warden: it is in his wardrobe now.</p>
         <a class="quiet" href="#top"><span data-i18n="footer.up">Back to top</span> <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1H6v5H3V4H1V3h1V2h1V1h1z" /></svg></a>
         <canvas id="garden" aria-hidden="true"></canvas>
       </section>

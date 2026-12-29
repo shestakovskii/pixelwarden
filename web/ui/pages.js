@@ -9,12 +9,18 @@ const PAUSE = 260; // ms without the wheel: the next movement is a new one
 const REST = TURN + 30; // ms from one turn to the next
 const SPIN = 110; // ms: notches closer together than this are one spin of the wheel
 const PLACE = "pixelwarden.place"; // where he was when the page was closed or loaded anew
+const PUSHES = 3; // so many times down past the end open the secret page
+const SWIPE = 60; // px: a finger that wants to go on
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
-/** onTurn(chapter, dir): the page turns to this one now, dir 1 is down, so whatever goes with it can start. */
-export function createPages({ onTurn = () => {} } = {}) {
+/**
+ * onTurn(chapter, dir): the page turns to this one now, dir 1 is down, so whatever goes with it can start.
+ * onPush(share): somebody goes on where the page ends; share of the way to the secret page, 0 when he went elsewhere.
+ */
+export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   const root = document.documentElement;
-  const chapters = [...document.querySelectorAll("[data-mood]")];
+  const every = [...document.querySelectorAll("[data-mood]")];
+  const chapters = () => every.filter(({ hidden }) => !hidden);
   const turns = createTurns();
   let busyUntil = 0;
   let aim = 0; // where the scrolling inside a chapter is going
@@ -23,15 +29,16 @@ export function createPages({ onTurn = () => {} } = {}) {
   let free = false; // this movement began at the edge, so it may turn the page
   let spent = false; // this movement has already turned a page
   let timer = 0;
+  let pushes = 0; // past the end, see push()
   let stand = null; // the chapter the visitor is in, how far, and the layout this was read in
 
   /** Where each chapter starts and where its last line is at the bottom of the window. */
   function places() {
     const most = root.scrollHeight - innerHeight;
-    return chapters.map((chapter, i) => {
+    return chapters().map((chapter, i, { length }) => {
       const box = chapter.getBoundingClientRect();
       const start = i ? Math.min(box.top + scrollY, most) : 0;
-      const end = i === chapters.length - 1 ? most : Math.max(start, box.bottom + scrollY - innerHeight);
+      const end = i === length - 1 ? most : Math.max(start, box.bottom + scrollY - innerHeight);
       return { start: Math.round(start), end: Math.round(end) };
     });
   }
@@ -73,6 +80,7 @@ export function createPages({ onTurn = () => {} } = {}) {
     clearTimeout(timer);
     turns.stop();
     sum = 0;
+    if (pushes) onPush((pushes = 0));
     onTurn(goal, dir);
     goal.classList.add("is-seen"); // it comes in once, not piece by piece on top of that
     if (still.matches) {
@@ -86,7 +94,7 @@ export function createPages({ onTurn = () => {} } = {}) {
     busyUntil = performance.now() + REST;
     const way = turns.way();
     root.dataset.turn = "leave";
-    turns.leave(way, chapters[indexAt(places(), scrollY)], dir);
+    turns.leave(way, chapters()[indexAt(places(), scrollY)], dir);
     timer = setTimeout(() => {
       root.dataset.turn = "jump";
       jump();
@@ -103,10 +111,23 @@ export function createPages({ onTurn = () => {} } = {}) {
   function turnBy(dir) {
     const all = places();
     const next = indexAt(all, scrollY) + dir;
-    if (!all[next]) return false;
-    turn(dir, chapters[next], () => scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" }));
+    if (!all[next]) return dir > 0 && push();
+    turn(dir, chapters()[next], () => scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" }));
     return true;
   }
+
+  /** Once more down where the page ends. The last time there is one more page after all. */
+  function push() {
+    const secret = every.find(({ hidden }) => hidden);
+    if (!secret) return false;
+    pushes++;
+    busyUntil = performance.now() + PAUSE;
+    onPush(pushes / PUSHES);
+    if (pushes < PUSHES) return true;
+    secret.hidden = false;
+    return turnBy(1);
+  }
+  const atTheEnd = () => scrollY >= root.scrollHeight - innerHeight - 2;
 
   const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio");
 
@@ -134,7 +155,7 @@ export function createPages({ onTurn = () => {} } = {}) {
   try {
     const [index, offset] = JSON.parse(sessionStorage.getItem(PLACE)) ?? [];
     const { type } = performance.getEntriesByType("navigation")[0] ?? {};
-    if (chapters[index] && ["reload", "back_forward"].includes(type)) {
+    if (chapters()[index] && ["reload", "back_forward"].includes(type)) {
       stand = { index, offset, layout: "" };
       keepPlace();
     }
@@ -146,10 +167,14 @@ export function createPages({ onTurn = () => {} } = {}) {
   if (document.readyState === "complete") own();
   else addEventListener("load", own, { once: true });
   const heights = new ResizeObserver(keepPlace);
-  for (const chapter of chapters) heights.observe(chapter);
+  for (const chapter of every) heights.observe(chapter);
 
   addEventListener("wheel", (event) => {
     if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #notices, #studio")) event.preventDefault();
+    if (still.matches && event.deltaY > 0 && atTheEnd() && !elsewhere(event.target)) {
+      if (event.timeStamp - last.time > PAUSE) push();
+      last.time = event.timeStamp;
+    }
     if (still.matches || event.ctrlKey || event.shiftKey || elsewhere(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerHeight : 1);
     const dir = Math.sign(delta);
@@ -185,6 +210,16 @@ export function createPages({ onTurn = () => {} } = {}) {
     if (size >= NOTCH || sum >= PULL) spent = turnBy(dir);
   }, { passive: false });
 
+  // A finger that pulls on at the end. Else fingers scroll the page as usual.
+  let pull = null;
+  addEventListener("touchstart", ({ touches, target }) => {
+    pull = touches.length === 1 && atTheEnd() && !elsewhere(target) ? touches[0].clientY : null;
+  }, { passive: true });
+  addEventListener("touchend", ({ changedTouches }) => {
+    if (pull !== null && pull - changedTouches[0].clientY > SWIPE && atTheEnd()) push();
+    pull = null;
+  }, { passive: true });
+
   addEventListener("keydown", (event) => {
     const dir = { PageDown: 1, PageUp: -1 }[event.key];
     if (!dir || still.matches || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
@@ -204,7 +239,7 @@ export function createPages({ onTurn = () => {} } = {}) {
     if (!goal) return;
     event.preventDefault();
     const dir = goal.getBoundingClientRect().top < 0 ? -1 : 1;
-    const page = goal.closest("[data-mood]") ?? chapters[0];
+    const page = goal.closest("[data-mood]") ?? every[0];
     turn(dir, page, () => {
       if (location.hash === link.hash) goal.scrollIntoView({ behavior: "instant" });
       else location.hash = link.hash;
