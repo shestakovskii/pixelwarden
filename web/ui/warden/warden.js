@@ -92,11 +92,10 @@ const STILL = {
  * world: the grid and the places of the map, for the time when he is the Earth; longitude: which side it shows.
  * outfit: what he wears from the start, by slot. colours: the lights he can have, by name, see things.js.
  * canHave(name): may this thing drift by? often(name): how often, compared with the others. rarityOf(name): how rare it is.
- * onSplash(x, y, strength): something has fallen on the lower edge of the window.
  * onWear(slot, value or null): the visitor dressed or undressed him by hand.
  * onDrop(slot, value, x, y): a thing was let go there; true when the page has taken it.
  * seek(slot, value, x, y): the place of the page that draws a thing out of the hand there, or null.
- * floor(): the lowest line of the window that is his; what falls stops there.
+ * floor(): the lowest line of the window that is his; what falls breaks there.
  * onTop(y): the line of the window where he, his hat or the Earth begins.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * hasSecret(): is there still a secret behind quick touches? It is found only once.
@@ -107,7 +106,7 @@ const STILL = {
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onPoke = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
+  onWear = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onPoke = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -121,7 +120,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor });
+      clothes = createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, seek, floor });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;

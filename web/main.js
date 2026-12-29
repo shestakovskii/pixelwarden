@@ -11,7 +11,7 @@ import { startDither } from "./ui/dither.js";
 import { startCopying } from "./ui/copy.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
-import { burst, initFx, splash } from "./ui/fx/fx.js";
+import { burst, initFx } from "./ui/fx/fx.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -330,7 +330,6 @@ async function startWarden() {
     canHave: (name) => store.isOpen(name),
     often,
     rarityOf,
-    onSplash: splash,
     floor: keepAbove(document.querySelector(".strip"), $("stage")),
     onTop: (y) => {
       const line = Math.max(y - $("plate").offsetHeight - 14, plateFrom);

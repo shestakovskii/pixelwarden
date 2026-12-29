@@ -49,45 +49,6 @@ export function burst(x, y) {
   }
 }
 
-const DROPS = 14;
-/** Something falls on the lower edge of the page as if there were water: rings run out, drops fly up. strength: about 1. */
-export function splash(x, y, strength = 1) {
-  if (reduced.matches || document.hidden) return;
-  const layer = layerOfNow();
-  if (layer.childElementCount > MAX_SQUARES) return;
-  const add = (size, color) => {
-    const square = document.createElement("i");
-    square.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size}px;width:${size}px;height:${size}px;background:var(${color})`;
-    layer.append(square);
-    return square;
-  };
-  const leave = (square) => () => square.remove();
-  // Two rings seen from the side: squares that run out along the water and sink.
-  for (const [ring, delay] of [[1, 0], [0.6, 140]]) {
-    for (let i = 0; i < 10; i++) {
-      const side = (i % 2 ? 1 : -1) * (0.35 + Math.floor(i / 2) / 6) * 150 * ring * strength;
-      add(6, i % 4 < 2 ? "--blue" : "--ink").animate(
-        [
-          { transform: "translate(0, 0)", opacity: 0 },
-          { transform: `translate(${side * 0.5}px, -7px)`, opacity: 0.9, offset: 0.3 },
-          { transform: `translate(${side}px, 2px)`, opacity: 0 },
-        ],
-        { duration: 760, delay, easing: "ease-out", fill: "both" },
-      ).onfinish = leave(layer.lastChild);
-    }
-  }
-  for (let i = 0; i < DROPS; i++) {
-    const away = (Math.random() - 0.5) * 170 * strength;
-    const high = (40 + Math.random() * 90) * strength;
-    const drop = add(4 + 2 * Math.floor(Math.random() * 3), ["--blue", "--ink", "--soft"][i % 3]);
-    const path = Array.from({ length: 9 }, (_, k) => {
-      const share = k / 8;
-      return { transform: `translate(${away * share}px, ${-4 * high * share * (1 - share)}px)`, opacity: share < 0.9 ? 0.85 : 0 };
-    });
-    drop.animate(path, { duration: 520 + high * 3, fill: "both" }).onfinish = leave(drop);
-  }
-}
-
 function startBurst() {
   // A finger that lands to scroll is not a press, so touch waits for the click.
   document.addEventListener("pointerdown", (event) => {

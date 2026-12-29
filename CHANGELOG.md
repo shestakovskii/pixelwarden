@@ -34,6 +34,12 @@ The page only, the contract is the same:
 - There is something for whoever goes on where the page ends.
 - Squares, lines and the strip have the same metal, and the file field is a scanner.
 - Four more backgrounds, which are won by using the page, and four more colours for his light.
+- The card of a warden has a QR code that opens it on a phone: dark grains on a light plate with the shield in the
+  middle. "Show the QR code of his card" shows it large. Its link is shorter than the one that is copied.
+- The card counts the testnet transactions of his live runs, from this version on.
+- A thing that is thrown away breaks where it first touches the lower edge or a side of the window, and its pieces fly
+  on, bounce and go. The water that was there is gone.
+- The plain white buttons are dark now, with an edge of moving silver.
 - Palestine is in the list of countries.
 - When the browser blocks notices, the profile says so after a reload too, not only on the day it was asked.
 - The README starts with what PixelWarden does and for whom. Code that nothing used is gone, one helper reads colours

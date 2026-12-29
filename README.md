@@ -242,6 +242,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | [three.js](https://github.com/mrdoob/three.js), draws the figure | MIT |
 | [Paper Shaders](https://github.com/paper-design/shaders), the liquid metal on the buttons | Apache-2.0 |
 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), the squares of the QR code on a card | MIT |
 | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), the pixel font | OFL-1.1 |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), the text font | OFL-1.1 |
 | [Vite](https://github.com/vitejs/vite) | MIT |

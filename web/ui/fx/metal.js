@@ -22,7 +22,8 @@ const MOST = 200; // canvas pixels along a side
 const HOUSE = 0.3; // so much of a new picture is laid over the last one: the small metal of a house flows, it does not flicker
 
 // What always has a moving frame, and what gets one while it is pointed at.
-const FRAMED = "#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice, .panel, .glide";
+const SILVER = 'main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])'; // as in style.css
+const FRAMED = `#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice, .panel, .glide, ${SILVER}`;
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }

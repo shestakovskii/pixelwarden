@@ -20,6 +20,8 @@ const MOTES = 7_000;
 const GRAINS_EACH = 10; // on every cube of his clothes: the same on all of them, or one thing would look finer than another
 const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
 const FRAME_DOTS = 9; // along an edge of the box around it
+export const FALL = 230; // cubes per second squared
+const LUMP = 3; // cubes: what breaks falls into pieces of this size
 const FINE = 760; // px: a picture of him is drawn at least this high and then made smaller, or the grains would run together
 
 /** The window without its scroll bar: what a canvas over the whole page really covers. */
@@ -330,7 +332,56 @@ const clothShader = /* glsl */ `
   uniform vec3 uShadow[TONES];
   uniform vec3 uLit[TONES];
   uniform float uRing;
+  uniform float uBroken; // seconds since it broke, below 0 it is whole
+  uniform float uLasts;  // seconds until nothing is left of it
+  uniform vec3 uHit, uSpeed; // where it touched the edge of the window, and how fast it was
+  uniform vec3 uRoom;    // the left, the right and the lower edge
   ${poseShader}
+
+  float chance(vec3 at) { return fract(sin(dot(at, vec3(12.99, 78.23, 37.72))) * 43758.55); }
+  // Where a piece of a broken thing is by now, from where it was: no piece remembers anything. number: which piece it is;
+  // radius: half its height; left: how much there still is of it.
+  vec3 apart(vec3 from, vec3 number, float radius, float dusty, out float left) {
+    const float FALL = ${FALL.toFixed(1)};
+    float t = uBroken;
+    vec3 luck = vec3(chance(number), chance(number + 7.1), chance(number + 3.7));
+    float hard = length(uSpeed);
+    // It flies on as it flew, a little slower, and away from where it was hit.
+    vec3 speed = uSpeed * (0.45 + 0.5 * luck.x) + (luck - 0.5) * (12. + hard * 0.3);
+    speed += normalize(from - uHit + (luck - 0.5) * 6. + vec3(0., 0.01, 0.)) * (14. + hard * 0.34) * (0.3 + luck.y) * (1. + dusty * 0.6);
+    speed.z *= 0.35;
+    vec3 at = from;
+    at.xz += speed.xz * (1. - exp(-1.4 * t)) / 1.4;
+    at.x = at.x > uRoom.y ? uRoom.y - (at.x - uRoom.y) * 0.4 : at.x < uRoom.x ? uRoom.x + (uRoom.x - at.x) * 0.4 : at.x;
+    // Down to the floor and up again, every time less.
+    float ground = uRoom.z + radius * length(modelMatrix[0].xyz);
+    float high = max(from.y - ground, 0.);
+    float up = speed.y;
+    at.y = ground;
+    for (int i = 0; i < 4; i++) {
+      float lands = (up + sqrt(up * up + 2. * FALL * high)) / FALL;
+      if (t < lands) {
+        at.y += high + up * t - 0.5 * FALL * t * t;
+        break;
+      }
+      t -= lands;
+      up = (FALL * lands - up) * (0.28 + 0.3 * luck.z);
+      high = 0.;
+    }
+    left = 1. - smoothstep(0.5 + 0.3 * luck.y, 0.72 + 0.28 * luck.y, uBroken / uLasts * (1. + dusty * 0.7));
+    return at;
+  }
+  vec3 lumpOf(vec3 cell) { return floor((cell + 0.5) / LUMP); }
+  mat3 tumble(vec3 number) {
+    vec3 spin = (vec3(chance(number + 1.3), chance(number + 5.9), chance(number + 9.2)) - 0.5) * 16. * (1. - exp(-1.8 * uBroken));
+    return turn(spin);
+  }
+  // A place on a lump: the lump flies as one, turns over and over, and its place goes with it.
+  vec3 onLump(vec3 place, vec3 lump, out float left) {
+    vec3 middle = (modelMatrix * vec4((lump + 0.5) * LUMP - 0.5, 1.)).xyz;
+    vec3 at = apart(middle, lump, LUMP * 0.45, 0., left);
+    return at + tumble(lump) * (place - middle) * left;
+  }
 
   // How much of a grain or cube is there at all.
   float present(vec4 look) {
@@ -373,6 +424,18 @@ const cubeVertex = /* glsl */ `
     vec3 cell = folded ? aFolded : instanceMatrix[3].xyz;
     size *= present(look);
     vColor = mix(uPage, cloth(facingOf(at, folded ? aFoldedFacing : aFacing), look), mix(0.5, 0.6, uLight) * (1. - uFaint * 0.6));
+    if (uBroken >= 0.) {
+      // Lumps of it, and single cubes that came off. Nothing covers them now, so they have the full colour.
+      float left;
+      vec3 lump = lumpOf(cell);
+      vec3 place = (at * vec4(cell, 1.)).xyz;
+      bool alone = chance(cell) > 0.72;
+      vec3 number = alone ? cell : lump;
+      place = alone ? apart(place, cell, 0.5, 0., left) : onLump(place, lump, left);
+      vColor = cloth(tumble(number) * facingOf(at, folded ? aFoldedFacing : aFacing), look) * mix(1.15, 1., uLight);
+      gl_Position = projectionMatrix * viewMatrix * vec4(place + tumble(number) * mat3(at) * position * size * left, 1.);
+      return;
+    }
     gl_Position = projectionMatrix * viewMatrix * at * vec4(cell + position * size * 0.96, 1.);
   }
 `;
@@ -413,6 +476,13 @@ const grainVertex = /* glsl */ `
       soft = normalize(mix(facingOf(uLoose, looseFacing), facingOf(uHome, aFacing), t) + vec3(0., 0., 0.001 + bow * 0.6));
       scale = mix(length(uLoose[0].xyz), length(uHome[0].xyz), t);
       there *= mix(1., smoothstep(0., 0.5, t), uScatter);
+    }
+    if (uBroken >= 0.) {
+      // Most of the grains stay on the lumps, the others are dust.
+      float left;
+      world = aSeed > 0.7 ? apart(world, vec3(aSeed, own, aSeed * own) * 90., 0.2, 1., left) : onLump(world, lumpOf(from - looseFacing * 0.8), left);
+      there *= left;
+      soft.z = abs(soft.z); // what was behind may be seen now
     }
     // A new page: his clothes come apart with him, in the same whirl.
     if (uMorph > 0. && uOn > 0.5) {
@@ -490,6 +560,11 @@ export function createScene(canvas, tones, world) {
     uShadow: { value: colors() },
     uLit: { value: colors() },
     uRing: { value: 1 },
+    uBroken: { value: -1 },
+    uLasts: { value: 1 },
+    uHit: { value: new Vector3() },
+    uSpeed: { value: new Vector3() },
+    uRoom: { value: new Vector3() },
     uFlow: { value: -1 },
     uFaint: { value: 0 },
     uScatter: { value: 0 },
@@ -544,7 +619,7 @@ export function createScene(canvas, tones, world) {
 
   // --- His clothes ---
   const cube = new BoxGeometry(1, 1, 1);
-  const defines = { TONES: tones };
+  const defines = { TONES: tones, LUMP: LUMP.toFixed(1) };
   const cubeMaterial = shader(cubeVertex, cubeFragment, { defines });
   const grainMaterial = shader(grainVertex, plainFragment, { defines, ...grains });
   const frameMaterial = shader(frameVertex, plainFragment, grains);
@@ -589,6 +664,7 @@ export function createScene(canvas, tones, world) {
   /** What one thing has for itself. Written into the shared uniforms just before each of its parts is drawn. */
   const ownState = () => ({
     flow: -1, faint: 0, scatter: 0, wrap: 0, folded: false, thin: false, on: false, arc: new Vector3(), loose: new Matrix4(), home: new Matrix4(),
+    broken: -1, lasts: 1, hit: new Vector3(), speed: new Vector3(), room: new Vector3(),
   });
   function owned(part, state) {
     part.frustumCulled = false;
@@ -603,6 +679,11 @@ export function createScene(canvas, tones, world) {
       uniforms.uArc.value = state.arc;
       uniforms.uLoose.value = state.loose;
       uniforms.uHome.value = state.home;
+      uniforms.uBroken.value = state.broken;
+      uniforms.uLasts.value = state.lasts;
+      uniforms.uHit.value = state.hit;
+      uniforms.uSpeed.value = state.speed;
+      uniforms.uRoom.value = state.room;
       material.uniformsNeedUpdate = true;
       // A thing that is seen small needs only a third of its grains.
       if (material === grainMaterial) {

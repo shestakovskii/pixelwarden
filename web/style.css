@@ -20,6 +20,7 @@
   --danger: #ff6b6b;
   /* Frames: the metal of the buttons, standing still. metal.js lays the moving one over it where it can. */
   --metal: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
+  --silver: linear-gradient(100deg, #757b88, #f1f4f9 30%, #757b88 55%, #f1f4f9 78%, #757b88);
   --metal-quiet: linear-gradient(100deg, var(--line), var(--soft) 30%, var(--line) 55%, var(--soft) 78%, var(--line));
   --flowers: 0.32; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
@@ -107,6 +108,7 @@
   --ink: #08090b;
   --soft: #54575f;
   --line: #d7d9de;
+  --silver: linear-gradient(100deg, #5b616d, #c3c9d4 30%, #5b616d 55%, #c3c9d4 78%, #5b616d);
   --blue: var(--lamp-deep);
   --danger: #bd1230;
   --flowers: 0.267;
@@ -261,24 +263,36 @@ dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]),
 .metal {
   position: relative;
   isolation: isolate;
-  color: var(--bg);
 }
+/* Dark in the middle, with an edge of silver: the metal of the others without its colour. */
 main button:not(.metal, .quiet, .example)::before,
-dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before {
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before,
+main button:not(.metal, .quiet, .example)::after,
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -3;
   clip-path: var(--steps);
-  background: var(--ink);
+  background: var(--silver);
+}
+main button:not(.metal, .quiet, .example)::before,
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before {
+  inset: 3px;
+  z-index: -1;
+  background: var(--surface);
 }
 main button:not(.metal, .quiet, .example):hover::before,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):hover::before {
-  background: var(--soft);
+  background: color-mix(in srgb, var(--ink) 16%, var(--surface));
 }
-main button:not(.metal):disabled::before,
+main button:not(.metal, .quiet, .example):disabled,
+dialog button:not(.quiet, .thing, .fit-arrow):disabled {
+  color: var(--soft);
+}
+main button:not(.metal, .quiet, .example):disabled::before,
 dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
-  background: var(--soft);
+  background: var(--bg);
 }
 
 .metal {
@@ -376,6 +390,14 @@ canvas.rim-line[hidden],
 :is(.panel, .glide) > canvas.rim-line.rim-line {
   z-index: -2;
   clip-path: var(--steps);
+}
+:is(main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
+  z-index: -2;
+  clip-path: var(--steps);
+  filter: grayscale(1) brightness(1.5);
+}
+[data-theme="light"] :is(main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
+  filter: grayscale(1) brightness(0.78);
 }
 .glide[data-state="here"] > canvas.rim-line.rim-line {
   clip-path: none;

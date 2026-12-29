@@ -4,8 +4,8 @@
 import { Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { slice } from "./figure.js";
 import { ON_HEAD, SLOTS } from "./model.js";
+import { FALL } from "./scene.js";
 
-const FALL = 230; // cubes per second squared
 const SWING = 300;
 const SWING_LOSS = 3.4;
 const ARM = 7; // the shortest pendulum, in cubes
@@ -55,10 +55,7 @@ const KINDS = {
 const TARGET = 3; // cubes of air in the box that shows where the thing in the hand belongs on him
 const TARGET_DOTS = 26; // along an edge of it
 const GONE = 1.8; // so faint that nothing is left
-const WATER = 95; // cubes per second squared: how hard the lower edge of the page pushes a thing up
-const WATER_LOSS = 3.2;
-const SWIM = 1500; // ms it bobs there before it rises into the air again
-const RISE = 1100; // ms to come from there to the depth where things drift
+const PIECES = [2.6, 1.4]; // seconds until nothing is left of a broken thing, and of one of many
 const PACE = [0.8, 1.3]; // cubes per second, the slowest and the fastest
 const PAUSE = [70, 150]; // seconds until the next one sets out
 const BACK = [0.5, 5]; // the same after a time without movement
@@ -93,11 +90,11 @@ const ARC = {
 
 /**
  * view: the scene; model: his clothes, see loadModel(); often(name): how often a thing drifts by,
- * compared with the others; rarityOf(name): see KINDS; onSplash(x, y, strength): it fell on the lower edge of the window;
+ * compared with the others; rarityOf(name): see KINDS;
  * onWear(slot, value or null): the visitor changed the
  * outfit by hand; seek(slot, value, x, y): the place of the page that draws it out of a hand there, { x, y, width } or null; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor = () => innerHeight }) {
+export function createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, seek, floor = () => innerHeight }) {
   const { parts, packed } = model;
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
@@ -114,7 +111,6 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   let hidden = false; // while he is the Earth there is nobody to dress
   let resting = false; // movement is not wanted
   let empty = false; // nothing drifts by: there are words where he stands
-  let clock = 0; // his own time, as in step()
   const lanes = LANES.map((lane) => ({
     ...lane, item: null, way: null, known: Boolean(lane.late), rest: lane.late ? between(PAUSE) : 0, grown: 0, radius: 0, faint: FAINT,
     place: new Vector3(), pushed: new Vector3(), speed: new Vector3(), frame: view.addFrame(),
@@ -241,7 +237,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     item.mesh.userData.folded = true;
     falling.push({
       item, speed, spin, rain,
-      wet: 0, // when it fell into the water
+      broken: 0, // when it touched an edge of the window
       start: performance.now(),
       place: item.folded.centre.clone().applyMatrix4(item.mesh.matrix),
       turn: turnOf(item),
@@ -455,17 +451,10 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   function send(lane) {
     lane.item = null;
     lane.way = null;
-    lane.glide = null;
     lane.grown = 0;
     lane.pushed.set(0, 0, 0);
     lane.speed.set(0, 0, 0);
     lane.rest = between(PAUSE);
-  }
-
-  /** Whether a thing in its box would lie in front of the words. */
-  function overWords(point) {
-    const { x, size } = view.toPage(point);
-    return x - size * BOX * 0.8 < view.wordsEnd;
   }
 
   /** A straight way from one side of the air to another, never from the side the last one came from. */
@@ -494,23 +483,6 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     if (hovered === lane) hovered = null;
     send(lane);
     return lane;
-  }
-
-  /** A thing that has fallen rises out of the water and drifts on, in a box again. */
-  function rise(flight, time) {
-    const { item } = flight;
-    const lane = emptyLane();
-    const { left, right } = air();
-    const seen = view.toPage(flight.place);
-    const share = clamp((view.toWorld(seen.x, seen.y, BEHIND).x - left) / (right - left), 0.05, 0.95);
-    lane.known = true;
-    const to = Math.random() < 0.5 ? [3, between([0.65, 0.88])] : [share < 0.5 ? 1 : 0, between([0.3, 0.8])];
-    lane.way = { from: [2, share], to, start: time - 5, pace: PACE[1] * 1.6, phase: Math.random() * 9 };
-    lane.grown = 1;
-    lane.faint = 0;
-    lane.glide = { start: performance.now(), place: flight.place.clone(), turn: flight.turn.clone(), size: item.size };
-    box(lane, item);
-    item.mesh.userData.thin = true;
   }
 
   /** This thing drifts by next, and at once: in place of the older one, from where its lane is in sight. */
@@ -579,7 +551,6 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   const tilt = new Euler();
   const turn = new Quaternion();
   function drift({ time, effects }, seconds) {
-    clock = time;
     for (const lane of lanes) {
       lane.frame.visible = false;
       // While nothing moves there is nothing in the air. It comes back soon after.
@@ -608,7 +579,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
         continue;
       }
       // It appears from nothing at one side and is gone at the other.
-      let inside = Math.min(lane.glide ? 1 : share, 1 - share) * length;
+      let inside = Math.min(share, 1 - share) * length;
       const { left, right, low, high } = air();
       if (lane.pushed.lengthSq() > 1) {
         // It has left its way, so the edges of the air count, and its time still runs out at the end of the way.
@@ -648,23 +619,11 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
       item.mesh.userData.faint = lane.faint;
       item.mesh.visible = size > 0.05;
       turn.setFromEuler(tilt.set(0.08, Math.sin(turned) * 0.7, Math.sin(turned * 0.6) * 0.12));
-      let own = Math.max(size / item.folded.radius, 0.001);
-      let boxed = 1;
-      if (lane.glide) {
-        // Out of the water: from there to its lane, and the box comes around it.
-        const passed = clamp((performance.now() - lane.glide.start) / RISE, 0, 1);
-        const part = passed * passed * (3 - 2 * passed);
-        place.lerpVectors(lane.glide.place, lane.place, part);
-        turn.slerp(lane.glide.turn, 1 - part);
-        own = lane.glide.size + (own - lane.glide.size) * part;
-        boxed = part;
-        if (passed === 1 && share * length > 7) lane.glide = null;
-      } else place.copy(lane.place);
-      put(item, place, turn, item.folded.centre, scale.setScalar(own));
+      put(item, lane.place, turn, item.folded.centre, scale.setScalar(Math.max(size / item.folded.radius, 0.001)));
       const { frame } = lane;
-      frame.visible = size > 0.05 && boxed > 0.05;
+      frame.visible = size > 0.05;
       frame.userData.faint = lane.faint;
-      frame.matrix.compose(place, turn, scale.setScalar((size / IN_AIR) * BOX * boxed));
+      frame.matrix.compose(lane.place, turn, scale.setScalar((size / IN_AIR) * BOX));
       frame.matrixWorldNeedsUpdate = true;
     }
   }
@@ -780,51 +739,77 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     put(item, place, turn, item.root, scale);
   }
 
+  /** The edges of the window at this depth. */
+  function roomAt(z) {
+    const { x: left, y: level } = view.toWorld(0, floor(), z);
+    return { left, right: view.toWorld(document.documentElement.clientWidth, 0, z).x, level };
+  }
+  /** Its first cube that is over an edge it flies towards: where that cube is, and how far the thing has to go back. Or null. */
+  function touches({ item, place: at, speed }, { left, right, level }) {
+    const own = item.folded.radius * item.size + 1;
+    const near = [at.y - own < level && speed.y < 0, at.x - own < left && speed.x < 0, at.x + own > right && speed.x > 0];
+    if (!near.includes(true)) return null;
+    const { elements: m } = item.mesh.matrix;
+    const half = (row) => (Math.abs(m[row]) + Math.abs(m[row + 4]) + Math.abs(m[row + 8])) / 2;
+    const [wide, high] = [half(0), half(1)];
+    let first = null;
+    for (const cube of foldedOf(item.name)) {
+      const x = m[0] * cube.x + m[4] * cube.y + m[8] * cube.z + m[12];
+      const y = m[1] * cube.x + m[5] * cube.y + m[9] * cube.z + m[13];
+      const over = [level - (y - high), left - (x - wide), x + wide - right];
+      over.forEach((far, side) => {
+        if (near[side] && far > 0 && far > (first?.far ?? 0)) first = { side, far, x, y };
+      });
+    }
+    return first;
+  }
+  function shatter(flight, { side, far, x, y }, room, seconds, time) {
+    const { item, speed, place: at } = flight;
+    // Back to the edge, unless the hand let it go beyond that.
+    const way = side ? "x" : "y";
+    const back = far < Math.abs(speed[way]) * seconds + 1 ? far * (side === 2 ? -1 : 1) : 0;
+    at[way] += back;
+    put(item, at, flight.turn, item.folded.centre, scale.setScalar(item.size));
+    flight.broken = time;
+    const state = item.mesh.userData;
+    state.hit.set(x, y, at.z);
+    state.hit[way] += back;
+    state.speed.copy(speed);
+    state.room.set(room.left, room.right, room.level);
+    state.lasts = PIECES[flight.rain ? 1 : 0];
+    state.broken = 0;
+    state.thin = flight.rain;
+  }
+
   function fly(flight, seconds, time) {
     const { item, speed } = flight;
-    // The lower edge of the window is water: what falls there goes under, comes up and swims for a moment.
-    const own = item.folded.radius * item.size;
-    const level = view.toWorld(0, floor(), flight.place.z).y;
-    const deep = level + own * 0.35 - flight.place.y;
-    speed.y -= FALL * seconds;
-    // Nobody is here to catch it any more, or it would rise in front of the words.
-    const sinks = (hidden || empty || resting || overWords(flight.place)) && flight.wet && time - flight.wet > SWIM;
-    if (deep > 0 && !sinks) {
-      if (!flight.wet) {
-        flight.wet = time;
-        const seen = view.toPage(flight.place);
-        if (!flight.rain || Math.random() < 0.3) onSplash(seen.x, floor(), clamp(-speed.y / 160, 0.4, 1.2));
-        speed.y *= 0.45;
-      }
-      speed.y += (FALL + Math.min(deep / own, 1.5) * WATER) * seconds;
-      speed.multiplyScalar(Math.exp(-WATER_LOSS * seconds));
-      flight.spin *= Math.exp(-WATER_LOSS * seconds);
-    }
-    flight.place.addScaledVector(speed, seconds);
-    flight.turn.premultiply(turn.setFromAxisAngle(AXIS, flight.spin * seconds));
-    if (flight.wet && !flight.rain) flight.turn.slerp(UPRIGHT, 1 - Math.exp(-2.5 * seconds));
-    put(item, flight.place, flight.turn, item.folded.centre, scale.setScalar(item.size));
-    const seen = view.toPage(flight.place);
-    const reach = own * seen.size;
-    const gone = seen.x < -reach || seen.x > innerWidth + reach || (sinks && seen.y > floor() + reach) || (flight.rain && flight.wet && time - flight.wet > 260);
-    if (flight.wet && !flight.rain && !gone && !sinks && time - flight.wet > SWIM) {
-      rise(flight, clock);
+    const state = item.mesh.userData;
+    if (flight.broken) {
+      state.broken = (time - flight.broken) / 1000;
+      if (state.broken < state.lasts) return true;
+      view.removeCloth(item.mesh);
       return false;
     }
-    if (!gone && time - flight.start < LONGEST_FLIGHT) return true;
+    speed.y -= FALL * seconds;
+    flight.place.addScaledVector(speed, seconds);
+    flight.turn.premultiply(turn.setFromAxisAngle(AXIS, flight.spin * seconds));
+    put(item, flight.place, flight.turn, item.folded.centre, scale.setScalar(item.size));
+    const room = roomAt(flight.place.z);
+    const touched = touches(flight, room);
+    if (touched && !resting) shatter(flight, touched, room, seconds, time);
+    if (!(touched && resting) && time - flight.start < LONGEST_FLIGHT) return true;
     view.removeCloth(item.mesh);
     return false;
   }
 
-  /** The page was turned down while something fell or swam: it falls through to the new page, from the top. */
+  /** The page was turned down while something fell: it falls through to the new page, from the top. */
   function fallThrough() {
     for (const flight of falling) {
-      if (flight.rain) continue;
+      if (flight.rain || flight.broken) continue;
       const seen = view.toPage(flight.place);
       const top = -flight.item.folded.radius * flight.item.size * seen.size;
       flight.place.y = view.toWorld(seen.x, top, flight.place.z).y;
       flight.speed.y = Math.max(flight.speed.y, -70);
-      flight.wet = 0;
       flight.start = performance.now();
     }
   }

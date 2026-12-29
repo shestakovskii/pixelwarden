@@ -11,7 +11,7 @@ const FIGURE = { x: 676, y: 40, width: 500, height: 584 };
 const LEFT = 60;
 const ROOM = 610; // px for the words
 const EDGE = 6; // px of the frame
-const CODE = { x: LEFT - 24, y: 290, width: 296 }; // the QR code: its empty rim stands out to the left, so its squares begin under the words
+const CODE = { x: LEFT, y: 264, width: 318 }; // the QR code: 6 px for a module of most cards, or a messenger smears it
 const PIXELS = '"Pixelify Sans", system-ui, sans-serif';
 const MONO = '"JetBrains Mono Variable", Consolas, monospace';
 const ALL = Object.values(SLOTS).flat().length;
@@ -34,6 +34,13 @@ const linesOf = (card) => {
   const look = lookNamed(card.outfit);
   return { look: look ? t("wardrobe.complete", { look: t(keyOfLook(look)) }) : "", from: [card.company, nameOfCountry(card.country, getLocale())].filter(Boolean).join(", ") };
 };
+
+/** Words in two lines, broken where the longer one is shortest. One word stays as it is. */
+function inTwo(words) {
+  const breaks = [...words.matchAll(/[ -]/g)].map(({ index }) => [words.slice(0, index + 1).trim(), words.slice(index + 1)]);
+  const longer = (pair) => Math.max(...pair.map((line) => line.length));
+  return breaks.length ? breaks.reduce((best, pair) => (longer(pair) < longer(best) ? pair : best)) : [words];
+}
 
 /** The same for those who cannot see it. */
 function wordsOf(card) {
@@ -64,8 +71,7 @@ export function createCode() {
     const qrcode = await loadCode();
     if (!qrcode) return;
     const rows = modulesOf(qrcode, addressOf(card));
-    const [page, from] = styleOf(["--bg", "--ink"]);
-    paintCode(canvas.getContext("2d"), rows, { x: 0, y: 0, width: canvas.width, page, from, to: lampOf(card) });
+    paintCode(canvas.getContext("2d"), rows, { x: 0, y: 0, width: canvas.width, colours: COLOURS[card.colour] });
   }
   return { canvas, show };
 }
@@ -125,13 +131,19 @@ export function createPicture(paintFigure, { whole = false } = {}) {
     const x = rows ? CODE.x + CODE.width + 20 : LEFT;
     const right = LEFT + ROOM;
     const wide = Math.max(...facts.map(([value]) => ((context.font = `700 34px ${MONO}`), context.measureText(value).width)), 0) + 14;
-    facts.forEach(([value, words], i) => {
+    const room = right - x - wide;
+    context.font = `500 17px ${MONO}`;
+    const lines = facts.map(([, words]) => (context.measureText(words).width > room ? inTwo(words) : [words]));
+    // All words as large as the longest line of them can be.
+    const small = Math.min(17, ...lines.flat().map((line) => Math.floor((17 * room) / context.measureText(line).width)));
+    facts.forEach(([value], i) => {
       const top = CODE.y + 50 + i * 46;
       write(value, top, { size: 34, font: MONO, color: lamp, x }); // the pixel letters make 2 look like 8
-      write(words, top - 2, { size: 18, font: MONO, weight: 500, color: soft, x: x + wide, room: right - x - wide });
+      const first = top - (lines[i].length > 1 ? 14 : 2);
+      lines[i].forEach((line, k) => write(line, first + k * (small + 2), { size: small, font: MONO, weight: 500, color: soft, x: x + wide, room }));
     });
     if (rows) {
-      paintCode(context, rows, { ...CODE, page: bg, from: ink, to: lamp });
+      paintCode(context, rows, { ...CODE, colours: COLOURS[card.colour] });
       write(t("picture.scan"), CODE.y + CODE.width - 18, { size: 17, font: MONO, weight: 500, color: ink, x, room: right - x });
     }
     write(t(whole ? "picture.whole" : "picture.card"), 604, { size: 15, font: MONO, weight: 500, color: whole ? ink : soft });
