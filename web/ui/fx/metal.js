@@ -11,14 +11,18 @@ const CALM = 4000; // the moment of its own time that is seen while nothing move
 const WIDTH = 320;
 const HEIGHT = 80;
 const MAX_ACTIVE = 3;
+const SPEED = 0.55; // of the time on the clock: calm
+const RUSH = 7; // times faster after a shake of full strength...
+const RUSH_LIFE = 600; // ms, ...and how fast that wears off
 
 const FRAMES_AT_ONCE = 2; // however many frames there are, only so many are painted in one step
 const REST = 2; // and only in every second step
 const FINE = 4; // CSS pixels of a frame for one of its canvas: its line is thin and the metal is soft
 const MOST = 200; // canvas pixels along a side
+const HOUSE = 0.3; // so much of a new picture is laid over the last one: the small metal of a house flows, it does not flicker
 
 // What always has a moving frame, and what gets one while it is pointed at.
-const FRAMED = "#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
+const FRAMED = "#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice, .panel, .glide";
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }
@@ -87,6 +91,7 @@ export async function startMetal(reduced) {
   let clock = CALM;
   let last = 0;
   let step = 0;
+  let rush = 0; // see the event pw:shake
   const pace = createPace();
   let lost = false;
 
@@ -117,13 +122,26 @@ export async function startMetal(reduced) {
   [sheen.width, sheen.height] = [WIDTH / 2, HEIGHT / 2];
   const shared = { canvas: sheen, context: sheen.getContext("2d", { willReadFrequently: true }) };
 
+  /** A house has the part of the metal that the frame around it has in that corner, at the same moment. */
+  function paintHouse(house, figure) {
+    const { canvas, context } = frames.get(house);
+    if (!canvas.width || !canvas.height) return;
+    const [wide, high] = [(sheen.width * house.clientWidth) / figure.clientWidth, (sheen.height * house.clientHeight) / figure.clientHeight];
+    context.globalAlpha = reduced.matches || !canvas.dataset.painted ? 1 : HOUSE;
+    context.drawImage(sheen, sheen.width - wide, sheen.height - high, wide, high, 0, 0, canvas.width, canvas.height);
+    canvas.dataset.painted = "";
+  }
+
   /** The next few frames in the row; those that were painted go to its end. */
   function paintFrames(count) {
     if (!framesSeen.size) return;
     copyTo(shared);
-    for (const element of [...framesSeen].slice(0, count)) {
+    const row = [...framesSeen].filter((element) => !element.matches(".house"));
+    for (const element of row.slice(0, count)) {
       const { canvas, context } = frames.get(element);
       if (canvas.width && canvas.height) context.drawImage(sheen, 0, 0, canvas.width, canvas.height);
+      const house = element.querySelector(":scope > .house");
+      if (house && frames.has(house)) paintHouse(house, element);
       framesSeen.delete(element);
       framesSeen.add(element);
     }
@@ -144,7 +162,9 @@ export async function startMetal(reduced) {
 
   function frame(time) {
     pace.next(frame, FRAME, time);
-    clock += Math.min(time - last, 100);
+    const passed = Math.min(time - last, 100);
+    clock += passed * SPEED * (1 + RUSH * rush);
+    rush = rush < 0.01 ? 0 : rush * Math.exp(-passed / RUSH_LIFE);
     last = time;
     paint(step++ % REST ? 0 : FRAMES_AT_ONCE);
   }
@@ -177,8 +197,10 @@ export async function startMetal(reduced) {
       const canvas = frames.get(target)?.canvas;
       if (!canvas) continue;
       const [width, height] = [target.clientWidth, target.clientHeight];
-      canvas.width = Math.min(Math.ceil(width / FINE), MOST);
-      canvas.height = Math.min(Math.ceil(height / FINE), MOST);
+      const fine = target.matches(".house") ? 1 : FINE;
+      canvas.width = Math.min(Math.ceil(width / fine), MOST);
+      canvas.height = Math.min(Math.ceil(height / fine), MOST);
+      delete canvas.dataset.painted;
       // A sheet scrolls, its frame does not: style.css needs to know how high the window of it is.
       canvas.style.setProperty("--high", `${height}px`);
     }
@@ -255,6 +277,7 @@ export async function startMetal(reduced) {
     }
     update();
   });
+  addEventListener("pw:shake", ({ detail }) => (rush = Math.max(rush, detail)));
   document.addEventListener("pointerover", touch);
   document.addEventListener("focusin", touch);
   new MutationObserver(dress).observe(document.body, { childList: true, subtree: true });

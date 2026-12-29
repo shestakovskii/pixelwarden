@@ -28,7 +28,12 @@
   --pixel-font: "Pixelify Sans", system-ui, sans-serif;
 
   --bar: 68px;
-  --head: clamp(24px, 5svh, 64px); /* from the bar at the top to the number of a page */
+  --head: clamp(10px, 8svh - 48px, 64px); /* from the bar at the top to the number of a page */
+  /* One measure for all pages, by the height of the window: under the number, under the title, between two texts, between two blocks. */
+  --gap-mark: clamp(8px, 1.5svh, 14px);
+  --gap-title: clamp(14px, 2.4svh, 26px);
+  --gap-text: clamp(10px, 1.5svh, 14px);
+  --gap-block: clamp(16px, 2.8svh, 30px);
   --edge: clamp(20px, 7vw, 150px);
   --column: min(44vw, 760px);
   --px: 4px;
@@ -128,6 +133,7 @@ h3 {
 /* The pixel font closes its capital C almost into an O when bold or small: lighter here, and not used for small text. */
 h2 {
   font: 500 clamp(36px, 4vw, 60px) / 1.05 var(--pixel-font);
+  font-variant-ligatures: none; /* its "fi" reads as an A */
 }
 h3 {
   font: 700 18px/1.4 var(--font);
@@ -336,8 +342,7 @@ canvas.rim-line[hidden],
 .tripped > canvas.rim-line,
 .wire:is([data-state="tripped"], [data-state="open"]) #figure-shop > canvas.rim-line,
 .notice.bad > canvas.rim-line,
-.thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line,
-.notice[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
+.thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
   display: none !important; /* red and the colours of rare things say something, the metal does not */
 }
 .figure > canvas.rim-line.rim-line,
@@ -350,6 +355,14 @@ canvas.rim-line[hidden],
 #profile-open > canvas.rim-line.rim-line {
   clip-path: none;
   mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px) calc(100% - 0.5px), transparent);
+}
+/* The edge of these has steps: the metal lies under all of it, and their middle over the metal. */
+:is(.panel, .glide) > canvas.rim-line.rim-line {
+  z-index: -2;
+  clip-path: var(--steps);
+}
+.glide[data-state="here"] > canvas.rim-line.rim-line {
+  clip-path: none;
 }
 /* A sheet scrolls and its frame stays. */
 .sheet > canvas.rim-line.rim-line {
@@ -485,17 +498,27 @@ button.example:hover {
   z-index: -1;
   width: 0;
   clip-path: var(--steps);
+  background: var(--metal);
+}
+.glide::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: var(--steps);
   background: color-mix(in srgb, var(--blue) 24%, var(--bg));
 }
 [data-motion="on"] .glide {
   transition: translate 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), width 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), clip-path 0.16s, background-color 0.16s;
 }
-.glide[data-state="open"] {
+.glide[data-state="open"]::before {
   background: var(--button);
 }
 .glide[data-state="here"] {
   clip-path: inset(calc(100% - 4px) 12px 0);
-  background: var(--blue);
+}
+.glide[data-state="here"]::before {
+  content: none;
 }
 .glide[data-state=""] {
   visibility: hidden;
@@ -576,7 +599,7 @@ button.example:hover {
   inset: 0;
   z-index: -2;
   clip-path: var(--steps);
-  background: var(--blue);
+  background: var(--metal);
 }
 .panel::after {
   inset: 2px;
@@ -899,6 +922,15 @@ html[data-away] #plate i::after {
   background: linear-gradient(var(--blue), var(--blue)) center / 28px 34px no-repeat, linear-gradient(var(--blue), var(--blue)) center / 34px 28px no-repeat;
   color: var(--bg);
 }
+.flyer-box {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  border: 4px dotted var(--ink);
+  pointer-events: none;
+}
 .flyer-gift {
   position: absolute;
   top: -32px;
@@ -978,7 +1010,7 @@ h1 span + span {
   align-items: center;
   gap: 4px 16px;
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: var(--gap-block);
   padding: 8px 16px 10px 8px;
   border: 2px solid var(--blue);
   border-image: var(--metal) 1;
@@ -995,28 +1027,47 @@ h1 span + span {
   overflow: visible;
   shape-rendering: crispEdges;
 }
-.lever-stick {
-  transform: rotate(-32deg);
-  transform-origin: 9px 14px;
-  fill: var(--soft);
+.lever-rim {
+  fill: color-mix(in srgb, var(--soft) 70%, var(--bg));
 }
-[data-motion="on"] .lever-stick {
-  transition: transform 0.28s steps(5);
+.lever-face {
+  fill: color-mix(in srgb, var(--soft) 26%, var(--bg));
 }
-#lever:hover .lever-stick {
-  transform: rotate(-22deg);
+.lever-slot {
+  fill: var(--bg);
 }
-#lever[aria-checked="true"] .lever-stick {
-  transform: rotate(32deg);
+.lever-red {
+  fill: var(--danger);
+}
+.lever-blue {
+  fill: var(--blue);
 }
 .lever-knob {
-  fill: var(--blue);
+  fill: var(--button);
+}
+.lever-light {
+  fill: var(--rim);
+}
+.lever-grip {
+  fill: color-mix(in srgb, #000 35%, var(--button));
+}
+[data-motion="on"] .lever-stick {
+  transition: transform 0.24s steps(8);
+}
+#lever:hover .lever-stick {
+  transform: translateY(1px);
+}
+#lever[aria-checked="true"] .lever-stick {
+  transform: translateY(8px);
+}
+#lever[aria-checked="true"]:hover .lever-stick {
+  transform: translateY(7px);
 }
 #lever[aria-checked="true"] .lever-knob {
   fill: var(--danger);
 }
-.lever-base {
-  fill: color-mix(in srgb, var(--soft) 45%, var(--bg));
+#lever[aria-checked="true"] .lever-grip {
+  fill: color-mix(in srgb, #000 35%, var(--danger));
 }
 .lever-head {
   display: flex;
@@ -1049,7 +1100,7 @@ h1 span + span {
   flex-direction: column;
   width: var(--column);
   min-height: 100svh;
-  padding: calc(var(--bar) + var(--head)) 0 48px;
+  padding: calc(var(--bar) + var(--head)) 0 clamp(14px, 6svh - 32px, 48px);
   scroll-margin-top: calc(-1 * var(--bar));
 }
 html {
@@ -1061,7 +1112,7 @@ html {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: var(--gap-mark);
   color: var(--ink);
   font-size: 16px;
   font-weight: 500;
@@ -1109,8 +1160,15 @@ html {
   background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
   mask: linear-gradient(90deg, #000, transparent);
 }
-.chapter h2 + * {
-  margin-top: 16px;
+.chapter > :is(h2, .section-head) + *,
+.foot > h2 + * {
+  margin-top: var(--gap-title);
+}
+.chapter > p + p:not(#examples) {
+  margin-top: var(--gap-text);
+}
+.chapter > p + :is(.ways, .prove) {
+  margin-top: var(--gap-title);
 }
 /* A chapter comes in piece by piece when it is reached. */
 [data-motion="on"].has-chapters .chapter > * {
@@ -1277,7 +1335,6 @@ html {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  margin-top: 32px;
 }
 /* With figures there are two rows: he, the line and the company; below them who they are. */
 .figure,
@@ -1361,6 +1418,27 @@ html {
 }
 .beam {
   grid-area: 1 / 2;
+}
+/* Where there is room the names stand beside the figures, under the line. */
+@media (min-width: 861px) {
+  .has-figures .party {
+    grid-area: 1 / 2;
+    align-self: end;
+    justify-items: start;
+    width: 46%;
+    min-width: 0;
+  }
+  .has-figures #figure-shop + .party {
+    grid-column: 2;
+    justify-items: end;
+    justify-self: end;
+  }
+  .has-figures .party-note {
+    text-align: start;
+  }
+  .has-figures #figure-shop + .party > .party-note {
+    text-align: end;
+  }
 }
 #figure-shop,
 #figure-shop + .party {
@@ -1466,7 +1544,7 @@ html {
 }
 .wire-label {
   min-height: 1.5em;
-  margin: 22px 0 20px;
+  margin: var(--gap-text) 0;
   font-weight: 700;
   text-align: center;
 }
@@ -1480,13 +1558,22 @@ html {
 /* The story goes on one page further. */
 .onward {
   align-self: start;
-  margin-top: 22px;
+  margin-top: calc(var(--gap-block) - 9px); /* as much as it has over its words */
   padding-inline: 0;
 }
 
 /* First the lever. What became of the money is told once somebody has pulled it, see wire.js. */
-#story:not(.is-told) :is(#lanes-title, #lanes, #story-note, .onward),
-#story:not(.is-running) #story-status {
+#story:not(.is-told) .lanes li {
+  --tone: var(--line);
+  border-image: none;
+}
+#story:not(.is-told) .lanes b {
+  color: var(--soft);
+}
+#story:not(.is-told) .lanes b span {
+  visibility: hidden;
+}
+#rules:not(.is-running) > .statuses {
   display: none;
 }
 
@@ -1499,7 +1586,7 @@ html {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin: 0 0 18px;
+  margin: 0 0 var(--gap-text);
   padding: 0;
   list-style: none;
 }
@@ -1527,10 +1614,24 @@ html {
 .lanes :is(.kept, .gone) b {
   color: var(--tone);
 }
+.lanes span {
+  display: block;
+}
+.lanes b span {
+  display: inline;
+}
+.lanes small {
+  color: var(--soft);
+  font-size: inherit;
+}
+[data-motion="on"] .lanes li,
+[data-motion="on"] .lanes b {
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
 
 /* The steps hang on one line of squares. */
 .run-steps {
-  margin: 20px 0 0;
+  margin: var(--gap-title) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1606,9 +1707,6 @@ html {
   font-size: 12px;
 }
 
-.section-head + p {
-  margin-top: 12px;
-}
 .run-steps.compact li {
   padding-bottom: 9px;
   font-size: 14px;
@@ -1673,7 +1771,6 @@ html {
     opacity: 0.25;
   }
 }
-#story-status,
 #rules-status {
   margin-bottom: 10px;
 }
@@ -1683,7 +1780,7 @@ html {
 form {
   display: grid;
   gap: 18px;
-  margin-top: 24px;
+  margin-top: var(--gap-block);
 }
 label {
   display: block;
@@ -1845,7 +1942,8 @@ button.example {
   padding-inline: 0;
 }
 #mound {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 44px;
 }
 #passport .statuses {
@@ -1898,17 +1996,18 @@ dd p {
 #map {
   width: 100%;
   min-height: 80px;
-  margin: 14px 0 10px;
+  margin-top: var(--gap-block);
 }
 #map-hint {
-  margin: 6px 0 0;
+  max-width: none;
+  margin: 8px 0 0;
 }
 /* What one can do with the map is grey and stands by it; what it shows is below a line of its own. */
 .world-foot {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 12px 40px;
-  margin-top: 14px;
+  margin-top: var(--gap-block);
 }
 .world-foot > div {
   padding-top: 10px;
@@ -1933,12 +2032,16 @@ dd p {
   list-style: none;
   counter-reset: way;
 }
-.ways h3::before {
-  content: counter(way) ". ";
-  color: var(--blue);
+/* Its number is as large as the numbers under it. */
+.ways h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
-.chapter h2 + .ways {
-  margin-top: 28px;
+.ways h3::before {
+  content: counter(way) ".";
+  color: var(--blue);
+  font: 800 30px/1 var(--font);
 }
 .ways li {
   padding: 20px 24px;
@@ -1949,13 +2052,12 @@ dd p {
 }
 .ways.past {
   gap: 12px;
-  margin-top: 16px;
 }
 .ways.past h3::before {
   content: none;
 }
 .ways.past li {
-  padding: 14px 20px;
+  padding: 10px 20px;
 }
 .ways.past .fact {
   flex-wrap: wrap;
@@ -1963,7 +2065,8 @@ dd p {
   margin-top: 6px;
 }
 .ways.past + .note {
-  margin-top: 14px;
+  max-width: none;
+  margin-top: var(--gap-text);
 }
 .ways .fact {
   display: flex;
@@ -1995,20 +2098,17 @@ dd p {
   color: var(--blue);
   font: 800 34px/1.1 var(--font); /* the pixel font's 2 reads as an 8 */
 }
-.limits,
-.links {
+.limits {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.chapter h2 + .limits,
-.chapter h2 + .links {
-  margin-top: 20px;
-}
 .limits li {
   position: relative;
-  margin: 12px 0;
   padding-inline-start: 28px;
+}
+.limits li + li {
+  margin-top: var(--gap-text);
 }
 .limits li::before {
   content: "";
@@ -2019,17 +2119,30 @@ dd p {
   height: 10px;
   background: var(--soft);
 }
+/* The whole card is the link. */
 .links a {
-  display: inline-block;
-  padding: 9px 0 2px;
+  font-weight: 700;
+}
+.links a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.links li:hover {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
+.links a::before {
+  content: "\2197";
+  position: absolute;
+  top: calc(50% - 0.8em);
+  right: 24px;
+  color: var(--blue);
 }
 .links small {
   display: block;
-  margin-bottom: 9px;
+  margin-top: 2px;
   color: var(--soft);
-}
-#about p + p {
-  margin-top: 14px;
+  font-size: 14px;
 }
 #examples-title {
   margin: 14px 0 0;
@@ -2044,13 +2157,13 @@ dd p {
   border-color: var(--danger);
 }
 .built-title {
-  margin-top: 28px;
+  margin-top: var(--gap-block);
 }
 /* Commands and an address to take along. */
 .prove {
   display: grid;
-  gap: 8px;
-  margin: 10px 0 0;
+  gap: 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -2058,54 +2171,42 @@ dd p {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 2px 12px;
+  align-content: center;
+  gap: 4px 12px;
+  padding: 12px 20px;
 }
 .prove pre {
   margin: 0;
-  padding: 4px 12px;
-  border-inline-start: 4px solid var(--blue);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--ink);
+  font: 600 15px/1.5 var(--font);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .prove small {
   grid-column: 1 / -1;
   color: var(--soft);
-}
-#resources .links a {
-  padding-top: 5px;
-}
-#resources .links small {
-  margin-bottom: 6px;
-}
-#resources .built-title {
-  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .numbers {
   display: grid;
-  gap: 6px;
-  margin: 10px 0 0;
+  gap: 4px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 .numbers .fact {
-  display: grid;
-  grid-template-columns: 76px 1fr;
+  display: flex;
   align-items: baseline;
+  gap: 12px;
   font-size: 14px;
   line-height: 1.4;
 }
 #about .limits {
   margin-top: 8px;
 }
-#about .built-title {
-  margin-top: 22px;
-}
-#about .limits li {
-  margin: 4px 0;
+#about .limits li + li {
+  margin-top: 4px;
 }
 .built {
   display: flex;
@@ -2965,12 +3066,12 @@ label.switch {
   image-rendering: pixelated;
   filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
 }
-.notice.bad,
-.notice[data-rarity]:not([data-rarity="common"]) {
+.notice.bad {
   border-image-source: none;
 }
 .notice:has(.notice-thing)[data-rarity]:not([data-rarity="common"]) {
   --tone: var(--kind);
+  box-shadow: inset 6px 0 var(--kind);
 }
 .notice:has(.notice-thing) .sign {
   display: none;
@@ -3002,11 +3103,11 @@ label.switch {
   display: grid;
 }
 [data-motion="on"] .notice-thing {
-  animation: show-thing 0.5s steps(8);
+  animation: show-thing 0.7s cubic-bezier(0.18, 0.9, 0.3, 1) backwards;
 }
 @keyframes show-thing {
   from {
-    transform: translateY(-14px) scale(0.6);
+    transform: perspective(300px) rotateY(-200deg) scale(0.4);
   }
 }
 .notice .quiet {
@@ -3044,15 +3145,34 @@ label.switch {
   left: 0;
   height: 4px;
   background: var(--tone);
-  transform-origin: left;
+  transition: height 0.18s ease-out;
   animation: stay var(--stay) linear forwards;
 }
+/* The pointer is on it, so the time stands: the line falls into squares, and two bars say "pause". */
 [data-motion="on"] .notice.is-paused::after {
+  height: 8px;
+  background: linear-gradient(90deg, var(--tone) 8px, transparent 0) 0 0 / 12px 8px;
   animation-play-state: paused;
+}
+.notice:not(.bad)::before {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg, var(--tone) 4px, transparent 0 8px, var(--tone) 0);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.18s, translate 0.18s ease-out;
+}
+[data-motion="on"] .notice.is-paused::before {
+  opacity: 1;
+  translate: 0 0;
 }
 @keyframes stay {
   to {
-    transform: scaleX(0);
+    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -3080,6 +3200,7 @@ label.switch {
   [data-menu-style="wide"] #menu .drop:not(.lang) .panel[hidden],
   [data-menu-style="wide"] #menu .drop:not(.lang) .panel::before,
   [data-menu-style="wide"] #menu .drop:not(.lang) .panel::after,
+  [data-menu-style="wide"] #menu .drop:not(.lang) .panel > canvas,
   [data-menu-style="list"] #menu .panel small {
     display: none;
   }
@@ -3108,21 +3229,20 @@ label.switch {
     white-space: nowrap;
   }
 }
-/* A laptop window: every page fits in it, in the longer languages too. */
-@media (min-width: 861px) and (max-height: 860px), (min-width: 861px) and (max-width: 1700px) and (max-height: 940px) {
-  :root {
-    --head: 1.6svh;
+/* A page is as high as the window: its list takes what is left. In a very high window that would tear it apart. */
+@media (max-height: 1100px) {
+  .chapter > :is(.run-steps, .ways, .prove, .limits):not(#about .limits) {
+    display: grid;
+    flex: 1 0 auto;
+  }
+  :is(.run-steps, .ways) li {
+    align-content: center;
   }
 }
-@media (min-width: 861px) and (max-height: 940px) {
+/* A laptop window: every page fits in it, in the longer languages too. */
+@media (min-width: 861px) and (max-height: 1000px) {
   h2 {
     font-size: clamp(34px, min(4vw, 5.6svh), 60px);
-  }
-  .chapter {
-    padding-bottom: 16px;
-  }
-  .mark {
-    margin-bottom: 8px;
   }
   .section-head {
     gap: 10px 20px;
@@ -3131,27 +3251,12 @@ label.switch {
     padding: 11px 20px;
     font-size: 15px;
   }
-  .wire {
-    margin-top: 16px;
-  }
   .figure canvas {
     width: 114px;
     height: 138px;
   }
   .house {
     width: 32px;
-  }
-  .wire-label {
-    margin: 12px 0;
-  }
-  .lanes {
-    margin-bottom: 14px;
-  }
-  .onward {
-    margin-top: 12px;
-  }
-  .run-steps {
-    margin-top: 12px;
   }
   .run-steps li {
     padding-bottom: 14px;
@@ -3162,21 +3267,36 @@ label.switch {
     padding-bottom: 7px;
     font-size: 13px;
   }
-  .chapter h2 + .ways {
-    margin-top: 18px;
-  }
   .ways {
     gap: 12px;
   }
   .ways li {
     padding-block: 14px;
   }
-  #map {
-    width: min(100%, 60svh);
-    margin-block: 10px 6px;
+  #map > div {
+    max-width: calc(160svh - 800px);
+  }
+  /* A refusal without a transaction has room where the others have their link. */
+  .run-steps li:not(:has(a)) .statuses {
+    grid-area: 1 / 2;
   }
   .mark :is(b, i) {
     font-size: 26px;
+  }
+  form {
+    gap: 11px;
+  }
+  #own-file {
+    padding-block: 10px;
+  }
+  #examples-title {
+    margin-top: 8px;
+  }
+  #examples {
+    margin-top: 2px;
+  }
+  button.example {
+    padding-block: 4px;
   }
 }
 @media (min-width: 861px) and (max-height: 820px) {
@@ -3187,11 +3307,118 @@ label.switch {
   .hero .actions {
     margin-top: 16px;
   }
-  #swap {
-    margin-bottom: 12px;
-  }
   .hero .lead {
     font-size: 16px;
+  }
+}
+@media (min-width: 861px) and (max-height: 780px), (min-width: 861px) and (max-width: 1600px) and (max-height: 900px) {
+  :root {
+    --column: min(46vw, 760px);
+  }
+  .chapter {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .figure canvas {
+    width: 98px;
+    height: 118px;
+  }
+  .ways {
+    gap: 10px;
+  }
+  .ways li {
+    padding-block: 8px;
+  }
+  .ways h3::before {
+    font-size: 24px;
+  }
+  .ways .fact {
+    margin-top: 4px;
+  }
+  .fact b {
+    font-size: 28px;
+  }
+  .run-steps li {
+    padding-bottom: 5px;
+  }
+  .world-foot p,
+  .prove small,
+  .chapter > .note,
+  #map-hint {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .prove {
+    gap: 8px;
+  }
+  .prove li {
+    row-gap: 0;
+    padding-block: 6px;
+  }
+  .prove pre {
+    font-size: 13px;
+  }
+  form {
+    gap: 10px;
+  }
+  .built {
+    margin-top: 4px;
+  }
+  #own-file {
+    padding-block: 8px;
+  }
+  #own-file svg {
+    width: 52px;
+    height: 52px;
+  }
+  input:not([type="checkbox"], [type="file"]) {
+    min-height: 42px;
+    margin-top: 4px;
+    padding-block: 7px;
+  }
+}
+@media (min-width: 861px) and (max-height: 780px) {
+  .section-head .metal {
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+  form {
+    gap: 8px;
+  }
+  #own-file {
+    padding-block: 5px;
+  }
+  #own-file .optional {
+    font-size: 13px;
+  }
+  .lanes li {
+    padding: 5px 10px 6px;
+  }
+  .chapter {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .figure canvas {
+    width: 86px;
+    height: 104px;
+  }
+  #lever svg {
+    width: 72px;
+    height: 72px;
+  }
+  #lever-text,
+  .lanes li {
+    font-size: 12px;
+  }
+  .run-steps.compact li {
+    padding-bottom: 2px;
+    font-size: 12px;
+  }
+  .ways.past li {
+    padding-block: 6px;
+  }
+  #map > div {
+    max-width: 290px;
   }
 }
 /* A low window, such as a small laptop with a zoomed page: the first button stays in sight. */
@@ -3361,7 +3588,6 @@ label.switch {
     padding-inline-start: 8px;
   }
   .chapter {
-    min-height: 80svh;
     padding-bottom: 24px;
   }
   dl {

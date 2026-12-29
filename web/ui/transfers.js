@@ -164,20 +164,27 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     button.style.opacity = strength;
   }
 
-  /** What was inside comes out and fades. */
+  /** The box opens, what was inside turns out of it, shows itself from both sides and is gone. */
   function show([slot, value], { x, y, field }) {
     const icon = element("canvas", "", { class: "flyer-gift", "aria-hidden": "true", width: 128, height: 128 });
     drawIcon(icon, slot, value);
-    field.host.append(icon);
-    const at = `translate(${x}px, ${y}px)`;
+    const box = element("span", "", { class: "flyer-box", "aria-hidden": "true" });
+    field.host.append(box, icon);
+    const at = `translate(${x}px, ${y}px) perspective(260px)`;
+    const pose = (up, turn, size) => `${at} translateY(${-up}px) rotateY(${turn}deg) scale(${size})`;
+    box.animate(
+      [{ transform: `${at} rotateY(0) scale(1)`, opacity: 1 }, { transform: `${at} rotateY(70deg) scale(1.9)`, opacity: 0 }],
+      { duration: 420, easing: "ease-out", fill: "both" },
+    ).onfinish = () => box.remove();
     icon.animate(
       [
-        { transform: `${at} scale(0.2)`, opacity: 0 },
-        { transform: `${at} translateY(-18px) scale(1.15)`, opacity: 1, offset: 0.22 },
-        { transform: `${at} translateY(-22px)`, opacity: 1, offset: 0.7 },
-        { transform: `${at} translateY(-60px) scale(0.9)`, opacity: 0 },
+        { transform: pose(0, -220, 0.15), opacity: 0, easing: "cubic-bezier(0.18, 0.9, 0.3, 1)" },
+        { transform: pose(30, 14, 1.3), opacity: 1, offset: 0.26, easing: "ease-in-out" },
+        { transform: pose(38, -24, 1.2), opacity: 1, offset: 0.52, easing: "ease-in-out" },
+        { transform: pose(40, 10, 1.2), opacity: 1, offset: 0.78, easing: "ease-in" },
+        { transform: pose(74, 60, 0.7), opacity: 0 },
       ],
-      { duration: 1700, easing: "ease-out", fill: "both" },
+      { duration: 2300, delay: 90, fill: "both" },
     ).onfinish = () => icon.remove();
   }
 

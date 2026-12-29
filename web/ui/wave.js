@@ -1,10 +1,12 @@
 // Who presses again and again on the page sees the ring of the backdrop take the words with it: they flash in the colour
-// of the page as it passes, and the cards fill with squares.
+// of the page as it passes, the cards fill with squares, and their squares and the metal shake: the event pw:shake, with
+// its strength from 0 to 1.
 import { fill } from "./dither.js";
 import { still } from "./motion.js";
 
 const QUICK = 900; // ms from one press to the next that still belong together
 const ENOUGH = 4; // from this press on
+const WILD = 10; // and at this one it shakes as strongly as it can
 const LIFE = 1700; // ms, and px: how far the ring of the backdrop runs, see RING_LIFE and FRAGMENT in backdrop.js
 const FAR = 640;
 const FLASH = 620; // ms a word keeps the colour
@@ -58,6 +60,8 @@ export function startWaves() {
     if (button || pointerType === "touch") return;
     row = timeStamp - last < QUICK ? row + 1 : 1;
     last = timeStamp;
-    if (row >= ENOUGH && !still.matches) send(clientX, clientY);
+    if (row < ENOUGH || still.matches) return;
+    send(clientX, clientY);
+    dispatchEvent(new CustomEvent("pw:shake", { detail: Math.min((row - ENOUGH + 3) / (WILD - ENOUGH + 3), 1) }));
   }, { passive: true });
 }

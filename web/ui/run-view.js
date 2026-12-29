@@ -17,7 +17,7 @@ export async function fetchBytes(url) {
 }
 
 /**
- * nodes: { section, button, list, status, note }. texts: where the sentences of the steps are, such as "story.step".
+ * nodes: { section, button, list, note } and, where nothing else says whether it is live, status. texts: where the sentences of the steps are, such as "story.step".
  * codes: show the hash of the code under a step. play({ ask }): the live run, yields steps. ask(button, note) hands the
  * button to the visitor and waits for a press, but not for ever.
  * onShow(steps): the list has changed. onStep(step), onDone(), onRun(now): only of a live run.
@@ -49,7 +49,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     const { steps } = state;
     nodes.list.replaceChildren(...recorded.steps.map((known, i) => stepItem(steps[i] ?? known, i >= steps.length)));
     if (state.running) nodes.list.children[steps.length]?.classList.add("next");
-    nodes.status.replaceChildren(
+    nodes.status?.replaceChildren(
       status(state.running ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),
     );
     nodes.note.textContent = t(...state.note);

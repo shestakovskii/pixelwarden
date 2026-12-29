@@ -16,20 +16,20 @@ const LANES = ["before", "guarded", "plain"];
 /** The code that the demo shop shows its customers. */
 export const fetchShownWasm = () => fetchBytes(reviewedUrl);
 
-/** What became of the same payment on one of three ways. Before that step: an empty place. */
+/** The same payment on one of three ways: what stands in its way is known, what became of it comes with that step. */
 function laneItem(lane, step) {
   const outcome = step && (step.reason ? "kept" : "gone");
   const item = element("li", "", { class: outcome ?? "" });
-  const answer = element("b", step ? "5 XLM" : "...");
+  const answer = element("b", "5 XLM");
   if (step) answer.append(" ", element("span", t(`story.lane.${outcome}`)));
-  item.append(answer, element("span", t(`story.lane.${lane}`)));
+  item.append(answer, element("span", t(`story.lane.${lane}`)), element("small", t(`story.how.${lane}`)));
   return item;
 }
 
 /** wire: see wire.js. The recorded run is played on it by the lever, the live one from here. */
 export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) {
   createRun({
-    nodes: { section: $("story"), button: $("play"), list: $("steps"), status: $("story-status"), note: $("story-note") },
+    nodes: { section: $("story"), button: $("play"), list: $("steps"), note: $("story-note") },
     texts: "story.step",
     codes: true,
     recorded: recordedStory,
@@ -39,6 +39,7 @@ export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) 
     },
     onShow(steps) {
       if (steps !== recordedStory.steps) wire.show(steps.at(-1)?.id);
+      $("story-note").hidden = !steps.length || steps === recordedStory.steps; // until then the lever says it all
       $("lever").setAttribute("aria-disabled", String($("play").disabled)); // it presses that button, see lever.js
       $("lanes").replaceChildren(...LANES.map((lane) => laneItem(lane, steps.find((step) => step.lane === lane))));
     },

@@ -4,6 +4,9 @@ import { still } from "./motion.js";
 
 const SQUARE = 6; // CSS pixels
 const FRAME = 1000 / 8;
+const QUICK = 1000 / 24; // while they shake
+const FADE = 0.88; // what is left of the shaking from one of these to the next
+const THROW = 5; // squares, as far as the strongest one throws them
 // Ordered dithering (Bayer, 4 by 4): which squares light up first.
 const ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16);
 
@@ -12,6 +15,7 @@ const cards = new Map(); // element -> { canvas, seen, phase, pulse } pulse: whe
 let timer = 0;
 const CALM = 5; // the second of its own time that is seen while nothing moves
 let clock = CALM;
+let shake = 0; // how strongly, from 0 to 1
 
 function draw({ canvas, phase, pulse }, color) {
   const { width, height } = canvas;
@@ -23,8 +27,9 @@ function draw({ canvas, phase, pulse }, color) {
   const full = clock - pulse < PULSE ? Math.sin((Math.PI * Math.max(clock - pulse, 0)) / PULSE) : 0;
   const reach = Math.max(width * 0.62, height * 0.9);
   for (let y = 0; y < height; y++) {
+    const aside = shake && (Math.random() - 0.5) * 2 * THROW * shake; // every row by itself
     for (let x = 0; x < width; x++) {
-      const light = 0.85 - Math.hypot(x - x0, (y - y0) * 1.3) / reach + full * 0.9;
+      const light = 0.85 - Math.hypot(x - x0 + aside, (y - y0) * 1.3) / reach + full * 0.9 + shake * 0.12;
       if (light > ORDER[(y % 4) * 4 + (x % 4)]) context.fillRect(x, y, 1, 1);
     }
   }
@@ -38,11 +43,13 @@ function paint(only = null) {
 function run() {
   clearTimeout(timer);
   if (still.matches || document.hidden || ![...cards.values()].some(({ seen }) => seen)) return;
+  const wait = shake ? QUICK : FRAME;
   timer = setTimeout(() => {
-    clock += FRAME / 1000;
+    clock += wait / 1000;
+    shake = shake < 0.03 ? 0 : shake * FADE;
     paint();
     run();
-  }, FRAME);
+  }, wait);
 }
 
 const sizes = new ResizeObserver((entries) => {
@@ -83,10 +90,15 @@ export function startDither() {
     run();
   });
   addEventListener("pw:theme", () => paint());
+  addEventListener("pw:shake", ({ detail }) => {
+    shake = Math.max(shake, detail);
+    run();
+  });
   document.addEventListener("visibilitychange", run);
   still.addEventListener("change", () => {
     if (still.matches) {
       clock = CALM;
+      shake = 0;
       for (const card of cards.values()) card.pulse = -PULSE;
       paint();
     }
