@@ -111,9 +111,10 @@ export function createFitting({ store, warden }) {
   });
 
   const isHeld = (row) => store.data.locked && !row.free;
+  const called = (row, value) => (value ? row.name(value) : t("wardrobe.nothing"));
   /** Something small that puts this value on him. */
   function shortcut(row, value, attributes) {
-    const node = element("span", "", { title: value ? row.name(value) : t("wardrobe.nothing"), ...attributes });
+    const node = element("span", "", { title: called(row, value), ...attributes });
     node.addEventListener("click", () => isHeld(row) || row.put(value));
     return node;
   }
@@ -131,7 +132,9 @@ export function createFitting({ store, warden }) {
           paintWhenSeen(canvas, () => row.draw(canvas, value));
           row.small.set(mark, node);
         }
-        return row.small.get(mark);
+        const node = row.small.get(mark);
+        node.title = called(row, value); // the language may be another one now
+        return node;
       });
     },
     /** A square for each, in the colour of how rare it is. */

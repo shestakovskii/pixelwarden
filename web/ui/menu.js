@@ -64,6 +64,7 @@ export function createMenu() {
   let pointed = null; // the entry under the pointer or with the focus
   let pinned = null; // opened by a press: it stays when the pointer leaves
   let timer = 0;
+  let leaving = 0; // an entry was chosen: its panel closes in a moment, unless something else is pressed before
 
   /** Under the entry that is open, or pointed at; else a line under the one that leads to this page. */
   function glide() {
@@ -79,6 +80,7 @@ export function createMenu() {
   onMark = glide;
 
   function toggle(opener, wanted) {
+    clearTimeout(leaving);
     if (wanted !== isOpen(opener)) (wanted ? open : close)(panelOf(opener));
     opener.setAttribute("aria-expanded", String(wanted));
     if (!wanted && pinned === opener) pinned = null;
@@ -105,7 +107,8 @@ export function createMenu() {
       if (entry.matches("a")) markEntry(entry);
       else for (const other of panelOf(opener).querySelectorAll("button")) other.setAttribute("aria-current", String(other === entry));
       // Long enough to see where the plate went.
-      setTimeout(() => toggle(opener, false), slidePlate(before, entry));
+      clearTimeout(leaving);
+      leaving = setTimeout(() => toggle(opener, false), slidePlate(before, entry));
     });
   }
 

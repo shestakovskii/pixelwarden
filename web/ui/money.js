@@ -42,7 +42,8 @@ function sparks({ dot, tone }, x, y, share, count = 14) {
 /** One moment. way: 0 to 1 until the outcome is known; after: the same for what follows. */
 function draw(board, rows, { way, after, passes }) {
   const { wide, middle, picture, tone } = board;
-  const wall = wide / 2 - 7 - rows[0].length / 2;
+  const gap = wide / 2 - 7; // where the line is broken
+  const wall = gap - rows[0].length / 2;
   for (let i = 0; i < COUNT; i++) {
     const own = clamp(way * (1 + COUNT * 0.13) - i * 0.13);
     if (own <= 0) continue;
@@ -56,7 +57,7 @@ function draw(board, rows, { way, after, passes }) {
     const at = out < 1 ? wall * smooth(out) : wall * (1 - clamp((own - 0.62) / 0.38 + after));
     if (at > 1 || out < 1) picture(rows, at, middle + (out < 1 ? hop : -Math.sin(clamp((own - 0.62) / 0.38) * Math.PI) * 9));
   }
-  sparks({ ...board, tone }, passes ? wide - 4 : wall + 3, middle, passes ? after : clamp((way - 0.45) * 2.4), 18);
+  sparks({ ...board, tone }, passes ? wide - 4 : gap, middle, passes ? after : clamp((way - 0.45) * 2.4), 18);
 }
 
 /** play(end): "paid", "refused" or "gone". */

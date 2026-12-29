@@ -2217,6 +2217,7 @@ dd p {
 }
 /* A page of its own: each is a card with a cross. */
 .limits:not(#about .limits) {
+  display: grid;
   gap: 12px;
 }
 .limits li[data-dither] {
@@ -2239,8 +2240,10 @@ dd p {
   font-size: clamp(18px, 1.7vw, 24px);
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
-.links li {
+.ways.links li {
   padding-inline-end: 72px;
 }
 .links a::after {
@@ -2922,6 +2925,10 @@ label.switch {
   flex: none;
   cursor: pointer;
 }
+/* The look is locked, see the arrows. */
+.fit-arrow[aria-disabled="true"] ~ .fit-more > span {
+  pointer-events: none;
+}
 .fit-more canvas {
   display: block;
   opacity: 0.45;
@@ -3405,7 +3412,7 @@ label.switch {
     font-size: 16px;
     white-space: normal;
   }
-  [data-menu-style="wide"] .drop:not(.lang):has(> .panel:not([hidden]))::after {
+  [data-menu-style="wide"] .drop:not(.lang):has(> .panel:not([hidden], .is-closing))::after {
     height: 20px;
   }
   [data-menu-style="list"] #menu .panel {
@@ -3926,6 +3933,9 @@ label.switch {
   }
   .ways li {
     padding: 16px;
+  }
+  .ways.links li {
+    padding-inline-end: 56px;
   }
   /* Three columns do not fit: the time goes above what happened. */
   .events thead {
