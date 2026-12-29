@@ -97,14 +97,23 @@ function dressWarden() {
 const plateFrom = 100; // px: under the bar and the hint
 // Whoever keeps touching him sees the plate count down to the secret.
 let plateTimer;
-function countDown(left) {
+function nameAfter(ms) {
   clearTimeout(plateTimer);
   plateTimer = setTimeout(() => {
     setLetters($("plate"), nameOnPlate());
     decode($("plate"));
-  }, 1600);
+  }, ms);
+}
+function countDown(left) {
+  nameAfter(1600);
   if (left > 3) return;
   setLetters($("plate"), left ? `${left}...` : "!");
+}
+/** Something happens to him, and the plate says it in signs. */
+function plateSigns(signs, ms) {
+  nameAfter(ms);
+  setLetters($("plate"), signs);
+  decode($("plate"), 420);
 }
 
 function tellWarden() {
@@ -329,6 +338,7 @@ async function startWarden() {
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
     hasSecret: () => !store.data.deeds.secret,
     onTaps: countDown,
+    onPoke: plateSigns,
     onTurn: (lon, lat, led) => {
       map?.setFacing(lon, lat, led);
       ways?.turned();

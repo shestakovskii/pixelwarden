@@ -5,6 +5,7 @@ import { createFlat, iconSize, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
 import { createPlanet } from "./planet.js";
+import { createPokes } from "./pokes.js";
 import { Spring } from "./spring.js";
 
 const YAW = 0.78;
@@ -100,12 +101,13 @@ const STILL = {
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
  * hasSecret(): is there still a secret behind quick touches? It is found only once.
  * onTaps(left): he was touched; that many touches are left until the secret.
+ * onPoke(signs, ms): he was pressed so often that something happens to him; signs: what the name plate says to it.
  * onTurn(longitude, latitude, led): the Earth shows this side now; led: because somebody has turned it, not by itself.
  * isWhole(outfit): are these clothes a whole set? It changes him a little.
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
+  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onPoke = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -220,6 +222,7 @@ export async function createWarden(container, {
   let noticed = null; // when he first took notice of the visitor
   let row = { count: 0, time: 0 }; // presses that follow each other quickly
   let shiver = 0; // 0 to 1: somebody presses again and again
+  const pokes = createPokes(onPoke); // and what comes of it
   let away = false; // he is not on this page
   let awaySince = 0;
   let highest = 0; // see onTop
@@ -312,6 +315,9 @@ export async function createWarden(container, {
     const since = noticed === null ? 0 : clamp((time - noticed) / NOTICE, 0, 1);
     const minds = quiet ? 0 : since * since * (3 - 2 * since); // without movement he looks straight ahead
     const mix = ({ x, y }) => (mood.look ? { x: mood.look[0], y: mood.look[1] } : { x: x * minds, y: y * minds });
+    const earth = moodName() === "earth";
+    if (quiet || earth) pokes.stop();
+    const poke = pokes.at(time);
     let changing = false;
     const doing = {};
     for (const name of EFFECTS) {
@@ -320,6 +326,7 @@ export async function createWarden(container, {
       if (quiet) Object.assign(effects[name], { value: wanted, speed: 0 });
       doing[name] = clamp(effects[name].step(wanted, seconds), 0, 1);
       changing ||= effects[name].moving(wanted);
+      doing[name] = Math.max(doing[name], poke?.effects[name] ?? 0);
     }
 
     const complete = isWhole(outfit) ? 1 : 0;
@@ -355,11 +362,15 @@ export async function createWarden(container, {
       }
     }
 
+    if (poke) {
+      danger = Math.max(danger, poke.danger);
+      wave ||= poke.wave;
+    }
+
     const morphed = morph === null ? 1 : (time - morph) / MORPH;
     if (morphed >= 1) morph = null;
     const fading = view.fade(quiet ? 1 : 1 - Math.exp(-COLOURS * seconds));
 
-    const earth = moodName() === "earth";
     if (earth) {
       planet.step(seconds, quiet);
       onTurn(...planet.facing, quiet || planet.led);
@@ -367,15 +378,16 @@ export async function createWarden(container, {
 
     shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-3 * seconds);
     const [side, roll] = [Math.sin(clock * 47), Math.sin(clock * 59 + 1)].map((value) => value * shiver * 0.07);
+    const added = (turns, extra) => (extra ? turns.map((turn, i) => turn + extra[i]) : turns);
     const pose = {
-      head: [
+      head: added([
         clamp(headX * YAW + shake + side, -0.85, 0.85),
         clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) + nod + doing.sleep * 0.12, -0.42, 0.4),
         -headX * LEAN + doing.sleep * 0.1 + roll,
-      ],
-      body: [bodyX * 0.24, 0, roll * 0.4],
+      ], poke?.head),
+      body: added([bodyX * 0.24, 0, roll * 0.4], poke?.body),
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
-      breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45,
+      breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45 + (poke?.lift ?? 0),
       time: clock,
       quiet,
       spin: planet.yaw,
@@ -387,7 +399,7 @@ export async function createWarden(container, {
       wave,
       waveAt,
       whole: clamp(whole.value, 0, 1),
-      morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
+      morph: morph === null ? (poke?.morph ?? 0) : clamp(morphed, 0.001, 1),
     };
     // The Earth wears no hat, and it must not slide while it goes. Nor under something that is in the hand.
     const room = clothes.held ? crown.value : earth || doing.globe > ROUND ? BARE : Math.max(clothes.height + 4, BARE);
@@ -400,11 +412,11 @@ export async function createWarden(container, {
     view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      reaction || poke || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
-    const calm = !reaction && !shiver && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
+    const calm = !reaction && !poke && !shiver && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
     if (!pace.waiting && (!quiet || busy)) pace.next(tick, calm ? CALM : QUICK, time);
   }
 
@@ -417,12 +429,13 @@ export async function createWarden(container, {
     highest = top;
     onTop(top);
   }
-  /** Two presses in a row, three, more: he shakes, and what drifts by flies away from there. */
+  /** Two presses in a row, three, more: he shakes, and what drifts by flies away from there. Many: see pokes.js. */
   function startle(x, y, count) {
     const strength = SHIVER[Math.min(count, SHIVER.length) - 1];
     if (!strength || still.matches || flat || !view || moodName() === "earth") return;
     clothes.push(x, y, strength);
-    shiver = Math.max(shiver, strength);
+    pokes.press(count, performance.now());
+    if (!pokes.acting) shiver = Math.max(shiver, strength);
     wake();
   }
 
@@ -623,6 +636,12 @@ export async function createWarden(container, {
       if (clothes) clothes.outlined = outlined;
     },
     react,
+    /** One of POKES happens to him now. */
+    poke(name) {
+      if (still.matches || flat || !view || moodName() === "earth") return;
+      pokes.begin(name, performance.now());
+      wake();
+    },
     /** The page has no room for him: he is drawn no more until he comes back. */
     setAway(next) {
       if (next === away) return;

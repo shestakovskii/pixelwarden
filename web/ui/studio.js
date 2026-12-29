@@ -3,6 +3,7 @@
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { still } from "./motion.js";
+import { POKES } from "./warden/pokes.js";
 import { BACKDROPS, COLOURS, DEEDS, RARITIES, SLOTS, THINGS, nameOf, whole } from "./profile/things.js";
 import "./studio.css";
 
@@ -19,6 +20,10 @@ const NAMES = {
 };
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
 const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь" };
+const POKE = {
+  spin: "волчок", owl: "сова", dizzy: "кружится голова", angry: "злится", laugh: "смеётся", burst: "взрыв и сборка", crumble: "рассыпается",
+  glitch: "помехи", faint: "обморок", rings: "круги", spring: "голова на пружине", hide: "прячет голову",
+};
 const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетка", plain: "пусто" };
 
 const everyThing = Object.entries(SLOTS).flatMap(([slot, values]) => values.map((value) => ({ slot, value, name: nameOf(slot, value), rarity: THINGS[slot][value].rarity })));
@@ -127,6 +132,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
       line.textContent = `Летит: ${t(`wardrobe.${name}`)}. Её видно на страницах, где он стоит сам, а не Землёй.`;
     }, { "data-rarity": rarity }),
   ));
+  const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKES).map((name) => press(POKE[name], () => warden?.poke(name))));
   const colours = oneOf("Цвет его и сайта", Object.fromEntries(Object.keys(COLOURS).map((name) => [name, COLOUR[name]])),
     () => store.data.colour, (name) => store.dress(store.data.outfit, name));
   const backdrops = oneOf("Фон", Object.fromEntries(BACKDROPS.map((name) => [name, BACKDROP[name]])),
@@ -149,7 +155,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   }, { class: "studio-do" });
 
   const body = element("div", "", { class: "studio-body" });
-  body.append(line, ...looks, things, fly, colours, backdrops, keep, result);
+  body.append(line, ...looks, pokes, things, fly, colours, backdrops, keep, result);
   const handle = element("summary", "Пробы (можно перетащить)");
   root.append(handle, body);
   document.body.append(root);
