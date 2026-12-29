@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { THINGS } from "../web/ui/profile/things.js";
+import { SCENES, THINGS } from "../web/ui/profile/things.js";
 
 const read = (name) => readFile(new URL(`../${name}`, import.meta.url), "utf8");
 
@@ -17,7 +17,11 @@ test("the numbers on the page are counted, not claimed", async () => {
 
 test("the README counts the things of the wardrobe right", async () => {
   const things = Object.values(THINGS).flatMap(Object.values);
-  const [, all, won] = (await read("README.md")).match(/There are (\d+) things in it; (\d+) of them/);
+  const readme = await read("README.md");
+  const [, all, won] = readme.match(/There are (\d+) things in it; (\d+) of them/);
+  const [, scenes, backgrounds] = readme.match(/(\d+) of the (\d+) backgrounds/);
+  const kinds = Object.values(SCENES);
+  assert.deepEqual([Number(backgrounds), Number(scenes)], [kinds.length, kinds.filter(({ deed }) => deed).length]);
   assert.deepEqual([Number(all), Number(won)], [things.length, things.filter(({ deed }) => deed).length]);
 });
 

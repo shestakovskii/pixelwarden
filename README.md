@@ -182,7 +182,8 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 About the page:
 
 - The figure on the page, the warden, has a wardrobe. There are 52 things in it; 18 of them are won by using the
-  page, for example by checking contracts. Nothing is sold, and the contract knows nothing of it.
+  page, for example by checking contracts, and so are 4 of the 8 backgrounds. Nothing is sold, and the
+  contract knows nothing of it.
 - The transfers that fly over the globe are drawings, not payments. The page says so next to the map.
 - A warden's card that comes in a link is not checked by anyone. Its maker decides what it says.
 - Watched contracts are checked only while the page is open, and are remembered only in that browser.

@@ -185,10 +185,10 @@ function offer(key, name) {
   const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
   notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear, pictureOf(name));
 }
-/** For a message about a thing. Without the warden there is nobody to draw it. */
+/** For a message about a thing. Without the warden there is nobody to draw clothes. */
 function pictureOf(name) {
   const [slot, value] = name.split(".");
-  return warden && { rarity: rarityOf(name), draw: (canvas) => drawAny(canvas, slot, value) };
+  return (warden || slot === "backdrop") && { rarity: rarityOf(name), draw: (canvas) => drawAny(canvas, slot, value) };
 }
 const drawAny = (canvas, slot, value) => (slot === "backdrop" ? drawSign(canvas, value) : warden.drawIcon(canvas, slot, value));
 let lastWorn = () => {};

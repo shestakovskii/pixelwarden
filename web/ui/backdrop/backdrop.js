@@ -26,7 +26,7 @@ float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5
 
 // A book of entries, three rows apart. As on the network, every five seconds a new line comes in at the bottom.
 float ledger(vec2 cell) {
-  float row = cell.y + 3. * floor(uTime / 5.);
+  float row = mod(cell.y + 3. * floor(uTime / 5.), 600.); // small numbers stay exact on a page that is open for days
   if (mod(row, 3.) > .5) return 0.;
   float entry = floor(cell.x / 11.);
   return mod(cell.x, 11.) > 8.5 || random(vec2(entry + 5., row)) < .4 ? 0. : .4 + .5 * random(vec2(cell.x, row));
