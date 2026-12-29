@@ -212,6 +212,7 @@ for (const create of [createStory, createRules]) {
     wire,
     onStep(step) {
       warden?.react(step.reason ? "refused" : "ok");
+      if (step.tx) store.deed("sent");
       if (own) lever.follow(step);
     },
     onDone: () => store.deed("ran"),

@@ -8,6 +8,7 @@ const [rare, epic, legendary, secret] = Object.keys(OFTEN).map(won);
 /** From the most common to the rarest. */
 export const RARITIES = ["common", "uncommon", ...Object.keys(OFTEN)];
 
+// In this list and in the colours and backgrounds below, new ones go to the end: a QR code knows them by their number.
 export const THINGS = {
   hat: {
     cap: free, helmet: free, tophat: free, beanie: free, bucket: free, beret: free, santa: free, ears: seldom, cowboy: seldom, chef: seldom, party: seldom,
@@ -25,9 +26,9 @@ export const SLOTS = Object.fromEntries(Object.entries(THINGS).map(([slot, thing
 /**
  * What a visitor can do for a thing. checked: contracts looked up, watched: contracts added to the profile,
  * ran: the story run live, stopped: transfers caught on their way, signs: signs found on the Earth, secret: the secret,
- * garden: the page that no menu leads to.
+ * garden: the page that no menu leads to, sent: transactions of live runs; they bring nothing, his card counts them.
  */
-export const DEEDS = ["checked", "watched", "ran", "stopped", "signs", "secret", "garden"];
+export const DEEDS = ["checked", "watched", "ran", "stopped", "signs", "secret", "garden", "sent"];
 
 /** The colour of the light on him. The first one is the blue of the page. */
 export const COLOURS = {

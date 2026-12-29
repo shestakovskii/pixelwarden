@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { EVENTS, KEY, ProfileStore, dayOf, lastDays } from "../web/ui/profile/store.js";
-import { cardOf, daysOnDuty, readCard, writeCard } from "../web/ui/profile/card.js";
+import { cardOf, daysOnDuty, packCard, readCard, writeCard } from "../web/ui/profile/card.js";
+import { inHole, modulesOf } from "../web/ui/profile/code.js";
 import { COLOURS, SLOTS, openThings } from "../web/ui/profile/things.js";
 import { COUNTRIES, cleanCountry, findCountries } from "../web/ui/profile/countries.js";
 
@@ -342,6 +343,30 @@ test("a card says what he has done, and where he is from if that was written", (
 test("the first day on duty counts", () => {
   const now = new Date(2026, 11, 28, 23, 30);
   assert.deepEqual(["2026-12-28", "2026-12-20", "2026-12-29", null].map((since) => daysOnDuty(since, now)), [1, 9, 0, 0]);
+});
+
+test("a card goes through the short link of its QR code", () => {
+  const plain = readCard("#card=1&name=Ana&since=2026-12-28&watches=3&checks=128&found=31&sent=14&hat=crown&scarf=medal&colour=violet&backdrop=orbit");
+  const full = { ...plain, plate: "Страж", company: "Müller & Söhne", country: "AT", sent: 9999, since: null };
+  for (const card of [plain, full, { ...full, country: "" }, { ...full, company: "" }, readCard("#card=1")]) assert.deepEqual(readCard(packCard(card)), card);
+  // This one is on a picture already. If it changes, codes that were printed show somebody else.
+  assert.equal(packCard(plain), "#.EQAAAAYABAjqAgOAAR8OA0FuYQ");
+  for (const bad of ["#.", "#.%%", "#.AAAA", "#.\u20ac"]) assert.equal(readCard(bad), null);
+  for (let end = 2; end < 30; end++) assert.doesNotThrow(() => readCard(packCard(full).slice(0, end)));
+});
+
+test("the QR code keeps its corners, and the shield takes away less than it can repair", async () => {
+  const { default: qrcode } = await import("qrcode-generator");
+  const home = "https://shestakovskii.github.io/pixelwarden/";
+  const longest = readCard(`#card=1&name=${"Щ".repeat(16)}&company=${"Щ".repeat(24)}&country=AT&since=2026-12-28&watches=999&checks=999&sent=9999`);
+  for (const [card, most] of [[readCard("#card=1&name=Ana&since=2026-12-28&checks=128&sent=14"), 41], [longest, 61]]) {
+    const rows = modulesOf(qrcode, home + packCard(card));
+    assert.ok(rows.length <= most, `${rows.length} modules`);
+    let gone = 0;
+    rows.forEach((row, y) => row.forEach((_, x) => (gone += inHole(x, y, rows.length))));
+    assert.ok(gone / rows.length ** 2 < 0.045, `${gone} modules under the shield`);
+    assert.ok(!inHole(8, rows.length / 2, rows.length), "the shield is far from the corners");
+  }
 });
 
 test("cards of others are kept once each", () => {

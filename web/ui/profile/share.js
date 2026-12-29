@@ -5,7 +5,7 @@ import { applyI18n, t } from "../i18n/i18n.js";
 import { paintWhenSeen } from "../seen.js";
 import { PLACE_LIMIT, cardOf, cleanCard, readCard, sameCard, writeCard } from "./card.js";
 import { createCountry } from "./country.js";
-import { createPicture, nameOnCard } from "./picture.js";
+import { createCode, createPicture, nameOnCard } from "./picture.js";
 import { isPng, pack, unpack } from "./png.js";
 import { sinceText } from "./profile.js";
 
@@ -46,6 +46,14 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   function showPreview() {
     if (inSight) preview.show(cardOf(store.data));
   }
+  // The code of it, large enough to be read from this screen.
+  const code = createCode();
+  code.canvas.hidden = true;
+  const toggle = button("share.code", () => {
+    code.canvas.hidden = !code.canvas.hidden;
+    render();
+    if (!code.canvas.hidden) code.canvas.scrollIntoView({ block: "nearest" });
+  });
   const company = element("input", "", { name: "company", maxlength: PLACE_LIMIT, autocomplete: "off" });
   company.addEventListener("input", () => store.update({ company: company.value.trim() }));
   const companyLabel = element("label");
@@ -134,11 +142,11 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   const kept = element("ul", "", { class: "looks" });
   const keptTitle = labelled("card.kept", {}, "h3");
   const forCard = element("div", "", { class: "share-buttons" });
-  forCard.append(copy, saveCard);
+  forCard.append(copy, saveCard, toggle);
   const forAll = element("div", "", { class: "share-buttons" });
   forAll.append(save, load, file);
   $("share").replaceChildren(
-    labelled("share.card", {}, "h3"), preview.canvas, fields, forCard, link, says, undo,
+    labelled("share.card", {}, "h3"), preview.canvas, fields, forCard, code.canvas, link, says, undo,
     labelled("share.note", { class: "note" }, "p"),
     labelled("share.whole", {}, "h3"), labelled("share.wholeNote", { class: "note" }, "p"), forAll, keptTitle, kept,
   );
@@ -185,6 +193,8 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
     if (document.activeElement !== company) company.value = store.data.company;
     country.show(store.data.country);
     showPreview();
+    toggle.dataset.i18n = code.canvas.hidden ? "share.code" : "share.codeHide";
+    if (!code.canvas.hidden) code.show(cardOf(store.data));
     const { cards } = store.data;
     keptTitle.hidden = kept.hidden = !cards.length;
     kept.replaceChildren(...cards.map((card) => {

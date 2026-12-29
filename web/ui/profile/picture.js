@@ -1,6 +1,7 @@
-// The card of a warden as a picture: who he is, what he has done, he himself and what stands behind him.
+// The card of a warden as a picture: who he is, what he has done, the code that leads to him, he himself and what stands behind him.
 import { getLocale, t } from "../i18n/i18n.js";
-import { daysOnDuty } from "./card.js";
+import { daysOnDuty, packCard } from "./card.js";
+import { loadCode, modulesOf, paintCode, paintLogo } from "./code.js";
 import { nameOfCountry } from "./countries.js";
 import { loadScenery, paintBackdrop } from "./scenery.js";
 import { COLOURS, SLOTS, keyOfLook, lookNamed } from "./things.js";
@@ -10,6 +11,7 @@ const FIGURE = { x: 676, y: 40, width: 500, height: 584 };
 const LEFT = 60;
 const ROOM = 610; // px for the words
 const EDGE = 6; // px of the frame
+const CODE = { x: LEFT - 24, y: 290, width: 296 }; // the QR code: its empty rim stands out to the left, so its squares begin under the words
 const PIXELS = '"Pixelify Sans", system-ui, sans-serif';
 const MONO = '"JetBrains Mono Variable", Consolas, monospace';
 const ALL = Object.values(SLOTS).flat().length;
@@ -17,13 +19,14 @@ const ALL = Object.values(SLOTS).flat().length;
 export const nameOnCard = (card) => card.plate || "PixelWarden";
 
 /** What the card says: [number, words] of each fact that there is. */
-function factsOf({ since, checks, watches, found }) {
+function factsOf({ since, checks, watches, sent, found }) {
   const number = (value) => new Intl.NumberFormat(getLocale()).format(value);
   const days = daysOnDuty(since);
   return [
     [days && number(days), "picture.days"],
     [checks && number(checks), "picture.checks"],
     [watches && number(watches), "picture.watches"],
+    [sent && number(sent), "picture.sent"],
     [found && `${found}/${ALL}`, "picture.found"],
   ].filter(([value]) => value).map(([value, key]) => [value, t(key)]);
 }
@@ -38,9 +41,38 @@ function wordsOf(card) {
   return [nameOnCard(card), look, from, ...factsOf(card).map((fact) => fact.join(" "))].filter(Boolean).join(", ");
 }
 
+const styleOf = (names) => {
+  const style = getComputedStyle(document.documentElement);
+  return names.map((name) => style.getPropertyValue(name).trim());
+};
+const isLight = () => document.documentElement.dataset.theme === "light";
+const lampOf = (card) => COLOURS[card.colour][isLight() ? 1 : 0];
+
+/** Where the QR code of a card leads. A page on this computer is no place for a phone, so there it is the public one. */
+function addressOf(card) {
+  const here = ["localhost", "127.0.0.1"].includes(location.hostname) ? document.querySelector('meta[property="og:url"]').content : location.origin + location.pathname;
+  return here + packCard(card);
+}
+
+/** The QR code alone, as large as its canvas. */
+export function createCode() {
+  const canvas = document.createElement("canvas");
+  Object.assign(canvas, { width: 640, height: 640, className: "card-code" });
+  canvas.setAttribute("role", "img");
+  async function show(card) {
+    canvas.setAttribute("aria-label", t("share.codeWords"));
+    const qrcode = await loadCode();
+    if (!qrcode) return;
+    const rows = modulesOf(qrcode, addressOf(card));
+    const [page, from] = styleOf(["--bg", "--ink"]);
+    paintCode(canvas.getContext("2d"), rows, { x: 0, y: 0, width: canvas.width, page, from, to: lampOf(card) });
+  }
+  return { canvas, show };
+}
+
 /**
  * A canvas that shows a card. paintFigure(canvas, outfit, colour): paints him, or gives back false while he is not there.
- * whole: the picture is going to carry the whole profile, and says so.
+ * whole: the picture is going to carry the whole profile, and says so. It is not for others, so it has no QR code.
  */
 export function createPicture(paintFigure, { whole = false } = {}) {
   const canvas = document.createElement("canvas");
@@ -61,11 +93,10 @@ export function createPicture(paintFigure, { whole = false } = {}) {
     context.fillText(text, x, y);
   }
 
-  function paint(card) {
-    const style = getComputedStyle(document.documentElement);
-    const [bg, ink, soft] = ["--bg", "--ink", "--soft"].map((name) => style.getPropertyValue(name).trim());
-    const light = document.documentElement.dataset.theme === "light";
-    const lamp = COLOURS[card.colour][light ? 1 : 0];
+  function paint(card, rows) {
+    const [bg, ink, soft] = styleOf(["--bg", "--ink", "--soft"]);
+    const light = isLight();
+    const lamp = lampOf(card);
 
     context.fillStyle = bg;
     context.fillRect(0, 0, WIDTH, HEIGHT);
@@ -80,32 +111,30 @@ export function createPicture(paintFigure, { whole = false } = {}) {
     }
     context.drawImage(figure, FIGURE.x, FIGURE.y);
 
-    context.save();
-    context.translate(LEFT, 52);
-    context.scale(1.25, 1.25);
-    // The mark of the header, in the colours it has there.
-    for (const part of document.querySelectorAll(".logo path")) {
-      context.fillStyle = getComputedStyle(part).fill;
-      context.fill(new Path2D(part.getAttribute("d")));
-    }
-    context.restore();
+    paintLogo(context, LEFT, 40, 40);
     context.textBaseline = "alphabetic";
-    write("PixelWarden", 80, { size: 32, font: PIXELS, color: ink, x: LEFT + 52 });
+    write("PixelWarden", 68, { size: 32, font: PIXELS, color: ink, x: LEFT + 52 });
 
     const { look: complete, from } = linesOf(card);
-    write(nameOnCard(card), 218, { size: 92, font: PIXELS, color: ink });
-    let y = 268;
-    for (const [text, color] of [[from, ink], [complete, lamp]]) {
-      if (!text) continue;
-      write(text, y, { size: 25, font: MONO, weight: 500, color });
-      y += 40;
-    }
-    factsOf(card).forEach(([value, words], i) => {
-      const [x, top] = [LEFT + (i % 2) * 310, 400 + Math.floor(i / 2) * 104];
-      write(value, top, { size: 48, font: MONO, color: lamp, x, room: 280 }); // the pixel letters make 2 look like 8
-      write(words, top + 32, { size: 21, font: MONO, weight: 500, color: soft, x, room: 290 });
+    write(nameOnCard(card), 168, { size: 84, font: PIXELS, color: ink });
+    write(t("picture.hook"), 214, { size: 21, font: MONO, weight: 500, color: ink });
+    write([from, complete].filter(Boolean).join(" · "), 252, { size: 21, font: MONO, weight: 500, color: lamp });
+
+    // The numbers stand beside the code, or in its place.
+    const facts = factsOf(card);
+    const x = rows ? CODE.x + CODE.width + 20 : LEFT;
+    const right = LEFT + ROOM;
+    const wide = Math.max(...facts.map(([value]) => ((context.font = `700 34px ${MONO}`), context.measureText(value).width)), 0) + 14;
+    facts.forEach(([value, words], i) => {
+      const top = CODE.y + 50 + i * 46;
+      write(value, top, { size: 34, font: MONO, color: lamp, x }); // the pixel letters make 2 look like 8
+      write(words, top - 2, { size: 18, font: MONO, weight: 500, color: soft, x: x + wide, room: right - x - wide });
     });
-    write(t(whole ? "picture.whole" : "picture.card"), 588, { size: 17, font: MONO, weight: 500, color: whole ? ink : soft });
+    if (rows) {
+      paintCode(context, rows, { ...CODE, page: bg, from: ink, to: lamp });
+      write(t("picture.scan"), CODE.y + CODE.width - 18, { size: 17, font: MONO, weight: 500, color: ink, x, room: right - x });
+    }
+    write(t(whole ? "picture.whole" : "picture.card"), 604, { size: 15, font: MONO, weight: 500, color: whole ? ink : soft });
 
     context.strokeStyle = lamp;
     context.lineWidth = EDGE;
@@ -121,8 +150,8 @@ export function createPicture(paintFigure, { whole = false } = {}) {
     wanted = card;
     const words = wordsOf(card);
     canvas.setAttribute("aria-label", words);
-    await Promise.all([loadScenery(), document.fonts.load(`700 92px ${PIXELS}`, words), document.fonts.load(`500 25px ${MONO}`, words)]);
-    if (wanted === card) paint(card);
+    const [qrcode] = await Promise.all([whole ? null : loadCode(), loadScenery(), document.fonts.load(`700 92px ${PIXELS}`, words), document.fonts.load(`500 25px ${MONO}`, words)]);
+    if (wanted === card) paint(card, qrcode && modulesOf(qrcode, addressOf(card)));
   }
   return { canvas, show };
 }
