@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Hoodie",
   "wardrobe.suit.puffer": "Puffer jacket",
   "wardrobe.suit.cape": "Cape",
-  "wardrobe.suit.armour": "Armour"
+  "wardrobe.suit.armour": "Armour",
+  "welcome.look.guard": "Guard",
+  "wardrobe.look.coder": "Coder",
+  "wardrobe.look.orbiter": "Orbit",
+  "wardrobe.hat.helmet": "Guard's helmet",
+  "wardrobe.hat.orbit": "Planet on a ring",
+  "wardrobe.earrings.brackets": "Curly brace earrings",
+  "wardrobe.scarf.lock": "Padlock on a cord",
+  "wardrobe.suit.guard": "Guard's uniform",
+  "wardrobe.suit.code": "Code suit"
 }

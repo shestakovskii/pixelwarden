@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Casaco com capuz",
   "wardrobe.suit.puffer": "Casaco acolchoado",
   "wardrobe.suit.cape": "Capa",
-  "wardrobe.suit.armour": "Armadura"
+  "wardrobe.suit.armour": "Armadura",
+  "welcome.look.guard": "Guarda",
+  "wardrobe.look.coder": "Programador",
+  "wardrobe.look.orbiter": "Órbita",
+  "wardrobe.hat.helmet": "Capacete de guarda",
+  "wardrobe.hat.orbit": "Planeta num anel",
+  "wardrobe.earrings.brackets": "Brincos de chavetas",
+  "wardrobe.scarf.lock": "Cadeado num cordão",
+  "wardrobe.suit.guard": "Uniforme de guarda",
+  "wardrobe.suit.code": "Fato de código"
 }

@@ -1,6 +1,6 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
 import { TURN, createPace, still } from "../motion.js";
-import { createFlat, paintIcon } from "./flat.js";
+import { createFlat, iconSize, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
 import { createPlanet } from "./planet.js";
@@ -699,11 +699,9 @@ export async function createWarden(container, {
       context.imageSmoothingEnabled = false;
       context.drawImage(small, 0, 0, target.width, target.height);
     },
-    /** How many cubes a thing is wide and high. */
+    /** How many cubes the picture of a thing is wide and high. */
     sizeOf(slot, value) {
-      const cubes = model.parts[`${slot}.${value}`];
-      const [xs, ys] = [cubes.map(({ x }) => x), cubes.map(({ y }) => y)];
-      return { width: Math.max(...xs) - Math.min(...xs) + 1, height: Math.max(...ys) - Math.min(...ys) + 1 };
+      return iconSize(model.parts[`${slot}.${value}`]);
     },
     drawIcon(target, slot, value) {
       const name = `${slot}.${value}`;

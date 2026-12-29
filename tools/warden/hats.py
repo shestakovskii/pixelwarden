@@ -163,6 +163,39 @@ for k in range(12):
     pieces.append(flower(px, 14 + 0.2 * pz + k % 2, pz, 4.6 if k % 2 else 5.4, a, PETALS[k % 3]))
 wreath = joined(*pieces)
 
+# A guard's helmet: a smooth shell, a thick edge, a shield over the forehead and a crest from front to back.
+guard_shell = skull & hat_line
+guard_edge = grow(cranium, 3.8) & hat_line & (y <= 13 + 0.2 * z)
+cheeks = grow(cranium, 3.6) & ~grow(cranium, 1.6) & (ax > 10) & (z >= 2) & (z <= 10) & (y > -7 + np.abs(z - 6) * 0.7) & ~hat_line
+arch_ = np.sqrt((y - 6) ** 2 + ((z + 1) * 0.94) ** 2)
+crest = (ax <= 1.7) & (arch_ >= 16) & (arch_ <= 24.5 - np.clip(z - 6, 0, 20) * 0.35) & (y > 15 + 0.2 * z)
+crest &= (z < 9) | (y > 23)  # the shield stays free
+crest_foot = (ax <= 2.6) & (arch_ <= 18.8) & (arch_ >= 16) & (y > 14 + 0.2 * z)
+emblem = np.clip((21.5 - y) * 0.22, 0, 1) * 4.6 * np.clip((y - 9.5) / 6, 0, 1) ** 0.6
+shield_ = grow(cranium, 4.8) & (z > 6) & (y >= 10) & (y <= 21.5) & (ax <= emblem + 0.5)
+shield_in = shield_ & (y >= 12.4) & (y <= 19.6) & (ax <= emblem - 1.4)
+helmet = guard_shell | guard_edge | cheeks | crest | crest_foot | shield_
+helmet_tone = painted("metal", (guard_edge | cheeks, "satin"), (crest, "scarf"), (crest & (np.round(np.arctan2(z + 1, y - 6) * 16) % 4 == 0), "scarfStripe"),
+                      (crest_foot, "satin"), (shield_, "gold"), (shield_in, "badge"))
+
+# A planet and its moon on a ring around his head.
+tilt = y - 17 - 0.3 * x + 0.1 * z
+far_ = np.sqrt(x ** 2 + ((z + 1) * 0.98) ** 2)
+track = ((far_ - 22.5) ** 2 + (tilt * 0.96) ** 2 <= 1.25 ** 2)
+
+
+def on_track(degrees, size):
+    a = np.radians(degrees)
+    px, pz = 22.5 * np.sin(a), 22.5 * np.cos(a) - 1
+    return blob(px, 17 + 0.3 * px - 0.1 * pz, pz, size, size, size), y - 17 - 0.3 * px + 0.1 * pz
+
+
+planet, planet_up = on_track(52, 6.2)
+moon, _ = on_track(-62, 3)
+orbit = track | planet | moon
+orbit_tone = painted("metal", (np.round(np.arctan2(x, z + 1) * 9) % 7 == 0, "light"), (planet, "badge"),
+                     (planet & (np.abs(planet_up + x * 0.12 - 4) <= 1.1), "light"), (planet & (planet_up + x * 0.12 < -0.5), "hatBand"), (moon, "gold"))
+
 # --- How they lie when nobody wears them ----------------------------------
 HAT_FLOOR = head & ~grow(~head, 1) & hat_line & (y <= 10.2 + 0.2 * z)  # nobody looks into an empty shell
 
@@ -216,4 +249,6 @@ HATS = {
     "ears": firm((ears, ears_tone), moved(ears_there, (0, 20, -1), roll=12)),
     "halo": firm((halo, halo_tone), moved((halo, halo_tone), (0, 32, -1), 0.9, nod=52, roll=8)),
     "wreath": firm(wreath, joined(*pieces)),
+    "helmet": soft((helmet, helmet_tone), 1, roll=-12, size=0.86, low=16, turn=-30),
+    "orbit": firm((orbit, orbit_tone), moved((orbit, orbit_tone), (0, 17, -1), 0.66, nod=30, roll=-8)),
 }

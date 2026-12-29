@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Bluza z kapturem",
   "wardrobe.suit.puffer": "Kurtka puchowa",
   "wardrobe.suit.cape": "Peleryna",
-  "wardrobe.suit.armour": "Zbroja"
+  "wardrobe.suit.armour": "Zbroja",
+  "welcome.look.guard": "Strażnik",
+  "wardrobe.look.coder": "Koder",
+  "wardrobe.look.orbiter": "Orbita",
+  "wardrobe.hat.helmet": "Hełm strażnika",
+  "wardrobe.hat.orbit": "Planeta na pierścieniu",
+  "wardrobe.earrings.brackets": "Kolczyki klamry",
+  "wardrobe.scarf.lock": "Kłódka na sznurku",
+  "wardrobe.suit.guard": "Mundur strażnika",
+  "wardrobe.suit.code": "Strój z kodem"
 }

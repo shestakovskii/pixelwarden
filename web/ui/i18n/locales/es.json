@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Sudadera",
   "wardrobe.suit.puffer": "Plumífero",
   "wardrobe.suit.cape": "Capa",
-  "wardrobe.suit.armour": "Armadura"
+  "wardrobe.suit.armour": "Armadura",
+  "welcome.look.guard": "Guardián",
+  "wardrobe.look.coder": "Programador",
+  "wardrobe.look.orbiter": "Órbita",
+  "wardrobe.hat.helmet": "Casco de guardián",
+  "wardrobe.hat.orbit": "Planeta en un anillo",
+  "wardrobe.earrings.brackets": "Pendientes de llaves de código",
+  "wardrobe.scarf.lock": "Candado en un cordón",
+  "wardrobe.suit.guard": "Uniforme de guardián",
+  "wardrobe.suit.code": "Traje de código"
 }

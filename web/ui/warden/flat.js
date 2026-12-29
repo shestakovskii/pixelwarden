@@ -69,6 +69,12 @@ function solidOf(cubes) {
   return solid;
 }
 
+/** How wide and how high that picture is, in cubes. */
+export function iconSize(cubes) {
+  const { across: [left, right], up: [low, high] } = solidOf(cubes);
+  return { width: right - left, height: high - low };
+}
+
 /** One piece of clothing in the middle of the canvas; tiny ones stay small. */
 export function paintIcon(canvas, cubes, palette) {
   const context = canvas.getContext("2d");

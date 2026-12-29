@@ -151,6 +151,28 @@ def chain(base):
     return base.cut(under_cloak(base, links & ~(square & front)) | pendant, painted("gold", (gem, "badge")))
 
 
+# --- A padlock on a cord ---
+def padlock(up, low):
+    """Its body, its arc and the hole of the key, for a front that is `up` high over the body's lower edge `low`."""
+    over_ = up - low
+    body = (ax <= 5.2) & (over_ >= 0) & (over_ <= 8) & ~((ax > 4.4) & ((over_ < 0.8) | (over_ > 7.2)))
+    round_ = np.sqrt(x ** 2 + (np.clip(over_ - 10, 0, 99)) ** 2)
+    arc = (over_ > 8) & (over_ < 14.4) & (round_ >= 2.2) & (round_ <= 4.2)
+    hole = body & ((np.sqrt(x ** 2 + (over_ - 4.9) ** 2) <= 1.5) | (ax <= 0.6) & (over_ >= 2) & (over_ <= 5))
+    return body, arc, hole
+
+
+def lock(base):
+    base = base.beneath()
+    away, along_ = thread(base, loop(base, -40, 7.5 if base.cloak is not None else 11.5, 1.5))
+    cord = under_cloak(base, away <= 1.35)
+    body, arc, hole = padlock(y, -51)
+    body, arc = body & base.shell(0, 4.4) & front, arc & base.shell(0.8, 3) & front
+    hole &= body
+    return base.cut(cord & ~(body | arc) | body | arc,
+                    painted("scarf", (along_ % 4 < 1.4, "scarfStripe"), (arc, "metal"), (body, "gold"), (hole, "tux")))
+
+
 # --- A tie: its band goes around the neck, under a collar ---
 def tie(base):
     inside = base.suit in ("tuxedo", "cape")
@@ -200,7 +222,13 @@ star = coin & (z > 1.5) & (np.abs(x) ** 0.7 + np.abs(y + 5) ** 0.7 <= 4.4 ** 0.7
 rim_line = coin & (np.sqrt(x ** 2 + (y + 5) ** 2) >= 6.4)
 pieces = [flower(10 * np.sin(k * np.pi / 5), 10 * np.cos(k * np.pi / 5), k % 2, 5, 0, ("badge", "shirt", "light")[k % 3]) for k in range(10)]
 
+lock_body, lock_arc, lock_hole = padlock(y * 0.72, -7)
+lock_body, lock_arc = lock_body & (np.abs(z) <= 3), lock_arc & (np.abs(z) <= 1.4)
+cord_there = (np.abs(np.sqrt((x / 1.25) ** 2 + (y - 3) ** 2) - 9.5) <= 1) & (np.abs(z + 3) <= 1) & (y > -4)
+
 PACKED = {
+    "lock": joined((cord_there, painted("scarf", (np.round(np.arctan2(y - 3, x) * 9) % 3 == 0, "scarfStripe"))),
+                   (lock_arc, painted("metal")), (lock_body, painted("gold", (lock_hole & (z >= 2), "tux")))),
     "knit": (wool, wool_tone),
     "medal": (bands | coin, painted("scarf", (bands & (np.abs(ax - 3.4 - (y + 2) * 0.16) <= 0.7), "scarfStripe"), (coin, "gold"), (star, "badge"), (rim_line, "gold"))),
     "bandana": (wrapped, wrapped_tone),
@@ -208,4 +236,4 @@ PACKED = {
     "tie": (silk, silk_tone),
     "garland": joined(*pieces),
 }
-CUTS = {"knit": knit, "medal": medal, "bandana": bandana, "chain": chain, "tie": tie, "garland": garland}
+CUTS = {"knit": knit, "medal": medal, "bandana": bandana, "chain": chain, "tie": tie, "garland": garland, "lock": lock}

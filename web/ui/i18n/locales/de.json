@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Kapuzenpulli",
   "wardrobe.suit.puffer": "Steppjacke",
   "wardrobe.suit.cape": "Umhang",
-  "wardrobe.suit.armour": "Rüstung"
+  "wardrobe.suit.armour": "Rüstung",
+  "welcome.look.guard": "Wächter",
+  "wardrobe.look.coder": "Coder",
+  "wardrobe.look.orbiter": "Umlaufbahn",
+  "wardrobe.hat.helmet": "Wächterhelm",
+  "wardrobe.hat.orbit": "Planet auf einem Ring",
+  "wardrobe.earrings.brackets": "Klammer-Ohrringe",
+  "wardrobe.scarf.lock": "Schloss an der Kordel",
+  "wardrobe.suit.guard": "Wächteruniform",
+  "wardrobe.suit.code": "Code-Anzug"
 }

@@ -79,7 +79,7 @@ const ORDER = {
   suit: ({ y }) => (-20 - y) / 42, // from the collar down
 };
 /** These hang around the neck: they begin in front, go round on both sides and are closed behind. */
-const CLOSED_BEHIND = new Set(["scarf.chain", "scarf.medal", "scarf.garland", "scarf.tie"]);
+const CLOSED_BEHIND = new Set(["scarf.chain", "scarf.medal", "scarf.garland", "scarf.tie", "scarf.lock"]);
 const fromTheFront = ({ x, z }) => (Math.abs(Math.atan2(x, z + 2)) / Math.PI) * 0.8;
 const orderOf = (name) => {
   const [plain] = name.split("@");

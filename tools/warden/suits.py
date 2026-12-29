@@ -96,6 +96,54 @@ puffer = joined(
     (puffer_neck, painted("scarf")), (zip_, painted("satin", (np.round(y) % 2 == 0, "light"))),
 )
 
+# --- A guard's uniform: a buttoned coat, boards on the shoulders, a belt across the chest and a shield on it ---
+coat = grow(torso, 1.6)
+flap = lifted(torso, 0, 2.6) & front & ~sleeve & (x >= -20) & (x <= 8 - (-34 - y) * 0.06) & (y <= -34)
+flap_edge = flap & (x > 6.4 - (-34 - y) * 0.06)
+buttons = lifted(torso, 1, 3.8) & front & (np.abs(x - 3) <= 1.2) & ((y + 40) % 7 <= 2.2) & (y <= -36)
+collar_ = grow(neck, 3.4) & ~neck & (y >= -32) & (y <= -21.5) & ~(front & (ax < 0.8 + (y + 30) * 0.3))
+boards = lifted(torso, 0, 4) & (ax >= 15) & (ax <= 27) & (np.abs(z + 1) <= 5.5) & (y > -40)
+strap = lifted(torso, 0, 3.2) & (np.abs(x * 0.62 + y + 46) <= 2) & ~sleeve
+strap &= ~buttons
+crest_y = y + 42
+crest_wide = np.where(crest_y > 0, 5.2, 5.2 * np.sqrt(np.clip(1 - (crest_y / 6.4) ** 2, 0, 1)))
+plaque = lifted(torso, 0, 4) & front & (np.abs(x - 13.5) <= crest_wide) & (crest_y <= 4.6) & (crest_y >= -6.4)
+plaque_in = plaque & (np.abs(x - 13.5) <= crest_wide - 1.5) & (crest_y <= 3.2) & (crest_y >= -4.8)
+uniform = joined(
+    (coat, painted("hatBand", (seam, "tux"), (sleeve & (np.abs(arm - 7) <= 0.9), "gold"))),
+    (flap, painted("hatBand", (flap_edge, "satin"))),
+    (collar_, painted("scarf", (y >= -22.6, "gold"))),
+    (boards, painted("satin", ((ax > 24.6) | (np.abs(ax - 17.5) <= 0.8) | (np.abs(z + 1) > 4.4), "gold"))),
+    (strap, painted("tux", (np.abs(np.abs(x * 0.62 + y + 46) - 1.6) <= 0.5, "satin"))),
+    (buttons, painted("gold")),
+    (plaque, painted("gold", (plaque_in, "badge"), (plaque_in & (np.abs(x - 13.5) <= 0.6), "light"))),
+)
+
+# --- A dark suit with lines of code that glow: { indent, then the words of the line } ---
+LINES = (
+    (0, (4, "badge"), (7, "shirt"), (2, "gold")), (2, (3, "light"), (9, "badge")), (4, (6, "shirt"), (3, "badge"), (4, "gold")),
+    (4, (9, "badge"), (2, "light")), (2, (2, "gold"), (6, "shirt")), (0, (1, "light")), (0, (5, "badge"), (5, "gold"), (3, "shirt")),
+    (2, (8, "light"),),
+)
+skin = grow(torso, 1.2)
+written_on = np.zeros(x.shape, bool)
+code_tone = painted("tux", (seam, "satin"))
+for row, (indent, *words) in enumerate(LINES):
+    at = -15.0 + indent * 1.6
+    here = front & (np.abs(y + 34.5 + row * 2.6) <= 0.6) & ~sleeve
+    for long_, word in words:
+        spot = here & (x >= at) & (x < at + long_ * 1.25)
+        written_on |= spot
+        code_tone[spot] = T[word]
+        at += (long_ + 1) * 1.25
+stripe = sleeve & (np.abs(arm - 4.5) <= 0.8)
+code_tone[stripe] = T["badge"]
+turtle = grow(neck, 2.8) & ~neck & (y >= -31) & (y <= -21.5)
+code = joined(
+    (skin | (grow(torso, 2) & written_on), code_tone),
+    (turtle, painted("satin", ((y >= -25.4) & (y <= -23.8), "badge"))),
+)
+
 # --- How they lie when nobody wears them ----------------------------------
 packet = pile(13, 14, 4.4)
 face = z >= 3
@@ -155,6 +203,22 @@ puffer_there = joined(
     ((ax <= 4) & (np.abs(y + 3) <= 2.4) & (z > 6) & (np.sqrt(x ** 2 + z ** 2) <= 10.8), painted("badge")),
 )
 
+small = np.where(y > 2, 4.4, 4.4 * np.sqrt(np.clip(1 - ((y - 2) / 6) ** 2, 0, 1)))
+guard_there = joined(
+    (packet, painted("hatBand", (flaps & face, "tux"))),
+    (on_front((np.abs(x * 0.7 + y + 3) <= 1.8) & (ax <= 13), 0.8), painted("tux")),
+    (on_front((np.abs(y - 12) <= 1.6) & (ax >= 6) & (ax <= 13), 2), painted("satin", (ax > 11.4, "gold"))),
+    (on_front((np.abs(x + 4) <= 1.1) & ((y + 12) % 6 <= 2) & (y < 9), 2), painted("gold")),
+    (on_front((np.abs(x - 4) <= small) & (y <= 5.6) & (y >= -4), 2.4), painted("gold", ((np.abs(x - 4) <= small - 1.4) & (y <= 4.2) & (y >= -2.4), "badge"))),
+)
+code_there_tone = painted("tux", (flaps & face & (y > 11), "satin"))
+for row, (indent, *words) in enumerate(LINES):
+    at = -10.5 + indent
+    for long_, word in words:
+        code_there_tone[face & (np.abs(y - 9 + row * 2.8) <= 0.7) & (x >= at) & (x < at + long_)] = T[word]
+        at += long_ + 1
+code_there = joined((packet, code_there_tone), (on_front((np.abs(y - 13) <= 1.4) & (ax <= 6), 1.6), painted("satin", (np.abs(y - 13) <= 0.6, "badge"))))
+
 SUITS = {
     "tuxedo": {"worn": tuxedo, "packed": tuxedo_there},
     "space": {"worn": space, "packed": space_there},
@@ -162,6 +226,8 @@ SUITS = {
     "armour": {"worn": armour, "packed": armour_there},
     "cape": {"worn": cape, "packed": cape_there},
     "puffer": {"worn": puffer, "packed": puffer_there},
+    "guard": {"worn": uniform, "packed": guard_there},
+    "code": {"worn": code, "packed": code_there},
 }
 # Pieces that make room for something thick or long around the neck. covered_by: for what.
 TRIMS = {
@@ -176,6 +242,8 @@ FITS = {
     "armour": {"collar": 14.6},
     "cape": {"over": stand, "cloak": falls | clasp},
     "puffer": {"collar": 15.6},
+    "guard": {"collar": 12},
+    "code": {"collar": 11.4},
 }
 for name, fit in FITS.items():
     fit["solid"] = SUITS[name]["worn"][0]

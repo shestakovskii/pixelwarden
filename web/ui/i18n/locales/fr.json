@@ -445,5 +445,14 @@
   "wardrobe.suit.hoodie": "Sweat à capuche",
   "wardrobe.suit.puffer": "Doudoune",
   "wardrobe.suit.cape": "Cape",
-  "wardrobe.suit.armour": "Armure"
+  "wardrobe.suit.armour": "Armure",
+  "welcome.look.guard": "Gardien",
+  "wardrobe.look.coder": "Codeur",
+  "wardrobe.look.orbiter": "Orbite",
+  "wardrobe.hat.helmet": "Casque de gardien",
+  "wardrobe.hat.orbit": "Planète sur un anneau",
+  "wardrobe.earrings.brackets": "Boucles accolades",
+  "wardrobe.scarf.lock": "Cadenas sur un cordon",
+  "wardrobe.suit.guard": "Uniforme de gardien",
+  "wardrobe.suit.code": "Combinaison de code"
 }

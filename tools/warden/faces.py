@@ -110,6 +110,21 @@ moons |= hook
 moons_tone = painted("gold", (hook, "metal"))
 
 
+# Braces of the code: { on one side, } on the other, their points away from him.
+def brace(up, across, tall, line=1.1):
+    """A curly brace: up from its middle, across to its point."""
+    high = np.abs(up)
+    stem = (np.abs(across) <= line) & (high >= line) & (high <= tall - line)
+    point = (across >= -line) & (across <= 3.6) & (high <= line)
+    ends = (across >= -3.8) & (across <= line - 0.6) & (np.abs(high - tall + line) <= line)
+    return stem | point | ends
+
+
+brackets = brace(y + 11.5, ax - 17.5, 6.6) & (np.abs(z) <= 1.2)
+brackets_hook = (np.abs(ax - 15.5) <= 0.6) & (y >= -6) & (y <= -1) & (np.abs(z) <= 0.6)
+brackets |= brackets_hook
+brackets_tone = painted("badge", (z >= 1, "light"), (brackets_hook, "metal"))
+
 # --- How they lie when nobody wears them ----------------------------------
 def folded(solid, tone, stems="frame", low=-3):
     """Glasses with their arms folded behind them."""
@@ -162,5 +177,6 @@ EARRINGS = {
     "stars": {"worn": (stars, gold_tone), "packed": on_card(stars, gold_tone, 0.85)},
     "cubes": {"worn": (cubes, cubes_tone), "packed": on_card(cubes, cubes_tone)},
     "drops": {"worn": (drops, drops_tone), "packed": on_card(drops, drops_tone)},
+    "brackets": {"worn": (brackets, brackets_tone), "packed": on_card(np.roll(brackets, 3, 1), brackets_tone, 0.8)},
     "moons": {"worn": (moons, moons_tone), "packed": on_card(moons, moons_tone, 0.85)},
 }
