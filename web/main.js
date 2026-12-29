@@ -10,7 +10,6 @@ import { startDither } from "./ui/dither.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
 import { burst, initFx, splash } from "./ui/fx/fx.js";
-import { createFilm } from "./ui/film.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -75,10 +74,8 @@ async function decorate(name, start) {
   }
 }
 
-/** Is a window open next to him? The film covers the whole page, so he does not mind it. */
-const beside = () => Boolean(document.querySelector("dialog[open]:not(#film)"));
 /** What he does because of something that matters more than the place on the page. The map keeps its Earth meanwhile. */
-const task = () => (beside() ? "portrait" : running && mood !== "earth" ? "working" : null);
+const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && mood !== "earth" ? "working" : null);
 const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : (guest ?? store.data).plate || "PixelWarden");
 
 function dressWarden() {
@@ -124,7 +121,7 @@ function tellWarden() {
 
 /** Both dialogs stand where the words are, so the words step back and he stays in sight. */
 function onDialog() {
-  document.documentElement.classList.toggle("is-profile", beside());
+  document.documentElement.classList.toggle("is-profile", Boolean(document.querySelector("dialog[open]")));
   settleNotices();
   tellWarden();
 }
@@ -232,7 +229,6 @@ createChapters({
   },
 });
 const legal = createLegal({ onOpen: onDialog });
-const film = createFilm({ onToggle: settleNotices });
 createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
@@ -268,7 +264,6 @@ dressWarden();
 tellWarden();
 share.openLink();
 legal.openLink();
-film.openLink();
 decode($("plate"));
 if (inStudio) {
   decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, tellWorn, openProfile: profile.openAt, copy: STUDIO_KEY }));
