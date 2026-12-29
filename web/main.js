@@ -8,6 +8,7 @@ import { startGarden } from "./ui/backdrop/garden.js";
 import { createSprouts } from "./ui/sprouts.js";
 import { createChapters } from "./ui/chapters.js";
 import { startDither } from "./ui/dither.js";
+import { startCopying } from "./ui/copy.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
 import { burst, initFx, splash } from "./ui/fx/fx.js";
@@ -140,6 +141,8 @@ await initLocale();
 initSettings();
 $("version").textContent = `v${version}`;
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
+$("prove-address").textContent = tripwire;
+startCopying();
 
 // First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
 store.addEventListener("change", dressWarden);

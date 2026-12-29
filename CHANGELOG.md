@@ -4,7 +4,7 @@
 
 The page only, the contract is the same:
 
-- A lever on the first page: the visitor swaps the shop's code and sees the payment bounce. "Play it all" does it by
+- A lever on page 01: the visitor swaps the shop's code and sees the payment bounce. "Play it all" does it by
   itself. Both play back the recorded testnet transactions, say so and link them.
 - In the live run the visitor gives the word for the swap. After 30 seconds it goes on by itself.
 - "It has happened before": three thefts by swapped code on other chains, each with its source, and what PixelWarden
@@ -25,7 +25,13 @@ The page only, the contract is the same:
 - New things: a guard's helmet and uniform, a suit with lines of code, curly brace earrings, a padlock on a cord and a
   planet on a ring; three new looks made of them.
 - The page tells a newcomer more: what a contract is, what testnet is, whom this is for, and after every check what to do
-  next. It also says that it has no pay button yet.
+  next. It also says that it has no pay button yet. The texts are shorter and name who does what.
+- The money on the line is five coins, and the line shows whether the shop's code is the approved one.
+- Page 06 has the commands that check everything, each with a button that copies it. Page 07 has numbers that a test
+  counts again, and what is missing before real money.
+- An address without a contract on testnet is told in plain words.
+- Turning to page 01 for the first time no longer stops the picture for half a second.
+- There is something for whoever goes on where the page ends.
 - Squares, lines and the strip have the same metal, and the file field is a scanner.
 - Palestine is in the list of countries.
 

@@ -1997,6 +1997,64 @@ dd p {
 .built-title {
   margin-top: 28px;
 }
+/* Commands and an address to take along. */
+.prove {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.prove li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+}
+.prove pre {
+  margin: 0;
+  padding: 4px 12px;
+  border-inline-start: 4px solid var(--blue);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prove small {
+  grid-column: 1 / -1;
+  color: var(--soft);
+}
+#resources .links a {
+  padding-top: 5px;
+}
+#resources .links small {
+  margin-bottom: 6px;
+}
+#resources .built-title {
+  margin-top: 20px;
+}
+.numbers {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.numbers .fact {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#about .limits {
+  margin-top: 10px;
+}
+#about .limits li {
+  margin: 6px 0;
+}
 .built {
   display: flex;
   flex-wrap: wrap;

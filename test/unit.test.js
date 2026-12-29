@@ -147,6 +147,9 @@ test("the reason is the error of the call that was sent, not one of its target",
 
 test("a silent network is told in words, any other reason as it is", () => {
   assert.deepEqual(failure("check.failed", new TypeError("Failed to fetch")), ["error.network"]);
+  const nothing = new Error("Stellar RPC: Could not obtain contract instance from server");
+  assert.deepEqual(failure("check.failed", nothing), ["error.noContract"]);
+  assert.deepEqual(failure("story.failed", nothing), ["story.failed", { reason: nothing.message }]);
   assert.deepEqual(failure("check.failed", new Error("Bad hash")), ["check.failed", { reason: "Bad hash" }]);
 });
 
