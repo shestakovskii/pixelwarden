@@ -107,6 +107,7 @@
   "check.example.reapproved": "Experimente uma autorizada de novo",
   "check.example.file": "Compare o ficheiro que uma loja mostrou com o código que ela executa",
   "check.example.limits": "Experimente um cofre com limites",
+  "check.noContract": "Cole aqui um endereço de contrato. Começa por C.",
   "check.badContract": "Isto não é um endereço de contrato. Começa por C e tem 56 caracteres.",
   "check.badOwner": "O endereço do pagador não é válido. Começa por G ou C e tem 56 caracteres.",
   "check.failed": "Não foi possível ler este contrato na testnet: {reason}",

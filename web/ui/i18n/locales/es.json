@@ -107,6 +107,7 @@
   "check.example.reapproved": "Prueba una autorizada de nuevo",
   "check.example.file": "Compara el archivo que mostró una tienda con el código que usa",
   "check.example.limits": "Prueba una bóveda con límites",
+  "check.noContract": "Pega aquí una dirección de contrato. Empieza por C.",
   "check.badContract": "Esto no es una dirección de contrato. Empieza por C y tiene 56 caracteres.",
   "check.badOwner": "La dirección del pagador no es válida. Empieza por G o C y tiene 56 caracteres.",
   "check.failed": "No se pudo leer este contrato en testnet: {reason}",

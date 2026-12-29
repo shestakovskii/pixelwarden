@@ -177,6 +177,26 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     if (down > 0) scrollBy({ top: down, behavior: still.matches ? "instant" : "smooth" });
   }
 
+  const wrong = {}; // field -> what is wrong with it
+  function showWrong() {
+    for (const name of ["contract", "owner"]) {
+      $(`${name}-error`).textContent = wrong[name] ? t(wrong[name]) : "";
+      if (wrong[name]) form.elements[name].setAttribute("aria-invalid", "true");
+      else form.elements[name].removeAttribute("aria-invalid");
+    }
+  }
+  /** What was read before says nothing about this address. */
+  function refuseField(name, key) {
+    wrong[name] = key;
+    showWrong();
+    shown = null;
+    $("passport").className = "";
+    $("passport").replaceChildren();
+    form.classList.remove("is-busy");
+    mound.set("bad");
+    form.elements[name].focus();
+  }
+
   const refuse = (error) => {
     show({ error });
     reveal();
@@ -227,9 +247,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     const owner = form.elements.owner.value.trim();
     submit.disabled = false;
     askedAt = scrollY;
-    if (!StrKey.isValidContract(contractId)) return refuse(["check.badContract"]);
+    wrong.contract = wrong.owner = null;
+    showWrong();
+    if (!StrKey.isValidContract(contractId)) return refuseField("contract", contractId ? "check.badContract" : "check.noContract");
     if (owner && !StrKey.isValidEd25519PublicKey(owner) && !StrKey.isValidContract(owner)) {
-      return refuse(["check.badOwner"]);
+      return refuseField("owner", "check.badOwner");
     }
     submit.disabled = true;
     show({ reading: true });
@@ -256,6 +278,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   });
   form.addEventListener("input", (event) => {
     if (event.target.type === "file") return;
+    wrong[event.target.name] = null;
+    showWrong();
     mound.set("rest");
     mound.typed();
   });
@@ -289,5 +313,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   });
 
   store.addEventListener("change", render);
-  window.addEventListener("pw:locale", render);
+  window.addEventListener("pw:locale", () => {
+    render();
+    showWrong();
+  });
 }

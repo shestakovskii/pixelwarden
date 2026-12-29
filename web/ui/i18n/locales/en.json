@@ -107,6 +107,7 @@
   "check.example.reapproved": "Try one that was approved again",
   "check.example.file": "Try the file a shop showed, against the code it runs",
   "check.example.limits": "Try a vault with limits",
+  "check.noContract": "Paste a contract address here. It starts with C.",
   "check.badContract": "This is not a contract address. It starts with C and has 56 characters.",
   "check.badOwner": "The payer address is not valid. It starts with G or C and has 56 characters.",
   "check.failed": "Could not read this contract on testnet: {reason}",

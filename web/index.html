@@ -240,16 +240,22 @@
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
         <p class="note" data-i18n="check.note">Paste the address of any testnet contract: see its code, who seems able to swap it and any recent swap. Nothing is paid.</p>
-        <form id="check">
-          <label>
-            <span data-i18n="check.contract">Contract address</span>
-            <input name="contract" required spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
-          </label>
-          <label>
-            <span data-i18n="check.owner">Payer address</span>
-            <span class="optional" data-i18n="check.ownerHint">optional, to compare with their approval</span>
-            <input name="owner" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="G..." />
-          </label>
+        <form id="check" novalidate>
+          <div class="field">
+            <label>
+              <span data-i18n="check.contract">Contract address</span>
+              <input name="contract" aria-required="true" aria-describedby="contract-error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
+            </label>
+            <p class="field-error error" id="contract-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label>
+              <span data-i18n="check.owner">Payer address</span>
+              <span class="optional" data-i18n="check.ownerHint">optional, to compare with their approval</span>
+              <input name="owner" aria-describedby="owner-error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="G..." />
+            </label>
+            <p class="field-error error" id="owner-error" aria-live="polite"></p>
+          </div>
           <div class="own-file">
             <label id="own-file">
               <input class="sr-only" type="file" accept=".wasm,application/wasm" />

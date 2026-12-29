@@ -107,6 +107,7 @@
   "check.example.reapproved": "Zobacz sklep zatwierdzony ponownie",
   "check.example.file": "Porównaj plik pokazany przez sklep z kodem, który u niego działa",
   "check.example.limits": "Zobacz skarbiec z limitami",
+  "check.noContract": "Wklej tutaj adres kontraktu. Zaczyna się od C.",
   "check.badContract": "To nie jest adres kontraktu. Zaczyna się od C i ma 56 znaków.",
   "check.badOwner": "Adres płacącego jest nieprawidłowy. Zaczyna się od G lub C i ma 56 znaków.",
   "check.failed": "Nie udało się odczytać tego kontraktu w testnet: {reason}",

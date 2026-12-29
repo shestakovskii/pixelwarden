@@ -10,7 +10,8 @@ const ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value)
 const PULSE = 1.4; // seconds the squares need to fill a card and to go back
 const cards = new Map(); // element -> { canvas, seen, phase, pulse } pulse: when it was filled, on the clock
 let timer = 0;
-let clock = 5;
+const CALM = 5; // the second of its own time that is seen while nothing moves
+let clock = CALM;
 
 function draw({ canvas, phase, pulse }, color) {
   const { width, height } = canvas;
@@ -83,5 +84,12 @@ export function startDither() {
   });
   addEventListener("pw:theme", () => paint());
   document.addEventListener("visibilitychange", run);
-  still.addEventListener("change", run);
+  still.addEventListener("change", () => {
+    if (still.matches) {
+      clock = CALM;
+      for (const card of cards.values()) card.pulse = -PULSE;
+      paint();
+    }
+    run();
+  });
 }

@@ -9,6 +9,7 @@ const CELL = [8, 13]; // CSS pixels
 const FRAME = 36; // ms: with the next picture of the screen that makes 20 to 24 a second
 const RINGS = 5; // presses that can be seen at once
 const RING_LIFE = 1.7; // seconds
+const CALM = 40; // the second of its own time that is seen while nothing moves
 
 const FRAGMENT = `#version 300 es
 precision highp float;
@@ -109,7 +110,7 @@ export async function startBackdrop(canvas, first) {
   const shares = BACKDROPS.map((_, i) => (i === kind ? 1 : 0));
   const pointer = { x: -9999, y: -9999, wantX: -9999, wantY: -9999 };
   let rings = []; // { x, y, start } newest last
-  let time = 40; // the first frame is already in the middle of the movement
+  let time = CALM; // the first frame is already in the middle of the movement
   let before = 0;
   const pace = createPace();
   function draw() {
@@ -135,7 +136,13 @@ export async function startBackdrop(canvas, first) {
   }
   function update() {
     pace.stop();
-    if (still.matches) rings = []; // or the last one would stand on the page
+    if (still.matches) {
+      // The calm look: always the same picture, with no light around the pointer and no ring on its way.
+      rings = [];
+      time = CALM;
+      Object.assign(pointer, { x: -9999, y: -9999 });
+      shares.forEach((_, i) => (shares[i] = i === kind ? 1 : 0));
+    }
     draw();
     if (!document.hidden && !still.matches) pace.next(tick);
   }

@@ -30,6 +30,7 @@ const TAPS = 5;
 const QUICK = 10; // ms between two pictures of him at least: more than 60 to 80 a second nobody sees...
 const CALM = 28; // ...and while he only breathes, 30 are enough
 const CALM_AFTER = 3000; // ms without a pointer, a key or a scroll
+const CALM_CLOCK = 20; // the second of his own time that is seen while nothing moves
 const SLEEPY = 60_000; // without a pointer or a key
 
 /**
@@ -287,7 +288,7 @@ export async function createWarden(container, {
   }
 
   // --- Drawing ---
-  let clock = 20; // seconds of his own time; it stands still when movement is not wanted
+  let clock = CALM_CLOCK; // seconds of his own time; it stands still when movement is not wanted
   const pace = createPace();
   let before = 0;
 
@@ -306,9 +307,10 @@ export async function createWarden(container, {
     before = time;
     const quiet = still.matches;
     if (!quiet) clock += seconds;
+    else clock = CALM_CLOCK;
     const mood = MOODS[moodName()];
     const since = noticed === null ? 0 : clamp((time - noticed) / NOTICE, 0, 1);
-    const minds = quiet ? 1 : since * since * (3 - 2 * since);
+    const minds = quiet ? 0 : since * since * (3 - 2 * since); // without movement he looks straight ahead
     const mix = ({ x, y }) => (mood.look ? { x: mood.look[0], y: mood.look[1] } : { x: x * minds, y: y * minds });
     let changing = false;
     const doing = {};

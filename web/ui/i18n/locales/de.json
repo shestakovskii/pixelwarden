@@ -107,6 +107,7 @@
   "check.example.reapproved": "Erneut freigegebenen Shop testen",
   "check.example.file": "Datei, die ein Shop gezeigt hat, mit seinem laufenden Code vergleichen",
   "check.example.limits": "Tresor mit Grenzen testen",
+  "check.noContract": "Hier eine Vertragsadresse einfügen. Sie beginnt mit C.",
   "check.badContract": "Das ist keine Vertragsadresse. Sie beginnt mit C und hat 56 Zeichen.",
   "check.badOwner": "Die Adresse des Zahlers ist ungültig. Sie beginnt mit G oder C und hat 56 Zeichen.",
   "check.failed": "Dieser Vertrag konnte im Testnet nicht gelesen werden: {reason}",

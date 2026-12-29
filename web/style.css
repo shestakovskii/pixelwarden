@@ -65,6 +65,11 @@
 :root[data-tint]::view-transition-new(root) {
   animation-duration: 0.45s;
 }
+/* The movement is switched off: the moving page fades into the calm one. */
+:root[data-calm]::view-transition-old(root),
+:root[data-calm]::view-transition-new(root) {
+  animation-duration: 0.9s;
+}
 /* From dark to light and back, see dawn.js: the new page lies over the old one and is cut into squares. */
 :root[data-dawn]::view-transition-old(root),
 :root[data-dawn]::view-transition-new(root) {
@@ -1713,6 +1718,51 @@ input::placeholder {
 }
 form button {
   justify-self: start;
+}
+/* What is wrong with a field stands next to it, where there is no room under it. */
+.field {
+  position: relative;
+}
+.field-error {
+  position: relative;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 2px solid var(--danger);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.field-error:empty {
+  display: none;
+}
+.field-error::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+}
+input[aria-invalid="true"]:not([type="checkbox"], [type="file"]) {
+  border-color: var(--danger);
+}
+[data-motion="on"] .field-error:not(:empty) {
+  animation: arrive 0.2s steps(4);
+}
+@media (min-width: 1500px) {
+  .field-error {
+    position: absolute;
+    bottom: 0;
+    left: calc(100% + 18px);
+    width: 220px;
+    margin: 0;
+  }
+  .field-error::before {
+    top: auto;
+    bottom: 18px;
+    left: -10px;
+  }
 }
 #examples {
   display: flex;

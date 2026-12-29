@@ -7,6 +7,7 @@ import { inWindow } from "../dom.js";
 import { createPace } from "../motion.js";
 
 const FRAME = 30; // ms
+const CALM = 4000; // the moment of its own time that is seen while nothing moves
 const WIDTH = 320;
 const HEIGHT = 80;
 const MAX_ACTIVE = 3;
@@ -83,7 +84,7 @@ export async function startMetal(reduced) {
     return;
   }
 
-  let clock = 4000;
+  let clock = CALM;
   let last = 0;
   let step = 0;
   const pace = createPace();
@@ -258,7 +259,10 @@ export async function startMetal(reduced) {
   document.addEventListener("focusin", touch);
   new MutationObserver(dress).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("visibilitychange", update);
-  reduced.addEventListener("change", update);
+  reduced.addEventListener("change", () => {
+    clock = CALM;
+    update();
+  });
   addEventListener("pw:theme", () => {
     colors = readPalette();
     mount.setUniforms(tints(colors));

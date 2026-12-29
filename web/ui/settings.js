@@ -1,3 +1,4 @@
+import { canCross, cross } from "./cross.js";
 import { dawn } from "./dawn.js";
 import { $, element, flagOf } from "./dom.js";
 import { LOCALES, getLocale, setLocale } from "./i18n/i18n.js";
@@ -37,7 +38,11 @@ function createSwitch(id, name, values, initial) {
 function createMotionSwitch() {
   const button = $("motion-toggle");
   const mark = () => button.setAttribute("aria-pressed", String(!still.matches));
-  button.addEventListener("click", () => still.toggle());
+  button.addEventListener("click", () => {
+    // Nothing stops in the middle of a movement: the page as it was fades into its calm look.
+    if (!still.matches && canCross()) cross("calm", () => still.toggle());
+    else still.toggle();
+  });
   still.addEventListener("change", mark);
   mark();
 }

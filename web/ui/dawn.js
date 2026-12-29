@@ -1,12 +1,11 @@
 // From the dark page to the light one and back: squares of the new page spread from the button over the old one.
+import { canCross, cross } from "./cross.js";
 import { still } from "./motion.js";
 
 const SQUARE = 26; // px, as in turns.js
 const STEPS = 22;
 const TIME = 760; // ms
 const ROUGH = 6; // squares: how ragged the edge is
-
-let current = null;
 
 /** Each picture of the way as a clip-path: more and more squares, the near ones first. */
 function pictures(x, y) {
@@ -33,24 +32,18 @@ function pictures(x, y) {
 
 /** change() turns the colours over, at once where the browser cannot show the way or nothing may move. */
 export function dawn(button, change) {
-  if (still.matches || document.hidden || !document.startViewTransition) {
+  if (still.matches || !canCross()) {
     change();
     return;
   }
-  const root = document.documentElement;
   const box = button.getBoundingClientRect();
   const frames = pictures(box.x + box.width / 2, box.y + box.height / 2);
-  root.dataset.dawn = "";
-  const own = (current = document.startViewTransition(change));
-  own.ready
+  cross("dawn", change).ready
     .then(() =>
-      root.animate(
+      document.documentElement.animate(
         [...frames.map((clipPath) => ({ clipPath, easing: "step-end" })), { clipPath: "none" }],
         { duration: TIME, pseudoElement: "::view-transition-new(root)" },
       ),
     )
-    .catch(() => {}); // pressed again, or the window was hidden: the colours are right all the same
-  own.finished.finally(() => {
-    if (current === own) delete root.dataset.dawn;
-  });
+    .catch(() => {});
 }

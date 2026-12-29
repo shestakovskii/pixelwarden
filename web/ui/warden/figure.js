@@ -1,4 +1,5 @@
 // The warden himself: one smooth faceless shape, described by its outline and strewn with dust.
+import { unpack } from "../map/geo.js";
 
 /** Height, half width, back and front of the shape, from the crown down. Clothes are cut to the same numbers. */
 const PROFILE = [
@@ -139,7 +140,8 @@ export function globe(count, { grid, places }) {
   const land = [];
   for (let row = 0; row < grid.rows; row++) {
     const lat = grid.north - ((row + 0.5) / grid.rows) * (grid.north - grid.south);
-    for (let col = 0; col < grid.cols; col++) if (grid.cells[row][col] === "1") land.push([row, col, Math.cos((lat * Math.PI) / 180)]);
+    const cells = unpack(grid.cells[row]);
+    for (let col = 0; col < grid.cols; col++) if (cells[col] === "1") land.push([row, col, Math.cos((lat * Math.PI) / 180)]);
   }
   const put = (i, lon, lat, kind) => {
     const [a, b] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
@@ -150,7 +152,7 @@ export function globe(count, { grid, places }) {
     if (kind < 0.07) {
       const [lon, lat] = places[Math.floor(random() * places.length)];
       const [away, angle] = [random() * 2.2, random() * Math.PI * 2];
-      put(i, lon + Math.cos(angle) * away, lat + Math.sin(angle) * away, 2);
+      put(i, lon + (Math.cos(angle) * away) / Math.cos((lat * Math.PI) / 180), lat + Math.sin(angle) * away, 2);
     } else if (kind < 0.72) {
       let spot;
       do spot = land[Math.floor(random() * land.length)];

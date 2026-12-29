@@ -107,6 +107,7 @@
   "check.example.reapproved": "Essayer une boutique réautorisée",
   "check.example.file": "Comparer le fichier montré par une boutique au code qu'elle exécute",
   "check.example.limits": "Essayer un coffre avec des limites",
+  "check.noContract": "Collez ici une adresse de contrat. Elle commence par C.",
   "check.badContract": "Ce n'est pas une adresse de contrat. Elle commence par C et compte 56 caractères.",
   "check.badOwner": "L'adresse du payeur n'est pas valide. Elle commence par G ou C et compte 56 caractères.",
   "check.failed": "Impossible de lire ce contrat sur testnet : {reason}",

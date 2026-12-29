@@ -17,6 +17,10 @@ export const unproject = (across, down, { north, south } = GRID) => [
   north - Math.min(1, Math.max(0, down)) * (north - south),
 ];
 
+/** A row of cells, "0110...", four of them in one sign, and back. */
+export const pack = (row) => row.replace(/.{4}/g, (four) => parseInt(four, 2).toString(16));
+export const unpack = (row) => row.replace(/./g, (sign) => parseInt(sign, 16).toString(2).padStart(4, "0"));
+
 /** The [longitude, latitude] of every cell with land. */
 export const landOf = ({ cells, ...grid }) =>
   cells.flatMap((row, r) =>

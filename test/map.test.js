@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { GRID, addAliases, aggregate, landOf, lookupZone, nearest, parseCoord, parseZoneTab, project, steps } from "../web/ui/map/geo.js";
+import { GRID, addAliases, aggregate, landOf, lookupZone, nearest, pack, parseCoord, parseZoneTab, project, steps, unpack } from "../web/ui/map/geo.js";
 import { along, chooseWay, onGlobe, overGlobe } from "../web/ui/flights.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../web/ui/map/${name}`, import.meta.url), "utf8"));
@@ -64,9 +64,14 @@ test("transfers fly between two seen places of dry land", () => {
 });
 
 test("the globe has both ends of the Earth: ice in the south, sea in the north", () => {
-  const { cells, cols, rows, north, south } = json("data.json").globe;
+  const { cells: packed, cols, rows, north, south } = json("data.json").globe;
+  const cells = packed.map(unpack);
+  assert.ok(cells.length === rows && cells.every((row) => row.length === cols));
+  assert.equal(unpack(pack("011000011111")), "011000011111");
   const isLand = (lon, lat) => cells[Math.floor(((north - lat) / (north - south)) * rows)][Math.floor(((lon + 180) / 360) * cols)] === "1";
-  for (const [lon, lat] of [[0, -80], [90, -75], [-120, -78], [179, -87], [-40, 72], [20, 50], [135, -25]]) assert.ok(isLand(lon, lat), `${lon} ${lat}`);
+  for (const [lon, lat] of [[0, -80], [90, -75], [-120, -78], [179, -87], [-40, 72], [20, 50], [135, -25],
+    // North of 64 degrees, on both sides of the 180th meridian, and islands
+    [88, 69], [130, 67], [-110, 66], [-175, 66], [-155.5, 19.6], [57.5, -20.3], [14.4, 35.9], [16, 78]]) assert.ok(isLand(lon, lat), `${lon} ${lat}`);
   for (const [lon, lat] of [[0, 88], [-150, 85], [0, -60], [-150, 0]]) assert.ok(!isLand(lon, lat), `${lon} ${lat}`);
 });
 
