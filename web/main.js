@@ -30,6 +30,7 @@ import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
 import { createShare } from "./ui/profile/share.js";
+import { drawSign } from "./ui/profile/scenery.js";
 import { COLOURS, SLOTS, lookNamed, often, openThings, rarityOf } from "./ui/profile/things.js";
 import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { startWaves } from "./ui/wave.js";
@@ -105,8 +106,8 @@ function nameAfter(ms) {
   }, ms);
 }
 function countDown(left) {
-  nameAfter(1600);
   if (left > 3) return;
+  nameAfter(1600);
   setLetters($("plate"), left ? `${left}...` : "!");
 }
 /** Something happens to him, and the plate says it in signs. */
@@ -176,14 +177,20 @@ $("start").addEventListener("click", (event) => {
 });
 function offer(key, name) {
   const [slot, value] = name.split(".");
+  if (slot === "backdrop") {
+    const show = { label: "wardrobe.show", run: () => store.update({ backdrop: value }) };
+    notify("ok", () => t("wardrobe.wonBackdrop", { thing: t(`wardrobe.${name}`) }), show, pictureOf(name));
+    return;
+  }
   const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
   notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear, pictureOf(name));
 }
 /** For a message about a thing. Without the warden there is nobody to draw it. */
 function pictureOf(name) {
   const [slot, value] = name.split(".");
-  return warden && { rarity: rarityOf(name), draw: (canvas) => warden.drawIcon(canvas, slot, value) };
+  return warden && { rarity: rarityOf(name), draw: (canvas) => drawAny(canvas, slot, value) };
 }
+const drawAny = (canvas, slot, value) => (slot === "backdrop" ? drawSign(canvas, value) : warden.drawIcon(canvas, slot, value));
 let lastWorn = () => {};
 /** He has something new on. Only the newest of these messages stays. */
 function tellWorn(name) {
@@ -275,7 +282,7 @@ if (map && warden?.hasPlanet) {
     },
     keys: { earth: map.canvas },
     onStop: openCatch,
-    drawIcon: warden.drawIcon,
+    drawIcon: drawAny,
   });
   if (map.ways) {
     // His place on the page and a little more: a bow may rise over the edge of the globe.
@@ -298,7 +305,7 @@ setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));
 }, 9000);
 
-/** A transfer or a sign was stopped. What it brings is a rare thing won with it, or one he does not wear now. */
+/** A transfer or a sign was stopped. What it brings is what was won with it, or a thing he does not wear now. */
 function openCatch(kind) {
   const [won] = store.deed(kind === "sign" ? "signs" : "stopped");
   if (won) return won.split(".");

@@ -13,8 +13,8 @@ const SLAT = 64; // px, of the blinds
 const STAIR = 48; // px, height of one step of the stairs
 const STAIRS = 10; // pictures of them
 
-/** Each colour of the warden has a way of its own, when that is chosen. */
-const OF_COLOUR = { blue: "wipe", ice: "blinds", mint: "pixels", violet: "gate", rose: "slide", amber: "stairs" };
+/** Each colour of the warden has its way, when that is chosen. */
+const OF_COLOUR = { blue: "wipe", ice: "blinds", mint: "pixels", violet: "gate", rose: "slide", amber: "stairs", teal: "sideways", lime: "pixels", indigo: "gate", silver: "blinds" };
 
 /** One picture per step: more and more of its squares are filled, always in the same random order. */
 function drawMasks() {

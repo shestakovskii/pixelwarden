@@ -280,7 +280,8 @@ export async function startMetal(reduced) {
   addEventListener("pw:shake", ({ detail }) => (rush = Math.max(rush, detail)));
   document.addEventListener("pointerover", touch);
   document.addEventListener("focusin", touch);
-  new MutationObserver(dress).observe(document.body, { childList: true, subtree: true });
+  const watcher = new MutationObserver(dress);
+  watcher.observe(document.body, { childList: true, subtree: true });
   document.addEventListener("visibilitychange", update);
   reduced.addEventListener("change", () => {
     clock = CALM;
@@ -294,6 +295,7 @@ export async function startMetal(reduced) {
   mount.canvasElement.addEventListener("webglcontextlost", () => {
     lost = true;
     update();
+    watcher.disconnect();
     document.removeEventListener("pointerover", touch);
     document.removeEventListener("focusin", touch);
     touched = null;

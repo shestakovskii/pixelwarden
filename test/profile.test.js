@@ -234,12 +234,19 @@ test("rare things are won by deeds, once, and stay", () => {
   assert.equal(store.isOpen("hat.halo"), false);
   for (let i = 0; i < 5; i++) store.deed("checked");
   store.watch("C1", "a");
-  assert.deepEqual(won, ["hat.halo", "scarf.medal"]);
-  assert.deepEqual(new ProfileStore(storage).data.fresh, ["hat.halo", "scarf.medal"]);
+  assert.deepEqual(won, ["backdrop.rain", "hat.halo", "scarf.medal"]);
+  assert.deepEqual(new ProfileStore(storage).data.fresh, ["backdrop.rain", "hat.halo", "scarf.medal"]);
   store.wear("hat", "halo");
   store.lookedAt();
   const later = new ProfileStore(storage).data;
   assert.deepEqual([later.outfit.hat, later.fresh], ["halo", []]);
+});
+
+test("a background that is not won yet is not taken from saved data, on the card of another warden it is", () => {
+  const saved = (checked) => memory({ [KEY]: JSON.stringify({ backdrop: "rain", deeds: { checked } }) });
+  assert.equal(new ProfileStore(saved(1)).data.backdrop, "flowers");
+  assert.equal(new ProfileStore(saved(2)).data.backdrop, "rain");
+  assert.equal(readCard("#card=1&backdrop=orbit").backdrop, "orbit");
 });
 
 test("what a visitor does on the page does not set the warden up", () => {

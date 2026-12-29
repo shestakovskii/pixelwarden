@@ -1,6 +1,6 @@
 import { cleanCard, cleanColour, cleanPlace, cleanPlate, isDay, sameCard } from "./card.js";
 import { cleanCountry } from "./countries.js";
-import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openThings, whole } from "./things.js";
+import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openScenes, openThings, whole } from "./things.js";
 
 const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
@@ -35,6 +35,8 @@ const empty = () => ({
   cards: [], // of other wardens, see card.js
 });
 
+/** Whatever deeds can bring: things to wear and backgrounds. */
+const openAll = (deeds) => [...openThings(deeds), ...openScenes(deeds)];
 const text = (value) => (typeof value === "string" ? value : "");
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
 
@@ -86,11 +88,11 @@ function clean(saved) {
   if (profile.contracts.length) profile.deeds.watched ||= 1;
   Object.assign(profile, cleanLook(saved, profile.deeds));
   if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
-  if (BACKDROPS.includes(saved.backdrop)) profile.backdrop = saved.backdrop;
+  if (BACKDROPS.includes(saved.backdrop) && isOpen(profile.deeds, "backdrop", saved.backdrop)) profile.backdrop = saved.backdrop;
   profile.locked = saved.locked === true;
   profile.outline = saved.outline !== false;
   if (Array.isArray(saved.fresh)) {
-    const his = openThings(profile.deeds);
+    const his = openAll(profile.deeds);
     profile.fresh = [...new Set(saved.fresh)].filter((name) => his.includes(name)); // in the order in which he got them
   }
   if (Array.isArray(saved.cards)) profile.cards = saved.cards.map(cleanCard).filter(Boolean).slice(0, CARDS);
@@ -113,7 +115,7 @@ function clean(saved) {
 /**
  * The profile of this browser: watched contracts, what happened to them and the look of the warden.
  * "change" tells about the profile, "history" only that the contracts were checked once more,
- * "won" (detail: names) that things have become his.
+ * "won" (detail: names) that things or backgrounds have become his.
  */
 export class ProfileStore extends EventTarget {
   #storage;
@@ -224,9 +226,9 @@ export class ProfileStore extends EventTarget {
 
   /** The visitor has done something that may bring a rare thing, see DEEDS. Gives back what it brought. */
   deed(name) {
-    const before = openThings(this.data.deeds);
+    const before = openAll(this.data.deeds);
     this.data.deeds[name]++;
-    const won = openThings(this.data.deeds).filter((thing) => !before.includes(thing));
+    const won = openAll(this.data.deeds).filter((thing) => !before.includes(thing));
     this.data.fresh.push(...won);
     this.#save();
     if (won.length) this.dispatchEvent(new CustomEvent("won", { detail: won }));

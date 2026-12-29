@@ -27,12 +27,13 @@ The page only, the contract is the same:
 - The page tells a newcomer more: what a contract is, what testnet is, whom this is for, and after every check what to do
   next. It also says that it has no pay button yet. The texts are shorter and name who does what.
 - The money on the line is five coins, and the line shows whether the shop's code is the approved one.
-- Page 06 has the commands that check everything, each with a button that copies it. Page 07 has numbers that a test
+- Page 06 has the commands that check everything, each with a button that copies it. Page 08 has numbers that a test
   counts again, and what is missing before real money.
 - An address without a contract on testnet is told in plain words.
 - Turning to page 01 for the first time no longer stops the picture for half a second.
 - There is something for whoever goes on where the page ends.
 - Squares, lines and the strip have the same metal, and the file field is a scanner.
+- Four more backgrounds, which are won by using the page, and four more colours for his light.
 - Palestine is in the list of countries.
 - When the browser blocks notices, the profile says so after a reload too, not only on the day it was asked.
 - The README starts with what PixelWarden does and for whom. Code that nothing used is gone, one helper reads colours

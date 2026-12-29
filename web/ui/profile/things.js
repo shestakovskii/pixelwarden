@@ -37,6 +37,10 @@ export const COLOURS = {
   violet: ["#a98bff", "#6a3fd1"],
   rose: ["#ff7eb6", "#c2246b"],
   amber: ["#ffb84d", "#a85f00"],
+  teal: ["#3de0d8", "#0a7572"],
+  lime: ["#c6f24e", "#54760a"],
+  indigo: ["#7d7aff", "#3b38c2"],
+  silver: ["#d2d8e6", "#4b5263"],
 };
 
 /** Whole looks; the last five have rare things in them. */
@@ -53,8 +57,12 @@ export const LOOKS = {
   wonder: { hat: "wizard", earrings: "stars" },
 };
 
-/** What stands behind him and behind the page. */
-export const BACKDROPS = ["flowers", "stars", "grid", "plain"];
+/** What stands behind him and behind the page. The first one is there on the first day, the last four are won. */
+export const SCENES = {
+  flowers: free, stars: free, grid: free, plain: free,
+  ledger: rare("ran"), rain: rare("checked", 2), waves: rare("stopped", 2), orbit: epic("signs", 4),
+};
+export const BACKDROPS = Object.keys(SCENES);
 
 /** Until 0.0.3 the moustache was among the glasses. */
 export const asWornNow = (outfit) =>
@@ -77,15 +85,15 @@ export function often(name) {
   return THINGS[slot][value].often;
 }
 
-export function rarityOf(name) {
-  const [slot, value] = name.split(".");
-  return THINGS[slot][value].rarity;
-}
+/** A background has a name too, "backdrop.rain", though it is nothing he wears. */
+const about = (slot, value) => (slot === "backdrop" ? SCENES : THINGS[slot])[value];
+export const rarityOf = (name) => about(...name.split(".")).rarity;
 
-/** Is this thing his already, after these deeds? */
+/** Is this thing or background his already, after these deeds? */
 export function isOpen(deeds, slot, value) {
-  const { deed, need } = THINGS[slot][value];
+  const { deed, need } = about(slot, value);
   return !deed || deeds[deed] >= need;
 }
 export const openThings = (deeds) =>
   Object.entries(SLOTS).flatMap(([slot, values]) => values.filter((value) => isOpen(deeds, slot, value)).map((value) => nameOf(slot, value)));
+export const openScenes = (deeds) => BACKDROPS.filter((name) => isOpen(deeds, "backdrop", name)).map((name) => nameOf("backdrop", name));

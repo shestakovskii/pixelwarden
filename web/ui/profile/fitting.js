@@ -3,7 +3,8 @@
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { paintWhenSeen } from "../seen.js";
-import { BACKDROPS, COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, lookNamed, nameOf, sameLook, whole } from "./things.js";
+import { drawSign } from "./scenery.js";
+import { BACKDROPS, COLOURS, LOOKS, SLOTS, isOpen, keyOfLook, lookNamed, nameOf, rarityOf, sameLook, whole } from "./things.js";
 
 const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
 const RIGHT = "M2 1h2v1h1v1h1v1h1v1H6v1H5v1H4v1H2V6h1V5h1V4H3V3H2z";
@@ -11,22 +12,6 @@ const ICON = 88; // px of the picture, shown at half of that
 
 /** The shape that stands for nothing in its row; the first of the others would do too, but studs are two dots. */
 const shapeOf = { earrings: "hoops" };
-const SIGNS = {
-  flowers: ["...o.....", "..o#o....", "...o...o.", "...|..o#o", ".o.|...o.", "o#o|...|.", ".o.|.|.|.", ".|.||..|.", ".|.|...|."],
-  stars: ["........o", ".o.......", ".....#...", "....###..", ".....#...", "o........", "......o..", "..#......", "........."],
-  plain: ["#########", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#########"],
-  grid: ["|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|.."],
-};
-function drawBackdrop(canvas, name) {
-  const context = canvas.getContext("2d");
-  const style = getComputedStyle(document.documentElement);
-  const step = Math.floor(canvas.width / 9);
-  (SIGNS[name] ?? []).forEach((line, y) => [...line].forEach((sign, x) => {
-    if (sign === ".") return;
-    context.fillStyle = style.getPropertyValue({ "#": "--ink", o: "--blue", "|": "--soft" }[sign]);
-    context.fillRect(x * step + 3, y * step + 3, step - 1, step - 1);
-  }));
-}
 
 /** Nothing: the pale shape of what could be there. */
 function drawEmpty(canvas, draw) {
@@ -40,17 +25,20 @@ function drawEmpty(canvas, draw) {
 
 export function createFitting({ store, warden }) {
   const his = (slot, value) => isOpen(store.data.deeds, slot, value);
+  const kind = (slot) => ({
+    more: (value) => [
+      store.data.fresh.includes(nameOf(slot, value)) && t("wardrobe.new"),
+      t(`wardrobe.rarity.${rarityOf(nameOf(slot, value))}`),
+    ],
+    rarity: (value) => rarityOf(nameOf(slot, value)),
+  });
   const clothes = Object.entries(SLOTS).map(([slot, values]) => ({
     key: `wardrobe.row.${slot}`,
     values: () => [null, ...values.filter((value) => his(slot, value))],
     now: () => store.data.outfit[slot],
     put: (value) => store.wear(slot, value),
     name: (value) => t(`wardrobe.${slot}.${value}`),
-    more: (value) => [
-      store.data.fresh.includes(nameOf(slot, value)) && t("wardrobe.new"),
-      t(`wardrobe.rarity.${THINGS[slot][value].rarity}`),
-    ],
-    rarity: (value) => THINGS[slot][value].rarity,
+    ...kind(slot),
     draw: (canvas, value) =>
       value ? warden.drawIcon(canvas, slot, value) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
   }));
@@ -76,11 +64,12 @@ export function createFitting({ store, warden }) {
   const backdrop = {
     key: "wardrobe.row.backdrop",
     free: true, // it is not on him, so the lock does not hold it
-    values: () => BACKDROPS,
+    values: () => BACKDROPS.filter((value) => his("backdrop", value)),
     now: () => store.data.backdrop,
     put: (value) => store.update({ backdrop: value }),
     name: (value) => t(`wardrobe.backdrop.${value}`),
-    draw: drawBackdrop,
+    ...kind("backdrop"),
+    draw: drawSign,
   };
 
   const rows = [...clothes, colour, look, backdrop].map((row) => {

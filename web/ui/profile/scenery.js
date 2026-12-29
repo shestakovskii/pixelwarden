@@ -1,4 +1,4 @@
-// What stands behind him on a picture: the same four as behind the page (backdrop/backdrop.js), painted once and at rest.
+// What stands behind him on a picture: the same as behind the page (backdrop/backdrop.js), painted once and at rest.
 import flowersUrl from "../backdrop/flowers.webp";
 import { LETTERS, loadPicture } from "../backdrop/glyphs.js";
 
@@ -34,7 +34,51 @@ const FIELDS = {
   stars: () => (x, y) => (random(x, y) > 0.975 ? 0.35 + 0.65 * random(x + 11, y + 11) : 0),
   grid: () => (x, y) => (x % 13 && y % 8 ? 0 : x % 13 || y % 8 ? 0.45 : 0.8),
   plain: () => () => 0,
+  ledger: () => (x, y) => {
+    if (y % 3) return 0;
+    const entry = Math.floor(x / 11);
+    return x % 11 > 8 || random(entry + 5, y) < 0.4 ? 0 : 0.25 + 0.45 * random(x, y);
+  },
+  rain: () => (x, y) => {
+    if (random(x, 1) < 0.55) return 0;
+    const behind = (random(x, 2) * 60 - y + 600) % 60;
+    return Math.max(1 - behind / (8 + 14 * random(x, 3)), 0) * 0.8;
+  },
+  waves: (columns, rows) => (x, y) =>
+    (0.5 + 0.5 * Math.sin((y / rows) * 34 + 1.5 * Math.sin((x / columns) * 7) + 0.6 * Math.sin((x / columns) * 15 + 1))) ** 6 * 0.75,
+  // Seen from the side: circles around the middle, pressed flat and leaning.
+  orbit: (columns, rows, [wide, high]) => (x, y) => {
+    const size = rows * high;
+    const [dx, dy] = [((x + 0.5) * wide - (columns * wide) / 2) / size, ((y + 0.5) * high) / size - 0.5];
+    const [along, across] = [dx * 0.94 - dy * 0.34, (dx * 0.34 + dy * 0.94) * 2.4];
+    const far = Math.hypot(along, across);
+    const line = (0.55 * high / size) * (Math.hypot(along, across * 2.4) / far);
+    return [0.42, 0.68, 0.98, 1.32].some((ring) => Math.abs(far - ring) < line) ? 0.5 : 0;
+  },
 };
+
+/** A background as a small sign of nine by nine squares. */
+const SIGNS = {
+  flowers: ["...o.....", "..o#o....", "...o...o.", "...|..o#o", ".o.|...o.", "o#o|...|.", ".o.|.|.|.", ".|.||..|.", ".|.|...|."],
+  stars: ["........o", ".o.......", ".....#...", "....###..", ".....#...", "o........", "......o..", "..#......", "........."],
+  plain: ["#########", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#.......#", "#########"],
+  grid: ["|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|..", "|..|..|..", "#||#||#||", "|..|..|.."],
+  ledger: [".........", "o.||||.||", ".........", "o.||.||||", ".........", "o.|||||..", ".........", "o.###.###", "........."],
+  rain: ["|.....|..", "|..|..|..", "o..|..|.|", "#..|..o.|", "...o..#.|", ".|.#....|", ".|...|..o", ".o...|..#", ".#...o..."],
+  waves: [".........", ".oo....oo", "o..o..o..", "....oo...", ".||....||", "|..|..|..", "....||...", ".##....##", "#..##.#.."],
+  orbit: ["......o..", "..||||||.", ".|.....||", "|..###..|", "|.#####.|", "|..###..|", "||.....|.", ".||||||..", "..o......"],
+};
+export function drawSign(canvas, name) {
+  const context = canvas.getContext("2d");
+  const style = getComputedStyle(document.documentElement);
+  const step = Math.floor(canvas.width / 9);
+  const edge = Math.floor((canvas.width - step * 9) / 2);
+  SIGNS[name].forEach((line, y) => [...line].forEach((sign, x) => {
+    if (sign === ".") return;
+    context.fillStyle = style.getPropertyValue({ "#": "--ink", o: "--blue", "|": "--soft" }[sign]);
+    context.fillRect(x * step + edge, y * step + edge, step - 1, step - 1);
+  }));
+}
 
 /**
  * Letters over the whole canvas, over what is there. cell: the size of a letter; colours: [most of them, the brightest];

@@ -1,4 +1,5 @@
-// The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
+// What is behind the page, drawn as letters that shimmer: flowers (a small grey picture, tools/flowers/build.py) or one of the
+// others, which are only worked out.
 import { colourOf } from "../colour.js";
 import { createPace, still } from "../motion.js";
 import { BACKDROPS } from "../profile/things.js";
@@ -16,12 +17,49 @@ precision highp float;
 uniform sampler2D uPicture, uLetters;
 uniform vec2 uSize, uCell, uPointer;
 uniform float uTime, uScale, uWide, uCount, uStrength, uCalm;
-uniform vec4 uKind; // how much of the flowers, the stars, the grid and nothing at all; together 1
+uniform vec4 uKind, uMore; // how much of each background, in the order of BACKDROPS; together 1
 uniform vec3 uInk, uBlue, uQuiet;
 uniform vec3 uRings[${RINGS}]; // a press: where, and how many seconds ago
 out vec4 color;
 
 float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+// A book of entries, three rows apart. As on the network, every five seconds a new line comes in at the bottom.
+float ledger(vec2 cell) {
+  float row = cell.y + 3. * floor(uTime / 5.);
+  if (mod(row, 3.) > .5) return 0.;
+  float entry = floor(cell.x / 11.);
+  return mod(cell.x, 11.) > 8.5 || random(vec2(entry + 5., row)) < .4 ? 0. : .4 + .5 * random(vec2(cell.x, row));
+}
+// Drops with a tail, each column at a speed of its own.
+float rain(vec2 cell) {
+  float own = random(vec2(cell.x, 1.));
+  if (own < .55) return 0.;
+  float behind = mod(uTime * (5. + 9. * own) + random(vec2(cell.x, 2.)) * 60. - cell.y, 60.);
+  return max(1. - behind / (8. + 14. * random(vec2(cell.x, 3.))), 0.);
+}
+// Lines of water, one under the other.
+float waves(vec2 at) {
+  float line = .5 + .5 * sin(at.y * 34. + 1.5 * sin(at.x * 7. + uTime * .5) + .6 * sin(at.x * 15. - uTime * .35) - uTime * .4);
+  return pow(line, 6.) * .85;
+}
+// Circles around him, pressed flat and leaning, with something on its way along each.
+float orbit(vec2 middle) {
+  vec2 from = (middle - uSize * vec2(uWide > .5 ? .72 : .5, .5)) / uSize.y;
+  vec2 way = vec2(from.x * .94 - from.y * .34, (from.x * .34 + from.y * .94) * 2.4);
+  float far = length(way);
+  float cell = uCell.y / uSize.y * length(vec2(way.x, way.y * 2.4)) / max(far, .001);
+  float light = 0.;
+  for (int i = 0; i < 4; i++) {
+    float ring = .42 + .26 * float(i) + .02 * float(i * i - i);
+    float gap = abs(far - ring);
+    float angle = atan(way.y, way.x) - uTime * .16 / ring - float(i) * 2.1;
+    float body = abs(mod(angle + 3.14159, 6.28318) - 3.14159) * ring;
+    light = max(light, .65 * step(gap, cell * .55));
+    light = max(light, step(gap, cell * 1.3) * smoothstep(.07, .02, body));
+  }
+  return light;
+}
 
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
@@ -42,6 +80,10 @@ void main() {
   float lines = max(step(square.x, .5), step(square.y, .5));
   float net = lines * (.2 + .22 * sin(at.x * 5. + at.y * 6. - uTime * .5)) + step(square.x + square.y, .5) * .45;
   float light = texture(uPicture, uv).r * uKind.x + star * uKind.y + max(net, 0.) * uKind.z;
+  if (uMore.x > .002) light += ledger(cell) * uMore.x;
+  if (uMore.y > .002) light += rain(cell) * uMore.y;
+  if (uMore.z > .002) light += waves(at) * uMore.z;
+  if (uMore.w > .002) light += orbit(middle) * uMore.w;
 
   // Two slow waves run over the flowers: one lifts the light, the other the colour.
   float wave = .5 + .5 * sin(at.x * 7. + at.y * 4. - uTime * .55 + light * 2.5);
@@ -115,7 +157,8 @@ export async function startBackdrop(canvas, first) {
   const pace = createPace();
   function draw() {
     if (gl.isContextLost()) return;
-    gl.uniform4f(at.uKind, ...shares);
+    gl.uniform4f(at.uKind, ...shares.slice(0, 4));
+    gl.uniform4f(at.uMore, ...shares.slice(4));
     gl.uniform1f(at.uTime, time);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
     rings = rings.filter(({ start }) => time - start < RING_LIFE);

@@ -6,10 +6,11 @@ import { applyI18n, t } from "../i18n/i18n.js";
 import { paintWhenSeen } from "../seen.js";
 import { createTabs } from "../tabs.js";
 import { createFitting } from "./fitting.js";
-import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, nameOf, openThings, sameLook, whole } from "./things.js";
+import { drawSign } from "./scenery.js";
+import { COLOURS, LOOKS, SCENES, SLOTS, THINGS, isOpen, keyOfLook, nameOf, openThings, sameLook, whole } from "./things.js";
 
 const ICON = 64; // px
-const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
+const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], backdrops: ["backdrop"], colours: [], looks: [] };
 const LOCK = "M2 4h1V2h1V1h1v1h1v2h1v4H1V4z";
 const OUTLINE = "M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2zM3 3h2v2H3z";
 
@@ -39,16 +40,18 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   const root = $("wardrobe");
   const wears = (slot, value) => store.data.outfit[slot] === value;
 
-  const things = Object.values(TABS).flat().flatMap((slot) =>
-    SLOTS[slot].map((value) => {
-      const thing = { slot, value, ...THINGS[slot][value], ...card(`wardrobe.${slot}.${value}`, { "data-thing": nameOf(slot, value) }) };
+  /** A card for each of them; press(value) runs only when it is his. */
+  const cardsOf = (slot, kinds, press) =>
+    Object.entries(kinds).map(([value, kind]) => {
+      const thing = { slot, value, ...kind, ...card(`wardrobe.${slot}.${value}`, { "data-thing": nameOf(slot, value) }) };
       thing.node.dataset.rarity = thing.rarity;
       thing.node.addEventListener("click", () => {
-        if (isOpen(store.data.deeds, slot, value)) store.wear(slot, wears(slot, value) ? null : value);
+        if (isOpen(store.data.deeds, slot, value)) press(value);
       });
       return thing;
-    }),
-  );
+    });
+  const things = Object.entries(THINGS).flatMap(([slot, kinds]) => cardsOf(slot, kinds, (value) => store.wear(slot, wears(slot, value) ? null : value)));
+  const scenes = cardsOf("backdrop", SCENES, (backdrop) => store.update({ backdrop }));
   const colours = Object.keys(COLOURS).map((name) => {
     const colour = { name, ...card(`wardrobe.colour.${name}`, { "data-colour": name }) };
     colour.node.addEventListener("click", () => store.dress(store.data.outfit, name));
@@ -67,7 +70,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   // --- The tabs ---
   const panelOf = (name, slots) => {
     const all = element("ul");
-    const inside = name === "colours" ? colours : name === "looks" ? looks : things.filter(({ slot }) => slots.includes(slot));
+    const inside = name === "colours" ? colours : name === "looks" ? looks : [...things, ...scenes].filter(({ slot }) => slots.includes(slot));
     all.append(...inside.map(({ node }) => {
       const item = element("li");
       item.append(node);
@@ -137,18 +140,20 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
       draw(canvas);
     });
     for (const { slot, value, canvas } of things) later(canvas, size, () => warden.drawIcon(canvas, slot, value));
+    for (const { value, canvas } of scenes) later(canvas, size, () => drawSign(canvas, value));
     for (const { canvas, look } of looks) later(canvas, 84, () => warden.drawPortrait(canvas, look));
     for (const { canvas, name } of colours) later(canvas, 84, () => warden.drawPortrait(canvas, {}, name));
     drawPortraits();
   }
   function write() {
-    const { deeds, outfit, colour, fresh, own, locked: fixed } = store.data;
-    for (const { slot, value, rarity, deed, need, node, line, progress } of things) {
+    const { deeds, outfit, colour, backdrop, fresh, own, locked: fixed } = store.data;
+    for (const { slot, value, rarity, deed, need, node, line, progress } of [...things, ...scenes]) {
+      const behind = slot === "backdrop"; // not on him, so the lock does not hold it
       const open = isOpen(deeds, slot, value);
       const isNew = fresh.includes(nameOf(slot, value));
-      node.setAttribute("aria-pressed", String(wears(slot, value)));
+      node.setAttribute("aria-pressed", String(behind ? backdrop === value : wears(slot, value)));
       node.classList.toggle("is-new", isNew);
-      progress(open ? 1 : deeds[deed], open ? 1 : need, fixed);
+      progress(open ? 1 : deeds[deed], open ? 1 : need, fixed && !behind);
       line.textContent = open
         ? [isNew && t("wardrobe.new"), t(`wardrobe.rarity.${rarity}`)].filter(Boolean).join(", ")
         : `${t(`wardrobe.how.${deed}`)}${need > 1 ? ` (${deeds[deed]}/${need})` : ""}`;

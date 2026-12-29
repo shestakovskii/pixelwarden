@@ -19,12 +19,12 @@ const NAMES = {
   money: ["Как идут деньги (страница 01)", { coins: "Пять монет", plug: "Провод и вилка", bounce: "Монета прыгает" }],
 };
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
-const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь" };
+const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь", teal: "бирюза", lime: "лайм", indigo: "индиго", silver: "серебро" };
 const POKE = {
   spin: "волчок", owl: "сова", dizzy: "кружится голова", angry: "злится", laugh: "смеётся", burst: "взрыв и сборка", crumble: "рассыпается",
   glitch: "помехи", faint: "обморок", rings: "круги", spring: "голова на пружине", hide: "прячет голову",
 };
-const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетка", plain: "пусто" };
+const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетка", plain: "пусто", ledger: "книга записей", rain: "дождь", waves: "волны", orbit: "орбиты" };
 
 const everyThing = Object.entries(SLOTS).flatMap(([slot, values]) => values.map((value) => ({ slot, value, name: nameOf(slot, value), rarity: THINGS[slot][value].rarity })));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];

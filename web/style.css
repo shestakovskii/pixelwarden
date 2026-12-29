@@ -65,6 +65,22 @@
   --lamp: #ffb84d;
   --lamp-deep: #a85f00;
 }
+:root[data-colour="teal"] {
+  --lamp: #3de0d8;
+  --lamp-deep: #0a7572;
+}
+:root[data-colour="lime"] {
+  --lamp: #c6f24e;
+  --lamp-deep: #54760a;
+}
+:root[data-colour="indigo"] {
+  --lamp: #7d7aff;
+  --lamp-deep: #3b38c2;
+}
+:root[data-colour="silver"] {
+  --lamp: #d2d8e6;
+  --lamp-deep: #4b5263;
+}
 /* A new colour, see tint.js: the old page fades over the new one. */
 :root[data-tint]::view-transition-old(root),
 :root[data-tint]::view-transition-new(root) {
@@ -2939,7 +2955,7 @@ label.switch {
   width: 16px;
   height: 16px;
 }
-.is-locked .thing:not([aria-pressed="true"]) {
+.is-locked .thing:not([aria-pressed="true"], [data-thing^="backdrop."]) {
   opacity: 0.55;
 }
 .wardrobe-foot {
@@ -3454,10 +3470,6 @@ label.switch {
   .hero {
     padding: 8px 0 24px;
   }
-  h1 {
-    margin: 8px 0 14px;
-    font-size: clamp(36px, min(5.2vw, 9svh), 92px);
-  }
   .actions {
     margin-top: 18px;
   }
@@ -3636,6 +3648,19 @@ label.switch {
   }
 }
 @media (max-width: 480px) {
+  /* Three columns would break the words in the middle. */
+  .lanes {
+    grid-template-columns: none;
+    gap: 6px;
+  }
+  .lanes li {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    column-gap: 12px;
+  }
+  .lanes b {
+    grid-row: span 2;
+  }
   .top {
     gap: 8px;
     padding-inline: 12px;
