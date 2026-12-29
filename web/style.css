@@ -2050,10 +2050,13 @@ dd p {
   line-height: 1.4;
 }
 #about .limits {
-  margin-top: 10px;
+  margin-top: 8px;
+}
+#about .built-title {
+  margin-top: 22px;
 }
 #about .limits li {
-  margin: 6px 0;
+  margin: 4px 0;
 }
 .built {
   display: flex;
