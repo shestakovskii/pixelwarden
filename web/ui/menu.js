@@ -4,6 +4,8 @@ import { $, element } from "./dom.js";
 import { still } from "./motion.js";
 
 const SLIDE = 260; // ms
+const UNROLL = 240; // ms a panel takes to open...
+const ROLL = 280; // ms, ...and to close
 const INTENT = 90; // ms the pointer rests on an entry before its panel opens
 const AWAY = 240; // ms the pointer may leave a panel, the gap above it included
 const wide = matchMedia("(min-width: 1101px)");
@@ -26,11 +28,36 @@ function slidePlate(from, to) {
   return SLIDE + 120;
 }
 
+/** A panel comes out from under its entry row by row, and goes back there. */
+const ROLLED = { clipPath: "inset(0 0 100% 0)", translate: "0 -14px", opacity: 0.3 };
+const OPEN = { clipPath: "inset(0 0 0 0)", translate: "0 0", opacity: 1 };
+
+function open(panel) {
+  const { clipPath, translate, opacity } = getComputedStyle(panel);
+  const halfway = panel.classList.contains("is-closing"); // it goes on from where it is
+  for (const running of panel.getAnimations()) running.cancel();
+  panel.classList.remove("is-closing");
+  panel.hidden = false;
+  if (!still.matches) panel.animate([halfway ? { clipPath, translate, opacity } : ROLLED, OPEN], { duration: UNROLL, easing: "steps(8)" });
+}
+function close(panel) {
+  if (still.matches || !panel.checkVisibility()) {
+    panel.hidden = true;
+    return;
+  }
+  panel.classList.add("is-closing");
+  panel.animate([OPEN, ROLLED], { duration: ROLL, easing: "steps(9)", fill: "forwards" }).onfinish = ({ target }) => {
+    panel.hidden = true;
+    panel.classList.remove("is-closing");
+    target.cancel();
+  };
+}
+
 export function createMenu() {
   const menu = $("menu");
   const openers = [...document.querySelectorAll(".opener")];
   const panelOf = (opener) => $(opener.getAttribute("aria-controls"));
-  const isOpen = (opener) => !panelOf(opener).hidden;
+  const isOpen = (opener) => !panelOf(opener).matches("[hidden], .is-closing");
   const inRow = openers.filter((opener) => !opener.closest(".lang")); // the entries the plate glides under
   const plate = element("span", "", { class: "glide", "aria-hidden": "true" });
   menu.prepend(plate);
@@ -51,10 +78,10 @@ export function createMenu() {
   }
   onMark = glide;
 
-  function toggle(opener, open) {
-    panelOf(opener).hidden = !open;
-    opener.setAttribute("aria-expanded", String(open));
-    if (!open && pinned === opener) pinned = null;
+  function toggle(opener, wanted) {
+    if (wanted !== isOpen(opener)) (wanted ? open : close)(panelOf(opener));
+    opener.setAttribute("aria-expanded", String(wanted));
+    if (!wanted && pinned === opener) pinned = null;
     glide();
   }
   function closeAll(except) {
@@ -66,9 +93,9 @@ export function createMenu() {
       clearTimeout(timer); // the press decides, not the pointer that rests here
       closeAll(opener);
       // Opened by the pointer a moment ago: a press keeps it, it does not take it away.
-      const open = !isOpen(opener) || pinned !== opener;
-      toggle(opener, open);
-      if (open) pinned = opener;
+      const wanted = !isOpen(opener) || pinned !== opener;
+      toggle(opener, wanted);
+      if (wanted) pinned = opener;
     });
     panelOf(opener).addEventListener("click", (event) => {
       const entry = event.target.closest("a, button");
@@ -122,11 +149,11 @@ export function createMenu() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    const open = openers.find(isOpen);
-    if (!open) return;
+    const opener = openers.find(isOpen);
+    if (!opener) return;
     event.preventDefault(); // on a narrow screen the menu around the panel stays
-    toggle(open, false);
-    open.focus({ preventScroll: true });
+    toggle(opener, false);
+    opener.focus({ preventScroll: true });
   });
   for (const name of ["pw:locale", "resize"]) addEventListener(name, () => requestAnimationFrame(glide));
   choices.addEventListener("change", glide);

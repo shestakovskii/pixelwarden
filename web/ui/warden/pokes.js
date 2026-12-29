@@ -1,7 +1,8 @@
 // What happens to him when somebody presses again and again. Each of these is only a way to move what he has already:
 // his head, his shoulders and the effects of figure.js. At its first and at its last moment each one leaves him as he was.
-const FIRST = [6, 10]; // the presses in a row that set something off...
-const EVERY = 5; // ...and from there on each fifth
+const STAGES = [6, 10, 15]; // the presses in a row that set something off: one of WAYS, then STORY
+const STAY = [Infinity, 700, 1500]; // ms: so long at least the one before is seen, however fast the presses come
+const FADE = 320; // ms from the one into the next
 const ROUND = Math.PI * 2;
 
 const smooth = (share) => share * share * (3 - 2 * share);
@@ -21,17 +22,6 @@ const jump = (share, times, seed) => {
  * the shoulders; danger, wave, morph and effects as in the pose of warden.js.
  */
 export const POKES = {
-  // Like a top. Head and shoulders turn alike, or the neck would be wrung.
-  spin: { ms: 1900, signs: "@@@@@", act: (share) => {
-    const turned = part(share, 0, 0.9) * ROUND * 3;
-    const tilt = swing(share, 3) * hold(share, 0.3, 0.6) * 0.12;
-    return { head: [turned, 0, tilt], body: [turned, 0, tilt * 0.5] };
-  } },
-  // Like an owl: the shoulders stay, the head snaps far to one side, to the other, and lies on its side to look.
-  owl: { ms: 2600, signs: "(O,O)", act: (share) => {
-    const [first, second, over] = [[0, 0.06, 0.24, 0.3], [0.24, 0.32, 0.5, 0.56], [0.58, 0.66, 0.86, 0.94]].map(([a, b, c, d]) => part(share, a, b) - part(share, c, d));
-    return { head: [(second - first) * 1.1, 0, (first - second) * 0.12 + over * 0.6] };
-  } },
   dizzy: { ms: 2800, signs: "@_@", act: (share) => {
     const much = hold(share, 0.2, 0.6);
     return { head: [swing(share, 3) * 0.2 * much, 0.1 * much, Math.cos(share * ROUND * 3) * 0.22 * much], body: [0, 0, swing(share, 3) * 0.05 * much], effects: { orbit: much } };
@@ -57,27 +47,35 @@ export const POKES = {
     return { head: [swing(share, 9) * 0.14 * hold(Math.max(share * 5 - 4, 0), 0.2, 0.5), 0.3 * down, 0.2 * down], effects: { sleep: down } };
   } },
   rings: { ms: 2100, signs: "((o))", act: (share) => ({ wave: share < 1 ? (share * 3) % 1 : 0, effects: { ripple: hold(share) } }) },
-  // His head jumps up like a jack-in-the-box and comes to rest.
-  spring: { ms: 1800, signs: "/\\/\\/\\", act: (share) => ({ lift: Math.sin(share * ROUND * 4) * (1 - share) ** 2 * 9 }) },
-  // He draws his head in like a turtle, and looks to both sides before he comes out.
-  hide: { ms: 2500, signs: "__n__", act: (share) => {
-    const down = part(share, 0, 0.1) * (1 - part(share, 0.75, 1));
-    return { head: [swing(Math.min(Math.max((share - 0.25) / 0.45, 0), 1), 1) * 0.5, 0, 0], lift: -9 * down };
-  } },
 };
 
-/** Which of them belong to a way of pressing, see fx/press.js. */
+/** What the first presses set off, by the way of pressing, see fx/press.js. */
 export const WAYS = {
-  hop: ["spring", "laugh", "hide", "owl"],
-  blast: ["burst", "crumble", "faint"],
-  pull: ["spin", "dizzy", "rings"],
-  glitch: ["glitch", "angry"],
+  hop: ["laugh", "rings"],
+  blast: ["burst", "crumble"],
+  pull: ["rings", "laugh", "crumble"],
+  glitch: ["glitch", "angry", "laugh"],
 };
+/** Whoever does not stop: his head begins to turn, and then he goes down. */
+export const STORY = ["dizzy", "faint"];
+
+const REST = { head: [0, 0, 0], body: [0, 0, 0], lift: 0, danger: 0, wave: 0, morph: 0, effects: {} };
+const mix = (from, to, share) => from + (to - from) * share;
+/** Between two poses. */
+function blend(from, to, share) {
+  const names = new Set([...Object.keys(from.effects), ...Object.keys(to.effects)]);
+  return {
+    ...Object.fromEntries(["head", "body"].map((part) => [part, to[part].map((value, i) => mix(from[part][i], value, share))])),
+    ...Object.fromEntries(["lift", "danger", "wave", "morph"].map((name) => [name, mix(from[name], to[name], share)])),
+    effects: Object.fromEntries([...names].map((name) => [name, mix(from.effects[name] ?? 0, to.effects[name] ?? 0, share)])),
+  };
+}
 
 /** onPoke(signs, ms): something begins to happen to him. */
 export function createPokes(onPoke = () => {}, random = Math.random) {
-  let now = null; // { name, start }
-  let due = FIRST[0];
+  let now = null; // { name, start, from }: from is the pose it began in
+  let row = { count: 0, before: 0, way: "blast" }; // before: these presses belong to a story that is over
+  let stage = 0;
   const left = {}; // by the way: all of them come once before any comes again
   let last = null;
 
@@ -88,6 +86,17 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
     left[way] = left[way].filter((other) => other !== name);
     return name;
   }
+  function poseAt(time) {
+    const { name, start, from } = now;
+    const pose = { ...REST, ...POKES[name].act(Math.min(Math.max((time - start) / POKES[name].ms, 0), 1)) };
+    return from && time - start < FADE ? blend(from, pose, smooth(Math.max(time - start, 0) / FADE)) : pose;
+  }
+  /** The next part of the story, if there were presses enough for it and the one before was seen. */
+  function goOn(time) {
+    if (stage === STAGES.length || row.count - row.before < STAGES[stage] || (now && time - now.start < STAY[stage])) return;
+    pokes.begin(stage ? STORY[stage - 1] : next(row.way), time);
+    stage++;
+  }
 
   const pokes = {
     get acting() {
@@ -95,30 +104,35 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
     },
     begin(name, time) {
       if (!Object.hasOwn(POKES, name)) return;
-      now = { name, start: time };
+      now = { name, start: time, from: now && poseAt(time) };
       last = name;
       onPoke(POKES[name].signs, POKES[name].ms);
     },
-    /** count: this is so many presses in a row, way: one of WAYS. While something happens to him, the next thing waits for a later press. */
+    /** count: this is so many presses in a row, way: one of WAYS. */
     press(count, time, way) {
-      if (count === 1) due = FIRST[0];
-      if (now || count < due) return;
-      due = count < FIRST[1] ? FIRST[1] : count + EVERY;
-      pokes.begin(next(way), time);
+      if (count === 1) {
+        row.before = 0;
+        stage = 0;
+      }
+      // He got up again: the story begins anew.
+      if (stage === STAGES.length && !now) {
+        row.before = count - 1;
+        stage = 0;
+      }
+      Object.assign(row, { count, way });
+      goOn(time);
     },
     stop() {
       now = null;
+      stage = 0;
+      row.count = row.before = 0;
     },
     /** What to add to his pose at this moment, or null. */
     at(time) {
       if (!now) return null;
-      const { ms, act } = POKES[now.name];
-      const share = Math.max((time - now.start) / ms, 0);
-      if (share >= 1) {
-        now = null;
-        return null;
-      }
-      return { head: [0, 0, 0], body: [0, 0, 0], lift: 0, danger: 0, wave: 0, morph: 0, effects: {}, ...act(share) };
+      if (time - now.start >= POKES[now.name].ms) now = null;
+      goOn(time);
+      return now && poseAt(time);
     },
   };
   return pokes;

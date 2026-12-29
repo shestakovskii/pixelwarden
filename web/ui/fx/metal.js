@@ -18,6 +18,7 @@ const RUSH_LIFE = 600; // ms, ...and how fast that wears off
 const FRAMES_AT_ONCE = 2; // however many frames there are, only so many are painted in one step
 const REST = 2; // and only in every second step
 const FINE = 4; // CSS pixels of a frame for one of its canvas: its line is thin and the metal is soft
+const LIVELY = ".panel"; // as wide as the rim of a button, so it moves in every one of these steps
 const MOST = 200; // canvas pixels along a side
 const HOUSE = 0.3; // so much of a new picture is laid over the last one: the small metal of a house flows, it does not flicker
 
@@ -138,7 +139,9 @@ export async function startMetal(reduced) {
     if (!framesSeen.size) return;
     copyTo(shared);
     const row = [...framesSeen].filter((element) => !element.matches(".house"));
-    for (const element of row.slice(0, count)) {
+    const lively = row.filter((element) => element.matches(LIVELY));
+    const others = row.filter((element) => !element.matches(LIVELY));
+    for (const element of [...lively, ...others.slice(0, count)]) {
       const { canvas, context } = frames.get(element);
       if (canvas.width && canvas.height) context.drawImage(sheen, 0, 0, canvas.width, canvas.height);
       const house = element.querySelector(":scope > .house");
@@ -198,7 +201,7 @@ export async function startMetal(reduced) {
       const canvas = frames.get(target)?.canvas;
       if (!canvas) continue;
       const [width, height] = [target.clientWidth, target.clientHeight];
-      const fine = target.matches(".house") ? 1 : FINE;
+      const fine = target.matches(".house") ? 1 : target.matches(LIVELY) ? FINE / 2 : FINE;
       canvas.width = Math.min(Math.ceil(width / fine), MOST);
       canvas.height = Math.min(Math.ceil(height / fine), MOST);
       delete canvas.dataset.painted;

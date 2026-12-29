@@ -3,7 +3,6 @@
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { still } from "./motion.js";
-import { POKES } from "./warden/pokes.js";
 import { BACKDROPS, COLOURS, DEEDS, RARITIES, SLOTS, THINGS, nameOf, whole } from "./profile/things.js";
 import "./studio.css";
 
@@ -22,8 +21,8 @@ const NAMES = {
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
 const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь", teal: "бирюза", lime: "лайм", indigo: "индиго", silver: "серебро" };
 const POKE = {
-  spin: "волчок", owl: "сова", dizzy: "кружится голова", angry: "злится", laugh: "смеётся", burst: "взрыв и сборка", crumble: "рассыпается",
-  glitch: "помехи", faint: "обморок", rings: "круги", spring: "голова на пружине", hide: "прячет голову",
+  laugh: "6: смеётся", angry: "6: злится (не всегда)", burst: "6: взрыв и сборка", glitch: "6: помехи", crumble: "6: рассыпается", rings: "6: круги",
+  dizzy: "10: кружится голова", faint: "15: обморок",
 };
 const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетка", plain: "пусто", ledger: "книга записей", rain: "дождь", waves: "волны", orbit: "орбиты" };
 
@@ -139,7 +138,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
       line.textContent = `Летит: ${t(`wardrobe.${name}`)}. Её видно на страницах, где он стоит сам, а не Землёй.`;
     }, { "data-rarity": rarity }),
   ));
-  const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKES).map((name) => press(POKE[name], () => warden?.poke(name))));
+  const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKE).map((name) => press(POKE[name], () => warden?.poke(name))));
   const colours = oneOf("Цвет его и сайта", Object.fromEntries(Object.keys(COLOURS).map((name) => [name, COLOUR[name]])),
     () => store.data.colour, (name) => store.dress(store.data.outfit, name));
   const backdrops = oneOf("Фон", Object.fromEntries(BACKDROPS.map((name) => [name, BACKDROP[name]])),
