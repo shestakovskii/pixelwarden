@@ -34,20 +34,57 @@ function paintCubes(context, cubes, palette, step, middle, zero) {
   }
 }
 
+// A thing by itself is seen from the side and from above, so its cubes are cubes.
+const ICON_YAW = -0.55; // radians
+const ICON_PITCH = 0.42;
+/** A cube has three sides that can be seen: which way they look, their corners from its middle, how bright they are. */
+const SIDES = [
+  { to: [0, 1, 0], corners: [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], light: 1.12 },
+  { to: [0, 0, 1], corners: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], light: 0.86 },
+  { to: [1, 0, 0], corners: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], light: 0.52 },
+];
+const GAP = 0.53; // half a side of a cube, a little more than half, or lines of light would show between them
+
+const solids = new WeakMap();
+/** The sides that can be seen with their corners on the picture, the far ones first; and how large all of it is. */
+function solidOf(cubes) {
+  if (solids.has(cubes)) return solids.get(cubes);
+  const [cy, sy, cp, sp] = [Math.cos(ICON_YAW), Math.sin(ICON_YAW), Math.cos(ICON_PITCH), Math.sin(ICON_PITCH)];
+  const flat = ([x, y, z]) => [x * cy + z * sy, y * cp - (z * cy - x * sy) * sp];
+  const taken = new Set(cubes.map(({ x, y, z }) => `${x}:${y}:${z}`));
+  const sides = [];
+  for (const cube of cubes) {
+    const { x, y, z } = cube;
+    const near = (z * cy - x * sy) * cp + y * sp;
+    for (const { to, corners, light } of SIDES) {
+      if (taken.has(`${x + to[0]}:${y + to[1]}:${z + to[2]}`)) continue;
+      sides.push({ cube, light, near: near + to[1] * 0.1, corners: corners.map(([a, b, c]) => flat([x + a * GAP, y + b * GAP, z + c * GAP])) });
+    }
+  }
+  sides.sort((a, b) => a.near - b.near);
+  const spots = sides.flatMap(({ corners }) => corners);
+  const range = (axis) => spots.reduce(([low, high], spot) => [Math.min(low, spot[axis]), Math.max(high, spot[axis])], [Infinity, -Infinity]);
+  const solid = { sides, across: range(0), up: range(1) };
+  solids.set(cubes, solid);
+  return solid;
+}
+
 /** One piece of clothing in the middle of the canvas; tiny ones stay small. */
 export function paintIcon(canvas, cubes, palette) {
   const context = canvas.getContext("2d");
   const { width, height } = canvas;
-  const xs = cubes.map((cube) => cube.x);
-  const ys = cubes.map((cube) => cube.y);
-  const [left, right, low, high] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const step = Math.min(width / Math.max(right - left + 1, 14), height / Math.max(high - low + 1, 14));
+  const { sides, across: [left, right], up: [low, high] } = solidOf(cubes);
+  const step = Math.min(width / Math.max(right - left, 14), height / Math.max(high - low, 14));
+  const middle = width / 2 - ((left + right) / 2) * step;
+  const zero = height / 2 + ((low + high) / 2) * step;
   context.clearRect(0, 0, width, height);
-  paintCubes(
-    context, cubes, palette, step,
-    width / 2 - ((left + right) / 2) * step,
-    height / 2 + ((low + high) / 2) * step,
-  );
+  for (const { cube: { tone, open }, light, corners } of sides) {
+    const bright = light * (0.62 + open * 0.38);
+    context.fillStyle = css(between(palette.shadow[tone], palette.lit[tone], Math.min(bright, 1)).map((value) => value * Math.max(bright, 0.8)));
+    context.beginPath();
+    for (const [x, y] of corners) context.lineTo(middle + x * step, zero - y * step);
+    context.fill();
+  }
 }
 
 /** The whole warden, standing still. portrait: a small round picture, so there is no need to fit him in full. */
