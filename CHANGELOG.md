@@ -40,6 +40,11 @@ The page only, the contract is the same:
 - A thing that is thrown away breaks where it first touches the lower edge or a side of the window, and its pieces fly
   on, bounce and go. The water that was there is gone.
 - The plain white buttons are dark now, with an edge of moving silver.
+- The header works while the profile or another window is open: menus, language, theme and movement. A link in it
+  closes the window and turns the page.
+- Quick presses on the page have four ways, one after another: the letters hop, fly apart, are drawn to the hand or get
+  mixed up. What drifts by and the warden go along.
+- Austrian German is gone, German stays: six languages.
 - Palestine is in the list of countries.
 - When the browser blocks notices, the profile says so after a reload too, not only on the day it was asked.
 - The README starts with what PixelWarden does and for whom. Code that nothing used is gone, one helper reads colours

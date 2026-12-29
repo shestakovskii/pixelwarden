@@ -1,10 +1,10 @@
-// A window next to the warden. The page behind it rests, he does not: he can be touched and dressed meanwhile.
+// A window next to the warden. The page behind it rests; he and the header do not: he can be touched and dressed meanwhile.
 import { $ } from "./dom.js";
 
 const openers = new WeakMap(); // window -> what had the focus before
 const openOne = () => document.querySelector("dialog[open]");
 const rest = (resting) => {
-  for (const part of document.querySelectorAll(".top, main, footer, #rail")) part.inert = resting;
+  for (const part of document.querySelectorAll("main, footer, #rail")) part.inert = resting;
 };
 
 function prepare(dialog) {
@@ -29,8 +29,14 @@ export function showBeside(dialog) {
 document.addEventListener("keydown", (event) => {
   const dialog = openOne();
   if (event.key !== "Escape" || !dialog || event.defaultPrevented) return;
+  if (document.querySelector(".opener[aria-expanded='true'], #menu:popover-open")) return; // first the menu over it
   event.preventDefault();
   dialog.close();
+});
+
+// Whoever goes to a page of the header leaves the window. Not when the link has opened one itself.
+document.addEventListener("click", (event) => {
+  if (!event.defaultPrevented && event.target.closest?.(".top a[href^='#']")) openOne()?.close();
 });
 
 let press = null; // where the hand came down
@@ -45,7 +51,7 @@ document.addEventListener("pointerdown", ({ target, clientX, clientY }) => {
 document.addEventListener("click", ({ target, clientX, clientY }) => {
   if (press && (press.inside || Math.hypot(clientX - press.x, clientY - press.y) > 6)) return;
   const dialog = openOne();
-  if (!dialog || !target.closest?.("#stage, #backdrop, html") || target.closest("dialog, #notices, #studio, .metal, button, a")) return;
+  if (!dialog || !target.closest?.("#stage, #backdrop, html") || target.closest("dialog, .top, #notices, #studio, .metal, button, a")) return;
   const { left, right, top } = $("warden").getBoundingClientRect();
   if (clientX < left || clientX > right || clientY < top - 90) dialog.close();
 });

@@ -175,7 +175,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   for (const chapter of every) heights.observe(chapter);
 
   addEventListener("wheel", (event) => {
-    if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #notices, #studio")) event.preventDefault();
+    if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #menu, #notices, #studio")) event.preventDefault();
     if (still.matches && event.deltaY > 0 && atTheEnd() && !elsewhere(event.target)) {
       if (event.timeStamp - last.time > PAUSE) push();
       last.time = event.timeStamp;

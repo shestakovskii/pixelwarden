@@ -522,7 +522,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     return count / 19;
   }
 
-  /** Quick presses send away what drifts by, the nearer the faster, and it does not come back. */
+  /** Quick presses send away what drifts by, the nearer the faster, and it does not come back. A strength below 0 draws it to the hand. */
   function push(x, y, strength = 1) {
     const from = view.toWorld(x, y, BEHIND);
     for (const { item, place: at, speed } of lanes) {
@@ -786,7 +786,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     const state = item.mesh.userData;
     if (flight.broken) {
       state.broken = (time - flight.broken) / 1000;
-      if (state.broken < state.lasts) return true;
+      if (!resting && state.broken < state.lasts) return true;
       view.removeCloth(item.mesh);
       return false;
     }

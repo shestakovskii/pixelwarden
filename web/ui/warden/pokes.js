@@ -66,18 +66,26 @@ export const POKES = {
   } },
 };
 
+/** Which of them belong to a way of pressing, see fx/press.js. */
+export const WAYS = {
+  hop: ["spring", "laugh", "hide", "owl"],
+  blast: ["burst", "crumble", "faint"],
+  pull: ["spin", "dizzy", "rings"],
+  glitch: ["glitch", "angry"],
+};
+
 /** onPoke(signs, ms): something begins to happen to him. */
 export function createPokes(onPoke = () => {}, random = Math.random) {
   let now = null; // { name, start }
   let due = FIRST[0];
-  let left = []; // all of them come once before any comes again
+  const left = {}; // by the way: all of them come once before any comes again
   let last = null;
 
-  function next() {
-    if (!left.length) left = Object.keys(POKES);
-    const others = left.filter((name) => name !== last);
+  function next(way) {
+    if (!left[way]?.length) left[way] = WAYS[way];
+    const others = left[way].filter((name) => name !== last);
     const name = others[Math.floor(random() * others.length)];
-    left = left.filter((other) => other !== name);
+    left[way] = left[way].filter((other) => other !== name);
     return name;
   }
 
@@ -91,12 +99,12 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
       last = name;
       onPoke(POKES[name].signs, POKES[name].ms);
     },
-    /** count: this is so many presses in a row. While something happens to him, the next thing waits for a later press. */
-    press(count, time) {
+    /** count: this is so many presses in a row, way: one of WAYS. While something happens to him, the next thing waits for a later press. */
+    press(count, time, way) {
       if (count === 1) due = FIRST[0];
       if (now || count < due) return;
       due = count < FIRST[1] ? FIRST[1] : count + EVERY;
-      pokes.begin(next(), time);
+      pokes.begin(next(way), time);
     },
     stop() {
       now = null;

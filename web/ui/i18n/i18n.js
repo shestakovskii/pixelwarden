@@ -7,7 +7,6 @@ const flag = {
   fr: new URL("../../../node_modules/flag-icons/flags/4x3/fr.svg", import.meta.url).href,
   pt: new URL("../../../node_modules/flag-icons/flags/4x3/pt.svg", import.meta.url).href,
   de: new URL("../../../node_modules/flag-icons/flags/4x3/de.svg", import.meta.url).href,
-  at: new URL("../../../node_modules/flag-icons/flags/4x3/at.svg", import.meta.url).href,
   pl: new URL("../../../node_modules/flag-icons/flags/4x3/pl.svg", import.meta.url).href,
 };
 
@@ -17,7 +16,6 @@ export const LOCALES = [
   { code: "fr", name: "Français", flag: flag.fr },
   { code: "pt", name: "Português", flag: flag.pt },
   { code: "de", name: "Deutsch", flag: flag.de },
-  { code: "de-AT", name: "Deutsch (Österreich)", flag: flag.at },
   { code: "pl", name: "Polski", flag: flag.pl },
 ];
 
@@ -26,20 +24,18 @@ const loaders = {
   fr: () => import("./locales/fr.json", { with: { type: "json" } }),
   pt: () => import("./locales/pt.json", { with: { type: "json" } }),
   de: () => import("./locales/de.json", { with: { type: "json" } }),
-  "de-AT": () => import("./locales/de-AT.json", { with: { type: "json" } }),
   pl: () => import("./locales/pl.json", { with: { type: "json" } }),
 };
-const parents = { "de-AT": "de" };
 const STORE = "pw:locale";
 
 let current = "en";
-let chain = [en];
+let words = en;
 let request = 0;
 
 export const getLocale = () => current;
 
 export function t(key, params = {}) {
-  const text = chain.find((dict) => dict[key])?.[key] ?? key;
+  const text = words[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(params, name) ? String(params[name]) : whole));
 }
 
@@ -62,11 +58,10 @@ export function applyI18n(root = document) {
 async function use(code, save) {
   if (code !== "en" && !Object.hasOwn(loaders, code)) throw new Error(`Unknown locale: ${code}`);
   const mine = ++request;
-  const codes = [code, parents[code]].filter((c) => c && c !== "en");
-  const dicts = await Promise.all(codes.map(async (c) => (await loaders[c]()).default));
+  const dict = code === "en" ? en : (await loaders[code]()).default;
   if (mine !== request) return; // a newer choice was made while this one was loading
   current = code;
-  chain = [...dicts, en];
+  words = dict;
   if (globalThis.document) document.documentElement.lang = code;
   if (save) {
     try {
@@ -84,6 +79,7 @@ export async function initLocale() {
   let saved = null;
   try {
     saved = localStorage.getItem(STORE);
+    if (saved === "de-AT") saved = "de"; // there was an Austrian one before 0.0.6
   } catch {
     // storage blocked: start in English
   }

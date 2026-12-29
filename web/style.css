@@ -287,11 +287,11 @@ dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):hover::befor
   background: color-mix(in srgb, var(--ink) 16%, var(--surface));
 }
 main button:not(.metal, .quiet, .example):disabled,
-dialog button:not(.quiet, .thing, .fit-arrow):disabled {
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled {
   color: var(--soft);
 }
 main button:not(.metal, .quiet, .example):disabled::before,
-dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
+dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled::before {
   background: var(--bg);
 }
 
@@ -1014,14 +1014,14 @@ h1 {
   margin: 14px 0 22px;
   font: 700 clamp(42px, 5.2vw, 92px) / 0.98 var(--pixel-font);
 }
-h1 span {
+h1 > span {
   display: block;
 }
-h1 span + span {
+h1 > span + span {
   color: var(--blue);
   text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 42%, transparent), 0 0 24px color-mix(in srgb, var(--blue) 25%, transparent);
 }
-[data-theme="light"] h1 span + span {
+[data-theme="light"] h1 > span + span {
   text-shadow: none;
 }
 .lead {
@@ -2390,6 +2390,15 @@ footer {
 .legal p {
   max-width: 68ch;
   margin-top: 4px;
+}
+
+/* Texts whose letters move, see fx/press.js. */
+.loose > span {
+  white-space: nowrap;
+}
+.loose i {
+  display: inline-block;
+  font-style: inherit;
 }
 
 /* ---- Profile, setting up, messages ---- */

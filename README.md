@@ -189,7 +189,7 @@ About the page:
 - Watched contracts are checked only while the page is open, and are remembered only in that browser.
 - The map is a snapshot of the public network from the date shown under it. This prototype itself runs
   on testnet. Your region is guessed from the browser's time zone, which stays in the browser.
-- The page has seven languages. The translations were made by AI, and native speakers have not checked them.
+- The page has six languages. The translations were made by AI, and native speakers have not checked them.
 
 ### Before real money
 

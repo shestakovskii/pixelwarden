@@ -19,7 +19,7 @@ test("every locale has a file and a flag", async () => {
 for (const { code } of LOCALES) {
   test(`${code}: keys, placeholders and values`, async () => {
     const dict = await read(code);
-    if (code !== "de-AT") assert.deepEqual(Object.keys(dict).sort(), Object.keys(en).sort());
+    assert.deepEqual(Object.keys(dict).sort(), Object.keys(en).sort());
     for (const [key, value] of Object.entries(dict)) {
       assert.ok(Object.hasOwn(en, key), `unknown key ${key}`);
       assert.ok(typeof value === "string" && value.trim(), `empty ${key}`);
@@ -33,8 +33,7 @@ test("lazy loading, parameters and fallbacks", async () => {
   assert.equal(getLocale(), "en");
   assert.equal(t("story.code", { hash: "ab12" }), "code ab12");
   assert.equal(t("no.such.key"), "no.such.key");
-  await setLocale("de-AT");
-  assert.equal(t("wardrobe.hat.beanie"), "Haube");
+  await setLocale("de");
   assert.equal(t("nav.about"), (await read("de"))["nav.about"]);
   await Promise.all([setLocale("fr"), setLocale("pl")]);
   assert.equal(getLocale(), "pl");

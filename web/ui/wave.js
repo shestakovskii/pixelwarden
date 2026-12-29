@@ -1,7 +1,8 @@
 // Who presses again and again on the page sees the ring of the backdrop take the words with it: they flash in the colour
-// of the page as it passes, the cards fill with squares, and their squares and the metal shake: the event pw:shake, with
-// its strength from 0 to 1.
+// of the page as it passes and their letters come loose, see fx/press.js; the cards fill with squares, and their squares
+// and the metal shake: the event pw:shake, with its strength from 0 to 1.
 import { fill } from "./dither.js";
+import { jolt } from "./fx/press.js";
 import { still } from "./motion.js";
 
 const QUICK = 900; // ms from one press to the next that still belong together
@@ -37,11 +38,13 @@ export function startWaves() {
     }
   }
 
-  function send(x, y) {
+  function send(x, y, strength) {
     const { hidden } = document;
     if (hidden || document.querySelector("dialog[open]")) return;
     const colour = getComputedStyle(document.documentElement).getPropertyValue("--blue");
-    for (const [node, delay] of reached(WORDS, x, y)) {
+    const near = [...reached(WORDS, x, y)].sort((a, b) => a[1] - b[1]);
+    jolt(near, x, y, strength);
+    for (const [node, delay] of near) {
       if (running.has(node)) continue;
       running.add(node);
       node.animate([{}, { color: colour, offset: 0.3 }, {}], { duration: FLASH, delay, easing: "ease-out" }).finished
@@ -61,7 +64,8 @@ export function startWaves() {
     row = timeStamp - last < QUICK ? row + 1 : 1;
     last = timeStamp;
     if (row < ENOUGH || still.matches) return;
-    send(clientX, clientY);
-    dispatchEvent(new CustomEvent("pw:shake", { detail: Math.min((row - ENOUGH + 3) / (WILD - ENOUGH + 3), 1) }));
+    const strength = Math.min((row - ENOUGH + 3) / (WILD - ENOUGH + 3), 1);
+    send(clientX, clientY, strength);
+    dispatchEvent(new CustomEvent("pw:shake", { detail: strength }));
   }, { passive: true });
 }

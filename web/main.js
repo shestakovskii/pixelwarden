@@ -12,6 +12,7 @@ import { startCopying } from "./ui/copy.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
 import { burst, initFx } from "./ui/fx/fx.js";
+import { wayOfPress } from "./ui/fx/press.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -169,7 +170,11 @@ const share = createShare({
   draw: (canvas, outfit, colour) => warden?.drawPortrait(canvas, outfit, colour),
   paintFigure: (canvas, outfit, colour) => (warden ? warden.paintPicture(canvas, outfit, colour) : false),
 });
-$("profile-open").addEventListener("click", () => (store.started ? profile.open() : welcome.open()));
+$("profile-open").addEventListener("click", () => {
+  if ($("profile").open) $("profile").close();
+  else if (store.started) profile.open();
+  else welcome.open();
+});
 $("start").addEventListener("click", (event) => {
   if (store.started) return; // he is set up already, so this leads to the story
   event.preventDefault();
@@ -346,6 +351,7 @@ async function startWarden() {
     hasSecret: () => !store.data.deeds.secret,
     onTaps: countDown,
     onPoke: plateSigns,
+    wayOfPress,
     onTurn: (lon, lat, led) => {
       map?.setFacing(lon, lat, led);
       ways?.turned();

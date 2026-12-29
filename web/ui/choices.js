@@ -7,6 +7,7 @@ const CHOICES = {
   notice: ["picture", "big", "words"],
   wardrobe: ["fitting", "shelves", "grid"],
   money: ["coins", "plug", "bounce"],
+  press: ["mix", "hop", "blast", "pull", "glitch"],
 };
 export const inStudio = new URLSearchParams(location.search).has("studio");
 

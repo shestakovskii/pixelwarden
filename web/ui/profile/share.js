@@ -194,7 +194,13 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
     country.show(store.data.country);
     showPreview();
     toggle.dataset.i18n = code.canvas.hidden ? "share.code" : "share.codeHide";
-    if (!code.canvas.hidden) code.show(cardOf(store.data));
+    if (!code.canvas.hidden) {
+      code.show(cardOf(store.data)).then((shown) => {
+        if (shown) return;
+        code.canvas.hidden = true;
+        render();
+      });
+    }
     const { cards } = store.data;
     keptTitle.hidden = kept.hidden = !cards.length;
     kept.replaceChildren(...cards.map((card) => {

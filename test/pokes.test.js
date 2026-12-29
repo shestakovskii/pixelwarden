@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EFFECTS } from "../web/ui/warden/figure.js";
-import { POKES, createPokes } from "../web/ui/warden/pokes.js";
+import { POKES, WAYS, createPokes } from "../web/ui/warden/pokes.js";
 
 const near = (value, wanted, name) => assert.ok(Math.abs(value - wanted) < 1e-6, `${name}: ${value}`);
 
@@ -22,29 +22,33 @@ test("whatever happens to him leaves him as he was", () => {
   }
 });
 
-test("something happens at the presses 6, 10, 15, 20, and all of it once before anything comes again", () => {
+test("every way of pressing has its own part of what can happen, and nothing is left out", () => {
+  assert.deepEqual(Object.values(WAYS).flat().sort(), Object.keys(POKES).sort());
+});
+
+test("something happens at the presses 6, 10, 15, 20, and all of a way once before anything comes again", () => {
   const seen = [];
   const pokes = createPokes((signs) => seen.push(signs));
   const at = [];
   let time = 0;
-  for (let count = 1; seen.length < Object.keys(POKES).length; count++) {
+  for (let count = 1; seen.length < WAYS.hop.length; count++) {
     const before = seen.length;
-    pokes.press(count, (time += 5000));
+    pokes.press(count, (time += 5000), "hop");
     if (seen.length > before) at.push(count);
     assert.equal(pokes.at(time + 4000), null);
   }
   assert.deepEqual(at.slice(0, 4), [6, 10, 15, 20]);
-  assert.equal(new Set(seen).size, seen.length);
+  assert.deepEqual([...seen].sort(), WAYS.hop.map((name) => POKES[name].signs).sort());
 });
 
 test("one thing at a time, and a new row begins from the start", () => {
   const seen = [];
   const pokes = createPokes((signs) => seen.push(signs));
-  for (let count = 1; count <= 12; count++) pokes.press(count, count);
+  for (let count = 1; count <= 12; count++) pokes.press(count, count, "blast");
   assert.equal(seen.length, 1);
   pokes.stop();
-  for (let count = 1; count <= 5; count++) pokes.press(count, 100);
+  for (let count = 1; count <= 5; count++) pokes.press(count, 100, "blast");
   assert.equal(seen.length, 1);
-  pokes.press(6, 100);
+  pokes.press(6, 100, "blast");
   assert.equal(seen.length, 2);
 });

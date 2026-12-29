@@ -17,6 +17,7 @@ const NAMES = {
   notice: ["Уведомление о вещи", { picture: "Картинка слева", big: "Большая картинка", words: "Только слова" }],
   wardrobe: ["Гардероб в профиле", { fitting: "Примерочная", shelves: "Полки", grid: "Сетка" }],
   money: ["Как идут деньги (страница 01)", { coins: "Пять монет", plug: "Провод и вилка", bounce: "Монета прыгает" }],
+  press: ["Частые нажатия по фону", { mix: "По очереди", hop: "Буквы прыгают", blast: "Буквы разлетаются", pull: "Буквы тянет к руке", glitch: "Помехи" }],
 };
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
 const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь", teal: "бирюза", lime: "лайм", indigo: "индиго", silver: "серебро" };
@@ -70,6 +71,12 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     },
     notice: () => tellWorn(pick(everyThing).name),
     wardrobe: () => openProfile("wardrobe"),
+    // Eight quick presses on the middle of the words.
+    press() {
+      document.querySelector("dialog[open]")?.close();
+      const at = { clientX: innerWidth * 0.3, clientY: innerHeight * 0.45, bubbles: true };
+      for (let i = 0; i < 8; i++) setTimeout(() => document.body.dispatchEvent(new PointerEvent("pointerdown", at)), 300 + i * 140);
+    },
     // The whole story once: the money arrives, then it is refused, then it is lost.
     money() {
       document.querySelector("dialog[open]")?.close();

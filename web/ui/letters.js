@@ -2,7 +2,8 @@
 import { still } from "./motion.js";
 
 const NOISE = "#%&@*+=<>/x01";
-const pick = () => NOISE[Math.floor(Math.random() * NOISE.length)];
+/** Any sign that is no letter. */
+export const sign = () => NOISE[Math.floor(Math.random() * NOISE.length)];
 
 /** The same letter once more for its glow, see #plate in style.css. */
 function show(part, letter) {
@@ -39,7 +40,7 @@ export function decode(node, duration = 620) {
     const done = (time - start) / duration;
     letters.forEach((letter, i) => {
       const settled = done >= 1 || i / letters.length < done;
-      show(letter, settled || right[i] === "\u00a0" ? right[i] : pick());
+      show(letter, settled || right[i] === "\u00a0" ? right[i] : sign());
     });
     if (done < 1 && node.isConnected && letters[0].isConnected) setTimeout(() => requestAnimationFrame(step), 40);
   };

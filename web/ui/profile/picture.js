@@ -66,12 +66,17 @@ export function createCode() {
   const canvas = document.createElement("canvas");
   Object.assign(canvas, { width: 640, height: 640, className: "card-code" });
   canvas.setAttribute("role", "img");
+  let wanted = null;
+  /** False: there is no code to show. */
   async function show(card) {
+    wanted = card;
     canvas.setAttribute("aria-label", t("share.codeWords"));
     const qrcode = await loadCode();
-    if (!qrcode) return;
+    if (!qrcode) return false;
+    if (wanted !== card) return true;
     const rows = modulesOf(qrcode, addressOf(card));
     paintCode(canvas.getContext("2d"), rows, { x: 0, y: 0, width: canvas.width, colours: COLOURS[card.colour] });
+    return true;
   }
   return { canvas, show };
 }
