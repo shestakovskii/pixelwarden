@@ -1,7 +1,6 @@
 // The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
 import { createPace, still } from "../motion.js";
 import { BACKDROPS } from "../profile/things.js";
-import { isTinting } from "../tint.js";
 import flowersUrl from "./flowers.webp";
 import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
@@ -129,7 +128,6 @@ export async function startBackdrop(canvas, first) {
     time += seconds;
     before = now;
     shares.forEach((share, i) => (shares[i] += ((i === kind ? 1 : 0) - share) * Math.min(seconds * 5, 1)));
-    if (isTinting()) paint();
     pointer.x += (pointer.wantX - pointer.x) * 0.14;
     pointer.y += (pointer.wantY - pointer.y) * 0.14;
     draw();

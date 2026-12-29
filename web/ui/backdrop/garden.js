@@ -1,7 +1,6 @@
 // The garden at the end of the page: a meadow (tools/flowers/garden.py) in letters. It grows when it is seen for the
 // first time and stays. It sways a little, and leans away from the pointer. It stands in front of the warden and never takes the pointer.
 import { createPace, still } from "../motion.js";
-import { isTinting } from "../tint.js";
 import gardenUrl from "./garden.webp";
 import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
 
@@ -92,7 +91,6 @@ export async function startGarden(canvas) {
     before = now;
     time += seconds;
     grown = Math.min(grown + seconds / GROWS, 1);
-    if (isTinting()) paint();
     draw();
   }
   function update() {

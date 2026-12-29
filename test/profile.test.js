@@ -381,12 +381,12 @@ test("the page has the same colours as his light", () => {
 });
 
 test("a country is chosen from a list and found in any language", () => {
-  assert.equal(new Set(COUNTRIES).size, 194);
+  assert.equal(new Set(COUNTRIES).size, 195);
   assert.deepEqual(["AT", "XK", "at", "constructor", null].map(cleanCountry), ["AT", "", "", "", ""]);
   assert.deepEqual(["Österreich", "austria ", "Deutschland", "Niemcy", "Atlantis"].map(cleanCountry), ["AT", "AT", "DE", "DE", ""]); // typed before 0.0.6
   assert.equal(findCountries("osterr", "de")[0].code, "AT");
   assert.equal(findCountries("austria", "de")[0].code, "AT"); // the English name works everywhere
-  assert.equal(findCountries("", "en").length, 194);
+  assert.equal(findCountries("", "en").length, 195);
   assert.deepEqual(findCountries("atlantis", "en"), []);
   // The line for Vite has to name the same flags.
   const line = readFileSync(new URL("../web/ui/profile/flags.js", import.meta.url), "utf8");

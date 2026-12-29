@@ -60,19 +60,10 @@
   --lamp: #ffb84d;
   --lamp-deep: #a85f00;
 }
-/* Registered, so that a new colour comes softly and everything mixed from it follows. */
-@property --lamp {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #4c82ff;
-}
-@property --lamp-deep {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1f4fd8;
-}
-:root[data-tint] {
-  transition: --lamp 0.8s, --lamp-deep 0.8s;
+/* A new colour, see tint.js: the old page fades over the new one. */
+:root[data-tint]::view-transition-old(root),
+:root[data-tint]::view-transition-new(root) {
+  animation-duration: 0.45s;
 }
 /* From dark to light and back, see dawn.js: the new page lies over the old one and is cut into squares. */
 :root[data-dawn]::view-transition-old(root),
@@ -1374,6 +1365,9 @@ html {
   height: 8px;
   background: linear-gradient(90deg, currentColor 50%, transparent 0) 0 0 / 16px 8px round;
 }
+.wire[data-state="ok"] .beam i {
+  background-image: linear-gradient(90deg, var(--button), var(--rim) 4px, var(--button) 8px, transparent 0);
+}
 .wire[data-state="idle"] .beam {
   opacity: 0.55;
 }
@@ -1469,6 +1463,8 @@ html {
 }
 .lanes .kept {
   --tone: var(--blue);
+  border-image: var(--metal) 1;
+  border-image-width: 4px 0 0;
 }
 .lanes .gone {
   --tone: var(--danger);
@@ -1504,7 +1500,7 @@ html {
   left: 0;
   width: 12px;
   height: 12px;
-  background: var(--blue);
+  background: linear-gradient(135deg, var(--button), var(--rim) 55%, var(--button)); /* one gleam: more would flicker so small */
   box-shadow: var(--neon);
 }
 .run-steps li:not(:last-child)::after {
@@ -1684,7 +1680,7 @@ button.example {
   font-weight: 400;
   text-align: start;
 }
-/* A pixel folder that takes the visitor's own .wasm. The sheet comes out when a file is near. */
+/* A scanner that takes the visitor's own .wasm: the sheet comes nearer with a file, the ray runs over it. */
 .own-file {
   display: grid;
   gap: 8px;
@@ -1712,14 +1708,12 @@ button.example {
 #own-file svg {
   flex: none;
   width: 64px;
-  height: 60px;
+  height: 64px;
   overflow: visible;
   shape-rendering: crispEdges;
 }
-.folder-back {
-  fill: color-mix(in srgb, var(--blue) 45%, var(--bg));
-}
-.folder-front {
+.scan-frame,
+.scan-ray {
   fill: var(--blue);
 }
 .sheet-page {
@@ -1728,19 +1722,23 @@ button.example {
 .sheet-lines {
   fill: var(--soft);
 }
-[class^="sheet-"],
-.folder-front {
-  transition: translate 0.16s ease-out;
+.scan-frame {
+  transform-origin: 50% 50%;
+  transition: scale 0.16s ease-out;
 }
-#own-file:hover [class^="sheet-"],
-#own-file.is-filled [class^="sheet-"] {
-  translate: 0 -3px;
+#own-file:is(:hover, .is-over) .scan-frame {
+  scale: 0.94;
 }
-#own-file.is-over [class^="sheet-"] {
-  translate: 0 -6px;
+[data-motion="on"] #own-file:is(:hover, .is-over, .is-filled) .scan-ray {
+  animation: scan 1.6s ease-in-out infinite;
 }
-#own-file.is-over .folder-front {
-  translate: 0 1px;
+@keyframes scan {
+  25% {
+    translate: 0 -10px;
+  }
+  75% {
+    translate: 0 10px;
+  }
 }
 #own-file-answer:empty {
   display: none;

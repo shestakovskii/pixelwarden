@@ -55,5 +55,6 @@ export function startCursor() {
     root.style.setProperty("--cursor-hand", picture(HAND, color("--ink"), color("--blue"), [3, 0], "pointer"));
   };
   draw();
-  addEventListener("pw:theme", draw);
+  // Later than the others: it changes the style of the whole page, and each of them would have to work that out again.
+  addEventListener("pw:theme", () => requestAnimationFrame(() => setTimeout(draw)));
 }

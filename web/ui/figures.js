@@ -9,8 +9,8 @@ import { COLOURS } from "./profile/things.js";
 
 const COMPANY = { outfit: { hat: "tophat", nose: "moustache", scarf: "tie" }, colour: "amber", backdrop: "grid" };
 
-// While a payment is under way the two look at each other, else straight ahead: how far the head turns, in radians.
-const GAZE = { "figure-you": 0.95, "figure-shop": -0.95 };
+// While a payment is under way the two look at each other, else straight ahead: how far the head turns, about 25 degrees.
+const GAZE = { "figure-you": 0.44, "figure-shop": -0.44 };
 const POSES = 7; // between ahead and turned; each is painted once and kept
 const TURN = 420; // ms
 

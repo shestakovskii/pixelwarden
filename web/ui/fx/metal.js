@@ -25,7 +25,7 @@ const framesSeen = new Set();
 let touched = null;
 
 function parse(color) {
-  const context = document.createElement("canvas").getContext("2d");
+  const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
   return [...context.getImageData(0, 0, 1, 1).data].map((value) => value / 255);
