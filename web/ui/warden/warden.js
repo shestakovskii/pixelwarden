@@ -97,13 +97,14 @@ const STILL = {
  * floor(): the lowest line of the window that is his; what falls stops there.
  * onTop(y): the line of the window where he, his hat or the Earth begins.
  * onPop(x, y): a piece of clothing has just appeared at this point of the page.
+ * hasSecret(): is there still a secret behind quick touches? It is found only once.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onTurn(longitude, latitude, led): the Earth shows this side now; led: because somebody has turned it, not by itself.
  * isWhole(outfit): are these clothes a whole set? It changes him a little.
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, onTaps = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
+  onWear = () => {}, onSplash = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -452,6 +453,7 @@ export async function createWarden(container, {
     if (Math.hypot(dx, dy / 1.25) > 1 || moodName() === "earth") return;
     waveAt = [dx * 15, 5 + dy * 15, 14];
     react("tap");
+    if (!hasSecret()) return;
     const time = performance.now();
     taps = [...taps.filter((tap) => time - tap < 3000), time];
     onTaps(TAPS - taps.length);
@@ -616,6 +618,10 @@ export async function createWarden(container, {
     /** While locked, nobody pulls anything off him or puts anything on him. */
     setLocked(locked) {
       if (clothes) clothes.locked = locked;
+    },
+    /** Whether the thing in the hand shows its place on him. */
+    setOutlined(outlined) {
+      if (clothes) clothes.outlined = outlined;
     },
     react,
     /** The page has no room for him: he is drawn no more until he comes back. */

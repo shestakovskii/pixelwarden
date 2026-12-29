@@ -213,7 +213,7 @@
           <span class="beam" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="figure" id="figure-shop" aria-hidden="true">
             <canvas width="304" height="368"></canvas>
-            <svg viewBox="0 0 9 9"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H8v4H6V6H3v3H1V5H0V4h1V3h1V2h1V1h1z" /></svg>
+            <span class="house"><svg viewBox="0 0 9 9"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H8v4H6V6H3v3H1V5H0V4h1V3h1V2h1V1h1z" /></svg></span>
           </span>
           <span class="party">
             <span class="post" data-i18n="story.shop">Shop</span>
@@ -323,8 +323,14 @@
         </div>
         <div id="map"></div>
         <div class="world-foot">
-          <p class="note" id="map-source"></p>
-          <p class="note" id="map-privacy" data-i18n="map.privacy">Your region comes from your browser's time zone, the lines lead to the nearest nodes. No IP lookup, nothing is sent.</p>
+          <div>
+            <h3 data-i18n="map.source.title">Where the squares come from</h3>
+            <p id="map-source"></p>
+          </div>
+          <div id="map-you">
+            <h3 data-i18n="map.privacy.title">Where your region comes from</h3>
+            <p id="map-privacy" data-i18n="map.privacy">Your region comes from your browser's time zone, the lines lead to the nearest nodes. No IP lookup, nothing is sent.</p>
+          </div>
         </div>
       </section>
 

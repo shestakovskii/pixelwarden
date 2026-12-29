@@ -110,6 +110,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   const target = { frame: view.addFrame(TARGET_DOTS), item: null, ghost: null, lit: 0 }; // where on him the thing in the hand belongs
   target.frame.visible = false;
   let locked = false; // he keeps on what he wears
+  let outlined = true; // the thing in the hand shows where on him it belongs
   let hidden = false; // while he is the Earth there is nobody to dress
   let resting = false; // movement is not wanted
   let empty = false; // nothing drifts by: there are words where he stands
@@ -693,7 +694,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   }
   /** Where the thing in the hand belongs on him: its pale shape there, in a box of dots. Both are brighter when the hand may open. */
   function showTarget(seconds, time) {
-    const wanted = held?.pulled && !locked && !hidden ? held.item : null;
+    const wanted = held?.pulled && outlined && !locked && !hidden ? held.item : null;
     if (wanted && wanted !== target.item) {
       dropGhost();
       target.item = wanted;
@@ -858,6 +859,9 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     },
     set locked(value) {
       locked = value;
+    },
+    set outlined(value) {
+      outlined = value;
     },
     set hidden(value) {
       hidden = value;

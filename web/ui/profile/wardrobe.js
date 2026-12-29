@@ -11,6 +11,7 @@ import { COLOURS, LOOKS, SLOTS, THINGS, isOpen, keyOfLook, nameOf, openThings, s
 const ICON = 64; // px
 const TABS = { hats: ["hat"], face: ["glasses", "nose", "earrings"], neck: ["scarf"], suits: ["suit"], colours: [], looks: [] };
 const LOCK = "M2 4h1V2h1V1h1v1h1v2h1v4H1V4z";
+const OUTLINE = "M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2zM3 3h2v2H3z";
 
 /** A pressable card: a picture, a name, one line below. */
 function card(key, attributes) {
@@ -96,6 +97,10 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   locked.addEventListener("change", () => store.update({ locked: locked.checked }));
   const lock = element("label", "", { class: "switch" });
   lock.append(locked, pixels(LOCK, 8), labelled("wardrobe.lock"));
+  const outlined = element("input", "", { type: "checkbox", name: "outline", "aria-describedby": "outline-note" });
+  outlined.addEventListener("change", () => store.update({ outline: outlined.checked }));
+  const outline = element("label", "", { class: "switch" });
+  outline.append(outlined, pixels(OUTLINE, 8), labelled("wardrobe.outline"));
   const keep = labelledButton("wardrobe.keep", () => store.keepLook(), { class: "quiet" });
   const back = labelledButton("wardrobe.back", () => store.backToLook(), { class: "quiet" });
   const reset = labelledButton("profile.reset", () => store.resetWarden(), { class: "quiet" });
@@ -112,6 +117,8 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
     everything,
     lock,
     labelled("wardrobe.lockNote", { class: "note", id: "lock-note" }, "p"),
+    outline,
+    labelled("wardrobe.outlineNote", { class: "note", id: "outline-note" }, "p"),
     foot,
   );
   entrance.hidden = false;
@@ -163,6 +170,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
     summary.textContent = t("wardrobe.all", { done: openThings(deeds).length, of: things.length });
     fitting.write();
     locked.checked = fixed;
+    outlined.checked = store.data.outline;
     root.classList.toggle("is-locked", fixed);
     // Not `disabled`: the button that was just pressed would lose the focus.
     const kept = Boolean(own && sameLook(own.outfit, outfit) && own.colour === colour);

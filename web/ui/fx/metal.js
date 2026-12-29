@@ -2,6 +2,7 @@
 // The frames of the page (.rim-line) are copies of the same metal, smaller and painted in turns.
 // Without WebGL the CSS gradients from style.css stay.
 
+import { inWindow } from "../dom.js";
 import { createPace } from "../motion.js";
 
 const FRAME = 30; // ms
@@ -15,7 +16,7 @@ const FINE = 4; // CSS pixels of a frame for one of its canvas: its line is thin
 const MOST = 200; // canvas pixels along a side
 
 // What always has a moving frame, and what gets one while it is pointed at.
-const FRAMED = "#profile-open, #swap, .figure, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
+const FRAMED = "#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice";
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }
@@ -251,6 +252,14 @@ export async function startMetal(reduced) {
   }
 
   dress();
+  // The page that comes now has its metal before it is uncovered.
+  addEventListener("pw:page", () => {
+    for (const [known, shown] of [[rims, visible], [frames, framesSeen]]) {
+      shown.clear();
+      for (const element of known.keys()) if (inWindow(element)) shown.add(element);
+    }
+    update();
+  });
   document.addEventListener("pointerover", touch);
   document.addEventListener("focusin", touch);
   new MutationObserver(dress).observe(document.body, { childList: true, subtree: true });

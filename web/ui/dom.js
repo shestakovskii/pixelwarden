@@ -21,6 +21,12 @@ export function button(key, onClick, attributes = {}) {
 /** A flag as it is: stars and stripes made of squares would run together at this size. */
 export const flagOf = (url) => element("img", "", { class: "flag", src: url, alt: "", width: 24, height: 18, loading: "lazy" });
 
+/** Is some of it in the window? The clip of a page that is being turned does not count. */
+export function inWindow(node) {
+  const { width, height, left, right, top, bottom } = node.getBoundingClientRect();
+  return width > 0 && height > 0 && bottom > 0 && top < innerHeight && right > 0 && left < innerWidth;
+}
+
 /** Enough of a contract address to tell it from another. */
 export const short = (id) => `${id.slice(0, 6)}…${id.slice(-6)}`;
 

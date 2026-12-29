@@ -65,6 +65,9 @@ export function createPages({ onTurn = () => {} } = {}) {
     remember();
   };
 
+  /** The new page stands in its place, still covered. An IntersectionObserver would tell only when the turn is over. */
+  const tell = () => dispatchEvent(new Event("pw:page"));
+
   /** The old page leaves, `jump` scrolls while nothing is seen, then the new page comes, in the way that is its own. */
   function turn(dir, goal, jump) {
     clearTimeout(timer);
@@ -88,6 +91,7 @@ export function createPages({ onTurn = () => {} } = {}) {
       root.dataset.turn = "jump";
       jump();
       turns.come(way, goal, dir);
+      tell();
       timer = setTimeout(() => {
         turns.stop();
         delete root.dataset.turn;

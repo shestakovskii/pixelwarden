@@ -1,4 +1,5 @@
 // A gradient made of squares behind a card: every [data-dither] element gets one.
+import { inWindow } from "./dom.js";
 import { still } from "./motion.js";
 
 const SQUARE = 6; // CSS pixels
@@ -75,6 +76,11 @@ export function fill(node) {
 
 export function startDither() {
   document.querySelectorAll("[data-dither]").forEach(addDither);
+  addEventListener("pw:page", () => {
+    for (const [node, card] of cards) card.seen = inWindow(node);
+    paint();
+    run();
+  });
   addEventListener("pw:theme", () => paint());
   document.addEventListener("visibilitychange", run);
   still.addEventListener("change", run);

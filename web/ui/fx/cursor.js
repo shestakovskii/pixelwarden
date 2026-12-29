@@ -29,6 +29,32 @@ const HAND = [
   "..#ooooooo#.",
   "..#########.",
 ];
+const OPEN = [
+  "....##.##....",
+  "...#oo#oo##..",
+  "...#oo#oo#o#.",
+  "##.#oo#oo#oo#",
+  "#o##oo#oo#oo#",
+  "#oo#oooooooo#",
+  ".#oooooooooo#",
+  ".#oooooooooo#",
+  "..#ooooooooo#",
+  "..#oooooooo#.",
+  "...#ooooooo#.",
+  "...#########.",
+];
+const FIST = [
+  "...##.##.##..",
+  "..#oo#oo#oo#.",
+  ".##oo#oo#oo##",
+  "#o#ooooooooo#",
+  "#ooooooooooo#",
+  ".#oooooooooo#",
+  "..#ooooooooo#",
+  "..#oooooooo#.",
+  "...#ooooooo#.",
+  "...#########.",
+];
 const PIXEL = 2;
 
 function picture(rows, edge, fill, [x, y], fallback) {
@@ -53,6 +79,8 @@ export function startCursor() {
     const color = (name) => style.getPropertyValue(name).trim();
     root.style.setProperty("--cursor", picture(ARROW, color("--ink"), color("--blue"), [0, 0], "auto"));
     root.style.setProperty("--cursor-hand", picture(HAND, color("--ink"), color("--blue"), [3, 0], "pointer"));
+    root.style.setProperty("--cursor-grab", picture(OPEN, color("--ink"), color("--blue"), [6, 6], "grab"));
+    root.style.setProperty("--cursor-grabbing", picture(FIST, color("--ink"), color("--blue"), [6, 4], "grabbing"));
   };
   draw();
   // Later than the others: it changes the style of the whole page, and each of them would have to work that out again.

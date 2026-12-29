@@ -85,6 +85,7 @@ function dressWarden() {
   warden?.setColour(colour);
   const locked = store.data.locked || Boolean(guest);
   warden?.setLocked(locked);
+  warden?.setOutlined(store.data.outline);
   document.documentElement.toggleAttribute("data-locked", locked);
   tintPage(colour);
   showBackdrop?.(store.data.backdrop);
@@ -130,7 +131,7 @@ function translatePage(map) {
   document.title = t("meta.title");
   applyI18n(document);
   if (map) $("map-source").textContent = t("map.source", map.stats);
-  $("map-privacy").hidden = !map?.ways; // some time zones name no place
+  $("map-you").hidden = !map?.ways; // some time zones name no place
 }
 
 await initLocale();
@@ -310,6 +311,7 @@ async function startWarden() {
     seek: (...thing) => headings?.seek(...thing) ?? null,
     onPop: burst,
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
+    hasSecret: () => !store.data.deeds.secret,
     onTaps: countDown,
     onTurn: (lon, lat, led) => {
       map?.setFacing(lon, lat, led);

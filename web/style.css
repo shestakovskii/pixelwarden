@@ -685,7 +685,7 @@ html[data-away] #stage {
   pointer-events: none;
 }
 #stage.is-near {
-  cursor: grab;
+  cursor: var(--cursor-grab, grab);
 }
 /* A finger moves the Earth sideways and still scrolls the page up and down. */
 #stage.is-earth {
@@ -1300,23 +1300,40 @@ html {
   height: 184px;
 }
 /* A small house: this one is a company. */
-.figure svg {
+.house {
   position: absolute;
   z-index: 1;
   right: -2px;
   bottom: -2px;
   width: 40px;
   padding: 6px;
-  background: var(--blue);
+  background: var(--metal);
   color: var(--bg);
+  isolation: isolate;
+}
+.house svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
   shape-rendering: crispEdges;
+}
+/* The metal covers the whole house, not only its edge. */
+.house > canvas.rim-line.rim-line {
+  clip-path: none;
 }
 .wire[data-state="tripped"] #figure-shop {
   border-color: var(--danger);
   border-image-source: none;
 }
-.wire[data-state="tripped"] #figure-shop svg {
+/* Red metal: the light of it over the red. */
+.wire[data-state="tripped"] .house {
   background: var(--danger);
+}
+.wire[data-state="tripped"] .house > canvas.rim-line {
+  filter: grayscale(1) contrast(1.3);
+  mix-blend-mode: hard-light;
+  opacity: 0.75;
 }
 .has-figures .party {
   display: grid;
@@ -1807,12 +1824,26 @@ dd p {
 }
 #map-hint {
   margin: 6px 0 0;
-  color: var(--ink);
 }
+/* What one can do with the map is grey and stands by it; what it shows is below a line of its own. */
 .world-foot {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 8px 40px;
+  gap: 12px 40px;
+  margin-top: 14px;
+}
+.world-foot > div {
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.world-foot h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.world-foot p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 /* ---- How, limits, resources, about ---- */
@@ -2082,14 +2113,10 @@ footer {
 }
 .is-profile main,
 .is-profile #contact > *,
-.is-profile #garden-page > :not(#garden),
+.is-profile #garden-page > *,
 .is-profile #rail,
 .is-profile #plate-hint {
   opacity: 0;
-}
-/* The flowers stay around him, but not under the words of the dialog. */
-.is-profile #garden {
-  mask-image: linear-gradient(90deg, transparent calc(var(--edge) + var(--column) + 24px), #000 calc(var(--edge) + var(--column) + 90px));
 }
 .dialog-head {
   display: flex;
@@ -2739,7 +2766,7 @@ label.switch {
 }
 /* The stage holds the pointer while it carries something. A rule for every element would restyle the whole page at each press. */
 .is-dragging #stage {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing, grabbing);
 }
 
 #notices {
@@ -2962,7 +2989,7 @@ label.switch {
     width: 114px;
     height: 138px;
   }
-  .figure svg {
+  .house {
     width: 32px;
   }
   .wire-label {
@@ -3271,7 +3298,7 @@ label.switch {
     width: 76px;
     height: 92px;
   }
-  .figure svg {
+  .house {
     width: 26px;
     padding: 4px;
   }

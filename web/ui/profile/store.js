@@ -25,6 +25,7 @@ const empty = () => ({
   colour: FIRST_COLOUR, // of the light on him
   backdrop: BACKDROPS[0], // behind him and behind the page
   locked: false, // his clothes stay as they are
+  outline: true, // the thing in the hand shows where on him it belongs
   own: null, // { outfit, colour }: his usual look
   deeds: Object.fromEntries(DEEDS.map((deed) => [deed, 0])), // what the visitor has done, see things.js
   fresh: [], // names of things that were won and not looked at yet
@@ -87,6 +88,7 @@ function clean(saved) {
   if (saved.own && typeof saved.own === "object") profile.own = cleanLook(saved.own, profile.deeds);
   if (BACKDROPS.includes(saved.backdrop)) profile.backdrop = saved.backdrop;
   profile.locked = saved.locked === true;
+  profile.outline = saved.outline !== false;
   if (Array.isArray(saved.fresh)) {
     const his = openThings(profile.deeds);
     profile.fresh = [...new Set(saved.fresh)].filter((name) => his.includes(name)); // in the order in which he got them
@@ -171,7 +173,7 @@ export class ProfileStore extends EventTarget {
 
   /** Name, look and headings as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", company: "", country: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, own: null, words: {} });
+    this.update({ plate: "", company: "", country: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, outline: true, own: null, words: {} });
   }
 
   /** name: a thing like "hat.cap", or null to take it off this heading. */
