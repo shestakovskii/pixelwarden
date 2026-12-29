@@ -22,6 +22,12 @@ The page only, the contract is the same:
   cut anew for every suit, so it lies on the cloth or under the collar and never in it.
 - All clothes are strewn with the same grain, and the neck turns more softly.
 - Things that are picked up and the pictures of things are made of real cubes.
+- New things: a guard's helmet and uniform, a suit with lines of code, curly brace earrings, a padlock on a cord and a
+  planet on a ring; three new looks made of them.
+- The page tells a newcomer more: what a contract is, what testnet is, whom this is for, and after every check what to do
+  next. It also says that it has no pay button yet.
+- Squares, lines and the strip have the same metal, and the file field is a scanner.
+- Palestine is in the list of countries.
 
 ## 0.0.5 (28 December 2026)
 

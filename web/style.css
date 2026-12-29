@@ -1912,7 +1912,27 @@ dd p {
 }
 .links a {
   display: inline-block;
-  padding: 9px 0;
+  padding: 9px 0 2px;
+}
+.links small {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--soft);
+}
+#about p + p {
+  margin-top: 14px;
+}
+#examples-title {
+  margin: 14px 0 0;
+}
+/* What to do after an answer. */
+#passport .todo {
+  margin: 10px 0 14px;
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--blue);
+}
+#passport.tripped .todo {
+  border-color: var(--danger);
 }
 .built-title {
   margin-top: 28px;

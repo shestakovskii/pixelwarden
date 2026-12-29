@@ -176,7 +176,7 @@
             <span data-i18n="hero.title1">They swapped the code.</span>
             <span data-i18n="hero.title2">Your money stayed put.</span>
           </h1>
-          <p class="lead" data-i18n="hero.lead">On Stellar, the owner of a contract can replace its code while the address stays the same. Approve a contract once, and PixelWarden refuses your transfers to it the moment its code is different.</p>
+          <p class="lead" data-i18n="hero.lead">On Stellar you pay into contracts: small programs. The owner can swap the program, and the address stays the same. Approve a contract once: if its code changes, PixelWarden refuses your payment.</p>
           <div class="actions">
             <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
             <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
@@ -239,7 +239,7 @@
       <section class="chapter" data-mood="scanning" id="check-contract" aria-labelledby="check-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 08</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
-        <p class="note" data-i18n="check.note">Reads testnet directly. No wallet, no account, nothing is sent.</p>
+        <p class="note" data-i18n="check.note">Before you pay, paste the contract's address: you see who can swap its code and whether it was swapped. Nothing is sent.</p>
         <form id="check">
           <label>
             <span data-i18n="check.contract">Contract address</span>
@@ -273,6 +273,7 @@
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
         </form>
+        <p class="note" id="examples-title" data-i18n="check.examples">No address at hand? Try one of these:</p>
         <p id="examples"></p>
         <div id="passport" aria-live="polite"></div>
       </section>
@@ -307,7 +308,7 @@
           <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
           <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
-        <p data-i18n="rules.lead">Set limits for a contract, call its functions with the same check, and accept its next version before it is there.</p>
+        <p data-i18n="rules.lead">Not only the code can be checked. Decide how much a contract may get at once and in a day, call its functions under the same guard, and accept its announced next version in advance. Here is a recorded example.</p>
         <span class="neon-line" aria-hidden="true"></span>
         <ol class="run-steps compact" id="rules-steps"></ol>
         <p class="statuses" id="rules-status"></p>
@@ -335,6 +336,7 @@
           <li data-i18n="limits.2">The same code does not mean safe code. You decide what to approve.</li>
           <li data-i18n="limits.3">It does not bring back money you sent before the swap.</li>
           <li data-i18n="limits.4">It compares code, not data. An admin can still change settings the code allows.</li>
+          <li data-i18n="limits.5">This page has no pay button yet. It checks and watches; a payment through PixelWarden is a call of our contract, and the instructions on GitHub show how.</li>
         </ul>
         <a class="quiet onward" href="#past" data-i18n="limits.more">Has this ever happened?</a>
       </section>
@@ -368,16 +370,17 @@
         <p class="mark" aria-hidden="true"><b>06</b><i>/ 08</i> <span data-i18n="nav.resources">Resources</span></p>
         <h2 id="resources-title" data-i18n="resources.title">Resources</h2>
         <ul class="links">
-          <li><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a></li>
-          <li><a data-contract href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-i18n="resources.contract">Our contract on testnet</a></li>
-          <li><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener" data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</a></li>
-          <li><a href="https://developers.stellar.org" target="_blank" rel="noopener" data-i18n="resources.docs">Stellar developer docs</a></li>
+          <li><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a><small data-i18n="nav.source.note">The contract, this page and their tests on GitHub</small></li>
+          <li><a data-contract href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-i18n="resources.contract">Our contract on testnet</a><small data-i18n="nav.contract.note">Its address and its calls on Stellar Expert</small></li>
+          <li><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener" data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</a><small data-i18n="nav.cap.note">The rule of the network we rely on</small></li>
+          <li><a href="https://developers.stellar.org" target="_blank" rel="noopener" data-i18n="resources.docs">Stellar developer docs</a><small data-i18n="nav.docs.note">How contracts work on Stellar</small></li>
         </ul>
       </section>
 
       <section class="chapter" data-mood="speaking" id="about" aria-labelledby="about-title">
         <p class="mark" aria-hidden="true"><b>07</b><i>/ 08</i> <span data-i18n="nav.about">About</span></p>
         <h2 id="about-title" data-i18n="about.title">About</h2>
+        <p data-i18n="about.why">Whoever pays a contract often looks at it once and then trusts the address for years. But the program behind the address can be swapped on any day. PixelWarden is for that moment: it notices the swap and holds the payment back.</p>
         <p data-i18n="about.text">PixelWarden was built for Stellar Hacks: Full Orbit in December 2026. It is free and open source. The code, texts and translations were written with Claude (Anthropic), directed by the author.</p>
         <h3 class="built-title" data-i18n="builton.title">Built on</h3>
         <ul class="built">
@@ -394,6 +397,7 @@
         <div class="foot">
           <p class="mark" aria-hidden="true"><b>08</b><i>/ 08</i> <span>PixelWarden</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
           <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>
+          <p data-i18n="footer.lead">First time here? Watch how a swap is stopped, then check the contract you pay yourself. Both are free and need no account.</p>
           <div class="actions">
             <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
             <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>

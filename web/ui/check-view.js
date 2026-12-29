@@ -107,6 +107,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       list.append(element("dt", t(key)), cell);
     };
     const title = element("h3", t(verdict().title));
+    const todo = element("p", t(verdict().title.replace("passport.", "passport.todo.")), { class: "todo" });
     row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`));
     row("passport.type", t(`passport.kind.${passport.kind}`));
     if (!passport.wasmHash) return [title, list];
@@ -136,7 +137,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       store.watch(passport.contractId, passport.wasmHash, approval?.accepted ?? undefined);
       onWatch();
     });
-    return [title, statuses({ passport, approval }), list, watch];
+    return [title, todo, statuses({ passport, approval }), list, watch];
   }
 
   function render() {
