@@ -16,6 +16,7 @@ import {
 export const TESTNET = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   passphrase: Networks.TESTNET,
+  patience: 20_000, // ms a server may be silent
   explorer: "https://stellar.expert/explorer/testnet",
 };
 
@@ -85,7 +86,7 @@ const isBusy = (error) => error?.code === -32004 || [429, 503].includes(error?.r
 
 /** The same for the faucet. Its answer may also come before the RPC server has seen the payment. */
 const isCrowded = (error) =>
-  isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND/.test(error?.message);
+  isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND|timeout of/.test(error?.message);
 
 /**
  * Repeats a call while the public RPC server says it is busy. Use it only for
@@ -107,8 +108,8 @@ export async function retryBusy(action, { attempts = 6, delay = 1000, again = is
 }
 
 export class Testnet {
-  constructor({ rpcUrl, passphrase } = TESTNET) {
-    this.server = new rpc.Server(rpcUrl);
+  constructor({ rpcUrl, passphrase, patience } = TESTNET) {
+    this.server = new rpc.Server(rpcUrl, { timeout: patience });
     this.passphrase = passphrase;
   }
 

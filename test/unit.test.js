@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { Testnet, failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { TESTNET, Testnet, failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
 import { failure } from "../web/ui/failure.js";
 import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
@@ -151,6 +151,16 @@ test("a silent network is told in words, any other reason as it is", () => {
   assert.deepEqual(failure("check.failed", nothing), ["error.noContract"]);
   assert.deepEqual(failure("story.failed", nothing), ["story.failed", { reason: nothing.message }]);
   assert.deepEqual(failure("check.failed", new Error("Bad hash")), ["check.failed", { reason: "Bad hash" }]);
+});
+
+test("a server that accepts the question and never answers is given up", async (context) => {
+  context.mock.method(globalThis, "fetch", (_, { signal } = {}) => new Promise((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason))));
+  const alive = setTimeout(() => {}, 5000); // the library's own clock does not keep the test running
+  const { server } = new Testnet({ ...TESTNET, patience: 30 });
+  const error = await Promise.race([server.getHealth().catch((reason) => reason), new Promise((done) => setTimeout(done, 2000))]);
+  clearTimeout(alive);
+  assert.deepEqual(failure("check.failed", error), ["error.network"]);
+  assert.ok(TESTNET.patience > 0);
 });
 
 test("a file that cannot be a contract is refused", async () => {
