@@ -1,6 +1,6 @@
 // When the code of a contract was replaced, and who can replace it, as far as the ledger tells.
 import { scValToNative } from "@stellar/stellar-sdk";
-import { retryBusy, toHex } from "./network.js";
+import { readAccount, retryBusy, toHex } from "./network.js";
 
 const WINDOW = 10_000; // ledgers: the server looks through that many for one question
 const AT_ONCE = 5;
@@ -90,7 +90,7 @@ export async function readKeepers(server, contractId, wasm) {
     namedKeepers(storage).map(async (keeper) => {
       if (!keeper.address.startsWith("G")) return { ...keeper, signatures: null };
       try {
-        const { thresholds, signers } = await retryBusy(() => server.getAccountEntry(keeper.address));
+        const { thresholds, signers } = await retryBusy(() => readAccount(server, keeper.address));
         const [own, , medium] = thresholds.value; // master weight, low, medium, high
         return { ...keeper, signatures: signaturesNeeded([own, ...signers.map(({ weight }) => weight)], medium) };
       } catch (error) {

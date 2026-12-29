@@ -61,11 +61,11 @@ test("keepers are addresses under a telling name, and a missing account is unkno
   assert.deepEqual(namedKeepers(storage), [{ name: "Admin", address: admin }]);
   assert.deepEqual(namedKeepers(undefined), []);
 
-  const server = (getAccountEntry) => ({ getContractInstance: async () => ({ storage }), getAccountEntry });
+  const server = (account) => ({ getContractInstance: async () => ({ storage }), getLedgerEntry: async () => ({ val: { value: await account() } }) });
   const signers = [{ weight: 1 }, { weight: 1 }];
   const known = await readKeepers(server(async () => ({ thresholds: { value: Uint8Array.of(1, 0, 2, 3) }, signers })), "C1", await wasm("demo_till"));
   assert.deepEqual(known, { replaceable: true, keepers: [{ name: "Admin", address: admin, signatures: 2 }] });
-  const gone = async () => { throw new Error("Account not found: G"); };
+  const gone = async () => { throw new Error("failed to find an entry for key G"); };
   assert.equal((await readKeepers(server(gone), "C1", await wasm("demo_till"))).keepers[0].signatures, null);
   const offline = async () => { throw new Error("Failed to fetch"); };
   await assert.rejects(readKeepers(server(offline), "C1", await wasm("demo_till")), /Failed to fetch/);

@@ -427,7 +427,7 @@
   "legal.privacy.4.title": "O que todos podem ver",
   "legal.privacy.4.text": "O que é escrito na testnet da Stellar é público e não o podemos apagar. O teste ao vivo usa contas novas descartáveis, não as suas.",
   "legal.privacy.5.title": "O seu cartão e as suas imagens",
-  "legal.privacy.5.text": "A ligação para o cartão dele e a imagem do cartão levam o nome, a empresa e o país se os escreveu, roupa, cor, fundo, primeiro dia, quantos contratos vigia, quantos verificou e quantas coisas são suas. A imagem do perfil leva o perfil inteiro. Vão só para onde os enviar.",
+  "legal.privacy.5.text": "A ligação para o cartão dele e a imagem do cartão levam o nome, a empresa e o país se os escreveu, roupa, cor, fundo, primeiro dia, quantos contratos vigia, quantos verificou, quantas transações fez na testnet e quantas coisas são suas. A imagem do perfil leva o perfil inteiro. Vão só para onde os enviar.",
   "legal.privacy.6.title": "Perguntas",
   "legal.privacy.6.text": "Pergunte no GitHub, em \"Perguntar ou comunicar um problema\". O que lá se escreve é público, por isso não ponha nada privado.",
   "legal.terms.title": "Termos de utilização",

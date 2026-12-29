@@ -5,7 +5,7 @@ import { applyI18n, getLocale, t } from "./i18n/i18n.js";
 
 /** Name of the page -> how many parts it has; their texts are legal.<name>.<number>.title and .text. */
 const PAGES = { privacy: 6, terms: 6 };
-const WRITTEN = "2026-12-28"; // change it together with the texts
+const WRITTEN = "2026-12-29"; // change it together with the texts
 
 export function createLegal({ onOpen }) {
   const dialogs = Object.entries(PAGES).map(([name, parts]) => {

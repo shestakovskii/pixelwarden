@@ -77,7 +77,7 @@ export function parseSourceRepo(value) {
 export async function hasAttestation(repo, wasmHash, fetcher = fetch) {
   const url = `https://api.github.com/repos/${repo}/attestations/sha256:${wasmHash}`;
   try {
-    const response = await fetcher(url, { headers: { accept: "application/vnd.github+json" } });
+    const response = await fetcher(url, { headers: { accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10_000) });
     if (response.status === 404) return false;
     if (!response.ok) return null;
     return (await response.json()).attestations.length > 0;

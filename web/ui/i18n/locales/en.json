@@ -427,7 +427,7 @@
   "legal.privacy.4.title": "What everybody can see",
   "legal.privacy.4.text": "Whatever is written to Stellar testnet is public, and we cannot remove it. The live run uses new throwaway accounts, not yours.",
   "legal.privacy.5.title": "Your card and your pictures",
-  "legal.privacy.5.text": "The link to his card and the picture of it hold his name, the company and the country if you wrote them, clothes, colour, background, first day, how many contracts he watches, how many you have checked and how many things are yours. The picture of the profile holds the whole profile. They go only where you send them.",
+  "legal.privacy.5.text": "The link to his card and the picture of it hold his name, the company and the country if you wrote them, clothes, colour, background, first day, how many contracts he watches, how many you have checked, how many testnet transactions your live runs made and how many things are yours. The picture of the profile holds the whole profile. They go only where you send them.",
   "legal.privacy.6.title": "Questions",
   "legal.privacy.6.text": "Ask on GitHub, under \"Ask or report a problem\". What is written there is public, so leave out anything private.",
   "legal.terms.title": "Terms of use",

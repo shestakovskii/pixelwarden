@@ -1,5 +1,5 @@
 import { Asset, Contract, Keypair } from "@stellar/stellar-sdk";
-import { TESTNET, args, toHex, tripwireErrorName } from "./network.js";
+import { TESTNET, args, refusalOf, toHex } from "./network.js";
 
 const XLM = 10_000_000n;
 const DEPOSIT = 5n * XLM;
@@ -32,11 +32,7 @@ export async function* playRules(testnet, { tripwire, vaultWasm, nextWasm }) {
   const deposit = (amount) =>
     call(tripwire, "guarded_call", owner, target, args.symbol("deposit"), args.list(owner, args.i128(amount)));
   /** The name of the error with which the contract refuses, before anything is sent. */
-  const refusal = (operation) =>
-    testnet.sign(payer, operation).then(
-      () => null,
-      (error) => tripwireErrorName(error.message),
-    );
+  const refusal = (operation) => refusalOf(testnet.sign(payer, operation));
 
   yield { id: "ready", tx: deployTx, target: vault, payer: payer.publicKey() };
 

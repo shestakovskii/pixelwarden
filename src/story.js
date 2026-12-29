@@ -1,5 +1,5 @@
 import { Asset, Contract, Keypair } from "@stellar/stellar-sdk";
-import { TESTNET, args, failureReason, fromHex, toHex, tripwireErrorName } from "./network.js";
+import { TESTNET, args, failureReason, fromHex, refusalOf, toHex } from "./network.js";
 import { readCode } from "./passport.js";
 
 const XLM = 10_000_000n;
@@ -65,10 +65,7 @@ export async function* playStory(testnet, { tripwire, reviewedWasm, replacementW
   expect((await received()) === AMOUNT, "money moved after the swap");
   yield { id: "refused", tx: refused.hash, reason, lane: "before" };
 
-  const early = await testnet.sign(payer, pay()).then(
-    () => null,
-    (error) => tripwireErrorName(error.message),
-  );
+  const early = await refusalOf(testnet.sign(payer, pay()));
   expect(early === "CodeChanged", `a new payment ended with ${early}, not CodeChanged`);
   yield { id: "refusedEarly", tx: null, reason: early, lane: "guarded" };
 

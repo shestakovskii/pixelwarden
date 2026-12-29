@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { TESTNET, Testnet, failureReason, fromHex, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { TESTNET, Testnet, failureReason, fromHex, readAccount, refusalOf, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
 import { failure } from "../web/ui/failure.js";
 import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
@@ -43,6 +43,7 @@ test("a crowded faucet is asked again, an account that is there already is enoug
   const refusing = (errors, there = false) => {
     let calls = 0;
     testnet.server = {
+      getNetwork: async () => ({ friendbotUrl: "https://faucet" }),
       fundAddress: async () => {
         const error = errors[calls++];
         if (error) throw error;
@@ -62,6 +63,10 @@ test("a crowded faucet is asked again, an account that is there already is enoug
   calls = refusing([answer(504)], true);
   await testnet.fund("G", 1);
   assert.equal(calls(), 1);
+
+  calls = refusing(Array(9).fill(new Error("timeout of 20000 ms exceeded")));
+  await assert.rejects(testnet.fund("G", 1), /timeout of/);
+  assert.equal(calls(), 2);
 
   calls = refusing([answer(400)]);
   await assert.rejects(testnet.fund("G", 1), /status 400/);
@@ -151,6 +156,16 @@ test("a silent network is told in words, any other reason as it is", () => {
   assert.deepEqual(failure("check.failed", nothing), ["error.noContract"]);
   assert.deepEqual(failure("story.failed", nothing), ["story.failed", { reason: nothing.message }]);
   assert.deepEqual(failure("check.failed", new Error("Bad hash")), ["check.failed", { reason: "Bad hash" }]);
+});
+
+test("a refusal is only what the contract says, a missing account only what the ledger says", async () => {
+  assert.equal(await refusalOf(Promise.resolve()), null);
+  assert.equal(await refusalOf(Promise.reject(new Error("Error(Contract, #2)"))), "CodeChanged");
+  await assert.rejects(refusalOf(Promise.reject(new Error("timeout of 20000 ms exceeded"))), /timeout of/);
+  const address = "GDUGTFHYAMBM4RDY4FJZ2FHQBM4YFEKNKORFA6NVR2CV4MZQWGVGV3YT";
+  const failing = (words) => ({ getLedgerEntry: async () => { throw new Error(words); } });
+  await assert.rejects(readAccount(failing("failed to find an entry for key AAAA"), address), /Account not found/);
+  await assert.rejects(readAccount(failing("timeout of 20000 ms exceeded"), address), /timeout of/);
 });
 
 test("a server that accepts the question and never answers is given up", async (context) => {

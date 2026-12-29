@@ -3,6 +3,7 @@ import {
   Address,
   BASE_FEE,
   Contract,
+  Keypair,
   Networks,
   Operation,
   TransactionBuilder,
@@ -86,7 +87,8 @@ const isBusy = (error) => error?.code === -32004 || [429, 503].includes(error?.r
 
 /** The same for the faucet. Its answer may also come before the RPC server has seen the payment. */
 const isCrowded = (error) =>
-  isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND|timeout of/.test(error?.message);
+  isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND/.test(error?.message);
+const isSilent = (error) => /timeout of/.test(error?.message);
 
 /**
  * Repeats a call while the public RPC server says it is busy. Use it only for
@@ -107,6 +109,27 @@ export async function retryBusy(action, { attempts = 6, delay = 1000, again = is
   }
 }
 
+/** One account of the ledger. The library's own getAccountEntry says "Account not found" for a silent or busy server too. */
+export async function readAccount(server, address) {
+  const accountId = Keypair.fromPublicKey(address).xdrPublicKey();
+  try {
+    return (await server.getLedgerEntry(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId })))).val.value;
+  } catch (error) {
+    throw /failed to find an entry/.test(error.message) ? new Error(`Account not found: ${address}`) : error;
+  }
+}
+
+/** With which error the contract refuses what is being signed; null: it does not. Any other failure is thrown. */
+export const refusalOf = (signing) =>
+  signing.then(
+    () => null,
+    (error) => {
+      const name = tripwireErrorName(error.message);
+      if (name) return name;
+      throw error;
+    },
+  );
+
 export class Testnet {
   constructor({ rpcUrl, passphrase, patience } = TESTNET) {
     this.server = new rpc.Server(rpcUrl, { timeout: patience });
@@ -125,26 +148,29 @@ export class Testnet {
 
   /**
    * Fills a throwaway account from the public faucet, which is often crowded. Asking again is safe: an account that has
-   * been filled meanwhile is good enough.
+   * been filled meanwhile is good enough. A faucet that does not answer at all is asked twice.
    */
   async fund(address, delay = 2000) {
+    const { friendbotUrl } = await retryBusy(() => this.server.getNetwork());
+    let silences = 0;
     const isThere = () => this.server.getAccount(address).then(() => true, () => false);
     await retryBusy(
       async () => {
         try {
-          await this.server.fundAddress(address);
+          await this.server.fundAddress(address, friendbotUrl);
         } catch (error) {
           if (!(await isThere())) throw error;
         }
       },
-      { attempts: 5, delay, again: isCrowded },
+      { attempts: 5, delay, again: (error) => isCrowded(error) || (isSilent(error) && ++silences < 2) },
     );
   }
 
   /** Simulates and signs, but does not send. Throws if the simulation fails. */
   async sign(signer, operation) {
-    const account = await retryBusy(() => this.server.getAccount(signer.publicKey()));
-    const tx = this.#build(account, operation);
+    const address = signer.publicKey();
+    const { seqNum } = await retryBusy(() => readAccount(this.server, address));
+    const tx = this.#build(new Account(address, String(seqNum)), operation);
     const prepared = await retryBusy(() => this.server.prepareTransaction(tx));
     prepared.sign(signer);
     return prepared;
