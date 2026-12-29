@@ -18,6 +18,10 @@ The page only, the contract is the same:
 - A thing in the hand shows its place on the warden.
 - A link to the page shows a picture, and the tab and the home screen have the same shield.
 - A new theme or colour no longer stops the page: pictures are painted when they can be seen.
+- A chain, a medal, a garland and a tie go all the way round the neck and close behind it. What goes around the neck is
+  cut anew for every suit, so it lies on the cloth or under the collar and never in it.
+- All clothes are strewn with the same grain, and the neck turns more softly.
+- Things that are picked up and the pictures of things are made of real cubes.
 
 ## 0.0.5 (28 December 2026)
 

@@ -29,11 +29,15 @@ noise = np.random.default_rng(9).random(x.shape)
 def blob(cx, cy, cz, rx, ry, rz, power=2.0, mirror=False):
     """A solid ellipsoid; power above 2 makes it squarer."""
     px = ax if mirror else x
-    return (
-        np.abs((px - cx) / rx) ** power
-        + np.abs((y - cy) / ry) ** power
-        + np.abs((z - cz) / rz) ** power
+    out = np.zeros(x.shape, bool)
+    # Only the box around it is looked at: powers are slow.
+    box = (np.abs(px - cx) <= rx) & (np.abs(y - cy) <= ry) & (np.abs(z - cz) <= rz)
+    out[box] = (
+        np.abs((px[box] - cx) / rx) ** power
+        + np.abs((y[box] - cy) / ry) ** power
+        + np.abs((z[box] - cz) / rz) ** power
     ) <= 1
+    return out
 
 
 def rod(start, end, r0, r1, mirror=False):
@@ -52,23 +56,42 @@ def shift(solid, dx, dy, dz):
     return np.roll(solid, (dx, dy, dz), (0, 1, 2))
 
 
-def ball(radius):
+def rods(radius):
+    """A ball as rods along z: { half length: the places (dx, dy) of all rods of that length }."""
     n = int(np.ceil(radius))
-    span = range(-n, n + 1)
-    return [(i, j, k) for i in span for j in span for k in span
-            if i * i + j * j + k * k <= radius * radius]
+    found = {}
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            left = radius * radius - i * i - j * j
+            if left >= 0:
+                found.setdefault(int(np.sqrt(left)), []).append((i, j))
+    return found
 
 
 def grow(solid, radius):
     out = np.zeros_like(solid)
-    for step in ball(radius):
-        out |= shift(solid, *step)
+    long_, done = solid.copy(), 0
+    for half, places in sorted(rods(radius).items()):
+        while done < half:
+            done += 1
+            long_ |= shift(solid, 0, 0, done) | shift(solid, 0, 0, -done)
+        for i, j in places:
+            out |= shift(long_, i, j, 0)
     return out
 
 
 def soften(solid, radius):
-    steps = ball(radius)
-    return sum(shift(solid, *step).astype(np.float32) for step in steps) / len(steps)
+    """The share of the ball around every place that is filled."""
+    out = np.zeros(solid.shape, np.int32)
+    long_, done, count = solid.astype(np.int32), 0, 0
+    for half, places in sorted(rods(radius).items()):
+        while done < half:
+            done += 1
+            long_ += shift(solid, 0, 0, done).astype(np.int32) + shift(solid, 0, 0, -done)
+        for i, j in places:
+            out += shift(long_, i, j, 0)
+        count += len(places) * (2 * half + 1)
+    return out.astype(np.float32) / count
 
 
 # --- The warden's head and body: not written out, the clothes are cut to fit them ---

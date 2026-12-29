@@ -23,7 +23,7 @@ bow |= blob(0, -31, 13, 2, 2.2, 3)
 rose = flower(17, -39, front_at(torso, 17, -39) + 1.5, 3.4, 0, "badge", "light")
 tuxedo = joined(
     (jacket, painted("tux", (seam, "satin"), (front & (ax <= opening), "shirt"), (front & (x == 0) & (y % 5 == 0), "tux"))),
-    (lapel, painted("satin")), (wing, painted("shirt")), (bow, painted("satin")), rose,
+    (lapel, painted("satin")), (wing, painted("shirt")), rose,
 )
 
 # --- Space suit: a white shell, ribbed joints, a round light and two hoses ---
@@ -163,4 +163,19 @@ SUITS = {
     "cape": {"worn": cape, "packed": cape_there},
     "puffer": {"worn": puffer, "packed": puffer_there},
 }
-SPACE_RING = (locking, ring_tone)
+# Pieces that make room for something thick or long around the neck. covered_by: for what.
+TRIMS = {
+    "space": {"worn": (locking, ring_tone), "covered_by": ["knit", "bandana"]},
+    "tuxedo": {"worn": (bow, painted("satin")), "covered_by": ["knit", "bandana", "tie"]},
+}
+# How things around the neck lie on each of them, see Base in necks.py.
+FITS = {
+    "tuxedo": {"collar": 10.4},
+    "space": {"collar": 17.6},
+    "hoodie": {"over": hood},
+    "armour": {"collar": 14.6},
+    "cape": {"over": stand, "cloak": falls | clasp},
+    "puffer": {"collar": 15.6},
+}
+for name, fit in FITS.items():
+    fit["solid"] = SUITS[name]["worn"][0]

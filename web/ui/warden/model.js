@@ -11,7 +11,8 @@ export const ON_HEAD = new Set(["hat", "glasses", "nose", "earrings"]);
 
 /** Gold is only on the rarest things. On the others it takes his light, and where that would not be seen, his colour. */
 const ON_WHITE = ["hat.wreath", "hat.viking", "scarf.garland"];
-function insteadOfGold(name) {
+function insteadOfGold(fitted) {
+  const [name] = fitted.split("@");
   const rarity = THINGS[name.split(".")[0]]?.[name.split(".")[1]]?.rarity;
   if (["legendary", "secret"].includes(rarity)) return "gold";
   return ON_WHITE.includes(name) ? "badge" : "light";
@@ -52,13 +53,25 @@ export async function loadModel() {
     const tone = json.tones.indexOf(insteadOfGold(name));
     return [name, unpack(part).map((cube) => (cube.tone === gold ? { ...cube, tone } : cube))];
   }));
-  const { spaceRing, ...parts } = unpackAll(json.parts);
-  // The collar ring belongs to the space suit, but a scarf takes its place.
+  const parts = unpackAll(json.parts);
+  // The collar ring belongs to the space suit and the bow to the tuxedo, but a scarf takes their place.
   const place = ({ x, y, z }) => `${x}:${y}:${z}`;
-  const taken = new Set(spaceRing.map(place));
-  parts["suit.space"] = [
-    ...parts["suit.space"].map((cube) => ({ ...cube, ring: taken.has(place(cube)) ? UNDER_RING : 0 })),
-    ...spaceRing.map((cube) => ({ ...cube, ring: RING })),
-  ];
-  return { tones: json.tones, parts, packed: unpackAll(json.packed) };
+  for (const suit of Object.keys(json.covered)) {
+    const trim = parts[`trim.${suit}`];
+    delete parts[`trim.${suit}`];
+    const taken = new Set(trim.map(place));
+    parts[`suit.${suit}`] = [
+      ...parts[`suit.${suit}`].map((cube) => ({ ...cube, ring: taken.has(place(cube)) ? UNDER_RING : 0 })),
+      ...trim.map((cube) => ({ ...cube, ring: RING })),
+    ];
+  }
+  const over = unpackAll(json.over);
+  return {
+    tones: json.tones, parts, packed: unpackAll(json.packed),
+    /** The name of a thing as it lies on this suit, for cubesOf. What goes around the neck is cut anew for every suit. */
+    fitted: (slot, value, suit) => (over[`${slot}.${value}@${suit}`] ? `${slot}.${value}@${suit}` : `${slot}.${value}`),
+    cubesOf: (name) => over[name] ?? parts[name],
+    /** Whether the ring or the bow of the suit is to be seen, whatever is around the neck. */
+    trimmed: (suit, scarf) => !json.covered[suit]?.includes(scarf),
+  };
 }

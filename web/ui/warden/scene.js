@@ -17,6 +17,7 @@ const AIR_TOP = 60; // px, about the height of the header
 const PLANET = { x: 0, y: -13, z: 0, radius: 33 };
 const GRAINS = 60_000;
 const MOTES = 7_000;
+const GRAINS_EACH = 10; // on every cube of his clothes: the same on all of them, or one thing would look finer than another
 const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
 const FRAME_DOTS = 9; // along an edge of the box around it
 const FINE = 760; // px: a picture of him is drawn at least this high and then made smaller, or the grains would run together
@@ -45,7 +46,7 @@ const poseShader = /* glsl */ `
   }
 
   // The shoulders stay, the head turns, the neck twists in between.
-  float follow(float height) { return clamp((height + 28.) / 12., 0., 1.); }
+  float follow(float height) { return smoothstep(-30., -13., height); }
   mat3 poseTurn(float share) { return turn(mix(uBody, uHead, share)); }
   vec3 pose(vec3 place, float share, mat3 rotation) {
     vec3 pivot = vec3(${PIVOT.map((value) => value.toFixed(1)).join(", ")});
@@ -374,7 +375,7 @@ const cubeVertex = /* glsl */ `
     vec4 look = folded ? aFoldedLook : aLook;
     vec3 cell = folded ? aFolded : instanceMatrix[3].xyz;
     size *= present(look);
-    vColor = mix(uPage, cloth(facingOf(at, folded ? aFoldedFacing : aFacing), look), mix(0.2, 0.5, uLight) * (1. - uFaint * 0.6));
+    vColor = mix(uPage, cloth(facingOf(at, folded ? aFoldedFacing : aFacing), look), mix(0.5, 0.6, uLight) * (1. - uFaint * 0.6));
     gl_Position = projectionMatrix * viewMatrix * at * vec4(cell + position * size * 0.96, 1.);
   }
 `;
@@ -401,13 +402,14 @@ const grainVertex = /* glsl */ `
     if (uFlow >= 0.) {
       float t = flown(aRank + (own - 0.5) * 0.14);
       if (t > 0.5) look = aLook;
-      // A scarf lands at its knot and runs around the neck from there.
+      // A scarf lands at its knot and runs around the neck from there. A chain (uWrap 2) lands in front and runs both ways.
+      float wrap = uWrap > 1.5 ? 1. : uWrap * (1. - uScatter);
       float round = atan(position.x, position.z + 2.);
-      float along = mix(-0.5, round, smoothstep(0.45, 1., t));
+      float along = mix(uWrap > 1.5 ? 0. : -0.5, round, smoothstep(0.45, 1., t));
       vec3 tied = vec3(sin(along), 0., cos(along)) * length(position.xz + vec2(0., 2.)) + vec3(0., position.y, -2.);
-      vec3 home = (uHome * vec4(mix(position, tied, uWrap * (1. - uScatter)), 1.)).xyz;
+      vec3 home = (uHome * vec4(mix(position, tied, wrap), 1.)).xyz;
       vec3 wild = vec3(sin(aSeed * 41. + uTime), cos(own * 53. + uTime * 0.8), sin(own * 29.)) * uScatter * 9. * (1. - t);
-      float way = smoothstep(0., mix(1., 0.6, uWrap), t);
+      float way = smoothstep(0., mix(1., 0.6, min(uWrap, 1.)), t);
       float bow = sin(t * 3.14159);
       world = mix((uLoose * vec4(from, 1.)).xyz, home, way) + bow * uArc + wild;
       world += vec3(sin(aSeed * 60.), cos(aSeed * 47.), sin(own * 38.)) * bow * 2.2;
@@ -616,7 +618,7 @@ export function createScene(canvas, tones, world) {
 
   /** Grains strewn over the front of the cubes. `folded`: for every cube the one it is while the thing is folded. */
   function strew(cubes, folded, rank) {
-    const each = Math.min(36, Math.max(6, Math.round((innerWidth < 760 ? 13_000 : 26_000) / cubes.length)));
+    const each = innerWidth < 760 ? GRAINS_EACH / 2 : GRAINS_EACH;
     const roll = dice(cubes.length);
     const total = cubes.length * each;
     // One grain for every cube, then the next for every cube: any first part of them covers the whole thing.

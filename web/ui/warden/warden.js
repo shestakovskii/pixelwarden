@@ -9,7 +9,7 @@ import { Spring } from "./spring.js";
 const YAW = 0.78;
 const PITCH_UP = 0.36;
 const PITCH_DOWN = 0.26;
-const LEAN = 0.13;
+const LEAN = 0.07;
 const HEAD_DELAY = 120;
 const BODY_DELAY = 240;
 const REST = 14_000; // ms without the pointer until he looks around by himself
@@ -119,7 +119,7 @@ export async function createWarden(container, {
     try {
       const [{ createScene }, { createClothes }] = await Promise.all([import("./scene.js"), import("./clothes.js")]);
       view = createScene(canvas, model.tones.length, world);
-      clothes = createClothes({ view, parts: model.parts, packed: model.packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor });
+      clothes = createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor });
     } catch (error) {
       console.warn("Warden: 3D is not available, showing a still picture.", error);
       view = clothes = null;
@@ -140,13 +140,13 @@ export async function createWarden(container, {
   /** Some of the cubes of a thing, always the same list for the same question. */
   function cubesOf(name, which, keep) {
     const key = `${name} ${which}`;
-    if (!chosen.has(key)) chosen.set(key, model.parts[name].filter(keep));
+    if (!chosen.has(key)) chosen.set(key, model.cubesOf(name).filter(keep));
     return chosen.get(key);
   }
   const pieces = (look = outfit) => {
-    const hidden = look.scarf ? RING : UNDER_RING;
+    const hidden = model.trimmed(look.suit, look.scarf) ? UNDER_RING : RING;
     return SLOTS.filter((slot) => look[slot]).toReversed()
-      .map((slot) => cubesOf(`${slot}.${look[slot]}`, `without ${hidden}`, (cube) => cube.ring !== hidden));
+      .map((slot) => cubesOf(model.fitted(slot, look[slot], look.suit), `without ${hidden}`, (cube) => cube.ring !== hidden));
   };
   let dressed = false;
   function dress() {
@@ -691,7 +691,7 @@ export async function createWarden(container, {
       if (view && !flat) {
         const { things, highest } = clothes.modelsOf(look);
         const gaze = yaw === null ? {} : { head: [yaw, 0, 0], body: [yaw * 0.35, 0, 0] };
-        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest, ring: !look.scarf });
+        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest, ring: model.trimmed(look.suit, look.scarf) });
         return;
       }
       const small = new OffscreenCanvas(100, Math.round((100 * target.height) / width));

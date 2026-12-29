@@ -1,8 +1,9 @@
 """Builds the clothes of the PixelWarden (original artwork, made only of simple shapes).
 
-python tools/warden/build.py   (needs numpy)
+python tools/warden/build.py   (needs numpy; with the word "necks" only what goes around the neck is made anew)
 
 base.py has the grid and the body they are cut to fit, hats.py, faces.py, necks.py and suits.py the things.
+What goes around the neck is made once more for every suit ("over"), so that it lies on it.
 Every thing is made twice on one grid (x right, y up, z to the viewer): as it is worn, and as it lies folded, bent or
 rolled up while nobody wears it. Only the visible cubes are written to web/ui/warden/model.json. Five bytes per cube,
 all first bytes, then all second ones and so on (that packs better):
@@ -11,6 +12,7 @@ octahedral map with 4 bits per axis.
 """
 import base64
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from importlib import import_module
@@ -24,7 +26,7 @@ from base import LOWEST, T, TONES, WARDEN, grow, head, neck, shift, soften, tors
 OUT = WARDEN / "model.json"
 person = head | neck | torso
 nothing = np.zeros_like(head)
-KINDS = {"hat": ("hats", "HATS"), "glasses": ("faces", "GLASSES"), "nose": ("faces", "NOSES"), "earrings": ("faces", "EARRINGS"), "scarf": ("necks", "NECKS"), "suit": ("suits", "SUITS")}
+KINDS = {"hat": ("hats", "HATS"), "glasses": ("faces", "GLASSES"), "nose": ("faces", "NOSES"), "earrings": ("faces", "EARRINGS"), "suit": ("suits", "SUITS")}
 
 
 def written(rows):
@@ -81,33 +83,61 @@ def worn_rows(slot, thing):
         return rows if thing.get("open") else np.concatenate([rows, floor_rows()])
     if slot in ("glasses", "nose", "earrings"):
         return pack(solid & ~head, tone, thin=True)
-    if slot == "scarf":
-        return pack(solid & ~head, tone, inside=neck | torso)
     return pack(solid & ~neck & ~head, tone, inside=neck)
 
 
 def build(slot):
     """Everything of one kind; each kind is made by a process of its own."""
     module = import_module(KINDS[slot][0])
-    parts, packed = {}, {}
+    parts, packed, over = {}, {}, {}
     for name, thing in getattr(module, KINDS[slot][1]).items():
         solid, tone = middle(thing["packed"])
         parts[f"{slot}.{name}"] = written(worn_rows(slot, thing))
         packed[f"{slot}.{name}"] = written(pack(solid, tone, around=nothing, inside=nothing))
     if slot == "suit":
-        locking, ring_tone = module.SPACE_RING
-        parts["spaceRing"] = written(pack(locking & ~neck, ring_tone, inside=neck | module.SUITS["space"]["worn"][0]))
-    return parts, packed
+        for name, trim in module.TRIMS.items():
+            solid, tone = trim["worn"]
+            parts[f"trim.{name}"] = written(pack(solid & ~neck, tone, inside=neck | module.SUITS[name]["worn"][0]))
+    return parts, packed, over
+
+
+def around_neck(suit):
+    """Everything that goes around the neck, cut to fit one suit, or him without any."""
+    module = import_module("necks")
+    parts, packed = {}, {}
+    for name, cut in module.CUTS.items():
+        base = module.Base(suit, name)
+        solid, tone = cut(base)
+        beneath = base.solid | base.over
+        rows = pack(solid & ~head, tone, around=person | beneath, inside=beneath, thin=name not in ("knit", "bandana"))
+        parts[f"scarf.{name}"] = written(rows)
+        if not suit:
+            folded, folded_tone = middle(module.PACKED[name])
+            packed[f"scarf.{name}"] = written(pack(folded, folded_tone, around=nothing, inside=nothing))
+    return (parts, packed, {}) if not suit else ({}, {}, {f"{name}@{suit}": part for name, part in parts.items()})
+
+
+def made(job):
+    return build(job[1]) if job[0] == "kind" else around_neck(job[1])
 
 
 if __name__ == "__main__":
-    parts, packed = {}, {}
-    with ProcessPoolExecutor(3) as pool:
-        for some_parts, some_packed in pool.map(build, KINDS):
+    suits = import_module("suits")
+    parts, packed, over = {}, {}, {}
+    jobs = [("neck", suit) for suit in (None, *suits.SUITS)]
+    if sys.argv[1:] == ["necks"]:  # the rest stays as it was made
+        kept = json.loads(OUT.read_text(encoding="utf-8"))
+        parts, packed = kept["parts"], kept["packed"]
+    else:
+        jobs = [("kind", slot) for slot in KINDS] + jobs
+    with ProcessPoolExecutor(max(1, min((os.cpu_count() or 2) // 2, 6))) as pool:
+        for some_parts, some_packed, some_over in pool.map(made, jobs):
             parts |= some_parts
             packed |= some_packed
-    text = json.dumps({"tones": TONES, "parts": parts, "packed": packed}, separators=(",", ":"))
+            over |= some_over
+    covered = {suit: trim["covered_by"] for suit, trim in suits.TRIMS.items()}
+    text = json.dumps({"tones": TONES, "parts": parts, "packed": packed, "over": over, "covered": covered}, separators=(",", ":"))
     OUT.write_text(text + "\n", encoding="utf-8", newline="\n")
     for name, part in parts.items():
         print(f"{name:20}{part['count']:6}{packed.get(name, {}).get('count', 0):6}")
-    print("cubes", sum(part["count"] for kind in (parts, packed) for part in kind.values()), "bytes", len(text))
+    print("cubes", sum(part["count"] for kind in (parts, packed, over) for part in kind.values()), "bytes", len(text))

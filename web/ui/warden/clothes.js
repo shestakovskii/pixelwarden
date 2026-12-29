@@ -15,7 +15,7 @@ const NEAR_FROM_AIR = 34; // a scarf let go on his face counts too
 const THROW = 130; // faster than this is a throw even close to him
 const LONGEST_FLIGHT = 6000;
 const PULL = 6; // px: less than this is a touch, not a pull
-const STREAM = { on: 860, off: 640, dust: 900 }; // ms
+const STREAM = { on: 860, off: 640, dust: 900, clasp: 640 }; // ms
 const IN_HAND = 0.85; // a thing in the hand is smaller than on him, so it never covers the page...
 const HAND_RADIUS = 13; // ...and the big ones are smaller still
 const HAND_DEPTH = 36; // in front of everything he has
@@ -78,6 +78,13 @@ const ORDER = {
   scarf: ({ x, y, z }) => (x < -3 && z > 6 && y < -31 ? 0.72 + (-31 - y) / 60 : (Math.abs(Math.atan2(x, z + 2) + 0.5) / Math.PI) * 0.62),
   suit: ({ y }) => (-20 - y) / 42, // from the collar down
 };
+/** These hang around the neck: they begin in front, go round on both sides and are closed behind. */
+const CLOSED_BEHIND = new Set(["scarf.chain", "scarf.medal", "scarf.garland", "scarf.tie"]);
+const fromTheFront = ({ x, z }) => (Math.abs(Math.atan2(x, z + 2)) / Math.PI) * 0.8;
+const orderOf = (name) => {
+  const [plain] = name.split("@");
+  return CLOSED_BEHIND.has(plain) ? fromTheFront : ORDER[plain.split(".")[0]];
+};
 /** The bow of the way through the air: hats come down from above, the rest from the front. */
 const ARC = {
   hat: new Vector3(0, 17, 9), glasses: new Vector3(0, 0, 15), nose: new Vector3(0, -2, 15), earrings: new Vector3(0, 2, 12),
@@ -85,12 +92,13 @@ const ARC = {
 };
 
 /**
- * view: the scene; parts, packed: cubes by "slot.value", worn and folded; often(name): how often a thing drifts by,
+ * view: the scene; model: his clothes, see loadModel(); often(name): how often a thing drifts by,
  * compared with the others; rarityOf(name): see KINDS; onSplash(x, y, strength): it fell on the lower edge of the window;
  * onWear(slot, value or null): the visitor changed the
  * outfit by hand; seek(slot, value, x, y): the place of the page that draws it out of a hand there, { x, y, width } or null; onDrop(slot, value, x, y): it was let go there, true when the page has taken it; onPop(x, y): something has just appeared on him at this point of the page.
  */
-export function createClothes({ view, parts, packed, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor = () => innerHeight }) {
+export function createClothes({ view, model, canHave, often, rarityOf, onWear, onPop, onDrop, onSplash, seek, floor = () => innerHeight }) {
+  const { parts, packed } = model;
   const worn = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
   const home = { head: new Matrix4(), body: new Matrix4() };
   const homeOf = (item) => (ON_HEAD.has(item.slot) ? home.head : home.body);
@@ -125,18 +133,21 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       const centre = low.clone().add(high).divideScalar(2);
       return { low, centre, size: high.clone().sub(low), top: high.y, radius: high.distanceTo(low) / 2 };
     };
-    return (measures[name] ??= { ...sizeOf(parts[name]), folded: sizeOf(packed[name]) });
+    return (measures[name] ??= { ...sizeOf(model.cubesOf(name)), folded: sizeOf(foldedOf(name)) });
   }
 
-  const shapeOf = (name) => ({ worn: parts[name], folded: packed[name] });
-  function make(slot, value) {
-    const name = `${slot}.${value}`;
+  const foldedOf = (name) => packed[name.split("@")[0]];
+  const shapeOf = (name) => ({ worn: model.cubesOf(name), folded: foldedOf(name) });
+  /** suit: what it is worn over. */
+  function make(slot, value, suit = null) {
+    const name = model.fitted(slot, value, suit);
     const { low, centre, size, top, radius, folded } = measure(name);
-    const mesh = view.addCloth(name, shapeOf(name), ORDER[slot]);
+    const mesh = view.addCloth(name, shapeOf(name), orderOf(name));
+    const closes = CLOSED_BEHIND.has(`${slot}.${value}`);
     mesh.userData.arc = ARC[slot];
-    mesh.userData.wrap = slot === "scarf" ? 1 : 0;
+    mesh.userData.wrap = closes ? 2 : slot === "scarf" ? 1 : 0;
     return {
-      slot, value, cubes: parts[name], centre, worn: size, top, radius, mesh, folded,
+      slot, value, name, closes, cubes: model.cubesOf(name), centre, worn: size, top, radius, mesh, folded,
       grip: new Vector3(folded.centre.x, folded.top - 1, folded.centre.z), // where the hand holds it
       hand: Math.min(IN_HAND, HAND_RADIUS / folded.radius),
       size: 1,
@@ -145,6 +156,18 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       pop: null, // { start, share } share: how much smaller it begins
       flow: null, // { share, dir, ms, done } share: 0 loose, 1 on him
     };
+  }
+
+  /** Which suit lies under the things around his neck. One that goes to dust is there until it is gone. */
+  const suitOn = () => (held?.pulled && held.item === worn.suit ? null : worn.suit?.value ?? leaving.find(({ item }) => item.slot === "suit")?.item.value ?? null);
+  /** The same thing cut for another suit, in the middle of whatever it is doing. */
+  function refit(item, suit) {
+    if (model.fitted(item.slot, item.value, suit) === item.name) return;
+    const { name, cubes, centre, worn: size, top, radius, root, mesh } = make(item.slot, item.value, suit);
+    Object.assign(mesh.userData, item.mesh.userData);
+    mesh.matrix.copy(item.mesh.matrix);
+    view.removeCloth(item.mesh);
+    Object.assign(item, { name, cubes, centre, worn: size, top, radius, root, mesh });
   }
 
   const scale = new Vector3();
@@ -236,7 +259,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
         else view.removeCloth(old.mesh);
       }
       const item = (worn[slot] = value ? make(slot, value) : null);
-      if (item && animate) startFlow(item, 0, 1, STREAM.dust, true, arrive(item));
+      if (item && animate) startFlow(item, 0, 1, item.closes ? STREAM.clasp : STREAM.dust, true, arrive(item));
     }
   }
 
@@ -372,7 +395,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     item.mesh.userData.faint = 0; // the hand may open before the thing has fully come into it
     if (close || (cancelled && wasWorn)) {
       item.mesh.userData.loose.copy(item.flow ? item.mesh.userData.loose : item.mesh.matrix);
-      startFlow(item, item.flow?.share ?? 0, 1, STREAM.on, false, arrive(item));
+      startFlow(item, item.flow?.share ?? 0, 1, item.closes ? STREAM.clasp : STREAM.on, false, arrive(item));
       if (wasWorn) return;
       if (worn[item.slot]) leave(worn[item.slot]);
       worn[item.slot] = item;
@@ -676,7 +699,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       target.item = wanted;
       const { slot, value } = wanted;
       // Over something else he wears there it would only be a muddle.
-      if (!worn[slot] || worn[slot] === wanted) target.ghost = make(slot, value);
+      if (!worn[slot] || worn[slot] === wanted) target.ghost = make(slot, value, suitOn());
     }
     const goal = wanted ? 1 : 0;
     target.lit = resting ? goal : target.lit + (goal - target.lit) * (1 - Math.exp(-9 * seconds));
@@ -812,12 +835,12 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
       const seen = lanes.filter(({ item, grown }) => item && grown > 0.8).map(({ place }) => view.toPage(place));
       return seen[Math.floor(Math.random() * seen.length)] ?? null;
     },
-    prepare: (name) => view.prepare(name, shapeOf(name), ORDER[name.split(".")[0]]),
+    prepare: (name) => view.prepare(name, shapeOf(name), orderOf(name)),
     /** These clothes for view.picture(), and how high they reach. */
     modelsOf(look) {
-      const names = SLOTS.filter((slot) => look[slot]).map((slot) => ({ slot, name: `${slot}.${look[slot]}` }));
+      const names = SLOTS.filter((slot) => look[slot]).map((slot) => ({ slot, name: model.fitted(slot, look[slot], look.suit) }));
       return {
-        things: names.map(({ slot, name }) => ({ name, shape: shapeOf(name), rank: ORDER[slot], onHead: ON_HEAD.has(slot) })),
+        things: names.map(({ slot, name }) => ({ name, shape: shapeOf(name), rank: orderOf(name), onHead: ON_HEAD.has(slot) })),
         highest: Math.max(0, ...names.map(({ name }) => measure(name).top)) + 4,
       };
     },
@@ -846,6 +869,7 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     step(seconds, time, now) {
       view.poseMatrix(now, 1, home.head);
       view.poseMatrix(now, 0, home.body);
+      if (worn.scarf && !(held?.pulled && worn.scarf === held.item)) refit(worn.scarf, suitOn());
       for (const slot of SLOTS) if (worn[slot] && !(held?.pulled && worn[slot] === held.item)) settle(worn[slot], seconds, time);
       for (const { item } of leaving) settle(item, seconds, time);
       if (held?.pulled) swing(seconds);
@@ -869,9 +893,9 @@ export function createClothes({ view, parts, packed, canHave, often, rarityOf, o
     get height() {
       return Math.max(0, ...SLOTS.map((slot) => (worn[slot] && worn[slot] !== held?.item ? worn[slot].top : 0)));
     },
-    /** The scarf hides the collar ring of the space suit. */
+    /** A scarf hides the collar ring of the space suit and the bow of the tuxedo. */
     get ring() {
-      return !worn.scarf || (worn.scarf === held?.item && held.pulled);
+      return !worn.scarf || (worn.scarf === held?.item && held.pulled) || model.trimmed(suitOn(), worn.scarf.value);
     },
     /** Ends every flight at once, for example when the picture is lost. */
     stop() {

@@ -67,7 +67,9 @@ monocle_tone = painted("gold", (glint, "light"))
 # An eye patch.
 patch_ = (np.abs((x + 7) / 6.4) ** 2.6 + np.abs((y - 0.5) / 6) ** 2.6 <= 1) & (z >= 16) & (z <= 18)
 patch_core = patch_ & (np.abs((x + 7) / 4.9) ** 2.6 + np.abs((y - 0.5) / 4.6) ** 2.6 <= 1)
-patch_band = grow(cranium, 1.8) & ~cranium & (np.abs(y - 4.4 - 0.32 * x) <= 0.9)
+# His head is wider than the shape hats are grown from in some places, and there the strap would have holes.
+skull = cranium | head
+patch_band = grow(skull, 1.8) & ~skull & (np.abs(y - 4.4 - 0.32 * x) <= 1.2)
 patch = patch_ | patch_band
 patch_tone = painted("frame", (patch_core, "tux"), (patch_core & (z >= 18) & (np.abs(x + 7) + np.abs(y - 0.5) <= 2), "badge"))
 
