@@ -26,7 +26,7 @@ The page only, the contract is the same:
   planet on a ring; three new looks made of them.
 - The page tells a newcomer more: what a contract is, what testnet is, whom this is for, and after every check what to do
   next. It also says that it has no pay button yet. The texts are shorter and name who does what.
-- The money on the line is five coins, and the line shows whether the shop's code is the approved one.
+- The money on the line is five XLM tokens, and the line shows whether the shop's code is the approved one.
 - Page 06 has the commands that check everything, each with a button that copies it. Page 08 has numbers that a test
   counts again, and what is missing before real money.
 - An address without a contract on testnet is told in plain words.
@@ -34,7 +34,7 @@ The page only, the contract is the same:
 - There is something for whoever goes on where the page ends.
 - Squares, lines and the strip have the same metal, and the file field is a scanner.
 - Four more backgrounds, which are won by using the page, and four more colours for his light.
-- The card of a warden has a QR code that opens it on a phone: dark grains on a light plate with the shield in the
+- The card of a warden has a QR code that opens it on a phone: light grains on a dark plate with the shield in the
   middle. "Show the QR code of his card" shows it large. Its link is shorter than the one that is copied.
 - The card counts the testnet transactions of his live runs, from this version on.
 - A thing that is thrown away breaks where it first touches the lower edge or a side of the window, and its pieces fly
@@ -43,7 +43,12 @@ The page only, the contract is the same:
 - The header works while the profile or another window is open: menus, language, theme and movement. A link in it
   closes the window and turns the page.
 - Quick presses on the page have four ways, one after another: the letters hop, fly apart, are drawn to the hand or get
-  mixed up. What drifts by and the warden go along.
+  mixed up. What drifts by and the warden go along. The ring of such a press runs over the whole window, and each
+  letter, word and button moves when the ring gets there. The page itself keeps its layout.
+- Who goes on pressing the warden: at six something happens to him, at ten his head turns, at fifteen he goes down.
+- The lever is a lever with a ball, and arrows show where to pull it.
+- The menus have the thick metal of the buttons, an outline marks the page of now, and they close as they open.
+- The fitting room shows in each row what comes next. The limits on page 05 are cards, the words on page 07 are larger.
 - Austrian German is gone, German stays: six languages.
 - Palestine is in the list of countries.
 - When the browser blocks notices, the profile says so after a reload too, not only on the day it was asked.

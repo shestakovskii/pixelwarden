@@ -1069,6 +1069,9 @@ h1 > span + span {
 .lever-blue {
   fill: var(--blue);
 }
+.lever-rod {
+  fill: var(--soft);
+}
 .lever-knob {
   fill: var(--button);
 }
@@ -1078,17 +1081,64 @@ h1 > span + span {
 .lever-grip {
   fill: color-mix(in srgb, #000 35%, var(--button));
 }
+/* Up or to the left it is the approved code; pulled, another one. The hand over it moves it a little. */
+.lever-stick {
+  transform: var(--up);
+}
+[data-lever-style="arm"] #lever {
+  --up: rotate(-40deg);
+  --near: rotate(-32deg);
+  --down: rotate(40deg);
+  --back: rotate(32deg);
+}
+:is([data-lever-style="slot"], [data-lever-style="knife"]) #lever {
+  --up: scaleY(1);
+  --near: scaleY(0.9);
+  --down: scaleY(-1);
+  --back: scaleY(-0.9);
+}
+[data-lever-style="wall"] #lever {
+  --up: translateY(0);
+  --near: translateY(1px);
+  --down: translateY(8px);
+  --back: translateY(7px);
+}
+[data-lever-style="arm"] .lever-stick {
+  transform-origin: 12px 18px;
+}
+:is([data-lever-style="slot"], [data-lever-style="knife"]) .lever-stick {
+  transform-origin: 12px 12px;
+}
 [data-motion="on"] .lever-stick {
   transition: transform 0.24s steps(8);
 }
 #lever:hover .lever-stick {
-  transform: translateY(1px);
+  transform: var(--near);
 }
 #lever[aria-checked="true"] .lever-stick {
-  transform: translateY(8px);
+  transform: var(--down);
 }
 #lever[aria-checked="true"]:hover .lever-stick {
-  transform: translateY(7px);
+  transform: var(--back);
+}
+/* Only one of the two lamps is on; the wall switch covers the other one. */
+:root:not([data-lever-style="wall"]) :is(#lever[aria-checked="false"] .lever-red, #lever[aria-checked="true"] .lever-blue) {
+  fill: none;
+}
+/* Where to pull, until somebody has done it. */
+.lever-hint {
+  fill: var(--blue);
+}
+#lever[aria-checked="true"] .lever-hint {
+  visibility: hidden;
+}
+[data-motion="on"] .lever-hint {
+  animation: pull-me 1.2s steps(2) infinite;
+}
+@keyframes pull-me {
+  50% {
+    opacity: 0.25;
+  }
 }
 #lever[aria-checked="true"] .lever-knob {
   fill: var(--danger);
@@ -1521,9 +1571,6 @@ html {
   height: 100%;
   image-rendering: pixelated;
   pointer-events: none;
-}
-.beam[data-money="plug"] i {
-  visibility: hidden;
 }
 .beam-word {
   position: absolute;
@@ -2168,9 +2215,33 @@ dd p {
   height: 10px;
   background: var(--soft);
 }
+/* A page of its own: each is a card with a cross. */
+.limits:not(#about .limits) {
+  gap: 12px;
+}
+.limits li[data-dither] {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: 12px 24px 12px 64px;
+  font-size: clamp(15px, 1.25vw, 18px);
+}
+.limits li[data-dither]::before {
+  left: 22px;
+  top: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  background: var(--blue);
+  clip-path: polygon(0 0, 20% 0, 20% 20%, 40% 20%, 40% 40%, 60% 40%, 60% 20%, 80% 20%, 80% 0, 100% 0, 100% 20%, 80% 20%, 80% 40%, 60% 40%, 60% 60%, 80% 60%, 80% 80%, 100% 80%, 100% 100%, 80% 100%, 80% 80%, 60% 80%, 60% 60%, 40% 60%, 40% 80%, 20% 80%, 20% 100%, 0 100%, 0 80%, 20% 80%, 20% 60%, 40% 60%, 40% 40%, 20% 40%, 20% 20%, 0 20%);
+}
 /* The whole card is the link. */
 .links a {
+  font-size: clamp(18px, 1.7vw, 24px);
   font-weight: 700;
+  line-height: 1.35;
+}
+.links li {
+  padding-inline-end: 72px;
 }
 .links a::after {
   content: "";
@@ -2183,15 +2254,16 @@ dd p {
 .links a::before {
   content: "\2197";
   position: absolute;
-  top: calc(50% - 0.8em);
+  top: calc(50% - 0.7em);
   right: 24px;
   color: var(--blue);
+  font-size: 30px;
 }
 .links small {
   display: block;
-  margin-top: 2px;
+  margin-top: 6px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: clamp(15px, 1.2vw, 17px);
 }
 #examples-title {
   margin: 14px 0 0;
@@ -2781,7 +2853,7 @@ label.switch {
 }
 .fit-row {
   display: grid;
-  grid-template-columns: 96px 48px 48px 1fr 48px;
+  grid-template-columns: 96px 48px 48px minmax(130px, 165px) 48px minmax(0, 1fr);
   align-items: center;
   gap: 0 12px;
   position: relative;
@@ -2834,6 +2906,60 @@ label.switch {
 }
 .fit-words b {
   font-weight: 700;
+}
+/* What else there is in this row, see choices.js. */
+.fit-more {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  height: 52px;
+  overflow: hidden;
+  padding-inline-end: 12px;
+}
+.fit-more > span {
+  flex: none;
+  cursor: pointer;
+}
+.fit-more canvas {
+  display: block;
+  opacity: 0.45;
+}
+.fit-more > span:hover canvas {
+  opacity: 1;
+}
+.fit-dot {
+  width: 10px;
+  height: 10px;
+  background: color-mix(in srgb, var(--kind, var(--soft)) 45%, var(--bg));
+}
+.fit-more:has(.fit-dot) {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.fit-dot:hover,
+.fit-dot.is-now {
+  background: var(--kind, var(--blue));
+  outline: 2px solid var(--ink);
+}
+.fit-more b {
+  color: var(--blue);
+  font: 800 20px/1 var(--font);
+}
+.fit-more progress {
+  width: 120px;
+  height: 10px;
+  border: 0;
+  background: var(--line);
+  appearance: none;
+}
+.fit-more progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.fit-more progress::-webkit-progress-value,
+.fit-more progress::-moz-progress-bar {
+  background: var(--blue);
 }
 .fit-row .thing-line {
   color: color-mix(in srgb, var(--kind, var(--soft)) 75%, var(--ink));
@@ -3652,6 +3778,9 @@ label.switch {
   }
   .tabs.pages {
     gap: 0 18px;
+  }
+  .fit-more {
+    display: none;
   }
   .fit-row {
     grid-template-columns: 58px 36px 44px 1fr 36px;

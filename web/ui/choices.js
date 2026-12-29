@@ -6,7 +6,9 @@ const CHOICES = {
   menu: ["glide", "wide", "list"],
   notice: ["picture", "big", "words"],
   wardrobe: ["fitting", "shelves", "grid"],
-  money: ["coins", "plug", "bounce"],
+  money: ["xlm", "notes", "dollar", "coins"],
+  lever: ["arm", "slot", "knife", "wall"],
+  rows: ["strip", "track", "count"],
   press: ["mix", "hop", "blast", "pull", "glitch"],
 };
 export const inStudio = new URLSearchParams(location.search).has("studio");

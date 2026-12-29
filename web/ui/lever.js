@@ -2,8 +2,10 @@
 // Nothing is sent from here. It plays back the recorded transactions, says so and links every one of them.
 // While the story runs live, the lever only shows where the live run is; a press goes to the button of that run.
 import recorded from "../recorded-run.json";
+import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
+import { LEVERS } from "./levers.js";
 import { explorerLink } from "./run-view.js";
 import { status } from "./status.js";
 
@@ -26,6 +28,9 @@ export function createLever({ wire, onStep, onSwap }) {
   let timer = 0;
   let live = null; // the last step of a live run; "" before the first
   let held = false; // a live run is under way
+  const paint = () => (lever.querySelector("svg").innerHTML = LEVERS[choices.lever]);
+  choices.addEventListener("change", paint);
+  paint();
 
   const isDown = () => lever.getAttribute("aria-checked") === "true";
 

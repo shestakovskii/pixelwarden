@@ -1,6 +1,6 @@
-// The QR code of a card: dark grains on a light plate, and the shield in a round hole in the middle.
-// What phones need of it: dark on light, because many programs do not look for the opposite; everything they find their
-// way by stays whole squares; no grain is thinner than MIN of its place; the empty rim is as wide as the standard asks;
+// The QR code of a card: light grains on a dark plate, and the shield in a round hole in the middle.
+// Light on dark is how it was wanted. Not every program looks for that: the link beside it says the same.
+// What phones need of it: a great contrast; everything they find their way by stays whole squares; no grain is thinner than MIN of its place; the empty rim is as wide as the standard asks;
 // and what the hole takes away is far less than the code can repair.
 export const RIM = 4; // modules of nothing around the code
 export const HOLE = 4.6; // modules from the middle: nothing is painted nearer than that
@@ -9,8 +9,8 @@ const PLAIN = 41; // modules along a side: up to here there is no small eye unde
 const EYE = 7;
 const LINE = 6; // the row and the column that count the modules
 const SMALL = 2; // modules from the middle of a small eye to its edge
-const PLATE = "#f5f7ff";
-const DARK = "#0b0e1a";
+const PLATE = "#0b0e1a";
+const LIGHT = "#f5f7ff";
 
 let making = null;
 /** The generator is only fetched for a card that is looked at. null when that fails: a card without its code is still a card. */
@@ -50,7 +50,7 @@ export function isGuide(x, y, size) {
 }
 const chance = (x, y) => Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
 
-/** Paints the shield of the header, `width` wide, in the colours it has there, or in these two on a light plate. */
+/** Paints the shield of the header, `width` wide, in the colours it has there, or in these two. */
 export function paintLogo(context, left, top, width, [bright, deep] = []) {
   const svg = document.querySelector(".logo svg");
   context.save();
@@ -66,11 +66,11 @@ export function paintLogo(context, left, top, width, [bright, deep] = []) {
 
 /**
  * Paints the code into a square of the canvas, its empty rim included. rows: see modulesOf().
- * colours: his light, bright and deep; the grains on the right have the deep one.
+ * colours: his light, bright and deep; the grains on the right have the bright one.
  */
 export function paintCode(context, rows, { x: left, y: top, width, colours }) {
   const size = rows.length;
-  const to = colours[1];
+  const to = colours[0];
   const cell = Math.floor(width / (size + 2 * RIM)); // whole pixels, or the eyes would have soft edges
   const start = Math.round((width - size * cell) / 2);
   const middle = width / 2;
@@ -79,7 +79,7 @@ export function paintCode(context, rows, { x: left, y: top, width, colours }) {
   context.fillStyle = PLATE;
   context.fillRect(0, 0, width, width);
   const ink = context.createLinearGradient(start, 0, start + size * cell, 0);
-  for (const [at, colour] of [[0, DARK], [0.35, DARK], [0.75, to], [1, to]]) ink.addColorStop(at, colour);
+  for (const [at, colour] of [[0, LIGHT], [0.35, LIGHT], [0.75, to], [1, to]]) ink.addColorStop(at, colour);
   context.fillStyle = ink;
   rows.forEach((row, y) => row.forEach((on, x) => {
     if (!on || inHole(x, y, size)) return;
@@ -100,6 +100,6 @@ export function paintCode(context, rows, { x: left, y: top, width, colours }) {
   context.arc(middle, middle, (HOLE - 0.75) * cell, 0, 2 * Math.PI);
   context.stroke();
   const shield = 6.4 * cell;
-  paintLogo(context, middle - shield / 2, middle - shield / 2, shield, colours);
+  paintLogo(context, middle - shield / 2, middle - shield / 2, shield, [to, PLATE]);
   context.restore();
 }

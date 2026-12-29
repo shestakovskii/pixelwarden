@@ -58,7 +58,8 @@ test("transfers fly between two seen places of dry land", () => {
   const [a, b] = [onGlobe([10, 50]), onGlobe([60, 20])];
   assert.ok(near(along(a, b, 0), a) && near(along(a, b, 1), b) && near(along(a, a, 0.5), a));
   assert.ok(Math.abs(Math.hypot(...along(a, b, 0.4)) - 1) < 1e-9);
-  const way = chooseWay(land, ([, , z]) => z > 0.3);
+  let way = null; // it tries by chance and may find none, then the page asks again
+  for (let i = 0; i < 50 && !way; i++) way = chooseWay(land, ([, , z]) => z > 0.3);
   assert.ok(way.a[2] > 0.3 && way.b[2] > 0.3 && way.angle >= 0.45 && way.angle <= 1.5);
   assert.equal(chooseWay(land, () => false), null);
 });

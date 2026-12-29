@@ -15,7 +15,9 @@ const NAMES = {
   menu: ["Меню вверху", { glide: "Плашка скользит", wide: "Во всю ширину", list: "Короткий список" }],
   notice: ["Уведомление о вещи", { picture: "Картинка слева", big: "Большая картинка", words: "Только слова" }],
   wardrobe: ["Гардероб в профиле", { fitting: "Примерочная", shelves: "Полки", grid: "Сетка" }],
-  money: ["Как идут деньги (страница 01)", { coins: "Пять монет", plug: "Провод и вилка", bounce: "Монета прыгает" }],
+  money: ["Как идут деньги (страница 01)", { xlm: "Жетоны XLM (криптовалюта проекта)", notes: "Бумажные деньги", dollar: "Знаки доллара", coins: "Пять монет" }],
+  lever: ["Рычаг (страница 01)", { arm: "Рычаг с шаром, стоит на полу", slot: "Ручка автомата, тянуть вниз", knife: "Рубильник", wall: "Прежний, на стене" }],
+  rows: ["Ряды гардероба: что справа", { strip: "Картинки следующих вещей", track: "Квадратик на каждую вещь", count: "Сколько собрано" }],
   press: ["Частые нажатия по фону", { mix: "По очереди", hop: "Буквы прыгают", blast: "Буквы разлетаются", pull: "Буквы тянет к руке", glitch: "Помехи" }],
 };
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
@@ -75,6 +77,13 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
       document.querySelector("dialog[open]")?.close();
       const at = { clientX: innerWidth * 0.3, clientY: innerHeight * 0.45, bubbles: true };
       for (let i = 0; i < 8; i++) setTimeout(() => document.body.dispatchEvent(new PointerEvent("pointerdown", at)), 300 + i * 140);
+    },
+    rows: () => openProfile("wardrobe"),
+    /** There and back again. */
+    lever() {
+      document.querySelector("dialog[open]")?.close();
+      $("story").scrollIntoView({ behavior: "instant" });
+      for (const wait of [900, 3600]) setTimeout(() => $("lever").click(), wait);
     },
     // The whole story once: the money arrives, then it is refused, then it is lost.
     money() {

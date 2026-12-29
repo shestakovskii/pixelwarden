@@ -216,19 +216,8 @@
         <!-- lever.js: recorded transactions, played back by the visitor's hand. -->
         <div id="swap">
           <button id="lever" class="quiet" type="button" role="switch" aria-checked="false" aria-label="Swap the shop's code" data-i18n-attr="aria-label:hero.lever">
-            <!-- A switch on a wall. The handle covers one of two lamps: blue is the code that was approved, red another one. -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="lever-rim" d="M6 0h12v1h1v1h1v20h-1v1h-1v1H6v-1H5v-1H4V2h1V1h1z" />
-              <path class="lever-face" d="M7 1h10v1h1v1h1v18h-1v1h-1v1H7v-1H6v-1H5V3h1V2h1z" />
-              <path class="lever-slot" d="M10 4h4v16h-4z" />
-              <path class="lever-red" d="M11 6h2v3h-2z" />
-              <path class="lever-blue" d="M11 15h2v3h-2z" />
-              <g class="lever-stick">
-                <path class="lever-knob" d="M3 5h18v1h1v4h-1v1H3v-1H2V6h1z" />
-                <path class="lever-light" d="M3 5h18v1H3z" />
-                <path class="lever-grip" d="M7 7h10v1H7zM7 9h10v1H7z" />
-              </g>
-            </svg>
+            <!-- levers.js paints it. -->
+            <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
           </button>
           <div>
             <p class="lever-head"><span id="lever-code"></span> <button id="lever-play" class="quiet" type="button" data-i18n="hero.play">Play it all</button></p>
@@ -354,11 +343,11 @@
         <p class="mark" aria-hidden="true"><b>05</b><i>/ 09</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <ul class="limits">
-          <li data-i18n="limits.1">It checks only transfers and calls sent through PixelWarden. A direct transfer goes past it.</li>
-          <li data-i18n="limits.2">Unchanged code can still be unsafe. You decide what to approve.</li>
-          <li data-i18n="limits.3">It does not bring back money you sent before the swap.</li>
-          <li data-i18n="limits.4">It compares code, not stored settings. An admin can still change whatever the code allows.</li>
-          <li data-i18n="limits.5">This page has no pay button yet: it checks and watches. To pay through PixelWarden you call our contract; the guide on GitHub shows how.</li>
+          <li data-dither><span data-i18n="limits.1">It checks only transfers and calls sent through PixelWarden. A direct transfer goes past it.</span></li>
+          <li data-dither><span data-i18n="limits.2">Unchanged code can still be unsafe. You decide what to approve.</span></li>
+          <li data-dither><span data-i18n="limits.3">It does not bring back money you sent before the swap.</span></li>
+          <li data-dither><span data-i18n="limits.4">It compares code, not stored settings. An admin can still change whatever the code allows.</span></li>
+          <li data-dither><span data-i18n="limits.5">This page has no pay button yet: it checks and watches. To pay through PixelWarden you call our contract; the guide on GitHub shows how.</span></li>
         </ul>
         <a class="quiet onward" href="#past" data-i18n="limits.more">Has this ever happened?</a>
       </section>
