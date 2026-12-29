@@ -198,7 +198,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
       code.show(cardOf(store.data)).then((shown) => {
         if (shown) return;
         code.canvas.hidden = true;
-        render();
+        say("share.noPicture");
       });
     }
     const { cards } = store.data;

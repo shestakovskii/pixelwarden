@@ -3,6 +3,8 @@ import { $ } from "./dom.js";
 
 const openers = new WeakMap(); // window -> what had the focus before
 const openOne = () => document.querySelector("dialog[open]");
+/** A menu of the header lies over the window: Escape or a press next to it closes the menu, not the window. */
+const menuOpen = () => Boolean(document.querySelector(".opener[aria-expanded='true'], #menu:popover-open"));
 const rest = (resting) => {
   for (const part of document.querySelectorAll("main, footer, #rail")) part.inert = resting;
 };
@@ -29,7 +31,7 @@ export function showBeside(dialog) {
 document.addEventListener("keydown", (event) => {
   const dialog = openOne();
   if (event.key !== "Escape" || !dialog || event.defaultPrevented) return;
-  if (document.querySelector(".opener[aria-expanded='true'], #menu:popover-open")) return; // first the menu over it
+  if (menuOpen()) return;
   event.preventDefault();
   dialog.close();
 });
@@ -41,7 +43,7 @@ document.addEventListener("click", (event) => {
 
 let press = null; // where the hand came down
 document.addEventListener("pointerdown", ({ target, clientX, clientY }) => {
-  press = { inside: Boolean(target.closest?.("dialog")), x: clientX, y: clientY };
+  press = { spent: Boolean(target.closest?.("dialog")) || menuOpen(), x: clientX, y: clientY };
 }, { capture: true, passive: true });
 
 /**
@@ -49,7 +51,7 @@ document.addEventListener("pointerdown", ({ target, clientX, clientY }) => {
  * Whoever drags a thing or selects words and lets go there has not pressed there.
  */
 document.addEventListener("click", ({ target, clientX, clientY }) => {
-  if (press && (press.inside || Math.hypot(clientX - press.x, clientY - press.y) > 6)) return;
+  if (press && (press.spent || Math.hypot(clientX - press.x, clientY - press.y) > 6)) return;
   const dialog = openOne();
   if (!dialog || !target.closest?.("#stage, #backdrop, html") || target.closest("dialog, .top, #notices, #studio, .metal, button, a")) return;
   const { left, right, top } = $("warden").getBoundingClientRect();

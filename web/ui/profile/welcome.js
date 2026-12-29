@@ -186,6 +186,7 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
 
   return {
     open() {
+      if (dialog.open) return;
       showBeside(dialog);
       go(0);
       onOpen(true);
