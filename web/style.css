@@ -2393,12 +2393,14 @@ footer {
 }
 
 /* Texts whose letters move, see fx/press.js. */
-.loose > span {
-  white-space: nowrap;
+pw-text {
+  pointer-events: none; /* a click means what is around the letters, which are gone before long */
 }
-.loose i {
+pw-word,
+pw-letter {
   display: inline-block;
-  font-style: inherit;
+  text-indent: 0;
+  white-space: pre;
 }
 
 /* ---- Profile, setting up, messages ---- */

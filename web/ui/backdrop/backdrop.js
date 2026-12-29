@@ -2,14 +2,14 @@
 // others, which are only worked out.
 import { colourOf } from "../colour.js";
 import { createPace, still } from "../motion.js";
+import { RING_LIFE, ringOfNow } from "../presses.js";
 import { BACKDROPS } from "../profile/things.js";
 import flowersUrl from "./flowers.webp";
 import { drawGl, loadPicture, openGl, resizeGl, setUpGl } from "./glyphs.js";
 
 const CELL = [8, 13]; // CSS pixels
 const FRAME = 36; // ms: with the next picture of the screen that makes 20 to 24 a second
-const RINGS = 5; // presses that can be seen at once
-const RING_LIFE = 1.7; // seconds
+const RINGS = 8; // that can be seen at once
 const CALM = 40; // the second of its own time that is seen while nothing moves
 
 const FRAGMENT = `#version 300 es
@@ -19,7 +19,7 @@ uniform vec2 uSize, uCell, uPointer;
 uniform float uTime, uScale, uWide, uCount, uStrength, uCalm;
 uniform vec4 uKind, uMore; // how much of each background, in the order of BACKDROPS; together 1
 uniform vec3 uInk, uBlue, uQuiet;
-uniform vec3 uRings[${RINGS}]; // a press: where, and how many seconds ago
+uniform vec4 uRings[${RINGS}]; // a press: where, how many seconds ago, and how many px its ring runs
 out vec4 color;
 
 float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -96,7 +96,7 @@ void main() {
     float age = uRings[i].z;
     if (age < 0.) continue;
     float share = age / ${RING_LIFE.toFixed(1)};
-    float gap = (distance(middle, uRings[i].xy) / uScale - 640. * (1. - pow(1. - share, 2.))) / 34.;
+    float gap = (distance(middle, uRings[i].xy) / uScale - uRings[i].w * (1. - pow(1. - share, 2.))) / 34.;
     ring += (exp(-gap * gap) + .35 * exp(-(gap + 3.2) * (gap + 3.2))) * (1. - share);
   }
   ring = min(ring, 1.);
@@ -151,7 +151,7 @@ export async function startBackdrop(canvas, first) {
   let kind = BACKDROPS.indexOf(first);
   const shares = BACKDROPS.map((_, i) => (i === kind ? 1 : 0));
   const pointer = { x: -9999, y: -9999, wantX: -9999, wantY: -9999 };
-  let rings = []; // { x, y, start } newest last
+  let rings = []; // { x, y, reach, start } newest last
   let time = CALM; // the first frame is already in the middle of the movement
   let before = 0;
   const pace = createPace();
@@ -162,9 +162,9 @@ export async function startBackdrop(canvas, first) {
     gl.uniform1f(at.uTime, time);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
     rings = rings.filter(({ start }) => time - start < RING_LIFE);
-    const values = new Float32Array(RINGS * 3).fill(-1);
-    rings.forEach(({ x, y, start }, i) => values.set([x * ratio, y * ratio, time - start], i * 3));
-    gl.uniform3fv(at.uRings, values);
+    const values = new Float32Array(RINGS * 4).fill(-1);
+    rings.forEach(({ x, y, start, reach }, i) => values.set([x * ratio, y * ratio, time - start, reach], i * 4));
+    gl.uniform4fv(at.uRings, values);
     drawGl(gl);
   }
   function tick(now) {
@@ -195,15 +195,16 @@ export async function startBackdrop(canvas, first) {
     if (pointer.wantX < -999) [pointer.x, pointer.y] = [event.clientX, event.clientY];
     [pointer.wantX, pointer.wantY] = [event.clientX, event.clientY];
   }, { passive: true });
-  function press({ clientX, clientY }) {
-    if (!still.matches) rings = [...rings, { x: clientX, y: clientY, start: time }].slice(-RINGS);
+  function press() {
+    const ring = ringOfNow();
+    if (ring && !still.matches) rings = [...rings, { ...ring, start: time }].slice(-RINGS);
   }
   // A finger that lands to scroll is not a press, so touch waits for the click.
   addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" && event.button === 0) press(event);
+    if (event.pointerType !== "touch" && event.button === 0) press();
   }, { passive: true });
   addEventListener("click", (event) => {
-    if (event.pointerType === "touch") press(event);
+    if (event.pointerType === "touch") press();
   }, { passive: true });
   addEventListener("resize", () => {
     resize();
