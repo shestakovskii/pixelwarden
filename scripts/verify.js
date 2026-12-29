@@ -12,6 +12,7 @@ import { read, readJson, testnet, tripwire } from "./play.js";
 
 const PAGE = "https://shestakovskii.github.io/pixelwarden/";
 const HORIZON = "https://horizon-testnet.stellar.org";
+const patient = () => ({ signal: AbortSignal.timeout(TESTNET.patience) });
 
 let failed = 0;
 async function claim(text, check) {
@@ -32,7 +33,7 @@ const same = (seen, wanted) => seen === wanted || `expected ${wanted}, found ${s
 async function outcome(hash) {
   const result = await retryBusy(() => testnet.server.getTransaction(hash));
   if (result.status !== "NOT_FOUND") return { status: result.status, reason: result.status === "FAILED" ? failureReason(result) : null };
-  const response = await fetch(`${HORIZON}/transactions/${hash}`);
+  const response = await fetch(`${HORIZON}/transactions/${hash}`, patient());
   if (!response.ok) throw new Error(`nobody knows this transaction any more (${response.status}); testnet is wiped now and then`);
   return { status: (await response.json()).successful ? "SUCCESS" : "FAILED", old: true };
 }
@@ -86,7 +87,7 @@ await claim("every transaction in the README belongs to a recorded run", async (
 if (!process.argv.includes("--offline-page")) {
   await claim(`the published page works with this contract (${PAGE})`, async () => {
     const text = async (url) => {
-      const response = await fetch(url);
+      const response = await fetch(url, patient());
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
       return response.text();
     };

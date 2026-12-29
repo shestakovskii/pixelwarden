@@ -11,7 +11,7 @@ export const explorerLink = (text, path) =>
   element("a", text, { href: `${TESTNET.explorer}/${path}`, target: "_blank", rel: "noopener" });
 
 export async function fetchBytes(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(TESTNET.patience) });
   if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
 }

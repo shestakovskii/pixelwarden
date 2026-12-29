@@ -427,7 +427,7 @@
   "legal.privacy.4.title": "Was alle sehen können",
   "legal.privacy.4.text": "Was im Stellar-Testnet steht, ist öffentlich, und wir können es nicht entfernen. Der Live-Durchlauf nutzt neue Wegwerfkonten, nicht deine.",
   "legal.privacy.5.title": "Deine Karte und deine Bilder",
-  "legal.privacy.5.text": "Der Link zu seiner Karte und ihr Bild enthalten seinen Namen, Firma und Land, falls du sie eingetragen hast, Kleidung, Farbe, Hintergrund, ersten Tag, die Zahl der beobachteten und der geprüften Verträge und deiner Testnet-Transaktionen und wie viele Sachen dir gehören. Das Bild des Profils enthält das ganze Profil. Beides geht nur dorthin, wohin du es schickst.",
+  "legal.privacy.5.text": "Der Link zu seiner Karte und ihr Bild enthalten seinen Namen, Firma und Land, falls du sie eingetragen hast, Kleidung, Farbe, Hintergrund, ersten Tag, die Zahl der beobachteten und der geprüften Verträge und der Testnet-Transaktionen deiner Live-Durchläufe und wie viele Sachen dir gehören. Das Bild des Profils enthält das ganze Profil. Beides geht nur dorthin, wohin du es schickst.",
   "legal.privacy.6.title": "Fragen",
   "legal.privacy.6.text": "Frag auf GitHub unter \"Fragen oder Fehler melden\". Was dort steht, ist öffentlich, also schreib nichts Privates.",
   "legal.terms.title": "Nutzungsbedingungen",

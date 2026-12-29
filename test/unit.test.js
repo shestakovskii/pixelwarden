@@ -178,6 +178,16 @@ test("a server that accepts the question and never answers is given up", async (
   assert.ok(TESTNET.patience > 0);
 });
 
+test("a server that begins an answer and never ends it is given up", async (context) => {
+  const stalled = (signal) => new ReadableStream({ start: (body) => signal.addEventListener("abort", () => body.error(signal.reason)) });
+  context.mock.method(globalThis, "fetch", async (_, { signal }) => new Response(stalled(signal)));
+  const alive = setTimeout(() => {}, 5000);
+  const { server } = new Testnet({ ...TESTNET, patience: 30 });
+  const error = await Promise.race([server.getHealth().catch((reason) => reason), new Promise((done) => setTimeout(done, 2000))]);
+  clearTimeout(alive);
+  assert.deepEqual(failure("check.failed", error), ["error.network"]);
+});
+
 test("a file that cannot be a contract is refused", async () => {
   await assert.rejects(fingerprint(new Blob(["<html></html>"])), { code: "notWasm" });
   await assert.rejects(fingerprint(new Blob([])), { code: "notWasm" });

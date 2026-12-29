@@ -427,7 +427,7 @@
   "legal.privacy.4.title": "Ce que tout le monde peut voir",
   "legal.privacy.4.text": "Ce qui est écrit sur le testnet Stellar est public et nous ne pouvons pas l'effacer. L'essai en direct utilise de nouveaux comptes jetables, pas les vôtres.",
   "legal.privacy.5.title": "Votre carte et vos images",
-  "legal.privacy.5.text": "Le lien vers sa carte et l'image de celle-ci contiennent son nom, l'entreprise et le pays si vous les avez écrits, ses vêtements, sa couleur, le fond, son premier jour, le nombre de contrats surveillés et vérifiés, celui de vos transactions testnet et combien d'objets sont à vous. L'image du profil contient tout le profil. Ils ne vont que là où vous les envoyez.",
+  "legal.privacy.5.text": "Le lien vers sa carte et l'image de celle-ci contiennent son nom, l'entreprise et le pays si vous les avez écrits, ses vêtements, sa couleur, le fond, son premier jour, le nombre de contrats surveillés et vérifiés, celui des transactions testnet de vos essais en direct et combien d'objets sont à vous. L'image du profil contient tout le profil. Ils ne vont que là où vous les envoyez.",
   "legal.privacy.6.title": "Questions",
   "legal.privacy.6.text": "Écrivez sur GitHub, sous \"Poser une question, signaler un problème\". Ce qui y est écrit est public : n'y mettez rien de privé.",
   "legal.terms.title": "Conditions d'utilisation",

@@ -133,6 +133,11 @@ export const refusalOf = (signing) =>
 export class Testnet {
   constructor({ rpcUrl, passphrase, patience } = TESTNET) {
     this.server = new rpc.Server(rpcUrl, { timeout: patience });
+    // An answer that breaks off comes out of the library as one without data, and then as a TypeError.
+    this.server.httpClient.interceptors.response.use((response) => {
+      if (response.data === undefined) throw new Error(`network error: the answer broke off, or a timeout of ${patience} ms`);
+      return response;
+    });
     this.passphrase = passphrase;
   }
 

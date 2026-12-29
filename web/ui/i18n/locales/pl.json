@@ -427,7 +427,7 @@
   "legal.privacy.4.title": "Co widzą wszyscy",
   "legal.privacy.4.text": "To, co zapisano w sieci testnet Stellar, jest publiczne i nie możemy tego usunąć. Próba na żywo używa nowych kont jednorazowych, nie Twoich.",
   "legal.privacy.5.title": "Twoja karta i Twoje obrazy",
-  "legal.privacy.5.text": "Link do jego karty i jej obraz zawierają nazwę, firmę i kraj, jeśli je wpisano, ubrania, kolor, tło, pierwszy dzień, liczbę obserwowanych i sprawdzonych kontraktów, liczbę twoich transakcji w testnet oraz to, ile rzeczy masz. Obraz profilu zawiera cały profil. Trafiają tylko tam, dokąd je wyślesz.",
+  "legal.privacy.5.text": "Link do jego karty i jej obraz zawierają nazwę, firmę i kraj, jeśli je wpisano, ubrania, kolor, tło, pierwszy dzień, liczbę obserwowanych i sprawdzonych kontraktów, liczbę transakcji w testnet z Twoich prób na żywo oraz to, ile rzeczy masz. Obraz profilu zawiera cały profil. Trafiają tylko tam, dokąd je wyślesz.",
   "legal.privacy.6.title": "Pytania",
   "legal.privacy.6.text": "Pytaj na GitHubie, pod \"Zapytaj lub zgłoś problem\". To, co tam napisano, jest publiczne, więc nie podawaj niczego prywatnego.",
   "legal.terms.title": "Warunki korzystania",
