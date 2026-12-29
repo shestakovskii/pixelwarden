@@ -78,7 +78,7 @@ The passport of a contract also shows whether its code can be replaced at all, w
 from the names in its storage, not a proof), and earlier changes of code as far as the testnet server remembers them
 (about a week).
 
-The warden has a wardrobe. There are 45 things in it; 15 of them are won by using the
+The warden has a wardrobe. There are 52 things in it; 18 of them are won by using the
 page, for example by checking contracts. Nothing is sold.
 
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
@@ -120,6 +120,24 @@ a contract takes its code from another contract by reference (CAP-85), the resol
 so a change made for a whole fleet at once is caught too. There is a test for this.
 
 The contract has no admin, no upgrade function, and never holds tokens.
+
+### Pay through it
+
+The page has no pay button yet. With [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 it takes a test
+account and two calls. The page shows the code a contract runs under "Check a contract".
+
+```sh
+stellar keys generate me --network testnet --fund
+stellar contract id asset --asset native --network testnet   # the address of the token, here XLM
+
+# once: this is the code I looked at
+stellar contract invoke --id CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE --source me --network testnet \
+  -- approve --owner me --target <contract you pay> --reviewed_hash <code it runs>
+
+# every time: 5 XLM, refused with error 2, CodeChanged, if the code is another one
+stellar contract invoke --id CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE --source me --network testnet \
+  -- guarded_transfer --owner me --token <address of the token> --target <contract you pay> --amount 50000000
+```
 
 ### Get told about a swap
 

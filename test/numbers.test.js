@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { THINGS } from "../web/ui/profile/things.js";
 
 const read = (name) => readFile(new URL(`../${name}`, import.meta.url), "utf8");
 
@@ -12,6 +13,12 @@ test("the numbers on the page are counted, not claimed", async () => {
   assert.equal(shown("tests"), (await read("contracts/tripwire/src/test.rs")).match(/#\[test\]/g).length);
   const runs = await Promise.all(["web/recorded-run.json", "web/recorded-rules.json"].map(async (name) => JSON.parse(await read(name))));
   assert.equal(shown("transactions"), new Set(runs.flatMap(({ steps }) => steps.map(({ tx }) => tx).filter(Boolean))).size);
+});
+
+test("the README counts the things of the wardrobe right", async () => {
+  const things = Object.values(THINGS).flatMap(Object.values);
+  const [, all, won] = (await read("README.md")).match(/There are (\d+) things in it; (\d+) of them/);
+  assert.deepEqual([Number(all), Number(won)], [things.length, things.filter(({ deed }) => deed).length]);
 });
 
 test("the English of the page is that of the language file", async () => {

@@ -18,12 +18,12 @@ export function startCopying() {
       try {
         await navigator.clipboard.writeText(source.textContent);
         say("prove.copied");
-        timer = setTimeout(say, SAID, "prove.copy");
       } catch {
         // Not allowed here: it is marked, ready to be copied by hand.
-        say("prove.copy");
         getSelection().selectAllChildren(source);
+        say("prove.marked");
       }
+      timer = setTimeout(say, SAID, "prove.copy");
     });
   }
 }

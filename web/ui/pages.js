@@ -139,6 +139,10 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     scrollTo({ top: Math.min(Math.max(scrollY, start), end), behavior: "smooth" });
   });
   addEventListener("scroll", remember, { passive: true });
+  // Whoever goes back up has changed his mind.
+  addEventListener("scroll", () => {
+    if (pushes && !atTheEnd()) onPush((pushes = 0));
+  }, { passive: true });
   // The browser would go back to a number of pixels, and only once the page is long enough.
   addEventListener("pagehide", () => {
     if (!stand) return;
@@ -155,7 +159,8 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   try {
     const [index, offset] = JSON.parse(sessionStorage.getItem(PLACE)) ?? [];
     const { type } = performance.getEntriesByType("navigation")[0] ?? {};
-    if (chapters()[index] && ["reload", "back_forward"].includes(type)) {
+    if (every[index] && ["reload", "back_forward"].includes(type)) {
+      every[index].hidden = false; // the secret page is the last one: whoever was there had opened it
       stand = { index, offset, layout: "" };
       keepPlace();
     }
@@ -222,7 +227,11 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
 
   addEventListener("keydown", (event) => {
     const dir = { PageDown: 1, PageUp: -1 }[event.key];
-    if (!dir || still.matches || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
+    if (!dir || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || elsewhere(event.target)) return;
+    if (still.matches) {
+      if (dir > 0 && !event.repeat && atTheEnd()) push();
+      return;
+    }
     const all = places();
     const here = all[indexAt(all, scrollY)];
     event.preventDefault();

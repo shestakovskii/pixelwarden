@@ -39,6 +39,7 @@ export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) 
     },
     onShow(steps) {
       if (steps !== recordedStory.steps) wire.show(steps.at(-1)?.id);
+      $("lever").setAttribute("aria-disabled", String($("play").disabled)); // it presses that button, see lever.js
       $("lanes").replaceChildren(...LANES.map((lane) => laneItem(lane, steps.find((step) => step.lane === lane))));
     },
     onStep,
