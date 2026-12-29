@@ -5,6 +5,9 @@ PixelWarden is a testnet prototype. It is not audited and nobody outside the pro
 **The claim:** you approve a contract once. When its owner swaps the code behind the same address, your next transfer
 through PixelWarden fails with `CodeChanged`, and the money stays with you.
 
+**The same in 65 seconds, with sound:** <https://shestakovskii.github.io/pixelwarden/#film>. The story in it is drawn; the
+steps below are real.
+
 ## 1. In the browser, about two minutes, nothing to install
 
 1. Open <https://shestakovskii.github.io/pixelwarden/> and press **See it live, free**, then **Run it live on testnet**.
@@ -45,5 +48,6 @@ Only transfers and calls sent through PixelWarden are protected. The same code d
 were tried with our own demo vault only. The page does not connect a wallet; it plays with throwaway accounts.
 The full list is under [Limits](README.md#limits).
 
-The code, texts and translations were written with Claude (Anthropic), directed by the author. Work on it began on
+The code, texts, translations and the film were made with Claude (Anthropic), directed by the author. The voice in the
+film is an AI voice from ElevenLabs. Work on it began on
 28 December 2026.

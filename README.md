@@ -15,7 +15,8 @@ hackathon opened on 14 December; there is no earlier version of it. Libraries an
 [Credits](#credits).
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
-In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
+In a hurry? **[Watch the film](https://shestakovskii.github.io/pixelwarden/#film)**, 65 seconds with sound, or let
+[JUDGES.md](JUDGES.md) tell you how to check every claim in five minutes.
 
 ![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
 
@@ -218,7 +219,9 @@ npm run deploy                             # puts a new contract on testnet, upd
 The full license texts are published with the page: [third-party.txt](web/public/third-party.txt).
 
 The figure, its clothes and the page design were made for this project. The code, texts and
-translations were written with Claude (Anthropic), directed by the author.
+translations were written with Claude (Anthropic), directed by the author. So were the script, the pictures and the
+music of the film; its voice is an AI voice from ElevenLabs. The story in the film is drawn, not recorded: the real
+transactions are on the page and in `npm run demo`.
 
 ## License
 
