@@ -27,8 +27,11 @@ export const POKES = {
     const tilt = swing(share, 3) * hold(share, 0.3, 0.6) * 0.12;
     return { head: [turned, 0, tilt], body: [turned, 0, tilt * 0.5] };
   } },
-  // Like an owl: all the way round, and then the neck unwinds.
-  owl: { ms: 2400, signs: "(O,O)", act: (share) => ({ head: [(part(share, 0, 0.55) - part(share, 0.72, 0.95)) * ROUND, 0, 0] }) },
+  // Like an owl: the shoulders stay, the head snaps far to one side, to the other, and lies on its side to look.
+  owl: { ms: 2600, signs: "(O,O)", act: (share) => {
+    const [first, second, over] = [[0, 0.06, 0.24, 0.3], [0.24, 0.32, 0.5, 0.56], [0.58, 0.66, 0.86, 0.94]].map(([a, b, c, d]) => part(share, a, b) - part(share, c, d));
+    return { head: [(second - first) * 1.1, 0, (first - second) * 0.12 + over * 0.6] };
+  } },
   dizzy: { ms: 2800, signs: "@_@", act: (share) => {
     const much = hold(share, 0.2, 0.6);
     return { head: [swing(share, 3) * 0.2 * much, 0.1 * much, Math.cos(share * ROUND * 3) * 0.22 * much], body: [0, 0, swing(share, 3) * 0.05 * much], effects: { orbit: much } };
@@ -37,9 +40,9 @@ export const POKES = {
     const much = hold(share);
     return { head: [swing(share, 13) * 0.09 * much, 0.16 * much, 0], body: [swing(share, 13) * -0.03 * much, 0, 0], danger: much };
   } },
-  laugh: { ms: 1900, signs: "^o^", act: (share) => {
+  laugh: { ms: 1900, signs: "XDDD", act: (share) => {
     const much = hold(share);
-    return { head: [0, (Math.sin(share * ROUND * 8) * 0.09 - 0.12) * much, swing(share, 2) * 0.08 * much], lift: Math.abs(swing(share, 4)) * 1.6 * much };
+    return { head: [0, (Math.sin(share * ROUND * 8) * 0.12 - 0.16) * much, swing(share, 2) * 0.1 * much], lift: Math.abs(swing(share, 4)) * 2.6 * much };
   } },
   burst: { ms: 1500, signs: "*.:*:.*", act: (share) => ({ morph: share }) },
   crumble: { ms: 2600, signs: "###::..", act: (share) => ({ head: [-0.25 * hold(share, 0.3, 0.7), 0, 0], effects: { scatter: hold(share, 0.35, 0.6) } }) },

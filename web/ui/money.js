@@ -102,7 +102,7 @@ export function createMoney() {
   let timer = 0;
 
   function board(tone) {
-    const { clientWidth, clientHeight } = beam;
+    const { clientWidth, clientHeight } = canvas;
     canvas.width = Math.max(Math.round(clientWidth / SQUARE), 1);
     canvas.height = Math.max(Math.round(clientHeight / SQUARE), 1);
     const style = getComputedStyle(document.documentElement);
