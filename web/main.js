@@ -18,6 +18,7 @@ import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { landOf, lookupZone } from "./ui/map/geo.js";
 import { createLever } from "./ui/lever.js";
+import { createWire } from "./ui/wire.js";
 import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
@@ -181,22 +182,31 @@ store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wa
 window.addEventListener("storage", ({ key }) => {
   if (key === (inStudio ? STUDIO_KEY : KEY) || key === null) store.reload();
 });
+const wire = createWire();
+let lever = null;
 for (const create of [createStory, createRules]) {
+  const own = create === createStory; // the lever stands beside the story only
   create({
     testnet,
     tripwire,
-    onStep: ({ reason }) => warden?.react(reason ? "refused" : "ok"),
+    wire,
+    onStep(step) {
+      warden?.react(step.reason ? "refused" : "ok");
+      if (own) lever.follow(step);
+    },
     onDone: () => store.deed("ran"),
     onRun: (now) => {
       running += now ? 1 : -1;
+      if (own) lever.hold(now);
       tellWarden();
     },
   });
 }
-createLever({
+lever = createLever({
+  wire,
   onStep: (good) => warden?.react(good ? "ok" : "refused"),
-  onSwap: (lever) => {
-    const { left, top, width, height } = lever.getBoundingClientRect();
+  onSwap: (handle) => {
+    const { left, top, width, height } = handle.getBoundingClientRect();
     burst(left + width / 2, top + height / 2);
   },
 });

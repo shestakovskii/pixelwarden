@@ -1,7 +1,7 @@
 // Draws the warden with three.js. He, his clothes and the air around him are all grains of dust.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
-  Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
+  LinearSRGBColorSpace, Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { dice, dust, globe, solid } from "./figure.js";
 
@@ -464,6 +464,8 @@ const seedOf = ({ x, y, z }) => Math.abs(Math.sin(x * 12.99 + y * 78.23 + z * 37
 export function createScene(canvas, tones, world) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
+  // The shaders write the colours as they are to be seen. Said here, or three.js would build every shader once more for picture().
+  renderer.outputColorSpace = LinearSRGBColorSpace;
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 10, 2000);
   const colors = () => Array.from({ length: tones }, () => new Color());
@@ -565,6 +567,10 @@ export function createScene(canvas, tones, world) {
   }
   const frameGeometry = boxOf(FRAME_DOTS);
   garbage.push(cube, cubeMaterial, grainMaterial, frameMaterial);
+  // The graphics card needs up to half a second to build these shaders. It does so aside, before the first thing is seen.
+  const samples = new Scene();
+  samples.add(new InstancedMesh(cube, cubeMaterial, 0), new Points(frameGeometry, grainMaterial), new Points(frameGeometry, frameMaterial));
+  const ready = renderer.compileAsync(samples, camera);
 
   // --- The camera ---
   let box = { left: 0, top: 0, width: 1, height: 1 }; // his place on the page
@@ -612,7 +618,15 @@ export function createScene(canvas, tones, world) {
     };
   }
 
-  const lookOf = (item, own) => [item.tone, item.open * 255, item.ring, own * 255];
+  function writeLook(look, at, { tone, open, ring }, own) {
+    look[at] = tone;
+    look[at + 1] = open * 255;
+    look[at + 2] = ring;
+    look[at + 3] = own * 255;
+  }
+  function writeFacing(facing, at, { normal }) {
+    for (let axis = 0; axis < 3; axis++) facing[at + axis] = normal[axis] * 127;
+  }
   const bytes = (values) => new Uint8Array(values);
   const ways = (values) => new Int8Array(values); // directions, 127 = 1
 
@@ -631,16 +645,20 @@ export function createScene(canvas, tones, world) {
     let i = 0;
     for (let k = 0; k < each; k++) {
       for (let number = 0; number < cubes.length; number++) {
-        const away = [roll() - 0.5, roll() - 0.5, roll() - 0.5].map((value) => value * 1.7);
+        const x = (roll() - 0.5) * 1.7;
+        const y = (roll() - 0.5) * 1.7;
+        const z = (roll() - 0.5) * 1.7;
         const high = 0.62 + roll() ** 6 * 1.1;
         const chance = roll();
         for (const { list, place, look, facing } of states) {
           const item = list[number];
-          const n = item.normal;
-          const lift = high - (away[0] * n[0] + away[1] * n[1] + away[2] * n[2]);
-          place.set([item.x + away[0] + n[0] * lift, item.y + away[1] + n[1] * lift, item.z + away[2] + n[2] * lift], i * 3);
-          look.set(lookOf(item, chance), i * 4);
-          facing.set(n.map((value) => value * 127), i * 4);
+          const [a, b, c] = item.normal;
+          const lift = high - (x * a + y * b + z * c);
+          place[i * 3] = item.x + x + a * lift;
+          place[i * 3 + 1] = item.y + y + b * lift;
+          place[i * 3 + 2] = item.z + z + c * lift;
+          writeLook(look, i * 4, item, chance);
+          writeFacing(facing, i * 4, item);
         }
         ranks[i] = own[number];
         seed[i++] = roll();
@@ -677,8 +695,8 @@ export function createScene(canvas, tones, world) {
       const look = bytes(count * 4);
       const facing = ways(count * 4);
       list.forEach((item, i) => {
-        look.set(lookOf(item, seedOf(item)), i * 4);
-        facing.set(item.normal.map((value) => value * 127), i * 4);
+        writeLook(look, i * 4, item, seedOf(item));
+        writeFacing(facing, i * 4, item);
       });
       solid.setAttribute(`${prefix}Look`, new InstancedBufferAttribute(look, 4));
       solid.setAttribute(`${prefix}Facing`, new InstancedBufferAttribute(facing, 4, true));
@@ -715,14 +733,16 @@ export function createScene(canvas, tones, world) {
     const raw = new Uint8Array(width * height * 4);
     renderer.readRenderTargetPixels(target, 0, 0, width, height, raw);
     const image = new ImageData(width, height);
+    const { data } = image;
+    const line = width * 4;
     for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const from = ((height - 1 - y) * width + x) * 4; // the first line is the lowest
-        const to = (y * width + x) * 4;
-        const alpha = raw[from + 3];
-        for (let i = 0; i < 3 && alpha; i++) image.data[to + i] = Math.min((raw[from + i] * 255) / alpha, 255);
-        image.data[to + 3] = alpha;
-      }
+      const start = (height - 1 - y) * line; // the first line is the lowest
+      data.set(raw.subarray(start, start + line), y * line);
+    }
+    for (let at = 3; at < data.length; at += 4) {
+      const alpha = data[at];
+      if (alpha === 0 || alpha === 255) continue;
+      for (let i = at - 3; i < at; i++) data[i] = (data[i] * 255) / alpha;
     }
     const canvas = new OffscreenCanvas(width, height);
     canvas.getContext("2d").putImageData(image, 0, 0);
@@ -731,6 +751,8 @@ export function createScene(canvas, tones, world) {
 
   return {
     planet: PLANET,
+    /** Settled once the shaders of his clothes are built. */
+    ready,
     /** The colour of the light on him, as it is just now. */
     get lamp() {
       return uniforms.uBlue.value;

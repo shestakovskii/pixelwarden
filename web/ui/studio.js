@@ -15,6 +15,7 @@ const NAMES = {
   menu: ["Меню вверху", { glide: "Плашка скользит", wide: "Во всю ширину", list: "Короткий список" }],
   notice: ["Уведомление о вещи", { picture: "Картинка слева", big: "Большая картинка", words: "Только слова" }],
   wardrobe: ["Гардероб в профиле", { fitting: "Примерочная", shelves: "Полки", grid: "Сетка" }],
+  money: ["Как идут деньги (страница 01)", { coins: "Пять монет", plug: "Провод и вилка", bounce: "Монета прыгает" }],
 };
 const RARITY = { common: "обычная", uncommon: "необычная", rare: "редкая", epic: "эпическая", legendary: "легендарная", secret: "секретная" };
 const COLOUR = { blue: "синий", ice: "лёд", mint: "мята", violet: "фиолетовый", rose: "розовый", amber: "янтарь" };
@@ -64,6 +65,14 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     },
     notice: () => tellWorn(pick(everyThing).name),
     wardrobe: () => openProfile("wardrobe"),
+    // The whole story once: the money arrives, then it is refused, then it is lost.
+    money() {
+      document.querySelector("dialog[open]")?.close();
+      document.getElementById("story").scrollIntoView({ behavior: "instant" });
+      const play = document.getElementById("lever-play");
+      if (play.dataset.i18n === "hero.play.stop") play.click();
+      play.click();
+    },
   };
   const looks = Object.entries(NAMES).map(([name, [title, names]]) =>
     oneOf(title, names, () => choices[name], (value) => {

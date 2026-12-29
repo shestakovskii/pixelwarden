@@ -11,16 +11,6 @@ import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { createRun, fetchBytes } from "./run-view.js";
 
-const WIRE = {
-  approved: ["ok", "approved"],
-  paid: ["ok", "approved"],
-  swapped: ["tripped", "changed"],
-  refused: ["tripped", "changed"],
-  refusedEarly: ["tripped", "changed"],
-  plain: ["tripped", "changed"],
-  reapproved: ["ok", "reapproved"],
-  paidAgain: ["ok", "reapproved"],
-};
 const LANES = ["before", "guarded", "plain"];
 
 /** The code that the demo shop shows its customers. */
@@ -36,7 +26,8 @@ function laneItem(lane, step) {
   return item;
 }
 
-export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
+/** wire: see wire.js. The recorded run is played on it by the lever, the live one from here. */
+export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) {
   createRun({
     nodes: { section: $("story"), button: $("play"), list: $("steps"), status: $("story-status"), note: $("story-note") },
     texts: "story.step",
@@ -47,11 +38,7 @@ export function createStory({ testnet, tripwire, onStep, onDone, onRun }) {
       yield* playStory(testnet, { tripwire, reviewedWasm, replacementWasm, beforeSwap: () => ask("hero.lever", "story.yourTurn") });
     },
     onShow(steps) {
-      // The recorded story stays at its point: the code was swapped, the payment refused.
-      const last = steps === recordedStory.steps ? "refused" : steps.at(-1)?.id;
-      const [wire, label] = WIRE[last] ?? ["idle", "idle"];
-      $("wire").dataset.state = wire;
-      $("wire-label").textContent = t(`story.wire.${label}`);
+      if (steps !== recordedStory.steps) wire.show(steps.at(-1)?.id);
       $("lanes").replaceChildren(...LANES.map((lane) => laneItem(lane, steps.find((step) => step.lane === lane))));
     },
     onStep,

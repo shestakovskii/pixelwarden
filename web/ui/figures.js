@@ -13,12 +13,15 @@ const COMPANY = { outfit: { hat: "tophat", nose: "moustache", scarf: "tie" }, co
 const GAZE = { "figure-you": 0.44, "figure-shop": -0.44 };
 const POSES = 7; // between ahead and turned; each is painted once and kept
 const TURN = 420; // ms
+const QUIET = 700; // ms after the last change of a look
 
 export function createFigures({ store, warden }) {
   const poses = { "figure-you": [], "figure-shop": [] }; // id: pictures by pose
   const cards = {};
   const pace = createPace();
   let pose = 0;
+  let waiting = 0;
+  const later = (work) => warden.ready.then(() => (window.requestIdleCallback ?? ((idle) => setTimeout(idle, 60)))(work));
   function write() {
     $("figure-you-name").textContent = store.data.plate || t("story.yours");
   }
@@ -26,14 +29,27 @@ export function createFigures({ store, warden }) {
     cards[id] = card;
     poses[id] = [];
     show(id);
+    clearTimeout(waiting);
+    waiting = setTimeout(() => later(fill), QUIET);
+  }
+  const picture = (id, number) => (poses[id][number] ??= paintPose($(id).querySelector("canvas"), cards[id], (GAZE[id] * number) / POSES));
+  /** The pictures nobody has seen yet, one at a time while the page has nothing else to do. */
+  function fill() {
+    for (const id of Object.keys(cards)) {
+      for (let number = 0; number <= POSES; number++) {
+        if (poses[id][number]) continue;
+        picture(id, number);
+        later(fill);
+        return;
+      }
+    }
   }
   function show(id) {
     const canvas = $(id).querySelector("canvas");
     paintWhenSeen(canvas, () => {
-      const picture = (poses[id][pose] ??= paintPose(canvas, cards[id], (GAZE[id] * pose) / POSES));
       const context = canvas.getContext("2d");
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(picture, 0, 0);
+      context.drawImage(picture(id, pose), 0, 0);
     });
   }
   function paintPose({ width, height }, { outfit, colour, backdrop }, yaw) {

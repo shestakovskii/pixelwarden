@@ -1,5 +1,6 @@
-// The lever on the first page: the visitor swaps the shop's code himself and sees the payment bounce.
+// The lever between the payer and the shop: the visitor swaps the shop's code himself and sees the payment bounce.
 // Nothing is sent from here. It plays back the recorded transactions, says so and links every one of them.
+// While the story runs live, the lever only shows where the live run is; a press goes to the button of that run.
 import recorded from "../recorded-run.json";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
@@ -7,45 +8,67 @@ import { explorerLink } from "./run-view.js";
 import { status } from "./status.js";
 
 const BOUNCE = 1100; // ms from the swap to the payment that is refused
-const READ = 3200; // ms to read one step when it plays by itself
+const READ = 3600; // ms to read one step when it plays by itself
 const WHOLE = ["approved", "paid", "swapped", "refused", "plain"];
+const SWAPPED = ["swapped", "refused", "refusedEarly", "plain"]; // the shop has code nobody approved
+const AGREED = ["reapproved", "paidAgain"]; // ...until the payer approves that code too
 
 const day = recorded.recordedAt.slice(0, 10);
 const step = (id) => recorded.steps.find((one) => one.id === id);
 const code = (id) => step(id).wasmHash.slice(0, 8);
 
-/** onStep(good): something was let through (true) or stopped (false). onSwap(lever): the lever went down. */
-export function createLever({ onStep, onSwap }) {
+/** wire: see wire.js. onStep(good): something was let through (true) or stopped (false). onSwap(lever): the lever went down. */
+export function createLever({ wire, onStep, onSwap }) {
   const lever = $("lever");
   const play = $("lever-play");
-  let shown = null; // the step on the page; null: the lever waits for a hand
+  let shown = null; // the recorded step on the page; null: the lever waits for a hand
   let playing = false;
   let timer = 0;
+  let live = null; // the last step of a live run; "" before the first
+  let held = false; // a live run is under way
+
+  const isDown = () => lever.getAttribute("aria-checked") === "true";
 
   function render() {
-    const swapped = lever.getAttribute("aria-checked") === "true";
-    const chip = status(swapped ? "bad" : "ok", t("story.code", { hash: code(swapped ? "swapped" : "approved") }), t(swapped ? "status.changed" : "status.same"));
-    $("lever-code").replaceChildren(chip);
+    const down = isDown();
+    const agreed = AGREED.includes(live?.id);
+    const word = agreed ? "status.approved" : down ? "status.changed" : "status.same";
+    $("lever-code").replaceChildren(status(down && !agreed ? "bad" : "ok", t("story.code", { hash: code(down ? "swapped" : "approved") }), t(word)));
     const soft = (text) => element("span", text, { class: "optional" });
+    const sentence = ({ id, tx }, mode) => [t(`story.step.${id}`), " ", ...(tx ? [explorerLink(t("story.transaction"), `tx/${tx}`), " "] : []), soft(mode)];
+    const now = live === null ? shown : live.id;
     $("lever-text").replaceChildren(
-      ...(shown
-        ? [t(`story.step.${shown}`), " ", explorerLink(t("story.transaction"), `tx/${step(shown).tx}`), " ", soft(`${t("story.mode.recorded")} ${day}`)]
-        : [t("hero.lever.hint"), " ", soft(t("hero.lever.replay", { day }))]),
+      ...(live === null
+        ? shown
+          ? sentence(step(shown), `${t("story.mode.recorded")} ${day}`)
+          : [t("hero.lever.hint"), " ", soft(t("hero.lever.replay", { day }))]
+        : live
+          ? sentence(live, t("story.mode.live"))
+          : [t("story.preparing")]),
     );
-    $("lever-text").classList.toggle("error", shown === "refused" || shown === "plain");
+    $("lever-text").classList.toggle("error", ["refused", "refusedEarly", "plain"].includes(now));
     const caption = playing ? "hero.play.stop" : "hero.play";
     play.dataset.i18n = caption;
     play.textContent = t(caption);
+    play.disabled = held;
+    if (live === null) wire.show(shown ?? "approved");
+  }
+
+  function pull(down) {
+    if (down && !isDown()) onSwap(lever);
+    lever.setAttribute("aria-checked", String(down));
   }
 
   function show(id) {
+    live = null;
     shown = id;
-    const down = Boolean(id) && WHOLE.indexOf(id) >= WHOLE.indexOf("swapped");
-    if (down && lever.getAttribute("aria-checked") !== "true") onSwap(lever);
-    lever.setAttribute("aria-checked", String(down));
+    pull(SWAPPED.includes(id));
     render();
+    wire.move(id);
     if (id === "paid") onStep(true);
     if (id === "refused") onStep(false);
+    // Nobody reads the rest while the five steps are still playing.
+    if (id === "plain" || (id === "refused" && !playing)) wire.tell();
   }
 
   function stop() {
@@ -63,8 +86,9 @@ export function createLever({ onStep, onSwap }) {
   }
 
   lever.addEventListener("click", () => {
+    if (held) return $("play").click();
     stop();
-    if (lever.getAttribute("aria-checked") === "true") return show(null);
+    if (isDown()) return show(null);
     show("swapped");
     timer = setTimeout(() => show("refused"), BOUNCE);
   });
@@ -77,4 +101,27 @@ export function createLever({ onStep, onSwap }) {
   });
   window.addEventListener("pw:locale", render);
   render();
+
+  return {
+    /** A live run begins (true) or is over (false). */
+    hold(now) {
+      held = now;
+      if (now) {
+        stop();
+        live = "";
+        shown = null;
+        pull(false);
+        wire.move(null);
+        wire.tell();
+      } else if (!live) live = null; // it stopped before the first step
+      render();
+    },
+    /** A step of the live run. */
+    follow(next) {
+      live = next;
+      pull([...SWAPPED, ...AGREED].includes(next.id));
+      wire.move(next.id);
+      render();
+    },
+  };
 }

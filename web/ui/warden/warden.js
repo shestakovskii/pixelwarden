@@ -643,6 +643,8 @@ export async function createWarden(container, {
       over = name in MOODS ? name : null;
       change();
     },
+    /** Settled once paintPicture() does not stop the page for long. */
+    ready: view?.ready ?? Promise.resolve(),
     /** Can he become the Earth here at all? */
     get hasPlanet() {
       return Boolean(view);
@@ -741,6 +743,6 @@ export async function createWarden(container, {
       clothes.prepare(names.pop());
       later(next);
     };
-    later(next);
+    view.ready.then(() => later(next));
   }
 }
