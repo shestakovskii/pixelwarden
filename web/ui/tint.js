@@ -4,9 +4,11 @@ import { still } from "./motion.js";
 
 const root = document.documentElement;
 let current = null;
+let wanted = null; // the page may still be on its way to it
 
 export function tintPage(colour) {
-  if (root.dataset.colour === colour) return;
+  if ((wanted ?? root.dataset.colour) === colour) return;
+  wanted = colour;
   const change = () => {
     root.dataset.colour = colour;
     window.dispatchEvent(new Event("pw:theme"));

@@ -137,7 +137,10 @@ export function createPages({ onTurn = () => {} } = {}) {
   } catch {
     // Nothing kept.
   }
-  history.scrollRestoration = "auto";
+  // Not before all is loaded, or the browser would scroll to its number of pixels after all.
+  const own = () => setTimeout(() => (history.scrollRestoration = "auto"));
+  if (document.readyState === "complete") own();
+  else addEventListener("load", own, { once: true });
   const heights = new ResizeObserver(keepPlace);
   for (const chapter of chapters) heights.observe(chapter);
 
