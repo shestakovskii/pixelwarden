@@ -39,7 +39,7 @@ const KINDS = {
     const { wide, middle, picture, tone } = board;
     const wall = wide / 2 - 9;
     for (let i = 0; i < COINS; i++) {
-      const own = clamp((way * (1 + COINS * 0.13) - i * 0.13) / 1);
+      const own = clamp(way * (1 + COINS * 0.13) - i * 0.13);
       if (own <= 0) continue;
       const hop = Math.sin(own * Math.PI * 3) * 1.6;
       if (passes) {

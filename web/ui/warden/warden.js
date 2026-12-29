@@ -1,5 +1,6 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
 import { TURN, createPace, still } from "../motion.js";
+import { EFFECTS } from "./figure.js";
 import { createFlat, iconSize, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
 import { readPalette } from "./palette.js";
@@ -51,7 +52,6 @@ const MOODS = {
 };
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
 const APART = ["idle", "asleep", "portrait"];
-const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
 const BARE = 27; // the top of the picture when he wears no hat
 const ROUND = 0.3; // so much of the Earth, and it is still seen as a globe
 const HEAD_TOP = 26; // with the grains that hang over it
@@ -108,9 +108,7 @@ export async function createWarden(container, {
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
-  const events = new AbortController();
-  const listen = (target, name, handler, extra) =>
-    target.addEventListener(name, handler, { signal: events.signal, ...extra });
+  const listen = (target, name, handler, extra) => target.addEventListener(name, handler, extra);
 
   let onSecret = null;
   let canvas = addCanvas(stage, WHOLE_PAGE);
@@ -296,14 +294,14 @@ export async function createWarden(container, {
   /** He has faded out: from here on there is nothing to draw. */
   const gone = () => away && performance.now() - awaySince > 400;
   const wake = () => {
-    if (!pace.waiting && !flat && !gone() && !document.hidden && !events.signal.aborted) {
+    if (!pace.waiting && !flat && !gone() && !document.hidden) {
       before = 0;
       pace.next(tick);
     }
   };
 
   function tick(time) {
-    if (document.hidden || flat || gone() || events.signal.aborted) return;
+    if (document.hidden || flat || gone()) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
     const quiet = still.matches;
@@ -577,8 +575,7 @@ export async function createWarden(container, {
   listen(document, "visibilitychange", wake);
   listen(still, "change", wake);
   listen(window, "resize", measure); // also fires when the zoom, and so the pixel ratio, changes
-  const sizes = new ResizeObserver(measure);
-  sizes.observe(container);
+  new ResizeObserver(measure).observe(container);
 
   // If the graphics driver drops the picture, show the still one until it returns.
   if (view) {
@@ -716,15 +713,6 @@ export async function createWarden(container, {
       // One earring, or both would be two dots far apart.
       paintIcon(target, slot === "earrings" ? cubesOf(name, "on one side", ({ x }) => x > 0) : model.parts[name], paletteOf(colour));
     },
-    destroy() {
-      events.abort();
-      pace.stop();
-      sizes.disconnect();
-      clothes?.stop();
-      view?.destroy();
-      canvas?.remove();
-      flat?.canvas.remove();
-    },
   };
 
   crown.value = BARE;
@@ -739,7 +727,7 @@ export async function createWarden(container, {
     const later = window.requestIdleCallback ?? ((work) => setTimeout(work, 60));
     const names = Object.keys(model.parts);
     const next = () => {
-      if (events.signal.aborted || !names.length) return;
+      if (!names.length) return;
       clothes.prepare(names.pop());
       later(next);
     };

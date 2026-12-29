@@ -1,8 +1,9 @@
 // The flowers behind the page: a small grey picture (tools/flowers/build.py) drawn as letters that shimmer.
+import { colourOf } from "../colour.js";
 import { createPace, still } from "../motion.js";
 import { BACKDROPS } from "../profile/things.js";
 import flowersUrl from "./flowers.webp";
-import { drawGl, loadPicture, openGl, readColor, resizeGl, setUpGl } from "./glyphs.js";
+import { drawGl, loadPicture, openGl, resizeGl, setUpGl } from "./glyphs.js";
 
 const CELL = [8, 13]; // CSS pixels
 const FRAME = 36; // ms: with the next picture of the screen that makes 20 to 24 a second
@@ -96,9 +97,9 @@ export async function startBackdrop(canvas, first) {
   }
 
   function paint() {
-    gl.uniform3f(at.uInk, ...readColor("--ink"));
-    gl.uniform3f(at.uBlue, ...readColor("--blue"));
-    gl.uniform3f(at.uQuiet, ...readColor("--flowers-quiet"));
+    gl.uniform3f(at.uInk, ...colourOf("--ink"));
+    gl.uniform3f(at.uBlue, ...colourOf("--blue"));
+    gl.uniform3f(at.uQuiet, ...colourOf("--flowers-quiet"));
     const strength = Number(getComputedStyle(document.documentElement).getPropertyValue("--flowers")) || 0.4;
     gl.uniform1f(at.uStrength, innerWidth > 860 ? strength : strength * 0.5); // on a phone the words lie over all of it
     draw();

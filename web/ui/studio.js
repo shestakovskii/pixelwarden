@@ -1,6 +1,6 @@
 // For the one who decides how the page looks: ?studio in the address opens this panel. Everything can be tried here
 // with a copy of the profile. Visitors never load this file. Its words are in the language of the one who decides.
-import { element } from "./dom.js";
+import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { still } from "./motion.js";
 import { BACKDROPS, COLOURS, DEEDS, RARITIES, SLOTS, THINGS, nameOf, whole } from "./profile/things.js";
@@ -68,8 +68,8 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     // The whole story once: the money arrives, then it is refused, then it is lost.
     money() {
       document.querySelector("dialog[open]")?.close();
-      document.getElementById("story").scrollIntoView({ behavior: "instant" });
-      const play = document.getElementById("lever-play");
+      $("story").scrollIntoView({ behavior: "instant" });
+      const play = $("lever-play");
       if (play.dataset.i18n === "hero.play.stop") play.click();
       play.click();
     },

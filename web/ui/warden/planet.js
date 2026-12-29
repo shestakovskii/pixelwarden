@@ -135,8 +135,10 @@ export function createPlanet(longitude) {
     step(seconds, quiet) {
       if (quiet) {
         yaw.speed = tilt.speed = 0;
-        if (!hand) Object.assign(yaw, { value: goal.yaw });
-        if (!hand) Object.assign(tilt, { value: goal.tilt });
+        if (!hand) {
+          yaw.value = goal.yaw;
+          tilt.value = goal.tilt;
+        }
         glow = shown ? 1 : 0;
         return;
       }

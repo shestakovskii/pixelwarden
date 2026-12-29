@@ -1,23 +1,29 @@
 # PixelWarden
 
-**Approve a Stellar contract once. If its owner swaps the code, your transfers to it stop.**
+**Approve a Stellar contract once. If its code changes behind the same address, PixelWarden refuses your payment.**
 
-On Stellar, the admin of an upgradeable contract can replace its code while the address stays the
-same. The people who pay into it are not asked and usually do not notice. PixelWarden is a small
-contract that remembers which code you accepted and refuses to move your money when the code is
-different. In the code the contract is called `tripwire`.
+You look at a contract once and then pay its address for months. On Stellar, the admin of an upgradeable
+contract can replace its code on any day while the address stays the same. The people who pay into it are
+not asked and usually do not notice.
 
-It is for people and services that pay into contracts they do not control: shops, escrows,
-treasuries. It works with ordinary accounts. The receiving contract does not have to cooperate.
+PixelWarden is a small contract that remembers which code you accepted. Every transfer or call you send
+through it compares the code first, inside the same transaction, and fails if the code is different: your
+money stays with you, even if you signed the payment before the swap. PixelWarden has no admin, cannot be
+upgraded and never holds tokens. In the code it is called `tripwire`.
+
+It is for people and scripts that pay the same contract again and again without controlling it: a shop, an
+escrow, a vault. It works with ordinary accounts, and the receiving contract does not have to cooperate.
 
 Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026. Everything here was made after the
 hackathon opened on 14 December; there is no earlier version of it. Libraries and data of others are listed under
 [Credits](#credits).
 
-**[Open the page](https://shestakovskii.github.io/pixelwarden/)** and press "Run it live on testnet". No wallet needed.
+**[Open the page](https://shestakovskii.github.io/pixelwarden/)**, press "See it live, free", then "Run it live on testnet": about a minute, no wallet.
 In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
 
 ![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
+
+**The same 5 XLM after the swap: kept with PixelWarden, gone without it.**
 
 ![The recorded run: the payment after the swap is refused](docs/refused.png)
 
@@ -27,11 +33,12 @@ It takes about five minutes. You need Node 22.12 or newer. No wallet, no keys, n
 
 ```sh
 npm ci
-npm run demo
+npm run verify   # compares the records below with the ledger, sends nothing
+npm run demo     # plays the whole story
 ```
 
-The script creates throwaway testnet accounts and plays the whole story in about a minute. Every
-transaction is printed with a link. You should see:
+The demo creates throwaway testnet accounts and takes about a minute. Every transaction is
+printed with a link. You should see:
 
 1. A payer approves a shop contract and pays it 5 XLM. The payment arrives.
 2. The shop's admin swaps the code.
@@ -78,14 +85,11 @@ The passport of a contract also shows whether its code can be replaced at all, w
 from the names in its storage, not a proof), and earlier changes of code as far as the testnet server remembers them
 (about a week).
 
-The warden has a wardrobe. There are 52 things in it; 18 of them are won by using the
-page, for example by checking contracts. Nothing is sold.
-
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
 
 ## On testnet
 
-| | |
+| Record | On the ledger |
 |---|---|
 | PixelWarden contract | [`CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE`](https://stellar.expert/explorer/testnet/contract/CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE) |
 | Its code (SHA-256 of `wasm/tripwire.wasm`) | `33d955ccbb752bae29bb41ecd44f816070ee37badf6e22016851e2cd1c9d4e4d` |
@@ -103,6 +107,12 @@ error if the contract, its code or one of the recorded transactions is not what 
 
 ## How it works
 
+The contract is one file of about 540 lines with 33 tests. It has no admin, no upgrade function, and never holds tokens.
+
+The current hash comes from `Address::executable()` (CAP-68), so the network answers, not a server. If
+a contract takes its code from another contract by reference (CAP-85), the resolved hash is compared,
+so a change made for a whole fleet at once is caught too. There is a test for this.
+
 | Function | What it does |
 |---|---|
 | `approve(owner, target, reviewed_hash)` | Stores the code hash the owner reviewed. Fails if the target runs anything else at that moment. |
@@ -114,12 +124,6 @@ error if the contract, its code or one of the recorded transactions is not what 
 | `withdraw_next(owner, target)` | Takes the next version back. |
 | `terms(owner, target)` | Returns the limits, what counts against today's limit, and the next version. Free to call. |
 | `revoke(owner, target)` | Forgets the approval, its limits and the next version. |
-
-The current hash comes from `Address::executable()` (CAP-68), so the network answers, not a server. If
-a contract takes its code from another contract by reference (CAP-85), the resolved hash is compared,
-so a change made for a whole fleet at once is caught too. There is a test for this.
-
-The contract has no admin, no upgrade function, and never holds tokens.
 
 ### Pay through it
 
@@ -177,6 +181,8 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 
 About the page:
 
+- The figure on the page, the warden, has a wardrobe. There are 52 things in it; 18 of them are won by using the
+  page, for example by checking contracts. Nothing is sold, and the contract knows nothing of it.
 - The transfers that fly over the globe are drawings, not payments. The page says so next to the map.
 - A warden's card that comes in a link is not checked by anyone. Its maker decides what it says.
 - Watched contracts are checked only while the page is open, and are remembered only in that browser.
@@ -184,16 +190,25 @@ About the page:
   on testnet. Your region is guessed from the browser's time zone, which stays in the browser.
 - The page has seven languages. The translations were made by AI, and native speakers have not checked them.
 
+### Before real money
+
+- An audit by somebody from outside.
+- A pay button on the page that works with your own wallet.
+- Trials with vaults and shops that are not our own.
+
 ## Similar work
 
-[Ancla](https://github.com/Psybre/Ancla) pins code inside a smart account,
-[Postern](https://github.com/ROHANROOSWELT/Postern) pins it for withdrawals from lending pools, and
-[Countersign](https://github.com/mdlog/countersign) lets a contract refuse its own unverified upgrades.
-Others built in the same weeks also compare the code inside the transaction.
-[PinLock](https://github.com/aditi3175/PinLock) and [Fuenzer Lock](https://github.com/Yogs4R/fuenzer-lock)
-are libraries for the contract that pays. [Void If Altered](https://github.com/Driedsandwich/void-if-altered),
-[CODEPIN](https://github.com/karagozemin/CODEPIN), [Lever](https://github.com/leverwatch/lever) and
-[Linchpin](https://github.com/promise-paula/linchpin) tie a signed call to the code it was signed for.
+Others, most of them built in the same weeks, also care about the code behind an address:
+
+- **Inside a smart account or for one purpose:** [Ancla](https://github.com/Psybre/Ancla) pins code inside a smart
+  account, [Postern](https://github.com/ROHANROOSWELT/Postern) for withdrawals from lending pools, and
+  [Countersign](https://github.com/mdlog/countersign) lets a contract refuse its own unverified upgrades.
+- **Libraries for the contract that pays:** [PinLock](https://github.com/aditi3175/PinLock) and
+  [Fuenzer Lock](https://github.com/Yogs4R/fuenzer-lock).
+- **One signed call tied to the code it was signed for:** [Void If Altered](https://github.com/Driedsandwich/void-if-altered),
+  [CODEPIN](https://github.com/karagozemin/CODEPIN), [Lever](https://github.com/leverwatch/lever) and
+  [Linchpin](https://github.com/promise-paula/linchpin).
+
 PixelWarden keeps a standing approval for someone with an ordinary account: approve the code once, and every
 later payment is compared with it until you approve another. No code was taken from these projects.
 

@@ -3,7 +3,7 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
   LinearSRGBColorSpace, Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
-import { dice, dust, globe, solid } from "./figure.js";
+import { EFFECTS, dice, dust, globe, solid } from "./figure.js";
 
 const FOV = 24;
 const TAN = Math.tan((FOV * Math.PI) / 360);
@@ -21,9 +21,6 @@ const GRAINS_EACH = 10; // on every cube of his clothes: the same on all of them
 const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
 const FRAME_DOTS = 9; // along an edge of the box around it
 const FINE = 760; // px: a picture of him is drawn at least this high and then made smaller, or the grains would run together
-
-/** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
-export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
 
 /** The window without its scroll bar: what a canvas over the whole page really covers. */
 const windowSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
@@ -511,13 +508,11 @@ export function createScene(canvas, tones, world) {
   const shader = (vertexShader, fragmentShader, extra = {}) =>
     new ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...extra });
   const grains = { transparent: true, depthWrite: false };
-  const garbage = [renderer];
   const add = (Kind, geometry, material, order) => {
     const part = new Kind(geometry, material);
     part.frustumCulled = false; // the shader moves it
     part.renderOrder = order;
     scene.add(part);
-    garbage.push(geometry, material);
     return part;
   };
 
@@ -562,11 +557,9 @@ export function createScene(canvas, tones, world) {
       for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) edges.push(along, a, b, a, along, b, a, b, along);
     }
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(edges), 3));
-    garbage.push(geometry);
     return geometry;
   }
   const frameGeometry = boxOf(FRAME_DOTS);
-  garbage.push(cube, cubeMaterial, grainMaterial, frameMaterial);
   // The graphics card needs up to half a second to build these shaders. It does so aside, before the first thing is seen.
   const samples = new Scene();
   samples.add(new InstancedMesh(cube, cubeMaterial, 0), new Points(frameGeometry, grainMaterial), new Points(frameGeometry, frameMaterial));
@@ -717,7 +710,6 @@ export function createScene(canvas, tones, world) {
     solid.setAttribute("aFolded", new InstancedBufferAttribute(Float32Array.from(folded.flatMap(({ x, y, z }) => [x, y, z])), 3));
     solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
     const pattern = { solid, places, count, grains: strew(cubes, folded, rank, THIN.test(name)), spare: [] };
-    garbage.push(pattern.solid, pattern.grains);
     patterns.set(name, pattern);
     return pattern;
   }
@@ -955,9 +947,6 @@ export function createScene(canvas, tones, world) {
       setPose(pose, ring);
       core.visible = !pose.seeThrough && pose.effects.globe > 0.55;
       renderer.render(scene, camera);
-    },
-    destroy() {
-      for (const item of garbage) item.dispose();
     },
   };
 }

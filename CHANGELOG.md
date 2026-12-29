@@ -34,6 +34,9 @@ The page only, the contract is the same:
 - There is something for whoever goes on where the page ends.
 - Squares, lines and the strip have the same metal, and the file field is a scanner.
 - Palestine is in the list of countries.
+- When the browser blocks notices, the profile says so after a reload too, not only on the day it was asked.
+- The README starts with what PixelWarden does and for whom. Code that nothing used is gone, one helper reads colours
+  instead of three, and `npm run demo -- --save` keeps every example of the page.
 
 ## 0.0.5 (28 December 2026)
 

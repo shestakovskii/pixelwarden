@@ -2,7 +2,7 @@ import { cleanCard, cleanColour, cleanPlace, cleanPlate, isDay, sameCard } from 
 import { cleanCountry } from "./countries.js";
 import { BACKDROPS, COLOURS, DEEDS, ON_WORDS, SLOTS, asWornNow, isOpen, openThings, whole } from "./things.js";
 
-export const DAYS = 35; // five weeks of the calendar
+const DAYS = 35; // five weeks of the calendar
 export const EVENTS = 30;
 
 const KINDS = ["watch", "change", "accept", "unwatch"];

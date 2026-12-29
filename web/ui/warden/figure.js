@@ -1,13 +1,17 @@
 // The warden himself: one smooth faceless shape, described by its outline and strewn with dust.
 
 /** Height, half width, back and front of the shape, from the crown down. Clothes are cut to the same numbers. */
-export const PROFILE = [
+const PROFILE = [
   [23.5, 0, 1, 1], [23, 4, -4, 6], [21.5, 8, -8, 9.5], [18.5, 12, -11.5, 13.2], [14, 14.6, -13.5, 15.3],
   [8, 15.6, -14, 16.4], [2, 15.2, -13.5, 16.2], [-3, 13.7, -12, 15.2], [-8, 10.8, -9.5, 13],
   [-11, 8.6, -7.8, 10], [-14, 7.4, -7, 7.2], [-18, 7.3, -6.8, 6.3], [-22, 8.6, -7, 6.3],
   [-25, 12, -7.5, 6.6], [-28, 18.6, -8, 7.8], [-31, 25, -8.4, 8.8], [-34.5, 29.6, -8.8, 9.8],
   [-39, 31.8, -9, 10.8], [-46, 32, -9, 11.4], [-54, 31.2, -8.8, 11], [-64, 30.6, -8.6, 10.4],
 ];
+
+/** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
+export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
+
 const TOP = PROFILE[0][0];
 const END = PROFILE.at(-1)[0];
 

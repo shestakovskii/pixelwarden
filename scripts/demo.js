@@ -1,6 +1,6 @@
 /** Plays the whole story on Stellar testnet with throwaway accounts: npm run demo */
 import { STORY_TEXT, playStory } from "../src/story.js";
-import { play, read, record, save, testnet, tripwire } from "./play.js";
+import { play, read, readJson, record, save, testnet, tripwire } from "./play.js";
 
 const options = {
   tripwire,
@@ -19,7 +19,7 @@ async function saveForPage() {
     if (step.id === "plain") break;
   }
   await save("web/recorded-run.json", record(steps));
-  await save("web/examples.json", { swapped, reapproved: example(steps[0]) });
+  await save("web/examples.json", { ...(await readJson("web/examples.json")), swapped, reapproved: example(steps[0]) });
 }
 
 if (process.argv.includes("--save")) await saveForPage();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 import { pack, unpack } from "../web/ui/profile/png.js";
 
 /** One black point, as a PNG. The checksums of its chunks are not looked at here, so they are 0. */
@@ -23,7 +23,6 @@ test("a picture gives back what was put into it, in any language", async () => {
   // Exactly what the format asks for: length, "tEXt", keyword, zero, text, CRC-32 (checked with another implementation).
   const at = Buffer.from(packed).indexOf("tEXtpixelwarden\0");
   const length = Buffer.from(packed).readUInt32BE(at - 4);
-  const { crc32 } = await import("node:zlib");
   assert.equal(Buffer.from(packed).readUInt32BE(at + 4 + length), crc32(Buffer.from(packed).subarray(at, at + 4 + length)));
 });
 

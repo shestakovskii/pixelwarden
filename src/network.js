@@ -20,7 +20,7 @@ export const TESTNET = {
 };
 
 /** Error numbers of the Tripwire contract, see contracts/tripwire/src/lib.rs. */
-export const TRIPWIRE_ERRORS = {
+const TRIPWIRE_ERRORS = {
   1: "NotApproved",
   2: "CodeChanged",
   3: "NotWasmContract",

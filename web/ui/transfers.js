@@ -63,7 +63,6 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     step(before); // at once, or it would stand where the last one was
   }
 
-
   /** It is gone, stopped or not. */
   function end() {
     const { place, field } = now;

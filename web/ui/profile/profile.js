@@ -91,15 +91,17 @@ export function createProfile({ store, readCode, onOpen }) {
   const alerts = element("input", "", { type: "checkbox", name: "notify" });
   const blocked = labelled("profile.notifyBlocked", { class: "note" }, "p");
   alerts.checked = store.data.notify;
-  blocked.hidden = true;
+  const mayNotify = () => "Notification" in window && Notification.permission === "granted";
+  let asking = false; // the browser shows its question now
+  const tellBlocked = () => {
+    blocked.hidden = asking || !alerts.checked || mayNotify();
+  };
   alerts.addEventListener("change", async () => {
+    asking = alerts.checked && "Notification" in window;
     store.update({ notify: alerts.checked });
-    const permission = !alerts.checked
-      ? "granted"
-      : "Notification" in window
-        ? await Notification.requestPermission()
-        : "denied";
-    blocked.hidden = permission === "granted";
+    if (asking) await Notification.requestPermission();
+    asking = false;
+    tellBlocked();
   });
   const alertsLabel = element("label", "", { class: "switch" });
   alertsLabel.append(alerts, labelled("profile.notify"));
@@ -172,6 +174,7 @@ export function createProfile({ store, readCode, onOpen }) {
     contracts.replaceChildren(...(rows.length ? rows : [labelled("profile.empty", {}, "li")]));
     basis.hidden = !rows.length;
     alerts.checked = store.data.notify;
+    tellBlocked();
     if (document.activeElement !== plate) plate.value = store.data.plate;
     eventsBody.replaceChildren(...store.data.events.map(eventRow));
     events.hidden = !store.data.events.length;
@@ -191,7 +194,7 @@ export function createProfile({ store, readCode, onOpen }) {
   function alertChange(id) {
     const message = ["profile.alert", { contract: short(id) }];
     notify("bad", message, { label: "notice.profile", run: open });
-    if (store.data.notify && "Notification" in window && Notification.permission === "granted") {
+    if (store.data.notify && mayNotify()) {
       new Notification("PixelWarden", { body: t(...message) });
     }
   }

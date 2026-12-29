@@ -2,6 +2,7 @@
 // The frames of the page (.rim-line) are copies of the same metal, smaller and painted in turns.
 // Without WebGL the CSS gradients from style.css stay.
 
+import { rgba } from "../colour.js";
 import { inWindow } from "../dom.js";
 import { createPace } from "../motion.js";
 
@@ -25,19 +26,12 @@ const frames = new Map(); // framed element -> { canvas, context }
 const framesSeen = new Set();
 let touched = null;
 
-function parse(color) {
-  const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  return [...context.getImageData(0, 0, 1, 1).data].map((value) => value / 255);
-}
-
 function readPalette() {
   const style = getComputedStyle(document.documentElement);
   return ["--button", "--rim"].map((name) => style.getPropertyValue(name).trim());
 }
 
-const tints = ([one, two]) => ({ u_colorBack: parse(one), u_colorTint: parse(two) });
+const tints = ([one, two]) => ({ u_colorBack: rgba(one), u_colorTint: rgba(two) });
 
 async function mountShader(colors) {
   const { ShaderMount, liquidMetalFragmentShader, LiquidMetalShapes, ShaderFitOptions } = await import(

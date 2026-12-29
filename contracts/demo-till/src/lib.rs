@@ -22,6 +22,7 @@ impl DemoTill {
     }
 
     /// Replaces the code. The address stays the same, and payers are not asked.
+    #[allow(deprecated)] // the newer call could give this code another hash, and the recorded run names this one
     pub fn upgrade(env: Env, new_wasm_hash: BytesN<32>) {
         let admin: Address = env.storage().instance().get(&Key::Admin).unwrap();
         admin.require_auth();

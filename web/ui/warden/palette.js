@@ -1,4 +1,6 @@
 // Turns the page's CSS variables into the colours of the warden and his clothes.
+import { rgba } from "../colour.js";
+
 const FALLBACK = { "--blue": "#4c82ff", "--danger": "#ff6b6b", "--ink": "#f2f3f5", "--bg": "#000000" };
 
 const mix = (a, b, share) => a.map((value, i) => value + (b[i] - value) * share);
@@ -7,21 +9,8 @@ const NIGHT = [0.03, 0.035, 0.05];
 const COAL = [0.1, 0.105, 0.125];
 const ASH = [0.3, 0.315, 0.36];
 
-let probe;
-const parsed = new Map(); // reading a pixel is slow, and the same few colours are asked for again and again
 /** Any CSS colour to [r, g, b] from 0 to 1, or null when it is not a colour. */
-function parseColor(text) {
-  if (!parsed.has(text)) parsed.set(text, parse(text));
-  return parsed.get(text);
-}
-function parse(text) {
-  if (!text || !CSS.supports("color", text)) return null;
-  probe ??= new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
-  probe.clearRect(0, 0, 1, 1);
-  probe.fillStyle = text;
-  probe.fillRect(0, 0, 1, 1);
-  return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
-}
+const parseColor = (text) => (text && CSS.supports("color", text) ? rgba(text).slice(0, 3) : null);
 
 /** tones: for every tone name its shadow side and its light side. colour: [on black, on white] instead of the page's blue. */
 export function readPalette(element, tones, colour = null) {

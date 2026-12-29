@@ -70,13 +70,6 @@ export function resizeGl(gl, at, [width, height], letter) {
   return ratio;
 }
 
-export function readColor(name) {
-  const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true }); // or the graphics card has to be asked
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  context.fillRect(0, 0, 1, 1);
-  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
-}
-
 export function drawGl(gl) {
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);

@@ -11,7 +11,7 @@ function codeIn(topic) {
   return kind === "Wasm" && value ? toHex(value) : null;
 }
 
-export function toChange({ topic, ledgerClosedAt, txHash }) {
+function toChange({ topic, ledgerClosedAt, txHash }) {
   if (topic[0]?.type !== "scvSymbol" || scValToNative(topic[0]) !== "executable_update") return null;
   return { before: codeIn(topic[1]), after: codeIn(topic[2]), at: ledgerClosedAt, tx: txHash };
 }
@@ -34,7 +34,7 @@ export async function readHistory(server, contractId) {
             startLedger,
             endLedger: startLedger + WINDOW,
             filters: [{ type: "system", contractIds: [contractId] }],
-            limit: 100,
+            limit: 10_000, // the most it gives: nobody hides a change behind a hundred others
           }),
         ),
       ),

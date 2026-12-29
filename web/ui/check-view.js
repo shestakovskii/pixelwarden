@@ -246,7 +246,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       }
       show({ passport, approval, terms });
       reveal();
-      if (passport.wasm) readMore(passport, outdated);
+      if (passport.kind === "wasm" && passport.wasm) readMore(passport, outdated);
       onRead();
     } catch (error) {
       if (!outdated()) refuse(failure("check.failed", error));
@@ -277,7 +277,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   }
   // The file the shop showed before it swapped its code belongs to one example, not to the others.
   let shownHash = null;
-  const forgetShown = async () => {
+  const forgetShown = () => {
     if (file.hash && file.hash === shownHash) file.remove();
   };
   example("swapped", examples.swapped, forgetShown);

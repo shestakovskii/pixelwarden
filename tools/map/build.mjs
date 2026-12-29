@@ -40,7 +40,6 @@ function isLand(lon, lat) {
   return inside;
 }
 
-
 // The outline of Antarctica in the file is open towards the pole: south of its coast everything is ice on land.
 const isGround = (lon, lat) => lat < -84 || isLand(lon, lat);
 const sub = [1 / 6, 1 / 2, 5 / 6];

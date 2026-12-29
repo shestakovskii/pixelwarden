@@ -250,16 +250,5 @@ export function createMap(container) {
       if ((!same || other) && !pace.waiting && visible) draw(performance.now());
     },
     stats: { nodes: data.nodes, places: data.places.length, day: data.day },
-    destroy() {
-      pace.stop();
-      resize.disconnect();
-      onScreen.disconnect();
-      removeEventListener("pw:theme", theme);
-      removeEventListener("pw:locale", text);
-      document.removeEventListener("visibilitychange", update);
-      reduced.removeEventListener("change", update);
-      root.remove();
-      hint.remove();
-    },
   };
 }

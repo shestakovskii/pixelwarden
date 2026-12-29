@@ -269,7 +269,7 @@ dialog button:not(.quiet, .thing, .fit-arrow):disabled::before {
   font-size: 14px;
   white-space: nowrap;
 }
-/* The rim: a gradient that fx.js covers with a canvas of moving metal. */
+/* The rim: a gradient that metal.js covers with a canvas of moving metal. */
 .metal::after,
 .metal > canvas {
   content: "";
@@ -339,7 +339,6 @@ canvas.rim-line[hidden],
 #own-file > canvas.rim-line.rim-line,
 #passport > canvas.rim-line.rim-line,
 .notice > canvas.rim-line.rim-line,
-#swap > canvas.rim-line.rim-line,
 :is(.thing, .looks li, .tabs button, .fit-row) > canvas.rim-line.rim-line {
   --out: 2px;
 }

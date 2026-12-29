@@ -1,7 +1,7 @@
 // Where the page could look in more than one way, all of them are listed here. The first of each is what visitors get.
 // With ?studio in the address the others can be tried, see studio.js.
 const KEY = "pixelwarden.studio";
-export const CHOICES = {
+const CHOICES = {
   turn: ["wipe", "gate", "blinds", "stairs", "pixels", "slide", "sideways", "colour"],
   menu: ["glide", "wide", "list"],
   notice: ["picture", "big", "words"],

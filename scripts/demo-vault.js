@@ -1,12 +1,9 @@
 /** A guarded deposit on Stellar testnet, before and after the vault's code is swapped: npm run demo:vault */
-import { readFile } from "node:fs/promises";
-import { Asset, Contract, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { TESTNET, Testnet, args, failureReason } from "../src/network.js";
+import { Asset, Contract, Keypair } from "@stellar/stellar-sdk";
+import { TESTNET, args, failureReason } from "../src/network.js";
+import { read, testnet, tripwire } from "./play.js";
 
 const AMOUNT = 50_000_000n; // 5 XLM
-const file = (path) => readFile(new URL(`../${path}`, import.meta.url));
-const { tripwire } = JSON.parse(await file("deployments.json"));
-const testnet = new Testnet();
 const token = Asset.native().contractId(TESTNET.passphrase);
 const [payer, admin] = [Keypair.random(), Keypair.random()];
 
@@ -18,8 +15,8 @@ const call = (contractId, method, ...params) => new Contract(contractId).call(me
 
 console.log(`PixelWarden contract ${tripwire}\nPreparing throwaway testnet accounts...`);
 await Promise.all([payer, admin].map((key) => testnet.fund(key.publicKey())));
-const { wasmHash } = await testnet.uploadWasm(admin, await file("wasm/demo_vault.wasm"));
-const other = await testnet.uploadWasm(admin, await file("wasm/demo_till_swapped.wasm"));
+const { wasmHash } = await testnet.uploadWasm(admin, await read("wasm/demo_vault.wasm"));
+const other = await testnet.uploadWasm(admin, await read("wasm/demo_till_swapped.wasm"));
 const { contractId: vault, hash } = await testnet.deploy(admin, wasmHash, [
   args.address(admin.publicKey()),
   args.address(token),
@@ -28,8 +25,7 @@ say(`1. A vault goes live: ${vault}`, hash);
 
 const [owner, target] = [args.address(payer.publicKey()), args.address(vault)];
 const deposit = () =>
-  call(tripwire, "guarded_call", owner, target, nativeToScVal("deposit", { type: "symbol" }),
-    xdr.ScVal.scvVec([owner, args.i128(AMOUNT)]));
+  call(tripwire, "guarded_call", owner, target, args.symbol("deposit"), args.list(owner, args.i128(AMOUNT)));
 const held = () => testnet.read(token, "balance", target);
 
 let sent = await testnet.send(payer, call(tripwire, "approve", owner, target, args.bytes(wasmHash)));

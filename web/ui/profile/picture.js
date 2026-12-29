@@ -16,7 +16,6 @@ const ALL = Object.values(SLOTS).flat().length;
 
 export const nameOnCard = (card) => card.plate || "PixelWarden";
 
-
 /** What the card says: [number, words] of each fact that there is. */
 function factsOf({ since, checks, watches, found }) {
   const number = (value) => new Intl.NumberFormat(getLocale()).format(value);
@@ -34,7 +33,7 @@ const linesOf = (card) => {
 };
 
 /** The same for those who cannot see it. */
-export function wordsOf(card) {
+function wordsOf(card) {
   const { look, from } = linesOf(card);
   return [nameOnCard(card), look, from, ...factsOf(card).map((fact) => fact.join(" "))].filter(Boolean).join(", ");
 }
