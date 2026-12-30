@@ -21,6 +21,8 @@ export function createWalletView({ session, press }) {
   let name = ""; // what the visitor calls the wallet that is being registered
 
   const kindOf = () => who.elements.kind.value;
+  /** The next step is shorter or longer, so its heading may lie above the window. */
+  const toTop = () => $("wallet").scrollIntoView({ block: "start" });
 
   function render() {
     const { payer, kind, balance, card } = session;
@@ -82,6 +84,7 @@ export function createWalletView({ session, press }) {
       else await session.make();
       const { card } = session; // it may have been registered here before
       if (card && name) session.register({ ...card, name });
+      toTop();
       await session.refresh();
     });
   });
@@ -101,7 +104,7 @@ export function createWalletView({ session, press }) {
   function register(perPayment, perDay) {
     changes = false;
     session.register({ name: session.card?.name ?? (name || t("wallet.name.usual")), perPayment, perDay });
-    $("wallet").scrollIntoView({ block: "start" });
+    toTop();
   }
   limits.addEventListener("submit", (event) => {
     event.preventDefault();

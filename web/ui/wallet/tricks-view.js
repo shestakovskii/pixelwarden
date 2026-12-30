@@ -73,10 +73,11 @@ export function createTricksView({ session, openShop, onStep }) {
           render();
           onStep(step);
         }
+        // Still inside: when this ends, the dashboard looks at every contract of the history.
+        const { reason, tx } = run.steps.at(-1);
+        session.note({ did: reason ? "trickHeld" : "trickPassed", trick: name, target: trial.shop.address, tx, ...(reason && { reason }) });
       });
       run.note = ["trick.done"];
-      const { reason, tx } = run.steps.at(-1);
-      session.note({ did: reason ? "trickHeld" : "trickPassed", trick: name, target: trial.shop.address, tx, ...(reason && { reason }) });
     } catch (error) {
       run.note = trouble(error);
       run.tx = error.tx;
