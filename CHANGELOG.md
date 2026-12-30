@@ -1,8 +1,20 @@
 # Changes
 
+## 0.0.8 (31 December 2026)
+
+The page only, the contract is the same:
+
+- "Free trial" is now "Wallet". You register a wallet first: a practice wallet or your own, a name, and the limits that
+  every contract you approve will get. No e-mail, no password. The header shows its address, on both pages.
+- A dashboard: the balance, what contracts may still get today, and the contracts you approved, the one with swapped code
+  first. An approval can be taken back there.
+- "Who can still take?": rights to take your coins that are still open, found on the ledger, each with a button that
+  closes it, and an example for a wallet that has none.
+- The number of the newest ledger, live, on the Wallet page and in "The network".
+
 ## 0.0.7 (30 December 2026)
 
-The contract is the same. New around it:
+It was never published on its own and came out with 0.0.8. The contract is the same. New around it:
 
 - "Free trial", a page of its own: a practice wallet filled with play money, or your own (Varial, Albedo).
 - There you can try to trick PixelWarden: seven ways to get at the money and one of your own, each against the deployed
@@ -25,7 +37,7 @@ The contract is the same. New around it:
 
 ## 0.0.6 (29 December 2026)
 
-The page only, the contract is the same. It was never published on its own and came out with 0.0.7:
+The page only, the contract is the same. It was never published on its own and came out with 0.0.8:
 
 - A lever on page 01: the visitor swaps the shop's code and sees the payment bounce. "Play it all" does it by
   itself. Both play back the recorded testnet transactions, say so and link them.

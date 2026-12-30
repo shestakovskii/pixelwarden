@@ -16,8 +16,11 @@ through PixelWarden is refused with `CodeChanged`, and the money stays with you.
    Three of them are real contracts of the public network, which the page only reads.
 4. Open **Resources**, **Check it yourself** and press **Do it here**: your browser asks testnet about every recorded
    transaction and the code of our contract. It takes a few seconds and sends nothing.
-5. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
-   one takes about a minute. Below, **How it decides** marks the question that refused the payment, if it came that far.
+5. Open **Wallet**, press **Register** and **Save**, then press one of the seven tricks: the deployed contract answers. The
+   first one takes about a minute. Below, **How it decides** marks the question that refused the payment, if it came that
+   far. After "Swap the code" the dashboard at the top says that one contract needs you.
+6. At the end of that page, **Who can still take?** opens an example: a demo shop may take 40 XLM without asking. **Close**
+   takes the right back.
 
 ## 2. In a terminal, about three minutes
 
@@ -39,7 +42,7 @@ A payment with one command, also for an AI agent, is under [Pay through it](READ
 | It also stops a payment that was signed before the swap | `npm run demo`, step 5 | the check runs inside the transaction | none, only a real ledger can show it |
 | A deposit into a vault is guarded too | `npm run demo:vault` | `guarded_call` | `a_deposit_is_credited_until_the_code_changes` |
 | The payer sets limits | `npm run demo:rules` | `set_limits` | `a_payment_over_the_limit_moves_nothing`, `the_day_limit_adds_up_and_starts_again` |
-| The first no refuses a payment, in a fixed order | **How it decides** on the Free trial page | `require_approved_code`, `open_limits`, `count` | none, read `guarded_transfer` from top to bottom |
+| The first no refuses a payment, in a fixed order | **How it decides** on the Wallet page | `require_approved_code`, `open_limits`, `count` | none, read `guarded_transfer` from top to bottom |
 | An announced update does not stop payments | `npm run demo:rules` | `approve_next` | `a_next_version_takes_over_without_a_new_approval` |
 | A change made for a whole fleet at once is caught | the test only | `Address::executable()` | `a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks` |
 | Nobody can replace PixelWarden itself | `npm run verify` | no admin, no upgrade function | |
@@ -50,7 +53,7 @@ It has 33 tests, and those about a swap replace real Wasm: `cargo test -p tripwi
 ## What it does not do
 
 Only transfers and calls sent through PixelWarden are protected. The same code does not mean safe code. Guarded calls
-were tried with our own demo vault only. The live runs of the page use throwaway accounts; "Free trial" pays with
+were tried with our own demo vault only. The live runs of the page use throwaway accounts; "Wallet" pays with
 a practice wallet or your own, in XLM and on testnet only.
 The full list is under [Limits](README.md#limits). Which test stands behind which protection: [SECURITY.md](SECURITY.md).
 

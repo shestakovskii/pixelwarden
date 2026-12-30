@@ -38,7 +38,7 @@ export function createWalletView({ session, press }) {
       if (STAGES[i] === stage) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
-    $("wallet-title").textContent = card?.name || t(stage === "limits" ? "wallet.limits" : "wallet.title");
+    $("wallet-title").textContent = card ? card.name || t("wallet.name.usual") : t(stage === "limits" ? "wallet.limits" : "wallet.title");
     for (const section of document.querySelectorAll("[data-needs-wallet]")) section.classList.toggle("is-locked", !card);
     for (const button of document.querySelectorAll("#wallet :is(form, #wallet-details) button")) button.disabled = waits || session.busy;
     $("register-kind-note").textContent = t(kindOf() === "practice" ? "wallet.practice.text" : `wallet.${kindOf()}.text`);
@@ -103,7 +103,7 @@ export function createWalletView({ session, press }) {
   }
   function register(perPayment, perDay) {
     changes = false;
-    session.register({ name: session.card?.name ?? (name || t("wallet.name.usual")), perPayment, perDay });
+    session.register({ name: session.card?.name ?? name, perPayment, perDay });
     toTop();
   }
   limits.addEventListener("submit", (event) => {

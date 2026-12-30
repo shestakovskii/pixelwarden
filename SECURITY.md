@@ -28,7 +28,8 @@ The page, `npm run pay` and `npm run agent`. Tests are in [`test`](test).
 | An AI agent approves swapped code by itself | It has no tool for that | `agent.test.js`: "an agent can look, check and pay, and nothing else" |
 | An AI agent spends without end | It pays only approved code with a daily limit | `agent.test.js`: "pay: only approved code, only within a daily limit" |
 | The key gets into an answer to an agent | Every answer is searched for it, in its usual forms | `agent.test.js`: "no answer holds the key, whoever repeats it" |
-| A stranger's site shows "Free trial" inside itself and leads presses to it | The page works only in a window of its own | none, tried by hand |
+| A coin with code of its own asks for a signature under the name of closing a right | Only coins built into the network can be closed | `found.test.js`: "a coin with code of its own gets no signature" |
+| A stranger's site shows "Wallet" inside itself and leads presses to it | The page works only in a window of its own | none, tried by hand |
 
 Names that a contract gives itself are written by strangers. The page shows them as text. An agent gets addresses
 only, except for the name of the coin in the limits you set, cut to 12 characters.
@@ -36,6 +37,7 @@ only, except for the name of the coin in the limits you set, cut to 12 character
 ## Where the keys are
 
 - **Practice wallet of the page:** in the storage of that browser, unprotected. Whoever can use the browser can take it.
+  "Forget this wallet" removes it.
 - **`npm run pay` and `npm run agent`:** in `.env`, which Git ignores. An agent that may also read files can read it.
 - **Your own wallet (Varial, Albedo):** the key stays there. The page only gets signed transactions.
 - **GitHub:** the workflows use no secrets of ours. They may only read the code; one job may publish the page. Foreign actions are pinned to a commit.

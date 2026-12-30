@@ -21,7 +21,7 @@ hackathon opened on 14 December; there is no earlier version of it. Libraries an
 [Credits](#credits).
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)**, press "See it live, free", then "Run it live on testnet": about a minute, no wallet.
-Then open **Free trial** in its header, make a practice wallet there and try to get at its money yourself.
+Then open **Wallet** in its header, register a practice wallet there and try to get at its money yourself.
 In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
 
 ![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
@@ -83,12 +83,17 @@ The page can also
   last 200 operations of the account, and says which of them can have their code replaced;
 - **say what is different in swapped code**: functions that are new, gone or changed, and whether the code can still replace
   itself. It compares names and types, not what a function does. A function that the code has but does not describe is shown too;
-- **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on
+- **register a wallet** ("Wallet"): a practice wallet made in the browser, or your own, Varial or [Albedo](https://albedo.link).
+  You give it a name and the limits that every contract you approve will get. No e-mail, no password: name and limits stay
+  in that browser. Then the page shows the balance, what contracts may still get today, and every contract you approved,
+  the one whose code was swapped first;
+- **let you trick it yourself** ("Wallet"): seven ways to get at your money, and one of your own, each played on
   testnet against the deployed contract, with a count of what was refused, kept and lost;
-- **show how it decides** ("Free trial"): the questions a payment is asked, in their order, and which one refused it;
-- **pay any testnet contract through PixelWarden** ("Free trial"): approve its code, set limits, pay in XLM. With a
-  practice wallet made in the browser, or with your own: Varial or
-  [Albedo](https://albedo.link);
+- **show how it decides** ("Wallet"): the questions a payment is asked, in their order, and which one refused it;
+- **pay any testnet contract through PixelWarden** ("Wallet"): approve its code, set limits, pay in XLM;
+- **show who can still take your coins** ("Wallet"): rights (token allowances) that you gave earlier and that are still open,
+  each with a button that closes it. PixelWarden cannot stop such a right, so it is better closed. What the search does
+  not find is under [Limits](#limits);
 - **compare it with your own file**: drop the `.wasm` you built or reviewed. The browser computes its
   SHA-256 and compares it with the hash on the ledger. The file is not uploaded anywhere;
 - **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
@@ -96,6 +101,8 @@ The page can also
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
   stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
   inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
+
+![The dashboard of a wallet: one approved contract runs swapped code now](docs/wallet.png)
 
 ![A payment over the payer's own limit: the page marks the sixth question, the one that refused it](docs/decides.png)
 
@@ -171,7 +178,7 @@ other errors come from approving, setting limits and guarded calls.
 
 ### Pay through it
 
-In the browser: open "Free trial", make or connect a wallet, and paste the address under "Pay a contract". In a terminal,
+In the browser: open "Wallet", register a wallet, and paste the address under "Pay a contract". In a terminal,
 with [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30, it takes a test account and two calls. The page shows the code a
 contract runs under "Check a contract".
 
@@ -227,8 +234,8 @@ Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
 - Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
-  both runs with throwaway accounts. "Free trial" pays with your wallet, but has no guarded calls.
-- "Free trial" pays in XLM and on testnet only. The key of a practice wallet lies unprotected in the storage of that
+  both runs with throwaway accounts. "Wallet" pays with your wallet, but has no guarded calls.
+- "Wallet" pays in XLM and on testnet only. The key of a practice wallet lies unprotected in the storage of that
   browser. Our tests of Varial and Albedo use stand-ins for them.
 - A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
   together be more than the limit.
@@ -238,7 +245,10 @@ Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.
 - A guarded call was tried with our own demo vault only, not with a real vault or lending pool.
 - Contracts that the target itself calls, such as the pool behind a vault, are not checked.
 - A token allowance that you gave the target earlier needs no new signature, so a target can spend it
-  whatever PixelWarden says.
+  whatever PixelWarden says. "Who can still take?" on the Wallet page finds and closes such rights, with these gaps: it
+  searches about the last week of the whole ledger and the last 200 operations of the account, so an older right that was
+  given inside a call of another contract is missing. Only coins built into the network are listed. Coins with code of
+  their own are counted, because closing one would mean signing for code that nobody has checked.
 - Anyone can make PixelWarden call a target they approved. Never send tokens to PixelWarden itself or
   give it rights in another contract.
 - The same hash does not mean the code is safe, and says nothing about the contract's stored data. An
@@ -282,6 +292,8 @@ Others, most of them built in the same weeks, also care about the code behind an
 - **One signed call tied to the code it was signed for:** [Void If Altered](https://github.com/Driedsandwich/void-if-altered),
   [CODEPIN](https://github.com/karagozemin/CODEPIN), [Lever](https://github.com/leverwatch/lever) and
   [Linchpin](https://github.com/promise-paula/linchpin).
+- **Rights to take coins:** [Lapse](https://github.com/big14way/lapse) lists open allowances too, and closes several with one
+  signature. It gave the idea for "Who can still take?".
 
 PixelWarden keeps a standing approval for someone with an ordinary account: approve the code once, and every
 later payment is compared with it until you approve another. No code was taken from these projects.
