@@ -34,9 +34,10 @@ test("the whole time the server remembers is asked for, without gaps", async () 
 /** A server with events of these ledgers that gives the oldest 10000 of what is asked for, as the real one does. */
 function crowded(ledgers) {
   let asked = 0;
-  const health = { latestLedger: 25_000, oldestLedger: 1_000, oldestLedgerCloseTime: "1000" };
+  const health = { latestLedger: 25_000, oldestLedger: 1_000, oldestLedgerCloseTime: "1000", latestLedgerCloseTime: "145000" }; // 6 seconds each
   const getEvents = async ({ startLedger, endLedger, limit }) => {
     asked++;
+    assert.ok(startLedger <= health.latestLedger, "the server refuses to look into the future");
     return { events: ledgers.filter((ledger) => ledger >= startLedger && ledger < endLedger).slice(0, limit).map((ledger) => ({ ledger })) };
   };
   return { server: { getHealth: async () => health, getEvents }, asked: () => asked };
@@ -53,13 +54,26 @@ test("a crowd of events hides none: what may be cut off is asked for again in ha
 test("more events than anybody can read: it stops, and says from when on it has read everything", async () => {
   const flood = Array.from({ length: 400_000 }, (_, i) => 11_100 + Math.floor(i / 50));
   const { server, asked } = crowded([2_000, ...flood, 21_100]);
-  const { since, events } = await readEvents(server, []);
+  const { since, events, older } = await readEvents(server, []);
   assert.ok(asked() <= 45, String(asked()));
   assert.equal(events.at(-1).ledger, 21_100);
-  const from = 1_000 + (Date.parse(since) / 1000 - 1000) / 5;
+  assert.equal(older[0].ledger, 2_000, "what lies before the gap is not lost, and kept apart");
+  const from = 1_000 + (Date.parse(since) / 1000 - 1000) / 6;
   assert.ok(from > 1_020 && from < 21_100, String(from));
-  const read = events.filter(({ ledger }) => ledger >= from).length;
-  assert.equal(read, flood.filter((ledger) => ledger >= from).length + 1, "nothing after that is missing");
+  assert.equal(events.length, flood.filter((ledger) => ledger >= from).length + 1, "nothing after that is missing, nothing before it is among them");
+});
+
+test("a crowd in the newest ledgers is read too, and one ledger with too many is told", async () => {
+  const late = Array.from({ length: 12_000 }, (_, i) => 24_000 + Math.floor(i / 12));
+  const { events, older, since } = await readEvents(crowded(late).server, []);
+  assert.deepEqual([events.length, older.length, since], [12_000, 0, new Date(1_000_000).toISOString()]);
+
+  const full = await readEvents(crowded([2_000, ...Array(10_001).fill(23_000), 23_001]).server, []);
+  assert.deepEqual(full.events.map(({ ledger }) => ledger), [23_001]);
+  assert.equal(Date.parse(full.since), (1000 + 22_001 * 6) * 1000);
+
+  const end = await readEvents(crowded(Array.from({ length: 900_000 }, (_, i) => 24_990 + (i % 11))).server, []);
+  assert.ok(Date.parse(end.since) <= 145_000_000, "not in the future");
 });
 
 test("changes are listed newest first, and one that was taken back is marked", async () => {

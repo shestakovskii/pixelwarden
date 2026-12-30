@@ -36,7 +36,7 @@ export async function readAllowed(testnet, network, tripwire, owner, { isStale, 
   ];
   const [seen, calls] = await Promise.all([readEvents(testnet.server, filters, isStale), readCalls(network, owner, fetcher)]);
   if (!seen) return null;
-  const told = seen.events.toReversed().map(({ contractId, topic: names }) => ({ token: String(contractId), spender: addressIn(names[2]) }));
+  const told = [...seen.older, ...seen.events].toReversed().map(({ contractId, topic: names }) => ({ token: String(contractId), spender: addressIn(names[2]) }));
   const written = (calls ?? []).map(({ contractId, parameters }) => ({ token: contractId, spender: approvalIn(parameters, owner) }));
   const isOurs = ({ token }) => token === tripwire;
   const pairs = new Map();

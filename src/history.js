@@ -2,7 +2,6 @@
 import { scValToNative } from "@stellar/stellar-sdk";
 import { readAccount, retryBusy, toHex } from "./network.js";
 
-const SECONDS = 5; // about as often a ledger is closed
 const WINDOW = 10_000; // ledgers: the server looks through that many for one question
 const AT_ONCE = 5;
 const MOST = 10_000; // events: the server gives no more for one question
@@ -20,16 +19,18 @@ function toChange({ topic, ledgerClosedAt, txHash }) {
 }
 
 /**
- * Every event that fits the filters and that the public server still remembers, the oldest first: { since, events }.
+ * Every event that fits the filters and that the public server still remembers, the oldest first: { since, events, older }.
  * It keeps about a week, `since` says from when on. That is later when somebody has written more events than anybody can read:
- * nothing is left out silently. isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
+ * nothing is left out silently. `older`: what was found before `since`, with gaps.
+ * isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
  */
 export async function readEvents(server, filters, isStale = () => false) {
-  const { latestLedger, oldestLedger, oldestLedgerCloseTime } = await retryBusy(() => server.getHealth());
+  const { latestLedger, oldestLedger, latestLedgerCloseTime, oldestLedgerCloseTime } = await retryBusy(() => server.getHealth());
   let ranges = []; // the newest first
   // The oldest ledgers may be dropped while we ask, so those few are left out.
   for (let from = oldestLedger + 20; from <= latestLedger; from += WINDOW) ranges.unshift({ from, to: from + WINDOW });
   const found = [];
+  let cut = 0; // before this ledger something is missing
   for (let questions = 0; ranges.length && questions < QUESTIONS; ) {
     if (isStale()) return null;
     const now = ranges.splice(0, AT_ONCE);
@@ -39,15 +40,26 @@ export async function readEvents(server, filters, isStale = () => false) {
     );
     const again = now.flatMap(({ from, to }, i) => {
       const { events } = answers[i];
-      const middle = Math.floor((from + to) / 2);
-      if (events.length < MOST || middle === from) return found.push({ from, events }), [];
+      const middle = Math.floor((from + Math.min(to, latestLedger + 1)) / 2); // it refuses a question that begins after its last ledger
+      if (events.length < MOST || middle === from) {
+        if (events.length >= MOST) cut = Math.max(cut, to);
+        found.push({ from, events });
+        return [];
+      }
       return [{ from: middle, to }, { from, to: middle }]; // there may be more than it gave: asked again in halves
     });
     ranges = [...again, ...ranges];
   }
   found.sort((a, b) => a.from - b.from);
-  const second = Number(oldestLedgerCloseTime) + (ranges.length ? (ranges[0].to - oldestLedger) * SECONDS : 0);
-  return { since: new Date(second * 1000).toISOString(), events: found.flatMap(({ events }) => events) };
+  cut = Math.min(Math.max(cut, ranges[0]?.to ?? 0), latestLedger);
+  const [first, last] = [oldestLedgerCloseTime, latestLedgerCloseTime].map(Number);
+  const since = cut ? first + ((cut - oldestLedger) / (latestLedger - oldestLedger)) * (last - first) : first;
+  const eventsOf = (parts) => parts.flatMap(({ events }) => events);
+  return {
+    since: new Date(since * 1000).toISOString(),
+    events: eventsOf(found.filter(({ from }) => from >= cut)),
+    older: eventsOf(found.filter(({ from }) => from < cut)),
+  };
 }
 
 /**
