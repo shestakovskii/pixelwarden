@@ -6,11 +6,14 @@ import { paintIcon } from "../web/ui/warden/flat.js";
 
 const model = JSON.parse(readFileSync(new URL("../web/ui/warden/model.json", import.meta.url), "utf8"));
 const SIZE = 120; // of the canvas in a message
-/** The cubes of a thing as warden.js draws it: of the earrings only one. */
-function cubesOf(slot, value) {
-  const { count, data } = model.parts[`${slot}.${value}`];
+function unpack({ count, data }) {
   const bytes = Buffer.from(data, "base64");
-  const cubes = Array.from({ length: count }, (_, i) => ({ x: bytes[i] - 64, y: bytes[i + count] - 64, z: bytes[i + 2 * count] - 64, tone: 0, open: 1 }));
+  return Array.from({ length: count }, (_, i) => ({ x: bytes[i] - 64, y: bytes[i + count] - 64, z: bytes[i + 2 * count] - 64, tone: 0, open: 1 }));
+}
+/** The cubes of a thing as warden.js draws it: a suit with its trim, of the earrings only one. */
+function cubesOf(slot, value) {
+  const trim = slot === "suit" ? model.parts[`trim.${value}`] : null;
+  const cubes = [...unpack(model.parts[`${slot}.${value}`]), ...(trim ? unpack(trim) : [])];
   return slot === "earrings" ? cubes.filter(({ x }) => x > 0) : cubes;
 }
 /** A canvas that only remembers how far the picture goes. */
