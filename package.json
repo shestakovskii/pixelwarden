@@ -23,15 +23,18 @@
     "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
+    "@albedo-link/intent": "0.13.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource/pixelify-sans": "^6.0.0",
     "@paper-design/shaders": "^0.0.84",
+    "@stellar/varial-sdk": "7.0.0",
     "flag-icons": "^7.10.0",
     "qrcode-generator": "2.0.4",
     "three": "^0.188.0",
     "vite": "^8.4.6"
   },
   "overrides": {
-    "axios": "^1.23.0"
+    "axios": "^1.23.0",
+    "semver": "^7.8.6"
   }
 }
