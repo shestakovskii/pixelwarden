@@ -3638,6 +3638,7 @@ label.switch {
     z-index: 1;
     place-self: start end;
     min-height: 0;
+    margin-top: -5px; /* clear of the frame of the address */
     font-size: 13px;
   }
   #check .own-file {

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
 import { PAID, REFUSED, readOptions, runPay } from "../src/pay-command.js";
-import { Payer, changedLimits } from "../src/payer.js";
+import { Payer, XLM, changedLimits } from "../src/payer.js";
 import { createShops } from "../src/trial.js";
 import { makeWallet, readWallet } from "../src/wallet-file.js";
 import { FakeNetwork, TRIPWIRE } from "../testing/fake-network.js";
@@ -93,9 +93,27 @@ test("limits come before the approval, and limits in another coin are not replac
 
 test("a limit that is not named stays, and so does the last day", () => {
   const before = { token: "T", per_payment: 5n, per_day: 8n, until: 9n };
-  assert.deepEqual(changedLimits(before, { perPayment: 3n, perDay: null }), { perPayment: 3n, perDay: 8n, until: 9n });
-  assert.deepEqual(changedLimits(before, { perPayment: null, perDay: 20n }), { perPayment: 5n, perDay: 20n, until: 9n });
+  assert.deepEqual(changedLimits(before, { perPayment: 3n, perDay: null }, 8.5), { perPayment: 3n, perDay: 8n, until: 9n });
+  assert.deepEqual(changedLimits(before, { perPayment: null, perDay: 20n }, 8.5), { perPayment: 5n, perDay: 20n, until: 9n });
   assert.deepEqual(changedLimits(null, { perPayment: 3n, perDay: null }), { perPayment: 3n, perDay: null, until: null });
+});
+
+test("an end time that has passed does not stand in the way of new limits, and that is said", async () => {
+  const over = { token: XLM, per_payment: 5n * UNITS, per_day: 8n * UNITS, until: 9n };
+  assert.equal(changedLimits(over, { perPayment: 3n, perDay: null }, 9).until, null, "the contract wants an end after now");
+
+  const { network, shop, pay, said } = await begin();
+  network.limits.set(shop.address, over);
+  assert.equal(await pay({ perPayment: "3" }), PAID);
+  const { per_payment, per_day, until } = network.limits.get(shop.address);
+  assert.deepEqual([per_payment, per_day, until ?? null], [3n * UNITS, 8n * UNITS, null]);
+  assert.match(said.join("\n"), /end time had passed/);
+
+  const ahead = BigInt(Math.floor(Date.now() / 1000)) + 3600n;
+  network.limits.set(shop.address, { ...over, until: ahead });
+  await pay({ perPayment: "3" });
+  assert.equal(network.limits.get(shop.address).until, ahead);
+  assert.doesNotMatch(said.join("\n"), /end time/);
 });
 
 test("a coin of the network is refused before anything is sent", async () => {

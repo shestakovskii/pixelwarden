@@ -68,6 +68,7 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     const next = changedLimits(before, limits);
     const told = [next.perPayment && `${xlm(next.perPayment)} in one payment`, next.perDay && `${xlm(next.perDay)} in one day`].filter(Boolean);
     if (!(await done(`Limits set: ${told.join(", ")}`, payer.setLimits(contract, next)))) return REFUSED;
+    if (before?.until != null && next.until === null) say("The old end time had passed. The new limits have none.");
   }
   if (approve && !(await done(`Approved: ${approve}`, payer.approve(contract, approve)))) return REFUSED;
   if (noLimits && !(await done("Limits removed", payer.setLimits(contract, null)))) return REFUSED;

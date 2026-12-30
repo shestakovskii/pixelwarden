@@ -8,11 +8,12 @@ export const isContract = (address) => StrKey.isValidContract(address);
 
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
-/** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away. */
-export const changedLimits = (before, { perPayment, perDay }) => ({
+/** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away.
+ * An end time that has passed is not sent again: the contract refuses it. The new limits then have no end. now: seconds. */
+export const changedLimits = (before, { perPayment, perDay }, now = Date.now() / 1000) => ({
   perPayment: perPayment ?? before?.per_payment ?? null,
   perDay: perDay ?? before?.per_day ?? null,
-  until: before?.until ?? null,
+  until: before?.until > now ? before.until : null,
 });
 
 /**
