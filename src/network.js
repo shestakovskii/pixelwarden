@@ -267,7 +267,7 @@ export class Testnet {
       refused = error;
     }
     if (refused && !lost) throw refused;
-    const result = await retryBusy(() => this.server.pollTransaction(hash, { attempts: 40 }), { delay }).catch(() => null);
+    const result = await retryBusy(() => this.server.pollTransaction(hash, { attempts: 40 }), { delay, attempts: 4, again: (error) => isBusy(error) || !isNo(error) }).catch(() => null);
     if (!result || result.status === "NOT_FOUND") throw new UnsureError(hash);
     return { hash, status: result.status, result };
   }

@@ -86,6 +86,9 @@ test("limits come before the approval, and limits in another coin are not replac
   await assert.rejects(pay({ contract: other.address, approve: "aa".repeat(32), perDay: "8" }), /another coin/);
   assert.equal((await payer.look(other.address)).status, "NotApproved", "nothing was approved without the limits");
   assert.equal(network.limits.get(other.address).token, shop.address);
+
+  assert.equal(await pay({ approve: "bb".repeat(32), perDay: "100" }), REFUSED);
+  assert.equal((await payer.terms(shop.address)).limits.per_day, 8n * UNITS, "a wrong hash does not change the limits");
 });
 
 test("a coin of the network is refused before anything is sent", async () => {

@@ -1,7 +1,7 @@
 // "Trick it yourself": a demo shop on testnet and seven ways to get at the visitor's money. Each is played for real,
 // against the deployed contract, and each checks the balance of the shop: a refusal that moved money is an error.
 import { Asset, Contract, Keypair } from "@stellar/stellar-sdk";
-import { TESTNET, args, toHex } from "./network.js";
+import { TESTNET, UnsureError, args, toHex } from "./network.js";
 import { XLM } from "./payer.js";
 
 const UNITS = 10_000_000n;
@@ -78,7 +78,7 @@ export class Trial {
     const has = await this.payer.balance();
     const { ok, reason, tx } = await this.payer.pay(this.shop.address, amount);
     expect(!(ok && swap), "swapped code was paid");
-    expect((await this.received()) === before + (ok ? amount : 0n), "the balance of the shop does not fit the answer");
+    expect((await this.received(tx)) === before + (ok ? amount : 0n), "the balance of the shop does not fit the answer");
     yield ok ? { id: "arrived", tx, amount } : { id: "refusedOwn", tx, reason, amount, kept: reason === "NotEnough" ? 0n : amount < has ? amount : has };
   }
 
@@ -110,21 +110,25 @@ export class Trial {
     return tx;
   }
 
-  received = () => this.payer.balance(this.shop.address);
+  /** What the shop holds. tx: the transaction it is asked after. That one is on the ledger, so silence now must not sound like a failed payment. */
+  received = (tx = null) =>
+    this.payer.balance(this.shop.address).catch((error) => {
+      throw tx ? new UnsureError(tx) : error;
+    });
 
   /** attempt(): gives what became of it. It has to be refused for that reason, and no money may have moved. amount: of XLM. */
   async refused(id, wanted, attempt, amount = 0n) {
     const before = await this.received();
     const { ok, reason, tx } = await attempt();
     expect(!ok && reason === wanted, `it ended with ${ok ? "a payment" : reason}, not ${wanted}`);
-    expect((await this.received()) === before, "money moved although it was refused");
+    expect((await this.received(tx)) === before, "money moved although it was refused");
     return { id, tx, reason, kept: amount };
   }
 
   async paid(id, amount, attempt) {
     const before = await this.received();
     const tx = await this.done(attempt());
-    expect((await this.received()) === before + amount, "the payment did not arrive");
+    expect((await this.received(tx)) === before + amount, "the payment did not arrive");
     return { id, tx };
   }
 
@@ -180,7 +184,7 @@ const TRICKS = {
     yield await this.swapped();
     yield await this.paid("plain", AMOUNT, () => this.payer.payPlain(this.shop.address, AMOUNT));
     const tx = await this.shop.sweep();
-    expect((await this.received()) === 0n, "the owner did not take the money");
+    expect((await this.received(tx)) === 0n, "the owner did not take the money");
     yield { id: "swept", tx, lost: AMOUNT };
   },
 };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Account, Asset, Keypair, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
-import { TESTNET, Testnet, args } from "../src/network.js";
+import { TESTNET, Testnet, UnsureError, args } from "../src/network.js";
 import { Payer, XLM } from "../src/payer.js";
 import { parseAmount } from "../src/terms.js";
 import { TRICK_NAMES, Trial, createShops } from "../src/trial.js";
@@ -93,6 +93,22 @@ test("too little money is not mistaken for another token", async () => {
   await payer.setLimits(address, { perPayment: 30_000n * UNITS, perDay: null });
   assert.equal((await payer.pay(address, 20_000n * UNITS)).reason, "NotEnough", "with limits in the same coin too");
   assert.equal((await payer.pay(address, UNITS)).ok, true);
+});
+
+test("a payment that is on the ledger is not called failed when the balance cannot be read after it", async () => {
+  const { trial, payer } = await begin();
+  await stepsOf(trial, "tooMuch");
+  const { pay, balance } = payer;
+  payer.pay = async (...params) => {
+    const outcome = await pay.apply(payer, params);
+    payer.balance = async () => { throw new Error("Failed to fetch"); };
+    return outcome;
+  };
+  const last = async () => { for await (const step of trial.attack(UNITS)) step; };
+  await assert.rejects(last(), (error) => error instanceof UnsureError && /^tx/.test(error.tx));
+  payer.balance = async () => { throw new Error("Failed to fetch"); };
+  await assert.rejects(last(), /Failed to fetch/, "before anything was sent it is a plain failure");
+  payer.balance = balance;
 });
 
 test("a shop owner who could not be made is made anew", async () => {

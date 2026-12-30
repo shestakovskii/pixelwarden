@@ -59,6 +59,7 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     return true;
   }
 
+  if (approve && approve !== passport.wasmHash) return refuse("UnexpectedCode", null); // before the limits are touched
   // Limits come before the approval: there is no moment in which the code is approved without them.
   if (limits) {
     const before = (await payer.terms(contract)).limits;

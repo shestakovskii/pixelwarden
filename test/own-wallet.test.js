@@ -5,7 +5,7 @@ import { TESTNET, Testnet, UnsureError } from "../src/network.js";
 import { WalletError, connect } from "../web/ui/trial/own-wallet.js";
 import { Session } from "../web/ui/trial/session.js";
 import { createSigning } from "../web/ui/trial/signing.js";
-import { trouble } from "../web/ui/trial/words.js";
+import { tell, trouble } from "../web/ui/trial/words.js";
 
 const ADDRESS = Keypair.random().publicKey();
 const says = (key) => (error) => error instanceof WalletError && error.key === key;
@@ -194,6 +194,15 @@ test("the page tells whoever got no answer to look first, and links the transact
   assert.deepEqual(trouble(new UnsureError(HASH)), ["trial.unsure"]);
   assert.deepEqual(trouble(new WalletError("wallet.declined")), ["wallet.declined"]);
   assert.deepEqual(trouble(new Error("Failed to fetch")), ["error.network"]);
+  Object.assign(globalThis, fakePage());
+  try {
+    const note = document.createElement();
+    tell(note, ["trial.unsure"], HASH);
+    assert.equal(note.children.at(-1).getAttribute("href"), `https://stellar.expert/explorer/testnet/tx/${HASH}`);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.window;
+  }
 });
 
 test("what is not the address of an account is not taken from a wallet", async () => {
@@ -201,6 +210,12 @@ test("what is not the address of an account is not taken from a wallet", async (
     await assert.rejects(varial({ requestAccess: { address } }).connect(), /no address/);
     await assert.rejects(albedo({ publicKey: async () => ({ pubkey: address }) }).connect(), /no address/);
   }
+});
+
+test("one lost answer while waiting does not hide what became of the payment", async () => {
+  let asked = 0;
+  const failed = sending(["PENDING"], async () => { if (!asked++) throw new Error("Failed to fetch"); return { status: "FAILED" }; });
+  assert.equal((await failed.submit()).status, "FAILED");
 });
 
 test("an older question about the balance does not overwrite a later one", async () => {
