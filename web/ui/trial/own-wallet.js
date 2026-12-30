@@ -11,7 +11,11 @@ export class WalletError extends Error {
 }
 
 const REFUSED = -4; // both wallets give this number when the visitor says no
-const complain = ({ code, message } = {}) => (code === REFUSED ? new WalletError("wallet.declined") : new Error(message ?? "the wallet did not say why"));
+/** What went wrong: an error with a number, or, from Albedo, an answer with such an error in it. */
+const complain = (failed) => {
+  const { code, message } = failed?.error ?? failed ?? {};
+  return code === REFUSED ? new WalletError("wallet.declined") : new Error(message ?? "the wallet did not say why");
+};
 
 /** The library is loaded by the press that asks for it. The one of Varial comes as an old module: its functions may be under "default". */
 const LIBRARIES = {
@@ -47,11 +51,14 @@ const CONNECT = {
     };
   },
 
-  /** A page of its own, in a small window. A browser opens one only after a press, so every signature is asked for by press(). */
+  /**
+   * A page of its own, in a small window. A browser opens one only after a press, so every signature is asked for by press().
+   * It does not tell when that window is closed, so the visitor needs a way out while it is open: press() has one.
+   */
   async albedo(library, press) {
     const ask = (name, params) => library[name](params).catch((error) => Promise.reject(complain(error)));
     const token = crypto.randomUUID();
-    const { pubkey } = await ask("publicKey", { token });
+    const { pubkey } = await press(() => ask("publicKey", { token }), { words: "wallet.choose", isPressed: true });
     return {
       address: pubkey,
       signTransaction: (xdr) =>
@@ -67,7 +74,8 @@ const CONNECT = {
 export const WALLETS = { varial: "Varial", albedo: "Albedo" };
 
 /**
- * press(open): shows a button, calls open() when it is pressed and gives what that gives.
+ * press(open, { words, isPressed }): shows a button, calls open() when it is pressed and gives what that gives.
+ * isPressed: the visitor has just pressed something else for it, so open() is called at once.
  * libraries: only the tests have others.
  */
 export async function connect(name, { press, libraries = LIBRARIES }) {

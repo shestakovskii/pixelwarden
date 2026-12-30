@@ -13,6 +13,8 @@ through PixelWarden fails with `CodeChanged`, and the money stays with you.
    PixelWarden: gone. **Every step and its transaction** links the transactions to stellar.expert. One step has none: a
    new payment is refused before it is sent.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
+4. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
+   one takes about a minute.
 
 ## 2. In a terminal, about three minutes
 
@@ -42,7 +44,8 @@ It has 33 tests, and those about a swap replace real Wasm: `cargo test -p tripwi
 ## What it does not do
 
 Only transfers and calls sent through PixelWarden are protected. The same code does not mean safe code. Guarded calls
-were tried with our own demo vault only. The page does not connect a wallet; it plays with throwaway accounts.
+were tried with our own demo vault only. The live runs of the page use throwaway accounts; "Free trial" pays with
+a practice wallet or your own, in XLM and on testnet only.
 The full list is under [Limits](README.md#limits).
 
 The code, texts and translations were written with Claude (Anthropic), directed by the author. Work on it began on

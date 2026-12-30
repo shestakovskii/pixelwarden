@@ -133,6 +133,21 @@ test("a second trick on the same shop needs no new shop and no new approval", as
   assert.deepEqual((await stepsOf(trial, "otherToken")).map(({ id }) => id), ["refusedToken"]);
 });
 
+test("the visitor's own attack: within the limits it arrives, over them or after a swap it does not", async () => {
+  const { trial, network } = await begin();
+  const last = async (amount, options) => {
+    const steps = [];
+    for await (const step of trial.attack(amount, options)) steps.push(step);
+    return steps.at(-1);
+  };
+  const { id, amount } = await last(4n * UNITS);
+  assert.deepEqual([id, amount], ["arrived", 4n * UNITS]);
+  assert.deepEqual(await last(100n * UNITS), { id: "refusedOwn", tx: null, reason: "OverPaymentLimit", amount: 100n * UNITS, kept: 100n * UNITS });
+  assert.equal((await last(5n * UNITS)).reason, "OverDayLimit");
+  assert.equal((await last(UNITS, { swap: true })).reason, "CodeChanged");
+  assert.equal(await network.read(XLM, "balance", args.address(trial.shop.address)), 4n * UNITS);
+});
+
 test("a refusal that moved money is an error, not a success", async () => {
   const { trial, network } = await begin();
   network.leaks = true;

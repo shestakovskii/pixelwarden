@@ -19,6 +19,7 @@ hackathon opened on 14 December; there is no earlier version of it. Libraries an
 [Credits](#credits).
 
 **[Open the page](https://shestakovskii.github.io/pixelwarden/)**, press "See it live, free", then "Run it live on testnet": about a minute, no wallet.
+Then open **Free trial** in its header, make a practice wallet there and try to get at its money yourself.
 In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
 
 ![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
@@ -73,6 +74,11 @@ npm run web    # then open the address it prints
 The page can also
 
 - **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
+- **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on
+  testnet against the deployed contract, with a count of what was refused, kept and lost;
+- **pay any testnet contract through PixelWarden** ("Free trial"): approve its code, set limits, pay in XLM. With a
+  practice wallet made in the browser, or with your own: Varial or
+  [Albedo](https://albedo.link);
 - **compare it with your own file**: drop the `.wasm` you built or reviewed. The browser computes its
   SHA-256 and compares it with the hash on the ledger. The file is not uploaded anywhere;
 - **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
@@ -127,8 +133,9 @@ so a change made for a whole fleet at once is caught too. There is a test for th
 
 ### Pay through it
 
-The page has no pay button yet. With [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 it takes a test
-account and two calls. The page shows the code a contract runs under "Check a contract".
+In the browser: open "Free trial", make or connect a wallet, and paste the address under "Pay a contract". In a terminal,
+with [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30, it takes a test account and two calls. The page shows the code a
+contract runs under "Check a contract".
 
 ```sh
 stellar keys generate me --network testnet --fund
@@ -156,7 +163,9 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
 - Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
-  both runs with throwaway accounts; it does not connect a wallet.
+  both runs with throwaway accounts. "Free trial" pays with your wallet, but has no guarded calls.
+- "Free trial" pays in XLM and on testnet only. The key of a practice wallet lies unprotected in the storage of that
+  browser. Our tests of the two own wallets use stand-ins for them.
 - A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
   together be more than the limit.
 - With limits, a guarded call is measured by the payer's balance of the named token, and may not raise the
@@ -194,7 +203,7 @@ About the page:
 ### Before real money
 
 - An audit by somebody from outside.
-- A pay button on the page that works with your own wallet.
+- Payments on the public network. So far everything runs on testnet.
 - Trials with vaults and shops that are not our own.
 
 ## Similar work
@@ -239,6 +248,8 @@ npm run deploy                             # puts a new contract on testnet, upd
 | What | License |
 |---|---|
 | [soroban-sdk](https://github.com/stellar/rs-soroban-sdk), [stellar-sdk](https://github.com/stellar/js-stellar-sdk) | Apache-2.0 |
+| [Varial SDK](https://www.npmjs.com/package/@stellar/varial-sdk), talks to the visitor's own wallet | Apache-2.0 |
+| [Albedo intent](https://www.npmjs.com/package/@albedo-link/intent), the same for Albedo | MIT |
 | [three.js](https://github.com/mrdoob/three.js), draws the figure | MIT |
 | [Paper Shaders](https://github.com/paper-design/shaders), the liquid metal on the buttons | Apache-2.0 |
 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |

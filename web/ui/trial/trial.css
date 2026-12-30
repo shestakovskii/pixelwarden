@@ -1,8 +1,5 @@
 /* The page "Free trial", on top of style.css. */
 
-#menu a.tool {
-  text-decoration: none;
-}
 #plate {
   pointer-events: none;
 }
@@ -30,6 +27,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
+}
+.row .quiet {
+  padding-inline: 0;
 }
 .wallet-line {
   display: flex;

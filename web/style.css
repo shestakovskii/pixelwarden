@@ -572,6 +572,9 @@ button.example:hover {
 .opener[aria-expanded="true"]::after {
   transform: scaleY(-1);
 }
+#menu a.tool {
+  text-decoration: none;
+}
 .tool svg {
   width: 20px;
   height: 20px;
@@ -1695,6 +1698,21 @@ html {
 .onward {
   align-self: start;
   margin-top: calc(var(--gap-block) - 9px); /* as much as it has over its words */
+  padding-inline: 0;
+}
+
+.onwards {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 32px;
+}
+.passport-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.passport-actions .quiet {
   padding-inline: 0;
 }
 
@@ -3490,6 +3508,16 @@ label.switch {
   }
   [data-menu-style="list"] #menu .panel a {
     padding-block: 6px;
+  }
+}
+/* Every entry in one line, in the longest language too. */
+@media (min-width: 1101px) and (max-width: 1240px) {
+  #menu {
+    gap: 0;
+  }
+  #menu .tool {
+    padding-inline: 8px;
+    white-space: nowrap;
   }
 }
 @media (min-width: 1101px) {

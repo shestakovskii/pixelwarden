@@ -137,7 +137,10 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       store.watch(passport.contractId, passport.wasmHash, approval?.accepted ?? undefined);
       onWatch();
     });
-    return [title, todo, statuses({ passport, approval }), list, watch];
+    const trial = element("a", t("check.trial"), { class: "quiet", href: `./trial.html?contract=${passport.contractId}#pay` });
+    const actions = element("div", "", { class: "passport-actions" });
+    actions.append(watch, trial);
+    return [title, todo, statuses({ passport, approval }), list, actions];
   }
 
   function render() {

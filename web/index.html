@@ -144,6 +144,7 @@
             </a>
           </div>
         </div>
+        <a class="tool" href="./trial.html" data-i18n="nav.trial">Free trial</a>
         <span class="gap"></span>
         <button id="motion-toggle" class="tool" type="button" title="Animations on or off" data-i18n-attr="title:nav.motion">
           <svg class="play" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H2z" /></svg>
@@ -228,7 +229,10 @@
         <h3 class="lanes-title" id="lanes-title" data-i18n="story.lanes">The same 5 XLM after the swap, three ways</h3>
         <ul class="lanes" id="lanes" aria-labelledby="lanes-title"></ul>
         <p class="note" id="story-note"></p>
-        <a class="quiet onward" href="#story-steps" data-i18n="story.all">Every step and its transaction</a>
+        <div class="onwards">
+          <a class="quiet onward" href="#story-steps" data-i18n="story.all">Every step and its transaction</a>
+          <a class="quiet onward" href="./trial.html" data-i18n="nav.trial.long">Trick it yourself, with play money</a>
+        </div>
       </section>
 
       <!-- The second half of the story: the same number, one turn of the page further. -->
@@ -348,7 +352,7 @@
           <li data-dither><span data-i18n="limits.2">Unchanged code can still be unsafe. You decide what to approve.</span></li>
           <li data-dither><span data-i18n="limits.3">It does not bring back money you sent before the swap.</span></li>
           <li data-dither><span data-i18n="limits.4">It compares code, not stored settings. An admin can still change whatever the code allows.</span></li>
-          <li data-dither><span data-i18n="limits.5">This page has no pay button yet: it checks and watches. To pay through PixelWarden you call our contract; the guide on GitHub shows how.</span></li>
+          <li data-dither><span data-i18n="limits.5">It pays on testnet only, with play money. On the page Free trial you can approve and pay any testnet contract, in XLM.</span></li>
         </ul>
         <a class="quiet onward" href="#past" data-i18n="limits.more">Has this ever happened?</a>
       </section>
@@ -436,7 +440,7 @@ npm ci</pre>
         <h3 class="built-title" data-i18n="missing.title">Missing before real money</h3>
         <ul class="limits">
           <li data-i18n="missing.1">An audit by somebody from outside.</li>
-          <li data-i18n="missing.2">A pay button on this page that works with your own wallet.</li>
+          <li data-i18n="missing.2">Payments on the public network. So far everything here runs on testnet.</li>
           <li data-i18n="missing.3">Trials with vaults and shops that are not our own.</li>
         </ul>
         <h3 class="built-title" data-i18n="builton.title">Built on</h3>
@@ -467,6 +471,7 @@ npm ci</pre>
             <h3 id="foot-product" data-i18n="nav.product">Product</h3>
             <a href="#story" data-i18n="story.title">See it happen</a>
             <a href="#check-contract" data-i18n="check.title">Check a contract</a>
+            <a href="./trial.html" data-i18n="nav.trial">Free trial</a>
             <a href="#product" data-i18n="product.title">How the check works</a>
             <a href="#limits" data-i18n="limits.title">What it does not do</a>
           </nav>
