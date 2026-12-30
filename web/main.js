@@ -27,7 +27,7 @@ import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
-import { browserStorage, decorate } from "./ui/page.js";
+import { STUDIO_KEY, decorate, profileStorage } from "./ui/page.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
@@ -45,15 +45,8 @@ import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
 
-/** Whoever tries looks in the studio does it with a copy, so the real profile stays as it is. */
-const STUDIO_KEY = `${KEY}.studio`;
-const copyOf = (storage) => storage && {
-  getItem: (key) => storage.getItem(STUDIO_KEY) ?? storage.getItem(key),
-  setItem: (_, value) => storage.setItem(STUDIO_KEY, value),
-};
-
 const testnet = new Testnet();
-const store = new ProfileStore(inStudio ? copyOf(browserStorage()) : browserStorage());
+const store = new ProfileStore(profileStorage());
 let warden = null;
 let transfers = null;
 let ways = null;

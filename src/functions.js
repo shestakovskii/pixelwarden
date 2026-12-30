@@ -9,12 +9,22 @@ function typeName(type) {
   return kind === "udt" ? inner.name : `${kind}<${Object.values(inner).flat().map(typeName).join(", ")}>`;
 }
 
-/** Every function by its name: "deposit" -> "deposit(from: address, amount: i128): i128". */
+/**
+ * Every function by its name: "deposit" -> "deposit(from: address, amount: i128): i128". Which there are, the code itself says.
+ * What they take is only a description by its author: "drain(?)" is one that the description leaves out.
+ */
 export async function readFunctions(wasm) {
-  const spec = await contract.Spec.fromWasm(wasm);
-  const functions = new Map();
-  for (const entry of spec.funcs()) {
+  const exported = WebAssembly.Module.exports(await WebAssembly.compile(wasm)).filter(({ kind }) => kind === "function");
+  const functions = new Map(exported.map(({ name }) => [name, `${name}(?)`]));
+  let described = [];
+  try {
+    described = contract.Spec.fromWasm(wasm).funcs();
+  } catch {
+    // Code without a description, or with one that nobody can read.
+  }
+  for (const entry of described) {
     const { name, inputs, outputs } = JSON.parse(JSON.stringify(entry, (_, value) => (typeof value === "bigint" ? String(value) : value)));
+    if (!functions.has(name)) continue;
     const takes = inputs.map((input) => `${input.name}: ${typeName(input.type)}`).join(", ");
     functions.set(name, `${name}(${takes})${outputs.length ? `: ${outputs.map(typeName).join(", ")}` : ""}`);
   }

@@ -2,6 +2,7 @@
 // With ?studio in the address the others can be tried, see studio.js.
 const KEY = "pixelwarden.studio";
 const CHOICES = {
+  look: ["warden", "phosphor", "blueprint", "print", "arcade", "bank"],
   turn: ["wipe", "gate", "blinds", "stairs", "pixels", "slide", "sideways", "colour"],
   menu: ["glide", "wide", "list"],
   notice: ["picture", "big", "words"],

@@ -7,6 +7,7 @@ import reviewedUrl from "../wasm/demo_till.wasm?url";
 import replacementUrl from "../wasm/demo_till_swapped.wasm?url";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
+import { choices, inStudio } from "./ui/choices.js";
 import { startCopying } from "./ui/copy.js";
 import { startDither } from "./ui/dither.js";
 import { $, element } from "./ui/dom.js";
@@ -15,7 +16,7 @@ import { wayOfPress } from "./ui/fx/press.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
-import { browserStorage, decorate } from "./ui/page.js";
+import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
 import { ProfileStore } from "./ui/profile/store.js";
 import { COLOURS, lookNamed, often, rarityOf } from "./ui/profile/things.js";
 import { fetchBytes, reactionTo } from "./ui/run-view.js";
@@ -31,10 +32,11 @@ import { createWalletView } from "./ui/trial/wallet-view.js";
 import { startWaves } from "./ui/wave.js";
 
 const storage = browserStorage();
-const store = new ProfileStore(storage); // he looks here as he does on the main page
+const store = new ProfileStore(profileStorage()); // he looks here as he does on the main page
 const testnet = new Testnet();
 const session = new Session({ testnet, tripwire, storage });
 let warden = null;
+let showBackdrop = null;
 
 /** All demo shops of a visit have one owner, so the second one opens faster. */
 let shops = null;
@@ -94,7 +96,10 @@ if (asked) pay.fill(asked.slice(0, 80));
 await decorate("The effects", initFx);
 decorate("The gradients", startDither);
 decorate("The waves", startWaves);
-decorate("The flowers", async () => (await startBackdrop($("backdrop"), store.data.backdrop))?.(store.data.backdrop));
+decorate("The flowers", async () => {
+  showBackdrop = await startBackdrop($("backdrop"), store.data.backdrop);
+  showBackdrop?.(store.data.backdrop);
+});
 createChapters({
   onChapter: (chapter) => {
     document.documentElement.dataset.chapter = chapter.id;
@@ -125,5 +130,13 @@ await decorate("The warden", async () => {
   warden.setMood(document.querySelector(`#${document.documentElement.dataset.chapter}`)?.dataset.mood ?? "listening");
   warden.setTask(session.busy ? "working" : null);
 });
-store.addEventListener("change", () => warden?.setOutfit(store.data.outfit));
+store.addEventListener("change", () => {
+  warden?.setOutfit(store.data.outfit);
+  warden?.setColour(store.data.colour);
+  tintPage(store.data.colour);
+  showBackdrop?.(store.data.backdrop);
+});
 decode($("plate"));
+if (inStudio) {
+  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, copy: STUDIO_KEY }));
+}

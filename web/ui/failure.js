@@ -1,5 +1,5 @@
-// What a browser says when nobody answers: Chrome, Firefox, Safari, and the library that asks the network.
-const SILENCE = /failed to fetch|networkerror|load failed|network error|timed? ?out/i;
+// What a browser says when nobody answers: Chrome, Firefox, Safari, and the library that asks the network. A server that is too busy counts as silent.
+const SILENCE = /failed to fetch|networkerror|load failed|network error|timed? ?out|status code (?:429|503)/i;
 
 // The library's words for an address where nothing is.
 const NOTHING = /could not obtain contract instance/i;

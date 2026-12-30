@@ -80,7 +80,7 @@ function keeperNodes({ replaceable, keepers }, network) {
 /** The functions that another version of the code has, lacks or has changed. The names in them are written by strangers. */
 function differenceNodes({ kind, answer, failed }) {
   const intro = element("p", t(`passport.diff.${kind}`));
-  if (failed) return [intro, element("p", t("passport.diff.unreadable"), { class: "note" })];
+  if (failed) return [intro, element("p", t(failed), { class: "note" })];
   if (!answer) return [intro, element("span", t("check.reading"), { class: "shimmer" })];
   const lines = [
     ...answer.added.map((text) => ["added", text]),
@@ -97,6 +97,7 @@ function differenceNodes({ kind, answer, failed }) {
   if (lines.length > SHOWN_FUNCTIONS) nodes.push(element("p", t("passport.diff.more", { count: lines.length - SHOWN_FUNCTIONS })));
   const [before, after] = answer.replaceable;
   if (before !== after) nodes.push(element("p", t(after ? "passport.diff.opened" : "passport.diff.closed")));
+  if (lines.some((texts) => texts.at(-1).endsWith("(?)"))) nodes.push(element("p", t("passport.diff.hidden"), { class: "note" }));
   return [...nodes, element("p", t("passport.diff.hint"), { class: "note" })];
 }
 
@@ -163,8 +164,9 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     return sameFile() ? SAME_FILE : FOUND;
   }
 
+  const netStatus = () => (shown.isPublic ? [status("info", t("status.network"), t("status.public"))] : []);
   function statuses({ passport, approval }) {
-    const list = shown.isPublic ? [status("info", t("status.network"), t("status.public"))] : [];
+    const list = netStatus();
     if (approval) {
       const { sign, word } = VERDICT[approval.status];
       list.push(status(sign, t("status.code"), t(word)));
@@ -190,7 +192,17 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     const todo = element("p", t(advice), { class: "todo" });
     row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`, network));
     row("passport.type", t(`passport.kind.${passport.kind}`));
-    if (!passport.wasmHash) return [title, list];
+    const actions = element("div", "", { class: "passport-actions" });
+    if (shown.from) {
+      const back = element("button", t("account.back"), { type: "button", class: "quiet" });
+      back.addEventListener("click", backTo(shown.from));
+      actions.append(back);
+    }
+    const link = shareLink(passport.contractId, shown.isPublic);
+    if (!passport.wasmHash) {
+      actions.append(link);
+      return [title, ...(shown.isPublic ? [statusRow(netStatus())] : []), list, actions];
+    }
 
     row("passport.now", element("code", passport.wasmHash));
     if (approval?.approved) row("passport.approved", element("code", approval.approved));
@@ -209,13 +221,6 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       const { answer, error } = more?.[name] ?? {};
       if (error) row(`passport.${name}`, element("span", t(...error), { class: "error" }));
       else row(`passport.${name}`, ...(answer ? nodes(answer, network) : [element("span", t("check.reading"), { class: "shimmer" })]));
-    }
-    const actions = element("div", "", { class: "passport-actions" });
-    const link = shareLink(passport.contractId, shown.isPublic);
-    if (shown.from) {
-      const back = element("button", t("account.back"), { type: "button", class: "quiet" });
-      back.addEventListener("click", backTo(shown.from));
-      actions.append(back);
     }
     if (shown.isPublic) {
       actions.append(link); // PixelWarden and its watch are on testnet only
@@ -283,8 +288,10 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     try {
       const older = other.bytes ?? (await retryBusy(() => server.getContractWasmByHash(other.hash, "hex")));
       found = { answer: await compareCode(older, passport.wasm) };
-    } catch {
-      found = { failed: true }; // the ledger has let go of the old code, or it does not say what its functions are
+    } catch (error) {
+      // Nobody answered, or the ledger has let go of the old code.
+      const [key] = failure(isPublic ? "check.failed.public" : "check.failed", error);
+      found = { failed: key.startsWith("error.network") ? key : "passport.diff.unreadable" };
     }
     if (difference?.key !== key) return;
     difference = { ...difference, ...found };
@@ -438,7 +445,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
         owner ? readTerms(testnet, tripwire, owner, contractId).catch((error) => ({ error: failure("check.failed", error) })) : null,
       ]);
       if (outdated()) return;
-      if (approval?.accepted && passport.wasmHash) {
+      // Whoever comes from the list of an account may be looking at a stranger: that approval is not the visitor's own.
+      if (approval?.accepted && passport.wasmHash && !from) {
         store.compareWithApproved(contractId, approval.accepted, passport.wasmHash);
       }
       show({ passport, approval, terms, isPublic, from });

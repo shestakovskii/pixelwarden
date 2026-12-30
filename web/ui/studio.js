@@ -2,6 +2,8 @@
 // with a copy of the profile. Visitors never load this file. Its words are in the language of the one who decides.
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
+import { LOOKS } from "./looks.js";
+import "./looks.css";
 import { still } from "./motion.js";
 import { BACKDROPS, COLOURS, DEEDS, RARITIES, SLOTS, THINGS, nameOf, whole } from "./profile/things.js";
 import "./studio.css";
@@ -31,7 +33,7 @@ const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетк
 const everyThing = Object.entries(SLOTS).flatMap(([slot, values]) => values.map((value) => ({ slot, value, name: nameOf(slot, value), rarity: THINGS[slot][value].rarity })));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-/** copy: the key of the copy of the profile in the storage of the browser. */
+/** copy: the key of the copy of the profile in the storage of the browser. Without openProfile it is the page Free trial, which has fewer parts to try. */
 export function createStudio({ choices, store, warden, tellWorn, openProfile, copy }) {
   const root = element("details", "", { id: "studio", open: "" });
   const line = element("p", "", { class: "studio-line", role: "status" });
@@ -94,6 +96,16 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
       play.click();
     },
   };
+  const page = document.documentElement;
+  /** Everything that belongs to one look at once. Each part can be changed afterwards. */
+  function wear(name) {
+    const { theme, colour, backdrop, goes } = LOOKS[name];
+    for (const [part, value] of Object.entries({ look: name, ...goes })) choices.choose(part, value);
+    store.update({ colour, backdrop });
+    if (page.dataset.theme !== theme) $("theme-toggle").click();
+    dispatchEvent(new Event("pw:theme")); // for whoever paints on a canvas
+    line.textContent = `Стиль: ${LOOKS[name].title}. Цвет, фон и остальное можно менять ниже.`;
+  }
   const looks = Object.entries(NAMES).map(([name, [title, names]]) =>
     oneOf(title, names, () => choices[name], (value) => {
       choices.choose(name, value);
@@ -148,6 +160,9 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     }, { "data-rarity": rarity }),
   ));
   const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKE).map((name) => press(POKE[name], () => warden?.poke(name))));
+  const styles = oneOf("Стиль целиком", Object.fromEntries(Object.entries(LOOKS).map(([name, { title }]) => [name, title])), () => choices.look, wear);
+  const here = Boolean(openProfile);
+  const other = element("a", here ? "Те же пробы на Free trial" : "Те же пробы на главной", { class: "studio-other", href: here ? "./trial.html?studio" : "./?studio" });
   const colours = oneOf("Цвет его и сайта", Object.fromEntries(Object.keys(COLOURS).map((name) => [name, COLOUR[name]])),
     () => store.data.colour, (name) => store.dress(store.data.outfit, name));
   const backdrops = oneOf("Фон", Object.fromEntries(BACKDROPS.map((name) => [name, BACKDROP[name]])),
@@ -158,7 +173,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   result.hidden = true;
   const keep = press("Скопировать мой выбор", async () => {
     const { colour, backdrop } = store.data;
-    result.value = JSON.stringify({ ...choices.all, colour, backdrop });
+    result.value = JSON.stringify({ ...choices.all, colour, backdrop, theme: page.dataset.theme });
     result.hidden = false;
     result.select();
     try {
@@ -170,7 +185,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   }, { class: "studio-do" });
 
   const body = element("div", "", { class: "studio-body" });
-  body.append(line, ...looks, pokes, things, fly, colours, backdrops, keep, result);
+  body.append(line, styles, colours, backdrops, ...(here ? [...looks, pokes, things, fly] : []), keep, result, other);
   const handle = element("summary", "Пробы (можно перетащить)");
   root.append(handle, body);
   document.body.append(root);

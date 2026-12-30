@@ -12,6 +12,34 @@ test("functions are read from real code, with their types", async () => {
   assert.equal(functions.get("set_limits"), "set_limits(owner: address, target: address, limits: option<Limits>): result<void, Error>");
 });
 
+/** The same code with an exported function under another name of the same length. What it says about itself stays. */
+const renamed = (bytes, from, to) => {
+  const at = bytes.lastIndexOf(Buffer.concat([Buffer.from([from.length]), Buffer.from(from)]), exportsEnd(bytes));
+  const copy = Buffer.from(bytes);
+  copy.write(to, at + 1);
+  return copy;
+};
+/** Where the section of exports (number 7) ends. */
+function exportsEnd(bytes) {
+  for (let at = 8; ; ) {
+    const id = bytes[at++];
+    let size = 0;
+    for (let shift = 0, more = true; more; shift += 7) {
+      more = bytes[at] > 127;
+      size |= (bytes[at++] & 127) << shift;
+    }
+    at += size;
+    if (id === 7) return at;
+  }
+}
+
+test("a function that the code has but does not describe is not hidden, and one it only claims to have is gone", async () => {
+  const vault = await wasm("demo_vault");
+  const { added, removed } = await compareCode(vault, renamed(vault, "deposit", "drained"));
+  assert.deepEqual(added, ["drained(?)"]);
+  assert.deepEqual(removed.map((text) => text.split("(")[0]), ["deposit"]);
+});
+
 test("the swap of the demo shop: a door for the owner is new, and nobody can swap it back", async () => {
   const { added, removed, changed, replaceable } = await compareCode(await wasm("demo_till"), await wasm("demo_till_swapped"));
   assert.deepEqual(added.map((text) => text.split("(")[0]), ["sweep"]);
