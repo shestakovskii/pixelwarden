@@ -8,6 +8,13 @@ export const isContract = (address) => StrKey.isValidContract(address);
 
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
+/** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away. */
+export const changedLimits = (before, { perPayment, perDay }) => ({
+  perPayment: perPayment ?? before?.per_payment ?? null,
+  perDay: perDay ?? before?.per_day ?? null,
+  until: before?.until ?? null,
+});
+
 /**
  * What one payer does through PixelWarden: look, approve, set limits, pay. The page, the command and the tool for agents use it.
  * signer: a Keypair, or a wallet, see network.js. Amounts are in the smallest unit, 1 XLM is 10000000n.

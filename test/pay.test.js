@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
 import { PAID, REFUSED, readOptions, runPay } from "../src/pay-command.js";
-import { Payer } from "../src/payer.js";
+import { Payer, changedLimits } from "../src/payer.js";
 import { createShops } from "../src/trial.js";
 import { makeWallet, readWallet } from "../src/wallet-file.js";
 import { FakeNetwork, TRIPWIRE } from "../testing/fake-network.js";
@@ -89,6 +89,13 @@ test("limits come before the approval, and limits in another coin are not replac
 
   assert.equal(await pay({ approve: "bb".repeat(32), perDay: "100" }), REFUSED);
   assert.equal((await payer.terms(shop.address)).limits.per_day, 8n * UNITS, "a wrong hash does not change the limits");
+});
+
+test("a limit that is not named stays, and so does the last day", () => {
+  const before = { token: "T", per_payment: 5n, per_day: 8n, until: 9n };
+  assert.deepEqual(changedLimits(before, { perPayment: 3n, perDay: null }), { perPayment: 3n, perDay: 8n, until: 9n });
+  assert.deepEqual(changedLimits(before, { perPayment: null, perDay: 20n }), { perPayment: 5n, perDay: 20n, until: 9n });
+  assert.deepEqual(changedLimits(null, { perPayment: 3n, perDay: null }), { perPayment: 3n, perDay: null, until: null });
 });
 
 test("a coin of the network is refused before anything is sent", async () => {

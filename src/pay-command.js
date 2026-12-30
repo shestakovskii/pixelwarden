@@ -1,6 +1,6 @@
 // What `npm run pay` does, step by step. The approval names the whole hash, so nobody approves by accident.
 import { readKeepers } from "./history.js";
-import { XLM } from "./payer.js";
+import { XLM, changedLimits } from "./payer.js";
 import { readPassport } from "./passport.js";
 import { formatAmount, parseAmount } from "./terms.js";
 
@@ -65,11 +65,7 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     const before = (await payer.terms(contract)).limits;
     // Limits for another coin are not ours to replace silently.
     if (before && before.token !== XLM) throw new Error("There are limits in another coin for this contract. Remove them first, with --no-limits");
-    const next = {
-      perPayment: limits.perPayment ?? before?.per_payment ?? null,
-      perDay: limits.perDay ?? before?.per_day ?? null,
-      until: before?.until ?? null,
-    };
+    const next = changedLimits(before, limits);
     const told = [next.perPayment && `${xlm(next.perPayment)} in one payment`, next.perDay && `${xlm(next.perDay)} in one day`].filter(Boolean);
     if (!(await done(`Limits set: ${told.join(", ")}`, payer.setLimits(contract, next)))) return REFUSED;
   }

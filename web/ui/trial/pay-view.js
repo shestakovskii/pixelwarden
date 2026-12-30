@@ -1,5 +1,5 @@
 // The third part of the page "Free trial": any contract of testnet, paid through PixelWarden.
-import { XLM, isContract } from "../../../src/payer.js";
+import { XLM, changedLimits, isContract } from "../../../src/payer.js";
 import { tripwireErrorName } from "../../../src/network.js";
 import { parseAmount, readTerms } from "../../../src/terms.js";
 import { $, element, short } from "../dom.js";
@@ -156,7 +156,7 @@ export function createPayView({ session, openShop, onOutcome }) {
   // What was looked at is what is approved: when other code runs there by then, the contract refuses.
   $("approve").addEventListener("click", () => send((payer) => payer.approve(target, seen.wasmHash), "approved", "notApproved"));
 
-  /** Empty: null, no such limit. Not an amount: undefined, and it says so. */
+  /** Empty: null. Not an amount: undefined, and it says so. */
   function amountOf(field, error, { needed }) {
     const text = field.value.trim();
     const units = text ? parseAmount(text, DECIMALS) : null;
@@ -175,9 +175,9 @@ export function createPayView({ session, openShop, onOutcome }) {
     const day = amountOf(perDay, $("limits-error"), { needed: false });
     if (day === undefined) return;
     send(async (payer) => {
-      const before = await payer.terms(target); // the day until which it may be paid is not in this form, so it stays
+      const before = await payer.terms(target); // a field that is left empty changes nothing
       if (before.limits && before.limits.token !== XLM) throw new WalletError("pay.otherCoin"); // not replaced silently
-      return payer.setLimits(target, { perPayment: one, perDay: day, until: before.limits?.until ?? null });
+      return payer.setLimits(target, changedLimits(before.limits, { perPayment: one, perDay: day }));
     }, "limited", "notLimited");
   });
   $("limits-lift").addEventListener("click", () => send((payer) => payer.setLimits(target, null), "lifted", "notLimited"));
