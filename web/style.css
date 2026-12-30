@@ -2255,6 +2255,7 @@ dd p {
   flex-grow: 0;
 }
 .ways.links li {
+  align-content: center;
   min-height: clamp(84px, 16.5svh, 150px);
   padding-inline-end: 72px;
 }
@@ -3350,8 +3351,9 @@ label.switch {
   shape-rendering: crispEdges;
   vertical-align: middle;
 }
-/* How long it stays. An alarm has no such line. */
-[data-motion="on"] .notice:not(.bad)::after {
+/* How long it stays. An alarm has no such line. Without movement it only tells how rare a thing is. */
+[data-motion="on"] .notice:not(.bad)::after,
+.notice:has(.notice-thing):not(.bad)::after {
   content: "";
   position: absolute;
   right: 0;
@@ -3359,6 +3361,8 @@ label.switch {
   left: 0;
   height: 4px;
   background: var(--tone);
+}
+[data-motion="on"] .notice:not(.bad)::after {
   transition: height 0.18s ease-out;
   animation: stay var(--stay) linear forwards;
 }

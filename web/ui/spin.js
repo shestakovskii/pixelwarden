@@ -5,7 +5,7 @@ const FRAME = 45; // ms
 
 /**
  * draw(turn): paints it turned by so many radians. seconds: for one turn. once: it stops after the first.
- * stop() leaves it as it is, finish() lets it come round to the front.
+ * wanted(): whether it can be seen; if not, it stops at the front. stop() leaves it as it is, finish() lets it come round to the front.
  */
 export function spin(draw, { seconds = 5, once = false, wanted = () => true } = {}) {
   const pace = createPace();
@@ -21,7 +21,7 @@ export function spin(draw, { seconds = 5, once = false, wanted = () => true } = 
     draw(0);
   }
   function step(time) {
-    if (!wanted()) return stop();
+    if (!wanted()) return rest(); // nobody draws it again when it comes back
     const turns = turnsAt(time);
     if (turns >= last) return rest();
     draw((turns % 1) * 2 * Math.PI);
