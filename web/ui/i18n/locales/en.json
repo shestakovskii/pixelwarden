@@ -135,7 +135,7 @@
   "rules.step.nextAccepted": "1 XLM arrives without a new approval, because this version was accepted.",
   "check.title": "Check a contract",
   "check.note": "Paste a contract on testnet or the public network to see its code, who seems able to swap it and recent swaps. Paste an account to see which contracts it called. Nothing is paid.",
-  "check.public": "Look on the public network, read only",
+  "check.public": "Public network, read only",
   "check.contract": "Contract address",
   "check.address": "Contract or account address",
   "check.owner": "Payer address",

@@ -91,6 +91,35 @@ main #tricks button[aria-pressed="true"] {
 #tally {
   margin-top: var(--gap-block);
 }
+#trick-steps:empty {
+  display: none;
+}
+/* A laptop window: the amount, the swap and the button in one row. */
+@media (min-width: 1241px) and (max-height: 1000px) {
+  #trick .note {
+    max-width: none;
+  }
+  #tally {
+    margin-top: 14px;
+  }
+  #attack {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    margin-top: 6px;
+  }
+  #attack > .switch {
+    grid-column: auto;
+    order: 0;
+  }
+}
+@media (min-width: 1241px) and (max-height: 780px) {
+  #tricks {
+    gap: 6px;
+  }
+  #tricks button {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+}
 /* The answer of the contract, as large as it is important. */
 .outcome {
   display: grid;
