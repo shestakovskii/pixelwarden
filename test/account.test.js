@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { readCalled, readChangeable } from "../src/account.js";
 import { args, fromHex } from "../src/network.js";
+import { readCode } from "../src/passport.js";
 
 const net = { horizon: "https://horizon.example", patience: 1000 };
 const me = Keypair.random().publicKey();
@@ -55,4 +56,8 @@ test("whether the code behind a contract can change", async () => {
   assert.equal(await readChangeable(running("demo_till"), "C1"), "yes");
   assert.equal(await readChangeable(running("tripwire"), "C1"), "no");
   assert.equal(await readChangeable(running("", "contractExecutableStellarAsset"), "C1"), "asset");
+  // CAP-85: another contract names the code, so "no" would be wrong whatever that code is.
+  const reference = { getContractInstance: async () => ({ executable: { type: "contractExecutableExternalRef", externalRef: "R" } }), getExternalRefWasmHash: async (ref) => (assert.equal(ref, "R"), fromHex("cd".repeat(32))) };
+  assert.equal(await readChangeable(reference, "C1"), "reference");
+  assert.deepEqual(await readCode(reference, "C1"), { kind: "reference", wasmHash: "cd".repeat(32) });
 });

@@ -8,7 +8,7 @@ import { PAID, REFUSED, readOptions, runPay } from "../src/pay-command.js";
 import { Payer } from "../src/payer.js";
 import { createShops } from "../src/trial.js";
 import { makeWallet, readWallet } from "../src/wallet-file.js";
-import { FakeNetwork } from "../testing/fake-network.js";
+import { FakeNetwork, TRIPWIRE } from "../testing/fake-network.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
 const words = JSON.parse(await read("web/ui/i18n/locales/en.json"));
@@ -18,14 +18,14 @@ async function begin() {
   const network = new FakeNetwork({ wasm: await read("wasm/demo_till.wasm") });
   const signer = Keypair.random();
   await network.fund(signer.publicKey());
-  const payer = new Payer(network, "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE", signer);
+  const payer = new Payer(network, TRIPWIRE, signer);
   const shop = await createShops(network, { reviewedWasm: "a", replacementWasm: "b" })();
   const said = [];
   const pay = (options) => {
     said.length = 0;
     return runPay({ payer, words, say: (line) => said.push(line), link: (tx) => `link ${tx}` }, readOptions({ contract: shop.address, ...options }));
   };
-  return { payer, shop, pay, said, received: () => payer.balance(shop.address) };
+  return { network, payer, shop, pay, said, received: () => payer.balance(shop.address) };
 }
 
 test("nothing is paid before the whole hash was approved, and again after a swap", async () => {
@@ -73,4 +73,36 @@ test("the key lies in .env, beside what was there, and an error does not repeat 
   assert.match(await readFile(path, "utf8"), /^OTHER=1$/m);
   await writeFile(path, "PIXELWARDEN_TEST_KEY=SNOTAKEY");
   await assert.rejects(readWallet(path), (error) => !error.message.includes("SNOTAKEY"));
+});
+
+test("limits come before the approval, and limits in another coin are not replaced", async () => {
+  const { network, payer, shop, pay, said } = await begin();
+  await pay({ approve: "aa".repeat(32), perDay: "8" });
+  const [limits, approved] = ["Limits set", "Approved"].map((what) => said.findIndex((line) => line.includes(what)));
+  assert.ok(limits >= 0 && limits < approved);
+
+  const other = await createShops(network, { reviewedWasm: "a", replacementWasm: "b" })();
+  network.limits.set(other.address, { token: shop.address, per_day: 1n });
+  await assert.rejects(pay({ contract: other.address, approve: "aa".repeat(32), perDay: "8" }), /another coin/);
+  assert.equal((await payer.look(other.address)).status, "NotApproved", "nothing was approved without the limits");
+  assert.equal(network.limits.get(other.address).token, shop.address);
+});
+
+test("a coin of the network is refused before anything is sent", async () => {
+  const { network, pay, said, received } = await begin();
+  const { getContractInstance } = network.server;
+  network.server.getContractInstance = async () => ({ executable: { type: "contractExecutableStellarAsset" } });
+  assert.equal(await pay({ amount: "5", approve: "aa".repeat(32) }), REFUSED);
+  network.server.getContractInstance = getContractInstance;
+  assert.match(said.join("\n"), /REFUSED: NotWasmContract/);
+  assert.equal(network.approvals.size, 0);
+  assert.equal(await received(), 0n);
+});
+
+test("a wallet that was made meanwhile in another window is taken, not replaced", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "pixelwarden-")), ".env");
+  const other = Keypair.random();
+  const made = await makeWallet({ fund: () => writeFile(path, `PIXELWARDEN_TEST_KEY=${other.secret()}`) }, path);
+  assert.equal(made.publicKey(), other.publicKey());
+  assert.equal((await readWallet(path)).publicKey(), other.publicKey());
 });

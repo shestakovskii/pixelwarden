@@ -44,6 +44,9 @@ test("code that cannot replace itself is recognised in real contracts", async ()
   assert.equal(await canReplaceItself(await wasm("demo_till")), true);
   assert.equal(await canReplaceItself(await wasm("demo_till_swapped")), false);
   assert.equal(await canReplaceItself(await wasm("tripwire")), false);
+  // The smallest code that imports one function: CAP-85 has another call for replacing, "l.j".
+  const importing = (name) => Uint8Array.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, 1, 4, 1, 0x60, 0, 0, 2, 7, 1, 1, 108, 1, name.charCodeAt(0), 0, 0]);
+  assert.deepEqual(await Promise.all(["6", "j", "7"].map((name) => canReplaceItself(importing(name)))), [true, true, false]);
 });
 
 test("the heaviest signers count first", () => {
@@ -75,4 +78,17 @@ test("limits are written the way the contract reads them", () => {
   const token = "CCEESXFFYG3J3T44JGITAKMQ34E6MG26TMETP5CLXVGOQYD4K2TUVMRE";
   const parts = xdr.ScVal.fromXDR(args.limits({ token, perPayment: 5n }).toXDR()).map;
   assert.deepEqual((parts.value ?? parts).map(({ key }) => String(key.sym?.value ?? key.sym)), ["per_day", "per_payment", "token", "until"]);
+});
+
+test("a change to code without a hash of its own is told, but never as taken back", async () => {
+  const reference = args.list(args.symbol("ExternalRef"));
+  const change = (before, after, at) => ({ topic: [args.symbol("executable_update"), before, after], ledgerClosedAt: at, txHash: at });
+  const { changes } = await readHistory(serverWith([[change(reference, code("a"), "t1"), change(code("a"), reference, "t2")]]), "C1");
+  assert.deepEqual(changes.map(({ at, before, undone }) => [at, before?.[0] ?? null, undone]), [["t2", "a", false], ["t1", null, false]]);
+});
+
+test("nobody waits any more: it stops asking", async () => {
+  const server = serverWith([]);
+  assert.equal(await readHistory(server, "C1", () => true), null);
+  assert.deepEqual(server.asked, []);
 });

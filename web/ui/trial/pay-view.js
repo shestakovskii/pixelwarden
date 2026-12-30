@@ -1,5 +1,5 @@
 // The third part of the page "Free trial": any contract of testnet, paid through PixelWarden.
-import { isContract } from "../../../src/payer.js";
+import { XLM, isContract } from "../../../src/payer.js";
 import { tripwireErrorName } from "../../../src/network.js";
 import { parseAmount, readTerms } from "../../../src/terms.js";
 import { $, element, short } from "../dom.js";
@@ -122,14 +122,20 @@ export function createPayView({ session, openShop, onOutcome }) {
   /** act(payer) gives { ok, reason, tx }. did: how the history calls it, and how it calls a refusal. */
   async function send(act, did, refusedAs, amount = null) {
     answer = null;
-    await wait(["pay.sending"], async (payer) => {
+    let isRead = true;
+    const isDone = await wait(["pay.sending"], async (payer) => {
       const { ok, reason, tx } = await act(payer);
       const words = amount === null ? {} : { amount: plain(amount) };
       session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
       answer = { ok, words: ok ? [[`pay.done.${did}`, words]] : [["pay.refused"], [`refusal.${reason}`]] };
       onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen.limits) });
-      await read(payer);
+      isRead = await read(payer).then(() => true, () => false);
     });
+    // The ledger has answered, so this is no failure. Only what is shown of the contract is old now.
+    if (!isDone || isRead) return;
+    seen = null;
+    note = { words: ["pay.unread"] };
+    render();
   }
 
   find.addEventListener("submit", (event) => {
@@ -170,6 +176,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     if (day === undefined) return;
     send(async (payer) => {
       const before = await payer.terms(target); // the day until which it may be paid is not in this form, so it stays
+      if (before.limits && before.limits.token !== XLM) throw new WalletError("pay.otherCoin"); // not replaced silently
       return payer.setLimits(target, { perPayment: one, perDay: day, until: before.limits?.until ?? null });
     }, "limited", "notLimited");
   });

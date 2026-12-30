@@ -59,7 +59,7 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     return true;
   }
 
-  if (approve && !(await done(`Approved: ${approve}`, payer.approve(contract, approve)))) return REFUSED;
+  // Limits come before the approval: there is no moment in which the code is approved without them.
   if (limits) {
     const before = (await payer.terms(contract)).limits;
     // Limits for another coin are not ours to replace silently.
@@ -72,6 +72,7 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     const told = [next.perPayment && `${xlm(next.perPayment)} in one payment`, next.perDay && `${xlm(next.perDay)} in one day`].filter(Boolean);
     if (!(await done(`Limits set: ${told.join(", ")}`, payer.setLimits(contract, next)))) return REFUSED;
   }
+  if (approve && !(await done(`Approved: ${approve}`, payer.approve(contract, approve)))) return REFUSED;
   if (noLimits && !(await done("Limits removed", payer.setLimits(contract, null)))) return REFUSED;
 
   if (amount === null) return PAID;

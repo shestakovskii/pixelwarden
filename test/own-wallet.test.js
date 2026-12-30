@@ -4,6 +4,8 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { TESTNET, Testnet, UnsureError } from "../src/network.js";
 import { WalletError, connect } from "../web/ui/trial/own-wallet.js";
 import { Session } from "../web/ui/trial/session.js";
+import { createSigning } from "../web/ui/trial/signing.js";
+import { trouble } from "../web/ui/trial/words.js";
 
 const ADDRESS = Keypair.random().publicKey();
 const says = (key) => (error) => error instanceof WalletError && error.key === key;
@@ -134,11 +136,125 @@ test("a broken or blocked storage does not stop the page", async () => {
   assert.equal(none.kind, "practice");
 });
 
-test("a payment without an answer is not called a failure", async () => {
+/** A signed transaction in short, and a server that gives these answers to sendTransaction, one after the other. */
+const HASH = "ab".repeat(32);
+const TX = { hash: () => new Uint8Array(32).fill(0xab) };
+function sending(answers, pollTransaction = async () => ({ status: "SUCCESS" })) {
   const testnet = new Testnet();
-  for (const pollTransaction of [async () => ({ status: "NOT_FOUND" }), async () => { throw new Error("Network Error"); }]) {
-    testnet.server = { sendTransaction: async () => ({ status: "PENDING", hash: "ab12" }), pollTransaction };
-    await assert.rejects(testnet.submit({}), (error) => error instanceof UnsureError && error.tx === "ab12");
+  let count = 0;
+  const polled = [];
+  testnet.server = {
+    async sendTransaction() {
+      const answer = answers[Math.min(count++, answers.length - 1)];
+      if (typeof answer === "string") return { status: answer, hash: HASH };
+      throw answer;
+    },
+    pollTransaction: async (hash) => (polled.push(hash), pollTransaction()),
+  };
+  return { submit: () => testnet.submit(TX, 1), sent: () => count, polled };
+}
+const isUnsure = (error) => error instanceof UnsureError && error.tx === HASH;
+const unknown = async () => ({ status: "NOT_FOUND" });
+
+test("a payment without an answer is not called a failure", async () => {
+  for (const poll of [unknown, async () => { throw new Error("Network Error"); }]) await assert.rejects(sending(["PENDING"], poll).submit(), isUnsure);
+});
+
+test("an answer that got lost says nothing: the ledger is asked before anybody pays twice", async () => {
+  const lost = [
+    new Error("Failed to fetch"),
+    new Error("timeout of 20000 ms exceeded"),
+    Object.assign(new Error("status code 502"), { response: { status: 502 } }),
+    Object.assign(new Error("status code 503"), { response: { status: 503 } }),
+    { code: -32603, message: "could not submit" },
+  ];
+  for (const error of lost) {
+    const arrived = sending([error]);
+    assert.equal((await arrived.submit()).status, "SUCCESS", error.message);
+    assert.deepEqual(arrived.polled, [HASH]);
+    await assert.rejects(sending([error], unknown).submit(), isUnsure, error.message);
+  }
+  // It went through the first time, so the second time its number is used up.
+  assert.equal((await sending([lost[0], "ERROR"]).submit()).status, "SUCCESS");
+});
+
+test("a server that is busy or says no has not taken the payment", async () => {
+  const again = sending(["TRY_AGAIN_LATER", "TRY_AGAIN_LATER", "PENDING"]);
+  assert.equal((await again.submit()).status, "SUCCESS");
+  assert.equal(again.sent(), 3);
+  assert.equal((await sending(["DUPLICATE"]).submit()).status, "SUCCESS");
+  for (const [answer, words] of [["ERROR", /not accepted: ERROR/], ["TRY_AGAIN_LATER", /not accepted/], [{ code: -32004, message: "busy" }, /busy/], [{ code: -32602, message: "invalid" }, /invalid/]]) {
+    const refused = sending([answer]);
+    await assert.rejects(refused.submit(), (error) => words.test(error.message) && !(error instanceof UnsureError));
+    assert.deepEqual(refused.polled, []);
+  }
+});
+
+test("the page tells whoever got no answer to look first, and links the transaction", () => {
+  assert.deepEqual(trouble(new UnsureError(HASH)), ["trial.unsure"]);
+  assert.deepEqual(trouble(new WalletError("wallet.declined")), ["wallet.declined"]);
+  assert.deepEqual(trouble(new Error("Failed to fetch")), ["error.network"]);
+});
+
+test("what is not the address of an account is not taken from a wallet", async () => {
+  for (const address of ["", undefined, "../../public/asset/x", "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE"]) {
+    await assert.rejects(varial({ requestAccess: { address } }).connect(), /no address/);
+    await assert.rejects(albedo({ publicKey: async () => ({ pubkey: address }) }).connect(), /no address/);
+  }
+});
+
+test("an older question about the balance does not overwrite a later one", async () => {
+  const session = begin(new Storage());
+  await session.make();
+  const open = [];
+  session.testnet.server = { getLedgerEntry: () => new Promise((resolve) => open.push((balance) => resolve({ val: { value: { balance } } }))) };
+  const both = [session.refresh(), session.refresh()];
+  open[1](5n);
+  open[0](10n);
+  await Promise.all(both);
+  assert.equal(session.balance, 5n);
+});
+
+/** As much of a page as the bar for signatures needs. */
+function fakePage() {
+  class Node extends EventTarget {
+    children = [];
+    hidden = false;
+    textContent = "";
+    #attributes = {};
+    setAttribute = (name, value) => (this.#attributes[name] = value);
+    getAttribute = (name) => this.#attributes[name] ?? null;
+    append = (...nodes) => this.children.push(...nodes);
+    replaceChildren = (...nodes) => (this.children = nodes);
+    contains = () => false;
+    querySelectorAll = () => [];
+    focus() {}
+    click = () => this.dispatchEvent(new Event("click"));
+  }
+  const body = new Node();
+  return { document: { body, createElement: () => new Node() }, window: new EventTarget() };
+}
+
+test("a signature that comes after Cancel is not used, and a new question ends the old one", async () => {
+  Object.assign(globalThis, fakePage());
+  try {
+    const press = createSigning();
+    const bar = () => document.body.children[0].children;
+    let sign;
+    const signature = press(() => new Promise((resolve) => (sign = resolve)), { isPressed: true });
+    bar()[2].click(); // "Cancel"
+    const first = press(async () => "one");
+    sign("signed");
+    await assert.rejects(signature, says("wallet.cancelled"));
+    assert.equal(document.body.children[0].hidden, false, "the late signature does not close the next question");
+
+    const second = press(async () => "two");
+    await assert.rejects(first, says("wallet.cancelled"));
+    bar()[1].click(); // "Open the wallet"
+    assert.equal(await second, "two");
+  } finally {
+    delete globalThis.document;
+    delete globalThis.window;
   }
 });
 

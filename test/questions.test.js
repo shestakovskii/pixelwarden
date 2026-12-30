@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { TRIPWIRE_ERRORS } from "../src/network.js";
 import { ELSEWHERE, QUESTIONS, answers } from "../src/questions.js";
+import { verdictOf } from "../web/ui/trial/questions-view.js";
+import { passportVerdict } from "../web/ui/verdict.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const words = JSON.parse(await read("web/ui/i18n/locales/en.json"));
@@ -34,4 +36,24 @@ test("the first no ends it, and without limits nobody asks about them", () => {
   assert.deepEqual(answers({ reason: "OverDayLimit", limited: true }), [yes, yes, yes, yes, yes, yes, no]);
   assert.deepEqual(answers({ reason: null, limited: true }), Array(7).fill(yes));
   assert.deepEqual(answers({ reason: "NotEnough", limited: false }), [yes, yes, yes, unasked, unasked, unasked, unasked]);
+});
+
+test("a payment past PixelWarden is neither passed nor refused", () => {
+  assert.deepEqual(verdictOf({ id: "plain" }), { past: true });
+  assert.deepEqual(verdictOf({ id: "swept" }), { past: true });
+  assert.deepEqual(verdictOf({ id: "arrived" }), { reason: null, limited: true });
+  assert.deepEqual(verdictOf({ id: "refused", reason: "CodeChanged" }), { reason: "CodeChanged", limited: true });
+  assert.equal(verdictOf({ id: "swapped" }), null);
+});
+
+test("the passport gives bad news first", () => {
+  assert.equal(passportVerdict("Unchanged", false), "otherFile", "approved, but not the file of the visitor");
+  assert.equal(passportVerdict("NextAccepted", false), "otherFile");
+  assert.equal(passportVerdict(undefined, false), "otherFile");
+  assert.equal(passportVerdict("Changed", true), "Changed", "a file that fits does not hide a swap");
+  assert.equal(passportVerdict("Changed", false), "Changed");
+  assert.equal(passportVerdict("Unchanged", null), "Unchanged");
+  assert.equal(passportVerdict("NotApproved", true), "NotApproved");
+  assert.equal(passportVerdict(undefined, true), "sameFile");
+  assert.equal(passportVerdict(undefined, null), "found");
 });

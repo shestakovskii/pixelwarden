@@ -66,7 +66,8 @@ function parseMeta(buffer) {
 /** SEP-55 stores the repository as "github:owner/name". */
 export function parseSourceRepo(value) {
   const match = /^github:([\w-]{1,39})\/([\w.-]{1,100})$/.exec(value ?? "");
-  return match ? `${match[1]}/${match[2]}` : null;
+  // "." and ".." are no names: in a URL they would lead to another place.
+  return match && !/^\.{1,2}$/.test(match[2]) ? `${match[1]}/${match[2]}` : null;
 }
 
 /**

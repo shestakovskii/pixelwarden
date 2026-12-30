@@ -86,7 +86,7 @@
           </section>
           <section class="choice" data-dither>
             <h3 data-i18n="wallet.own">Your own wallet</h3>
-            <p data-i18n="wallet.own.text"></p>
+            <p data-i18n="wallet.own.text">With Varial, switch it to testnet first. You sign each step in your wallet, and this page never sees your key.</p>
             <div id="wallet-own"></div>
           </section>
         </div>
@@ -107,7 +107,7 @@
       <section class="chapter" data-mood="guarding" id="trick" aria-labelledby="trick-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
         <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
-        <p data-i18n="trick.lead"></p>
+        <p data-i18n="trick.lead">Pick an attack. We open a shop on testnet, and your wallet really tries to pay it. The first trick takes about a minute.</p>
         <p id="trick-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
         <div id="tricks"></div>
         <span class="neon-line" aria-hidden="true"></span>
@@ -134,12 +134,12 @@
       <section class="chapter" data-mood="scanning" id="decide" aria-labelledby="decide-title">
         <p class="mark" aria-hidden="true"><b>03</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
         <h2 id="decide-title" data-i18n="decide.title">How it decides</h2>
-        <p data-i18n="decide.lead"></p>
+        <p data-i18n="decide.lead">PixelWarden asks these questions in this order. The first no refuses the payment, and the money stays with you. Questions 4 to 7 are asked only if you have set limits.</p>
         <p class="note" id="decide-note"></p>
         <ol class="run-steps" id="decide-list"></ol>
-        <p data-i18n="decide.end"></p>
+        <p data-i18n="decide.end">Seven yes, or three without limits: the money goes straight from you to the contract. PixelWarden never holds it.</p>
         <details>
-          <summary data-i18n="decide.others"></summary>
+          <summary data-i18n="decide.others">Other reasons to refuse: approvals, limits and calls</summary>
           <div id="decide-others"></div>
         </details>
       </section>
@@ -158,8 +158,8 @@
             <p class="field-error error" id="find-error" aria-live="polite"></p>
           </div>
           <div class="row">
-            <button class="metal" type="submit"><span data-i18n="pay.look">Look at it</span></button>
-            <button id="demo-shop" class="quiet" type="button" data-i18n="pay.demo"></button>
+            <button class="metal" type="submit"><span data-i18n="pay.look">Check it</span></button>
+            <button id="demo-shop" class="quiet" type="button" data-i18n="pay.demo">Use a demo shop</button>
           </div>
         </form>
         <span class="neon-line" aria-hidden="true"></span>
@@ -194,8 +194,8 @@
             <summary data-i18n="pay.limits.change">Change your limits</summary>
             <form id="limits-form" novalidate>
               <div class="pair">
-                <label><span data-i18n="pay.perPayment"></span> <input name="perPayment" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
-                <label><span data-i18n="pay.perDay"></span> <input name="perDay" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+                <label><span data-i18n="pay.perPayment">Most per payment, XLM</span> <input name="perPayment" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+                <label><span data-i18n="pay.perDay">Most per day, XLM</span> <input name="perDay" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
               </div>
               <p class="field-error error" id="limits-error" aria-live="polite"></p>
               <div class="row">

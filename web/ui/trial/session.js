@@ -14,6 +14,7 @@ export class Session extends EventTarget {
   balance = undefined; // null: the ledger does not know the account; undefined: not read yet
   busy = false;
   #storage;
+  #reads = 0;
 
   constructor({ testnet, tripwire, storage }) {
     super();
@@ -71,11 +72,12 @@ export class Session extends EventTarget {
   async refresh() {
     const { payer } = this;
     if (!payer) return;
+    const mine = ++this.#reads;
     const found = await readAccount(this.testnet.server, payer.address).then(
       ({ balance }) => balance,
       (error) => (/Account not found/.test(error.message) ? null : this.balance),
     );
-    if (payer !== this.payer) return;
+    if (payer !== this.payer || mine !== this.#reads) return; // another wallet, or a later question: its answer counts
     this.balance = found;
     this.#tell();
   }

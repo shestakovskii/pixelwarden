@@ -85,7 +85,7 @@ test("metadata is read from a real contract file", async () => {
 
 test("only github repositories in the SEP-55 form are accepted", () => {
   assert.equal(parseSourceRepo("github:stellar/soroban-examples"), "stellar/soroban-examples");
-  for (const bad of [undefined, "", "stellar/x", "github:a/b/c", "github:a/b?x=1", `github:a/${"b".repeat(101)}`, `github:${"a".repeat(40)}/b`]) {
+  for (const bad of [undefined, "", "stellar/x", "github:a/b/c", "github:a/b?x=1", "github:a/.", "github:a/..", `github:a/${"b".repeat(101)}`, `github:${"a".repeat(40)}/b`]) {
     assert.equal(parseSourceRepo(bad), null);
   }
 });

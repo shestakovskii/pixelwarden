@@ -5,6 +5,7 @@ import { PUBLIC, TESTNET, args, openServer, retryBusy, toHex } from "../../src/n
 import { readHistory, readKeepers } from "../../src/history.js";
 import { readPassport } from "../../src/passport.js";
 import { readTerms } from "../../src/terms.js";
+import { fingerprint } from "../../src/wasm-file.js";
 import examples from "../examples.json";
 import { $, element, labelled, short } from "./dom.js";
 import { failure } from "./failure.js";
@@ -15,17 +16,18 @@ import { still } from "./motion.js";
 import { explorerLink } from "./run-view.js";
 import { status, statusRow } from "./status.js";
 import { fetchShownWasm } from "./story-view.js";
+import { passportVerdict } from "./verdict.js";
 
 const VERDICT = {
   Unchanged: { look: "ok", title: "passport.unchanged", sign: "ok", word: "status.same" },
   Changed: { look: "tripped", title: "passport.changed", sign: "bad", word: "status.changed" },
   NextAccepted: { look: "ok", title: "passport.nextAccepted", sign: "ok", word: "status.next" },
   NotApproved: { look: "", title: "passport.notApproved", sign: "info", word: "status.notApproved" },
+  sameFile: { look: "ok", title: "passport.sameFile" },
+  otherFile: { look: "tripped", title: "passport.otherFile" },
+  found: { look: "", title: "passport.found" },
 };
 
-const SAME_FILE = { look: "ok", title: "passport.sameFile" };
-const OTHER_FILE = { look: "tripped", title: "passport.otherFile" };
-const FOUND = { look: "", title: "passport.found" };
 const SHOWN_CHANGES = 3;
 const SHOWN_FUNCTIONS = 12;
 const SAID = 2000; // ms
@@ -156,13 +158,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   /** True, false, or null when there is no file or no code to compare it with. */
   const sameFile = () => (file.hash && shown?.passport?.wasmHash ? file.hash === shown.passport.wasmHash : null);
 
-  /** The title and the colour of the passport. Bad news goes first. */
-  function verdict() {
-    const approval = shown.approval?.status;
-    if (approval !== "Changed" && sameFile() === false) return OTHER_FILE;
-    if (approval) return VERDICT[approval];
-    return sameFile() ? SAME_FILE : FOUND;
-  }
+  /** The title and the colour of the passport. */
+  const verdict = () => VERDICT[passportVerdict(shown.approval?.status, sameFile())];
 
   const netStatus = () => (shown.isPublic ? [status("info", t("status.network"), t("status.public"))] : []);
   function statuses({ passport, approval }) {
@@ -188,7 +185,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     };
     const network = networkOf(shown);
     const title = element("h3", t(verdict().title));
-    const advice = shown.isPublic && verdict() !== OTHER_FILE ? "passport.todo.public" : verdict().title.replace("passport.", "passport.todo.");
+    const advice = shown.isPublic && verdict() !== VERDICT.otherFile ? "passport.todo.public" : verdict().title.replace("passport.", "passport.todo.");
     const todo = element("p", t(advice), { class: "todo" });
     row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`, network));
     row("passport.type", t(`passport.kind.${passport.kind}`));
@@ -478,10 +475,14 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     button.addEventListener("click", async () => {
       fill(asked);
       askedAt = scrollY;
+      const mine = ++latest; // whatever is asked for after this press counts instead of it
+      const outdated = () => mine !== latest;
       try {
-        await prepare();
-        form.requestSubmit();
+        await prepare(outdated);
+        if (!outdated()) form.requestSubmit();
       } catch (error) {
+        if (outdated()) return;
+        submit.disabled = false;
         refuse(failure("check.failed", error));
       }
     });
@@ -495,9 +496,12 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   example("swapped", examples.swapped, forgetShown);
   example("reapproved", examples.reapproved, forgetShown);
   example("limits", examples.limits, forgetShown);
-  example("file", examples.swapped, async () => {
-    await file.read(new File([await fetchShownWasm()], "shop.wasm"));
-    shownHash = file.hash;
+  example("file", examples.swapped, async (outdated) => {
+    const shop = new File([await fetchShownWasm()], "shop.wasm");
+    if (outdated()) return;
+    shownHash = await fingerprint(shop);
+    if (!outdated()) await file.read(shop);
+    if (outdated()) forgetShown();
   });
   for (const [name, contractId] of Object.entries(KNOWN)) example(name, { contractId, isPublic: true }, forgetShown, "examples-public");
 

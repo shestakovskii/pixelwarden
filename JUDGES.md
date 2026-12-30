@@ -3,7 +3,7 @@
 PixelWarden is a testnet prototype. It is not audited and nobody outside the project uses it yet.
 
 **The claim:** you approve a contract once. When its owner swaps the code behind the same address, your next transfer
-through PixelWarden fails with `CodeChanged`, and the money stays with you.
+through PixelWarden is refused with `CodeChanged`, and the money stays with you.
 
 ## 1. In the browser, about two minutes, nothing to install
 
@@ -15,7 +15,7 @@ through PixelWarden fails with `CodeChanged`, and the money stays with you.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
    Three of them are real contracts of the public network, which the page only reads.
 4. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
-   one takes about a minute. Below, **How it decides** marks the question that said no.
+   one takes about a minute. Below, **How it decides** marks the question that refused the payment, if it came that far.
 
 ## 2. In a terminal, about three minutes
 
@@ -29,7 +29,7 @@ npm run demo     # plays the story with new accounts, stops with an error if a b
 
 A payment with one command, also for an AI agent, is under [Pay through it](README.md#pay-through-it).
 
-## 3. Where each claim is kept
+## 3. Where to check each claim
 
 | Claim | See it | Code | Test in `contracts/tripwire/src/test.rs` |
 |---|---|---|---|
@@ -37,7 +37,7 @@ A payment with one command, also for an AI agent, is under [Pay through it](READ
 | It also stops a payment that was signed before the swap | `npm run demo`, step 5 | the check runs inside the transaction | none, only a real ledger can show it |
 | A deposit into a vault is guarded too | `npm run demo:vault` | `guarded_call` | `a_deposit_is_credited_until_the_code_changes` |
 | The payer sets limits | `npm run demo:rules` | `set_limits` | `a_payment_over_the_limit_moves_nothing`, `the_day_limit_adds_up_and_starts_again` |
-| The first no ends a payment, in a fixed order | **How it decides** on the page Free trial | `require_approved_code`, `open_limits`, `count` | none, read `guarded_transfer` from top to bottom |
+| The first no refuses a payment, in a fixed order | **How it decides** on the Free trial page | `require_approved_code`, `open_limits`, `count` | none, read `guarded_transfer` from top to bottom |
 | An announced update does not stop payments | `npm run demo:rules` | `approve_next` | `a_next_version_takes_over_without_a_new_approval` |
 | A change made for a whole fleet at once is caught | the test only | `Address::executable()` | `a_fleet_wide_code_change_is_caught_and_a_rollback_unblocks` |
 | Nobody can replace PixelWarden itself | `npm run verify` | no admin, no upgrade function | |

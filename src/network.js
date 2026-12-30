@@ -103,6 +103,9 @@ const isCrowded = (error) =>
   isBusy(error) || [502, 504].includes(error?.response?.status) || /NOT_FOUND/.test(error?.message);
 const isSilent = (error) => /timeout of/.test(error?.message);
 
+/** The server said no before it took the call: it is busy, or cannot read it. After any other error nobody knows. */
+const isNo = (error) => [-32004, -32600, -32601, -32602].includes(error?.code) || error?.response?.status === 429;
+
 /**
  * Repeats a call while the public RPC server says it is busy. Use it only for
  * calls that are safe to repeat; any other error is thrown at once.
@@ -143,10 +146,10 @@ export const refusalOf = (signing) =>
     },
   );
 
-/** It was sent, and nobody knows yet what became of it. Whoever tries again without a look may pay twice. */
+/** It may have been sent, and nobody knows yet what became of it. Whoever tries again without a look may pay twice. */
 export class UnsureError extends Error {
   constructor(tx) {
-    super(`Transaction ${tx} was sent, but the ledger has not answered. It may still go through: look at it before you try again`);
+    super(`Transaction ${tx} may have been sent, but the ledger has not answered. It may still go through: look at it before you try again`);
     this.tx = tx;
   }
 }
@@ -234,20 +237,39 @@ export class Testnet {
     return signed;
   }
 
-  /** Sends a signed transaction and waits for the ledger to accept or reject it. */
-  async submit(tx) {
+  /**
+   * Sends a signed transaction and waits for the ledger to accept or reject it. An answer that got lost on the way back
+   * says nothing about the payment. Then the ledger is asked, and if it does not know either: UnsureError.
+   */
+  async submit(tx, delay = 1000) {
+    const hash = toHex(tx.hash());
+    let lost = 0;
     // The ledger accepts one signed transaction once, so sending it again is safe.
-    let sent = await retryBusy(() => this.server.sendTransaction(tx));
-    for (let i = 1; sent.status === "TRY_AGAIN_LATER" && i <= 5; i++) {
-      await wait(1000 * i);
-      sent = await retryBusy(() => this.server.sendTransaction(tx));
+    const again = (error) => isBusy(error) || (!isNo(error) && lost < 2);
+    const send = () =>
+      retryBusy(
+        () =>
+          this.server.sendTransaction(tx).catch((error) => {
+            if (!isNo(error)) lost++;
+            throw error;
+          }),
+        { delay, again },
+      );
+    let refused = null;
+    try {
+      let sent = await send();
+      for (let i = 1; sent.status === "TRY_AGAIN_LATER" && i <= 5; i++) {
+        await wait(delay * i);
+        sent = await send();
+      }
+      if (sent.status !== "PENDING" && sent.status !== "DUPLICATE") refused = new Error(`Transaction ${hash} was not accepted: ${sent.status}`);
+    } catch (error) {
+      refused = error;
     }
-    if (sent.status !== "PENDING" && sent.status !== "DUPLICATE") {
-      throw new Error(`Transaction ${sent.hash} was not accepted: ${sent.status}`);
-    }
-    const result = await retryBusy(() => this.server.pollTransaction(sent.hash, { attempts: 40 })).catch(() => null);
-    if (!result || result.status === "NOT_FOUND") throw new UnsureError(sent.hash);
-    return { hash: sent.hash, status: result.status, result };
+    if (refused && !lost) throw refused;
+    const result = await retryBusy(() => this.server.pollTransaction(hash, { attempts: 40 }), { delay }).catch(() => null);
+    if (!result || result.status === "NOT_FOUND") throw new UnsureError(hash);
+    return { hash, status: result.status, result };
   }
 
   /** Signs, sends, and throws unless the transaction succeeds. */

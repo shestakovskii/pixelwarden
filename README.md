@@ -8,10 +8,10 @@ You look at a contract once and then pay its address for months. On Stellar, the
 contract can replace its code on any day while the address stays the same. The people who pay into it are
 not asked and usually do not notice.
 
-PixelWarden is a small contract that remembers which code you accepted. Every transfer or call you send
-through it compares the code first, inside the same transaction, and fails if the code is different: your
-money stays with you, even if you signed the payment before the swap. PixelWarden has no admin, cannot be
-upgraded and never holds tokens. In the code it is called `tripwire`.
+PixelWarden is a small contract that remembers which code you approved. Every transfer or call you send through it
+compares the code first, inside the same transaction, and fails if the code is different: your money stays with you, even
+if you signed the payment before the swap. PixelWarden has no admin, cannot be upgraded and never holds tokens. In the
+code it is called `tripwire`.
 
 It is for people and scripts that pay the same contract again and again without controlling it: a shop, an
 escrow, a vault. It works with ordinary accounts, and the receiving contract does not have to cooperate.
@@ -76,15 +76,16 @@ npm run web    # then open the address it prints
 The page can also
 
 - **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
-- **look at contracts of the public network**, read only: who can replace the code of Blend, Soroswap or Reflector, and how many
-  signatures that takes. "Copy a link to this" gives a link that opens the same contract for somebody else;
+- **look at contracts of the public network**, read only: who seems able to replace the code of Blend, Soroswap or
+  Reflector, and how many signatures that takes when it is an account. "Copy a link to this" gives a link that opens the
+  same contract for somebody else;
 - **show which contracts an account has called**: paste an address that starts with G. It lists up to eight contracts from the
   last 200 operations of the account, and says which of them can have their code replaced;
 - **say what is different in swapped code**: functions that are new, gone or changed, and whether the code can still replace
   itself. It compares names and types, not what a function does. A function that the code has but does not describe is shown too;
 - **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on
   testnet against the deployed contract, with a count of what was refused, kept and lost;
-- **show how it decides** ("Free trial"): the questions a payment is asked, in their order, and which one said no;
+- **show how it decides** ("Free trial"): the questions a payment is asked, in their order, and which one refused it;
 - **pay any testnet contract through PixelWarden** ("Free trial"): approve its code, set limits, pay in XLM. With a
   practice wallet made in the browser, or with your own: Varial or
   [Albedo](https://albedo.link);
@@ -96,11 +97,11 @@ The page can also
   stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
   inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
 
-![A payment over the payer's own limit: the page marks the sixth question, the one that said no](docs/decides.png)
+![A payment over the payer's own limit: the page marks the sixth question, the one that refused it](docs/decides.png)
 
 The passport of a contract also shows whether its code can be replaced at all, who seems to be able to ask for it (a hint
-from the names in its storage, not a proof), and earlier changes of code as far as the testnet server remembers them
-(about a week).
+from the names in its storage, not a proof), and earlier changes of code as far as the server remembers them (about a
+week).
 
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
 
@@ -133,11 +134,11 @@ so a change made for a whole fleet at once is caught too. There is a test for th
 
 | Function | What it does |
 |---|---|
-| `approve(owner, target, reviewed_hash)` | Stores the code hash the owner reviewed. Fails if the target runs anything else at that moment. |
-| `guarded_transfer(owner, token, target, amount)` | Reads the target's current hash. Moves the tokens straight from owner to target only if it matches. |
-| `guarded_call(owner, target, function, args)` | The same check, then calls a function of the target, for example `deposit` of a vault. The owner's signature covers exactly this call and the transfers inside it. If the target fails, the error is `TargetFailed`, so it cannot look like `CodeChanged`. |
+| `approve(owner, target, reviewed_hash)` | Stores the code hash the payer reviewed. Refuses if the contract runs anything else at that moment. |
+| `guarded_transfer(owner, token, target, amount)` | Compares the contract's current code with the approved one and checks the limits. Only then the tokens move, straight from the payer to the contract. |
+| `guarded_call(owner, target, function, args)` | The same checks, then calls a function of the contract, for example `deposit` of a vault. The payer's signature covers exactly this call and the transfers inside it. If the contract fails, the error is `TargetFailed`, so it cannot look like `CodeChanged`. |
 | `check(owner, target)` | Returns the approved hash, the current hash and a verdict. Free to call. |
-| `set_limits(owner, target, limits)` | The payer's own limits for a target: one token, the most in one payment, the most in one day, an end. Can be set before the approval. |
+| `set_limits(owner, target, limits)` | Sets or removes the payer's own limits for a contract: one token, the most in one payment, the most in one day, an end time. Works before the approval too. |
 | `approve_next(owner, target, next_hash, not_before)` | Accepts the next version before the target runs it. The first payment that meets it from that time on makes it the approved one. |
 | `withdraw_next(owner, target)` | Takes the next version back. |
 | `terms(owner, target)` | Returns the limits, what counts against today's limit, and the next version. Free to call. |
@@ -145,27 +146,27 @@ so a change made for a whole fleet at once is caught too. There is a test for th
 
 ### What its errors mean
 
-A payment is asked these questions in this order, and the first no ends it: is the amount above zero (5), is the target
-approved (1), does it run the approved code or an accepted next version (2, 11), and, if you set limits, is their end still
-ahead (7), is it the right token (10), is it within the limit of one payment (8) and of the day (9). The other errors come from
-approving, setting limits and guarded calls.
+A payment is asked these questions in this order, and the first no refuses it: is the amount above zero (5), is the
+contract approved (1), does it run the approved code or an accepted next version (2, 11), and, if you set limits, is their
+end time still ahead (7), is it the right token (10), is it within the limit of one payment (8) and of the day (9). The
+other errors come from approving, setting limits and guarded calls.
 
 | | Error | What it means | What to do |
 |---|---|---|---|
 | 1 | `NotApproved` | You have not approved the code of this contract. | Look at its code first. If you trust it, approve it. |
 | 2 | `CodeChanged` | The code behind the address is not the one you approved. | Do not pay it. Ask the owner what was changed. Approve the new code only if you trust it. |
-| 3 | `NotWasmContract` | There is no replaceable code at this address, so there is nothing to approve. | Check the address. An ordinary account or a built-in coin cannot be paid through PixelWarden. |
-| 4 | `UnexpectedCode` | The code that runs there now is not the one you looked at. | Look at the contract again. Approve what runs there now only if you trust it. |
-| 5 | `InvalidAmount` | The amount has to be above zero. | Write an amount above zero. |
-| 6 | `TargetFailed` | The contract itself did not accept the call. | Ask the owner of the contract. The code was the approved one, so there is another reason. |
-| 7 | `Expired` | The day until which you allowed payments is over. | If you still want to pay it, set limits with a later day, or remove them. |
+| 3 | `NotWasmContract` | There is no contract code at this address, so there is nothing to approve. | Check the address. You cannot pay an ordinary account or a built-in coin through PixelWarden. |
+| 4 | `UnexpectedCode` | The code running now is not the code you looked at. | Look at the contract again. Approve what runs there now only if you trust it. |
+| 5 | `InvalidAmount` | The amount has to be above zero. | Enter an amount above zero. |
+| 6 | `TargetFailed` | The contract itself refused the call. | Ask the contract's owner. The code matched your approval, so something else failed. |
+| 7 | `Expired` | The end time in your limits has passed. | To keep paying, set limits with a later end time, or remove them. |
 | 8 | `OverPaymentLimit` | It is more than you allow in one payment. | Pay less. If the amount is right, raise your limit. |
 | 9 | `OverDayLimit` | It would be more than you allow in one day. | Wait: the day ends 24 hours after its first payment. If the amount is right, raise your limit. |
-| 10 | `OtherToken` | Your limits name another coin than this one. | Pay in the coin your limits name, or change your limits. |
-| 11 | `NextTooEarly` | The version you accepted in advance does not count yet. | Wait until the time you set. If you trust the new code, you can approve it now. |
-| 12 | `InvalidLimits` | A limit is not above zero, or its last day is already over. | Write limits above zero, and a last day that lies in the future. |
+| 10 | `OtherToken` | Your limits are set for a different coin. | Pay in the coin of your limits, or change your limits. |
+| 11 | `NextTooEarly` | The version you accepted in advance is not active yet. | Wait until the time you set. If you trust the new code, you can approve it now. |
+| 12 | `InvalidLimits` | A limit is zero or less, or its end time has passed. | Enter limits above zero and an end time in the future. |
 | 13 | `NoNext` | No next version was accepted in advance. | Nothing to do: there is no version to take back. |
-| 14 | `AllowanceGrew` | The call would have left a larger allowance behind. | Do not repeat it. The contract wanted the right to take more later: ask its owner why. |
+| 14 | `AllowanceGrew` | The call tried to let the contract take more later. | Do not repeat it. The contract wanted the right to take more later: ask its owner why. |
 
 ### Pay through it
 
@@ -223,7 +224,7 @@ webhook. If the webhook fails, it tries again on the next round. It remembers ha
 - Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
   both runs with throwaway accounts. "Free trial" pays with your wallet, but has no guarded calls.
 - "Free trial" pays in XLM and on testnet only. The key of a practice wallet lies unprotected in the storage of that
-  browser. Our tests of the two own wallets use stand-ins for them.
+  browser. Our tests of Varial and Albedo use stand-ins for them.
 - A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
   together be more than the limit.
 - With limits, a guarded call is measured by the payer's balance of the named token, and may not raise the
@@ -261,7 +262,7 @@ About the page:
 ### Before real money
 
 - An audit by somebody from outside.
-- Payments on the public network. So far everything runs on testnet.
+- Payments on the public network. So far you can only look there: payments run on testnet.
 - Trials with vaults and shops that are not our own.
 
 ## Similar work

@@ -1,5 +1,6 @@
 // The visitor's own wallet. It signs, this page never sees its key. Each gives what payer.js needs as a signer:
 // { address, signTransaction(xdr) }. What comes back is compared with what was sent in src/network.js.
+import { StrKey } from "@stellar/stellar-sdk";
 import { TESTNET } from "../../../src/network.js";
 
 /** key: the text of the page that says what went wrong. */
@@ -16,6 +17,12 @@ const complain = (failed) => {
   const { code, message } = failed?.error ?? failed ?? {};
   return code === REFUSED ? new WalletError("wallet.declined") : new Error(message ?? "the wallet did not say why");
 };
+
+/** What the wallet calls its address becomes part of links and of what is signed. */
+function accountOf(address) {
+  if (!StrKey.isValidEd25519PublicKey(address)) throw new Error("the wallet gave no address of an account");
+  return address;
+}
 
 /** The library is loaded by the press that asks for it. The one of Varial comes as an old module: its functions may be under "default". */
 const LIBRARIES = {
@@ -35,7 +42,7 @@ const CONNECT = {
       return answer;
     };
     if (!(await library.isConnected()).isConnected) throw new WalletError("wallet.missing");
-    const { address } = await ask("requestAccess");
+    const address = accountOf((await ask("requestAccess")).address);
     const onTestnet = async () => {
       if ((await ask("getNetworkDetails")).networkPassphrase !== TESTNET.passphrase) throw new WalletError("wallet.network");
     };
@@ -58,7 +65,7 @@ const CONNECT = {
   async albedo(library, press) {
     const ask = (name, params) => library[name](params).catch((error) => Promise.reject(complain(error)));
     const token = crypto.randomUUID();
-    const { pubkey } = await press(() => ask("publicKey", { token }), { words: "wallet.choose", isPressed: true });
+    const pubkey = accountOf((await press(() => ask("publicKey", { token }), { words: "wallet.choose", isPressed: true })).pubkey);
     return {
       address: pubkey,
       signTransaction: (xdr) =>

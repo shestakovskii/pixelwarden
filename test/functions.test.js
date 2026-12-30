@@ -54,3 +54,12 @@ test("the same code has no difference, and a function that takes something else 
   const { changed } = await compareCode(await wasm("demo_till"), vault);
   assert.deepEqual(changed.map(([before, after]) => [before.split("(")[0], after.split("(")[0]]), [["__constructor", "__constructor"]]);
 });
+
+test("code without a description still has its functions", async () => {
+  const vault = await wasm("demo_vault");
+  const bare = Buffer.from(vault);
+  bare.write("contractspecvX", bare.indexOf("contractspecv0"));
+  const functions = await readFunctions(bare);
+  assert.deepEqual([...functions.keys()].sort(), [...(await readFunctions(vault)).keys()].sort());
+  for (const [name, text] of functions) assert.equal(text, `${name}(?)`);
+});

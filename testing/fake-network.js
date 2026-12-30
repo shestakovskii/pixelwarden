@@ -5,6 +5,8 @@ import { fromHex, toHex } from "../src/network.js";
 import { XLM } from "../src/payer.js";
 
 const UNITS = 10_000_000n;
+/** Where the contract lies here. A guarded call to any other address is a mistake of ours. */
+export const TRIPWIRE = "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE";
 export const CODES = { a: "aa".repeat(32), b: "bb".repeat(32) };
 
 /** What a call names and carries, read back from the operation as the network would. */
@@ -55,6 +57,7 @@ export class FakeNetwork {
     if (contract === XLM) return write ? this.#move(...params) : null;
     if (method === "upgrade") return write && this.code.set(contract, toHex(params[0])), null;
     if (method === "sweep") return write && this.balances.set(contract, 0n), null;
+    assert.equal(contract, TRIPWIRE, method);
     const [, first, second, amount] = params;
     if (method === "approve") {
       if (this.code.get(first) !== toHex(second)) return "UnexpectedCode";
@@ -93,6 +96,7 @@ export class FakeNetwork {
     if (method === "balance") return this.balances.get(first) ?? 0n;
     if (method === "symbol") return "native";
     if (method === "decimals") return 7;
+    assert.equal(contract, TRIPWIRE, method);
     if (method === "terms") return [this.limits.get(second), this.limits.has(second) ? this.spent : 0n, undefined];
     const approved = this.approvals.get(second);
     return { status: [!approved ? "NotApproved" : approved === this.code.get(second) ? "Unchanged" : "Changed"] };

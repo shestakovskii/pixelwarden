@@ -9,7 +9,7 @@ The contract is the same. New around it:
   contract, with a count of what was refused, kept and lost.
 - There you can also pay any testnet contract: look at its code, approve it, set limits, pay in XLM.
 - "How it decides": the questions a payment is asked, in their order. After an attack or a payment the page marks the one
-  that said no. All 14 errors are told in plain words, here and in the README, from one source.
+  that refused it, if there is one. All 14 errors are told in plain words, on the page and in the README, from one source.
 - "Check a contract" also reads contracts of the public network. Nothing is signed or sent there.
 - It shows what is different in swapped code: functions that are new, gone or changed, and those the code does not describe.
 - An account address in the same field gives the contracts that account has called, and whether their code can be replaced.

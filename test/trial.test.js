@@ -5,9 +5,8 @@ import { TESTNET, Testnet, args } from "../src/network.js";
 import { Payer, XLM } from "../src/payer.js";
 import { parseAmount } from "../src/terms.js";
 import { TRICK_NAMES, Trial, createShops } from "../src/trial.js";
-import { FakeNetwork } from "../testing/fake-network.js";
+import { FakeNetwork, TRIPWIRE } from "../testing/fake-network.js";
 
-const TRIPWIRE = "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE";
 const UNITS = 10_000_000n;
 
 async function begin() {
@@ -91,6 +90,8 @@ test("too little money is not mistaken for another token", async () => {
   assert.equal((await payer.pay(address, UNITS)).reason, "NotApproved");
   assert.equal((await payer.approve(address, wasmHash)).ok, true);
   assert.equal((await payer.pay(address, 20_000n * UNITS)).reason, "NotEnough");
+  await payer.setLimits(address, { perPayment: 30_000n * UNITS, perDay: null });
+  assert.equal((await payer.pay(address, 20_000n * UNITS)).reason, "NotEnough", "with limits in the same coin too");
   assert.equal((await payer.pay(address, UNITS)).ok, true);
 });
 

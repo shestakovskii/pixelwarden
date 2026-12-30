@@ -70,6 +70,7 @@ test("pay: only approved code, only within a daily limit", async () => {
   const pay = async (contract, amount) => (await call("pay", { contract, amount })).data;
   assert.equal((await pay(shops.swapped, "1")).reason, "CodeChanged");
   assert.equal((await pay(shops.unlimited, "1")).reason, "NoDailyLimit");
+  assert.equal((await pay(shops.noDay, "1")).reason, "NoDailyLimit", "a limit for one payment is not enough");
   assert.equal((await pay(shops.good, "0")).reason, "InvalidAmount");
   assert.equal((await pay(shops.good, "6")).reason, "OverPaymentLimit");
   const paid = await pay(shops.good, "4.5");
@@ -98,4 +99,11 @@ test("no answer holds the key, whoever repeats it", async () => {
   const all = heard.join("\n");
   for (const form of [secret, seed.toString("hex"), seed.toString("base64"), seed.toString("base64url")]) assert.ok(!all.toLowerCase().includes(form.toLowerCase()));
   assert.ok(!/S[A-D][A-Z2-7]{54}/.test(all));
+});
+
+test("a payment without an answer is an error that warns against paying again", async () => {
+  const { data, isError } = await call("pay", { contract: shops.silent, amount: "1" });
+  assert.equal(isError, true);
+  assert.match(data.error, /ab12 may have been sent/);
+  assert.match(data.warning, /not certain whether anything was paid/);
 });
