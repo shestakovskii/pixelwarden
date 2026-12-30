@@ -22,7 +22,7 @@ const NOTICE = 1800; // ...and then takes up the pointer slowly
 const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reason to turn
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
-const REACTION = { tap: 700, ok: 950, refused: 1100 };
+const REACTION = { tap: 700, ok: 950, held: 1100, refused: 1100, harm: 1100 };
 const ROW = 700; // ms from one press to the next that still belong together
 const SHIVER = [0, 0.35, 1]; // by the presses in a row: one does nothing, two a little, three and more shake him
 const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #studio, #map";
@@ -353,11 +353,11 @@ export async function createWarden(container, {
       if (share >= 1) reaction = null;
       else if (share >= 0) {
         const fade = Math.sin(Math.PI * share);
-        if (reaction.kind === "refused") danger = fade;
+        if (["refused", "harm"].includes(reaction.kind)) danger = fade;
         if (!quiet) {
           if (reaction.kind === "tap") wave = Math.max(share, 0.001);
           if (reaction.kind === "ok") nod = Math.sin(share * Math.PI * 4) * fade * 0.2;
-          if (reaction.kind === "refused") shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
+          if (["refused", "held"].includes(reaction.kind)) shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
         }
       }
     }

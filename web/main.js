@@ -38,6 +38,7 @@ import { startWaves } from "./ui/wave.js";
 import { createWelcome } from "./ui/profile/welcome.js";
 import { choices, inStudio } from "./ui/choices.js";
 import { tintPage } from "./ui/tint.js";
+import { reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
 import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
@@ -216,7 +217,7 @@ for (const create of [createStory, createRules]) {
     tripwire,
     wire,
     onStep(step) {
-      warden?.react(step.reason ? "refused" : "ok");
+      warden?.react(reactionTo(step));
       if (step.tx) store.deed("sent");
       if (own) lever.follow(step);
     },
@@ -230,7 +231,7 @@ for (const create of [createStory, createRules]) {
 }
 lever = createLever({
   wire,
-  onStep: (good) => warden?.react(good ? "ok" : "refused"),
+  onStep: (step) => warden?.react(reactionTo(step)),
   onSwap: (handle) => {
     const { left, top, width, height } = handle.getBoundingClientRect();
     burst(left + width / 2, top + height / 2);

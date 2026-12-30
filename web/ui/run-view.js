@@ -7,6 +7,11 @@ import { status, statusRow } from "./status.js";
 
 const TURN = 30; // seconds the visitor has for his turn
 
+/** Red is only what does harm: the swap itself, and money that is lost. A refusal is the protection at work. */
+export const isHarm = ({ id }) => ["swapped", "plain"].includes(id);
+/** What the warden does about a step. */
+export const reactionTo = (step) => (step.reason ? "held" : isHarm(step) ? "harm" : "ok");
+
 export const explorerLink = (text, path) =>
   element("a", text, { href: `${TESTNET.explorer}/${path}`, target: "_blank", rel: "noopener" });
 
@@ -37,9 +42,10 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     if (step.tx) item.append(explorerLink(t("story.transaction"), `tx/${step.tx}`));
     if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
     if (step.reason) {
-      if (!waits) item.className = "refused";
-      item.append(statusRow([status("bad", t("story.refused"), step.reason)]));
+      if (!waits) item.className = "held";
+      item.append(statusRow([status("held", t("story.refused"), step.reason)]));
     }
+    if (isHarm(step) && !waits) item.className = "harm";
     item.classList.toggle("waiting", waits);
     if (waits) item.setAttribute("aria-hidden", "true"); // read aloud it would sound as if it had happened
     return item;

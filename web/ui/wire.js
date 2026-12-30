@@ -8,8 +8,8 @@ const STATES = {
   approved: ["ok", "approved"],
   paid: ["ok", "approved"],
   swapped: ["tripped", "changed"],
-  refused: ["tripped", "changed"],
-  refusedEarly: ["tripped", "changed"],
+  refused: ["held", "held"],
+  refusedEarly: ["held", "held"],
   plain: ["open", "open"], // nobody stands in the way
   reapproved: ["ok", "reapproved"],
   paidAgain: ["ok", "reapproved"],

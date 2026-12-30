@@ -22,7 +22,7 @@ const PICTURES = {
 /** What becomes of a payment: the word, and whether the money passes. */
 const ENDS = {
   paid: { word: "money.paid", passes: true, tone: "--blue" },
-  refused: { word: "money.kept", passes: false, tone: "--danger" },
+  refused: { word: "money.kept", passes: false, tone: "--blue" },
   gone: { word: "money.gone", passes: true, tone: "--danger" },
 };
 

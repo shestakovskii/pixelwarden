@@ -370,7 +370,7 @@ canvas.rim-line.rim-line {
 }
 canvas.rim-line[hidden],
 .tripped > canvas.rim-line,
-.wire:is([data-state="tripped"], [data-state="open"]) #figure-shop > canvas.rim-line,
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) #figure-shop > canvas.rim-line,
 .notice.bad > canvas.rim-line,
 .thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
   display: none !important; /* red and the colours of rare things say something, the metal does not */
@@ -1017,6 +1017,20 @@ h1 > span + span {
   max-width: 40em;
   font-size: 17px;
 }
+/* Why anyone should care, with the page that has the source. */
+.hero-past {
+  display: block;
+  max-width: 46em;
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 4px solid var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.hero-past:hover {
+  text-decoration: underline;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -1460,15 +1474,15 @@ html {
 .house > canvas.rim-line.rim-line {
   clip-path: none;
 }
-.wire:is([data-state="tripped"], [data-state="open"]) #figure-shop {
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) #figure-shop {
   border-color: var(--danger);
   border-image-source: none;
 }
 /* Red metal: the light of it over the red. */
-.wire:is([data-state="tripped"], [data-state="open"]) .house {
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) .house {
   background: var(--danger);
 }
-.wire:is([data-state="tripped"], [data-state="open"]) .house > canvas.rim-line {
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) .house > canvas.rim-line {
   filter: grayscale(1) contrast(1.3);
   mix-blend-mode: hard-light;
   opacity: 0.75;
@@ -1601,13 +1615,16 @@ html {
 .wire:is([data-state="tripped"], [data-state="open"]) .beam {
   color: var(--danger);
 }
-/* The refusal: a tile with a cross stands in the middle of the line. */
-.wire[data-state="tripped"] .beam i:nth-child(2) {
+.wire[data-state="held"] .beam {
+  color: var(--blue);
+}
+/* The swap: a tile with a cross stands in the middle of the line. A payment that was refused: a shield. */
+.wire:is([data-state="tripped"], [data-state="held"]) .beam i:nth-child(2) {
   position: relative;
   height: 48px;
   background: none;
 }
-.wire[data-state="tripped"] .beam i:nth-child(2)::before {
+.wire:is([data-state="tripped"], [data-state="held"]) .beam i:nth-child(2)::before {
   position: absolute;
   inset: 0;
   clip-path: var(--steps);
@@ -1632,11 +1649,40 @@ html {
     0 24px var(--bg);
   content: "";
 }
+.wire[data-state="held"] .beam i:nth-child(2)::after {
+  position: absolute;
+  inset: 9px;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%);
+  background: var(--bg);
+  content: "";
+}
+/* As high as the plate of a refusal, so nothing jumps when it comes. */
 .wire-label {
-  min-height: 1.5em;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
   margin: var(--gap-text) 0;
   font-weight: 700;
   text-align: center;
+  text-wrap: balance;
+}
+.wire[data-state="held"] ~ .wire-label {
+  padding: 4px 16px 6px;
+  clip-path: var(--steps);
+  background: var(--button);
+  color: #fff;
+  font: 700 clamp(16px, 1.4vw, 20px) / 1.3 var(--font); /* in the pixel font the 5 looks like an S */
+}
+[data-motion="on"] .wire[data-state="held"] ~ .wire-label {
+  animation: plate-in 0.35s steps(5);
+}
+@keyframes plate-in {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 .wire:is([data-state="tripped"], [data-state="open"]) ~ .wire-label {
   color: var(--danger);
@@ -1777,11 +1823,15 @@ html {
     background: var(--blue);
   }
 }
-.run-steps li.refused {
+.run-steps li.held {
+  color: var(--blue);
+  font-weight: 700;
+}
+.run-steps li.harm {
   color: var(--danger);
   font-weight: 700;
 }
-.run-steps li.refused::before {
+.run-steps li.harm::before {
   background: var(--danger);
   box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 60%, transparent);
 }
@@ -1842,6 +1892,7 @@ html {
   shape-rendering: crispEdges;
 }
 .status.ok,
+.status.held,
 .status.live,
 .notice.ok {
   --tone: var(--blue);
@@ -1852,6 +1903,9 @@ html {
 }
 .status.bad b {
   color: var(--danger);
+}
+.status.held b {
+  color: var(--blue);
 }
 [data-motion="on"] .status.live svg {
   animation: blink 1.2s steps(2, jump-none) infinite;
@@ -3773,6 +3827,9 @@ label.switch {
   }
   .actions {
     margin-top: 18px;
+  }
+  .wire-label {
+    min-height: 54px;
   }
   #swap {
     padding: 6px 10px 8px 4px;

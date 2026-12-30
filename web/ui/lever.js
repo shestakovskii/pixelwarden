@@ -6,7 +6,7 @@ import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { LEVERS } from "./levers.js";
-import { explorerLink } from "./run-view.js";
+import { explorerLink, isHarm } from "./run-view.js";
 import { status } from "./status.js";
 
 const BOUNCE = 1100; // ms from the swap to the payment that is refused
@@ -19,7 +19,7 @@ const day = recorded.recordedAt.slice(0, 10);
 const step = (id) => recorded.steps.find((one) => one.id === id);
 const code = (id) => step(id).wasmHash.slice(0, 8);
 
-/** wire: see wire.js. onStep(good): something was let through (true) or stopped (false). onSwap(lever): the lever went down. */
+/** wire: see wire.js. onStep(step): money was let through or stopped. onSwap(lever): the lever went down. */
 export function createLever({ wire, onStep, onSwap }) {
   const lever = $("lever");
   const play = $("lever-play");
@@ -40,7 +40,8 @@ export function createLever({ wire, onStep, onSwap }) {
     const word = agreed ? "status.approved" : down ? "status.changed" : "status.same";
     $("lever-code").replaceChildren(status(down && !agreed ? "bad" : "ok", t("story.code", { hash: code(down ? "swapped" : "approved") }), t(word)));
     const soft = (text) => element("span", text, { class: "optional" });
-    const sentence = ({ id, tx }, mode) => [t(`story.step.${id}`), " ", ...(tx ? [explorerLink(t("story.transaction"), `tx/${tx}`), " "] : []), soft(mode)];
+    // That the money stayed is said large over the lever, see wire.js; here is why.
+    const sentence = ({ id, tx, reason }, mode) => [t(reason ? `refusal.${reason}` : `story.step.${id}`), " ", ...(tx ? [explorerLink(t("story.transaction"), `tx/${tx}`), " "] : []), soft(mode)];
     const now = live === null ? shown : live.id;
     $("lever-text").replaceChildren(
       ...(live === null
@@ -51,7 +52,7 @@ export function createLever({ wire, onStep, onSwap }) {
           ? sentence(live, t("story.mode.live"))
           : [t("story.preparing")]),
     );
-    $("lever-text").classList.toggle("error", ["refused", "refusedEarly", "plain"].includes(now));
+    $("lever-text").classList.toggle("error", now === "plain");
     const caption = playing ? "hero.play.stop" : "hero.play";
     play.dataset.i18n = caption;
     play.textContent = t(caption);
@@ -70,8 +71,7 @@ export function createLever({ wire, onStep, onSwap }) {
     pull(SWAPPED.includes(id));
     render();
     wire.move(id);
-    if (id === "paid") onStep(true);
-    if (id === "refused") onStep(false);
+    if (["paid", "refused", "plain"].includes(id)) onStep(step(id));
     // Nobody reads the rest while the five steps are still playing.
     if (id === "plain" || (id === "refused" && !playing)) wire.tell();
   }
