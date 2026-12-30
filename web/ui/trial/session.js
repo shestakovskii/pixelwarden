@@ -42,13 +42,13 @@ export class Session extends EventTarget {
 
   /** The practice wallet of an earlier visit, if there is one. */
   recall() {
-    const secret = this.#storage?.getItem(KEY);
-    if (!secret) return false;
     try {
+      const secret = this.#storage?.getItem(KEY);
+      if (!secret) return false;
       this.use("practice", Keypair.fromSecret(secret));
       return true;
     } catch {
-      return false; // something else is stored there: a new wallet will replace it
+      return false; // the storage is blocked, or something else is stored there: a new wallet will replace it
     }
   }
 

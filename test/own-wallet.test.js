@@ -126,8 +126,9 @@ test("a broken or blocked storage does not stop the page", async () => {
   assert.deepEqual(broken.history, []);
 
   const blocked = new Storage();
-  blocked.setItem = () => { throw new Error("full"); };
+  blocked.getItem = blocked.setItem = () => { throw new Error("blocked"); };
   const session = begin(blocked);
+  assert.equal(session.recall(), false);
   await session.make();
   assert.equal(session.kind, "practice");
   const none = begin(null);
