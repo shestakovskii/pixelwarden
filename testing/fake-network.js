@@ -21,6 +21,7 @@ export class FakeNetwork {
   balances = new Map();
   approvals = new Map();
   limits = new Map();
+  allowances = new Map(); // by spender, of XLM
   spent = 0n;
   failure = null; // { at, message }: what the server says about one contract instead of an answer
   leaks = false; // a network where a refused payment moves money all the same
@@ -31,6 +32,7 @@ export class FakeNetwork {
     this.server = {
       getContractInstance: async (id) => {
         if (this.failure?.at === id) throw new Error(this.failure.message);
+        if (id === XLM) return { executable: { type: "contractExecutableStellarAsset" }, storage: [] };
         if (!this.code.has(id)) throw new Error("Could not obtain contract instance from server");
         return { executable: { type: "contractExecutableWasm", wasmHash: { value: fromHex(this.code.get(id)) } }, storage: [] };
       },
@@ -54,6 +56,7 @@ export class FakeNetwork {
 
   /** The name of the error, or null; without write nothing changes. */
   #run({ contract, method, params }, write) {
+    if (contract === XLM && method === "approve") return write && this.allowances.set(params[1], params[2]), null;
     if (contract === XLM) return write ? this.#move(...params) : null;
     if (method === "upgrade") return write && this.code.set(contract, toHex(params[0])), null;
     if (method === "sweep") return write && this.balances.set(contract, 0n), null;
@@ -64,6 +67,7 @@ export class FakeNetwork {
       if (write) this.approvals.set(first, toHex(second));
       return null;
     }
+    if (method === "revoke") return this.approvals.has(first) ? (write && this.approvals.delete(first), null) : "NotApproved";
     if (method === "set_limits" && second?.until != null && second.until <= BigInt(Math.floor(Date.now() / 1000))) return "InvalidLimits";
     if (method === "set_limits") return write && this.limits.set(first, second), null;
     assert.equal(method, "guarded_transfer");
@@ -95,6 +99,7 @@ export class FakeNetwork {
   async read(contract, method, ...params) {
     const [first, second] = params.map(scValToNative);
     if (method === "balance") return this.balances.get(first) ?? 0n;
+    if (method === "allowance") return this.allowances.get(second) ?? 0n;
     if (method === "symbol") return "native";
     if (method === "decimals") return 7;
     assert.equal(contract, TRIPWIRE, method);

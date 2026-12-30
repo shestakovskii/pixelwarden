@@ -14,11 +14,8 @@ function calledIn({ type, function: what, parameters }) {
   return scValToNative(xdr.ScVal.fromXDR(parameters[0].value, "base64"));
 }
 
-/**
- * The contracts that this account called itself in its last 200 operations: [{ contractId, count, last }], the latest first.
- * `more`: how many were left out. Gives null when there is no such account.
- */
-export async function readCalled({ horizon, patience }, address, fetcher = fetch) {
+/** The calls that this account made itself in its last 200 operations, the latest first: [{ contractId, parameters, at }]. Null: no such account. */
+export async function readCalls({ horizon, patience }, address, fetcher = fetch) {
   const { _embedded } = await retryBusy(async () => {
     const response = await fetcher(`${horizon}/accounts/${address}/operations?order=desc&limit=${LOOKED_AT}`, { signal: AbortSignal.timeout(patience) });
     if (response.status === 404) return {};
@@ -26,14 +23,25 @@ export async function readCalled({ horizon, patience }, address, fetcher = fetch
     return response.json();
   });
   if (!_embedded) return null;
-  const called = new Map();
-  for (const operation of _embedded.records) {
+  return _embedded.records.flatMap((operation) => {
     // Horizon also lists what others did when it moved money of this account.
     const contractId = operation.source_account === address && calledIn(operation);
-    if (!contractId) continue;
+    return contractId ? [{ contractId, parameters: operation.parameters, at: operation.created_at }] : [];
+  });
+}
+
+/**
+ * The contracts that this account called itself in its last 200 operations: [{ contractId, count, last }], the latest first.
+ * `more`: how many were left out. Gives null when there is no such account.
+ */
+export async function readCalled(network, address, fetcher) {
+  const calls = await readCalls(network, address, fetcher);
+  if (!calls) return null;
+  const called = new Map();
+  for (const { contractId, at } of calls) {
     const known = called.get(contractId);
     if (known) known.count++;
-    else called.set(contractId, { contractId, count: 1, last: operation.created_at });
+    else called.set(contractId, { contractId, count: 1, last: at });
   }
   const contracts = [...called.values()];
   return { contracts: contracts.slice(0, LISTED), more: Math.max(0, contracts.length - LISTED) };

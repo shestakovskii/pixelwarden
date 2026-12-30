@@ -17,16 +17,15 @@ function toChange({ topic, ledgerClosedAt, txHash }) {
 }
 
 /**
- * Every change of the code that the public server still remembers, newest first. It keeps about a week, so
- * `since` says from when on the list is complete. `undone`: a later change brought the code before it back.
- * isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
+ * Every event that fits the filters and that the public server still remembers, the oldest first: { since, events }.
+ * It keeps about a week, `since` says from when on. isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
  */
-export async function readHistory(server, contractId, isStale = () => false) {
+export async function readEvents(server, filters, isStale = () => false) {
   const { latestLedger, oldestLedger, oldestLedgerCloseTime } = await retryBusy(() => server.getHealth());
   const starts = [];
   // The oldest ledgers may be dropped while we ask, so those few are left out.
   for (let from = oldestLedger + 20; from <= latestLedger; from += WINDOW) starts.push(from);
-  const changes = [];
+  const found = [];
   while (starts.length) {
     if (isStale()) return null;
     const answers = await Promise.all(
@@ -35,18 +34,29 @@ export async function readHistory(server, contractId, isStale = () => false) {
           server.getEvents({
             startLedger,
             endLedger: startLedger + WINDOW,
-            filters: [{ type: "system", contractIds: [contractId] }],
+            filters,
             limit: 10_000, // the most it gives: nobody hides a change behind a hundred others
           }),
         ),
       ),
     );
-    changes.push(...answers.flatMap(({ events }) => events.map(toChange).filter(Boolean)));
+    found.push(...answers.flatMap(({ events }) => events));
   }
+  return { since: new Date(Number(oldestLedgerCloseTime) * 1000).toISOString(), events: found };
+}
+
+/**
+ * Every change of the code that the server remembers, newest first: { since, changes }, see readEvents.
+ * `undone`: a later change brought the code before it back.
+ */
+export async function readHistory(server, contractId, isStale) {
+  const found = await readEvents(server, [{ type: "system", contractIds: [contractId] }], isStale);
+  if (!found) return null;
+  const changes = found.events.map(toChange).filter(Boolean);
   changes.forEach((change, i) => {
     change.undone = changes.slice(i + 1).some(({ after }) => after && after === change.before);
   });
-  return { since: new Date(Number(oldestLedgerCloseTime) * 1000).toISOString(), changes: changes.reverse() };
+  return { since: found.since, changes: changes.reverse() };
 }
 
 // The two functions of the network that replace the code of the contract that calls them, see env.json of soroban-env.

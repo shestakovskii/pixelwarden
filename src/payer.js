@@ -49,6 +49,22 @@ export class Payer {
     return this.#attempt(this.#ours("approve", args.address(target), args.bytes(fromHex(wasmHash))));
   }
 
+  /** The approval is gone, and with it the limits and the next version. The contract is paid no more until it is approved again. */
+  revoke = (target) => this.#attempt(this.#ours("revoke", args.address(target)));
+
+  /** What the spender may still take of this coin without asking. */
+  allowance = (token, spender) => this.testnet.read(token, "allowance", args.address(this.address), args.address(spender));
+
+  /**
+   * Lets the spender take that much of a coin until that ledger; 0n takes the right back. Only for coins that are built into the
+   * network: a coin with code of its own could do anything else with this signature. Gives the transaction, and throws unless it succeeds.
+   */
+  async allow(token, spender, amount, until = 0) {
+    if ((await readCode(this.testnet.server, token)).kind !== "asset") throw new Error("This coin runs code of its own");
+    const { hash } = await this.testnet.send(this.signer, call(token, "approve", args.address(this.address), args.address(spender), args.i128(amount), args.u32(until)));
+    return hash;
+  }
+
   /** limits: { perPayment, perDay, until } for XLM, see args.limits; null lifts them. */
   setLimits(target, limits) {
     const value = limits ? args.limits({ token: XLM, ...limits }) : xdr.ScVal.scvVoid();

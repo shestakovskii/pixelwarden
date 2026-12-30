@@ -53,15 +53,16 @@ export const args = {
   address: (value) => new Address(value).toScVal(),
   bytes: (value) => nativeToScVal(value, { type: "bytes" }),
   i128: (value) => nativeToScVal(value, { type: "i128" }),
+  u32: (value) => nativeToScVal(value, { type: "u32" }),
   u64: (value) => nativeToScVal(value, { type: "u64" }),
   symbol: (value) => nativeToScVal(value, { type: "symbol" }),
   list: (...values) => xdr.ScVal.scvVec(values),
+  /** The ledger wants the names in the order of the alphabet. */
+  map: (parts) => xdr.ScVal.scvMap(Object.keys(parts).sort().map((key) => new xdr.ScMapEntry({ key: args.symbol(key), val: parts[key] }))),
   /** Limits of the Tripwire contract. perPayment, perDay: smallest units; until: seconds; null: no such limit. */
   limits: ({ token, perPayment = null, perDay = null, until = null }) => {
     const optional = (value, type) => (value === null ? xdr.ScVal.scvVoid() : args[type](value));
-    // The ledger wants the names in the order of the alphabet.
-    const parts = { per_day: optional(perDay, "i128"), per_payment: optional(perPayment, "i128"), token: args.address(token), until: optional(until, "u64") };
-    return xdr.ScVal.scvMap(Object.entries(parts).map(([key, val]) => new xdr.ScMapEntry({ key: args.symbol(key), val })));
+    return args.map({ token: args.address(token), per_payment: optional(perPayment, "i128"), per_day: optional(perDay, "i128"), until: optional(until, "u64") });
   },
 };
 

@@ -16,7 +16,7 @@ function toMoment(seconds) {
 }
 
 /** The name comes from the token itself, so it is kept short. The native token of Stellar calls itself "native". */
-async function readToken(testnet, token) {
+export async function readToken(testnet, token) {
   const [symbol, decimals] = await Promise.all([testnet.read(token, "symbol"), testnet.read(token, "decimals")]);
   return { symbol: symbol === "native" ? "XLM" : String(symbol).slice(0, 12), decimals: Number(decimals) };
 }
