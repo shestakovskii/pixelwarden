@@ -9,7 +9,7 @@ export function createFileView({ onChange }) {
   const input = zone.querySelector("input");
   const answer = $("own-file-answer");
   const clear = $("own-file-clear");
-  let state = { name: "", hash: null, error: null };
+  let state = { name: "", hash: null, bytes: null, error: null };
   let latest = 0;
 
   function render() {
@@ -21,7 +21,7 @@ export function createFileView({ onChange }) {
     answer.replaceChildren(element("b", state.name), element("code", state.hash));
   }
   function show(next) {
-    state = { name: "", hash: null, error: null, ...next };
+    state = { name: "", hash: null, bytes: null, error: null, ...next };
     render();
     onChange();
   }
@@ -30,7 +30,7 @@ export function createFileView({ onChange }) {
     const mine = ++latest;
     let next;
     try {
-      next = { name: file.name, hash: await fingerprint(file) };
+      next = { name: file.name, hash: await fingerprint(file), bytes: new Uint8Array(await file.arrayBuffer()) };
     } catch (error) {
       next = { error: error.code === "large" ? "file.large" : error.code === "notWasm" ? "file.notWasm" : "file.failed" };
     }
@@ -77,6 +77,9 @@ export function createFileView({ onChange }) {
   return {
     get hash() {
       return state.hash;
+    },
+    get bytes() {
+      return state.bytes;
     },
     read,
     remove,

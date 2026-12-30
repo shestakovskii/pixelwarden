@@ -13,6 +13,7 @@ through PixelWarden fails with `CodeChanged`, and the money stays with you.
    PixelWarden: gone. **Every step and its transaction** links the transactions to stellar.expert. One step has none: a
    new payment is refused before it is sent.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
+   Three of them are real contracts of the public network, which the page only reads.
 4. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
    one takes about a minute.
 

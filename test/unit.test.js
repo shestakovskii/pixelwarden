@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { TESTNET, Testnet, failureReason, fromHex, readAccount, refusalOf, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
+import { TESTNET, Testnet, createPace, failureReason, fromHex, readAccount, refusalOf, retryBusy, toHex, tripwireErrorName } from "../src/network.js";
 import { hasAttestation, parseSourceRepo, readMeta } from "../src/passport.js";
 import { failure } from "../web/ui/failure.js";
 import { LARGEST_WASM, fingerprint } from "../src/wasm-file.js";
@@ -85,7 +85,7 @@ test("metadata is read from a real contract file", async () => {
 
 test("only github repositories in the SEP-55 form are accepted", () => {
   assert.equal(parseSourceRepo("github:stellar/soroban-examples"), "stellar/soroban-examples");
-  for (const bad of [undefined, "", "stellar/x", "github:a/b/c", "github:a/b?x=1"]) {
+  for (const bad of [undefined, "", "stellar/x", "github:a/b/c", "github:a/b?x=1", `github:a/${"b".repeat(101)}`, `github:${"a".repeat(40)}/b`]) {
     assert.equal(parseSourceRepo(bad), null);
   }
 });
@@ -192,4 +192,12 @@ test("a file that cannot be a contract is refused", async () => {
   await assert.rejects(fingerprint(new Blob(["<html></html>"])), { code: "notWasm" });
   await assert.rejects(fingerprint(new Blob([])), { code: "notWasm" });
   await assert.rejects(fingerprint(new Blob([new Uint8Array(LARGEST_WASM + 1)])), { code: "large" });
+});
+
+test("a server that takes only so many questions is not asked more", async () => {
+  const turn = createPace({ most: 3, per: 120 });
+  const begun = Date.now();
+  const times = await Promise.all(Array.from({ length: 7 }, () => turn().then(() => Date.now() - begun)));
+  assert.ok(times[2] < 100, `the first three wait for nobody: ${times}`);
+  assert.ok(times[3] >= 110 && times[6] >= 230, `the others wait for their turn: ${times}`);
 });

@@ -12,8 +12,8 @@ export const isHarm = ({ id }) => ["swapped", "plain", "swept"].includes(id);
 /** What the warden does about a step. */
 export const reactionTo = (step) => (step.reason ? "held" : isHarm(step) ? "harm" : "ok");
 
-export const explorerLink = (text, path) =>
-  element("a", text, { href: `${TESTNET.explorer}/${path}`, target: "_blank", rel: "noopener" });
+export const explorerLink = (text, path, { explorer } = TESTNET) =>
+  element("a", text, { href: `${explorer}/${path}`, target: "_blank", rel: "noopener" });
 
 export async function fetchBytes(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(TESTNET.patience) });

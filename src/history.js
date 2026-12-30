@@ -19,14 +19,16 @@ function toChange({ topic, ledgerClosedAt, txHash }) {
 /**
  * Every change of the code that the public server still remembers, newest first. It keeps about a week, so
  * `since` says from when on the list is complete. `undone`: a later change brought the code before it back.
+ * isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
  */
-export async function readHistory(server, contractId) {
+export async function readHistory(server, contractId, isStale = () => false) {
   const { latestLedger, oldestLedger, oldestLedgerCloseTime } = await retryBusy(() => server.getHealth());
   const starts = [];
   // The oldest ledgers may be dropped while we ask, so those few are left out.
   for (let from = oldestLedger + 20; from <= latestLedger; from += WINDOW) starts.push(from);
   const changes = [];
   while (starts.length) {
+    if (isStale()) return null;
     const answers = await Promise.all(
       starts.splice(0, AT_ONCE).map((startLedger) =>
         retryBusy(() =>

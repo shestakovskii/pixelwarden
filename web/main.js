@@ -220,7 +220,7 @@ lever = createLever({
     burst(left + width / 2, top + height / 2);
   },
 });
-createCheck({
+const check = createCheck({
   testnet,
   tripwire,
   store,
@@ -228,6 +228,8 @@ createCheck({
   onRead: () => store.deed("checked"),
   onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: profile.open }),
 });
+const sent = new URLSearchParams(location.search);
+if (sent.has("contract")) check.open(sent.get("contract").slice(0, 80), sent.get("net") === "public");
 
 const map = await decorate("The map", () =>
   createMap($("map")),

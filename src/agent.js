@@ -61,14 +61,13 @@ export function createAgent({ payer, words, version, link }) {
     });
 
   // Names a contract gives itself are written by strangers, and an agent might take them for orders. Only addresses are passed on.
-  tool("look", "Which code a contract runs now, where its source is, and who seems able to replace it. Free, sends nothing.", { contract }, { readOnlyHint: true }, async ({ contract: id }) => {
+  tool("look", "Which code a contract runs now, whether GitHub has a build attestation for it, and who seems able to replace it. Free, sends nothing.", { contract }, { readOnlyHint: true }, async ({ contract: id }) => {
     const passport = await readPassport(testnet.server, id);
     const { replaceable, keepers } = passport.kind === "wasm" ? await readKeepers(testnet.server, id, passport.wasm) : { replaceable: null, keepers: [] };
     return {
       contract: id,
       kind: passport.kind,
       code_hash: passport.wasmHash,
-      source_named_by_the_code: passport.repo && `https://github.com/${passport.repo}`,
       build_attestation_on_github: passport.attested,
       code_can_be_replaced: replaceable,
       probably_by: (replaceable === false ? [] : keepers).map(({ address }) => address),

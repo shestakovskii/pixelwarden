@@ -1258,7 +1258,7 @@ html {
 .foot > h2 + * {
   margin-top: var(--gap-title);
 }
-.chapter > p + p:not(#examples) {
+.chapter > p + p:not(.examples) {
   margin-top: var(--gap-text);
 }
 .chapter > p + :is(.ways, .prove) {
@@ -2023,7 +2023,7 @@ input[aria-invalid="true"]:not([type="checkbox"], [type="file"]) {
     left: -10px;
   }
 }
-#examples {
+.examples {
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
@@ -2353,8 +2353,16 @@ dd p {
   color: var(--soft);
   font-size: clamp(15px, 1.2vw, 17px);
 }
-#examples-title {
+#examples-title,
+.examples + .note {
   margin: 14px 0 0;
+}
+/* What another version of the code can do. */
+#passport .changes :is(.added, .changed) b {
+  color: var(--danger);
+}
+#passport .changes code {
+  overflow-wrap: anywhere;
 }
 /* What to do after an answer. */
 #passport .todo {
@@ -3600,7 +3608,7 @@ label.switch {
   #examples-title {
     margin-top: 8px;
   }
-  #examples {
+  .examples {
     margin-top: 2px;
   }
   button.example {

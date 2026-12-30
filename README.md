@@ -76,6 +76,10 @@ npm run web    # then open the address it prints
 The page can also
 
 - **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
+- **look at contracts of the public network**, read only: who can replace the code of Blend, Soroswap or Reflector, and how many
+  signatures that takes. "Copy a link to this" gives a link that opens the same contract for somebody else;
+- **say what is different in swapped code**: functions that are new, gone or changed, and whether the code can still replace
+  itself. It compares names and types, not what a function does;
 - **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on
   testnet against the deployed contract, with a count of what was refused, kept and lost;
 - **pay any testnet contract through PixelWarden** ("Free trial"): approve its code, set limits, pay in XLM. With a

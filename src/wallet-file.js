@@ -1,5 +1,5 @@
 // The test wallet of `npm run pay` and `npm run agent`. Its key lies in one file, .env, which Git ignores.
-import { appendFile, readFile } from "node:fs/promises";
+import { appendFile, chmod, readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 import { Keypair } from "@stellar/stellar-sdk";
 
@@ -24,6 +24,9 @@ export async function readWallet(path) {
 export async function makeWallet(testnet, path) {
   const keys = Keypair.random();
   await testnet.fund(keys.publicKey());
+  const other = await readWallet(path); // made meanwhile by the same command in another window: one wallet is enough
+  if (other) return other;
   await appendFile(path, `\n# A throwaway key for Stellar testnet, made by PixelWarden. Never send real money to it.\n${NAME}=${keys.secret()}\n`, { mode: 0o600 });
+  await chmod(path, 0o600); // the file may have been there before, open to others
   return keys;
 }

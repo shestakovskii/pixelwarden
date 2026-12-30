@@ -1,5 +1,6 @@
 import { StrKey } from "@stellar/stellar-sdk";
-import { args, toHex } from "../../src/network.js";
+import { compareCode } from "../../src/functions.js";
+import { PUBLIC, TESTNET, args, openServer, retryBusy, toHex } from "../../src/network.js";
 import { readHistory, readKeepers } from "../../src/history.js";
 import { readPassport } from "../../src/passport.js";
 import { readTerms } from "../../src/terms.js";
@@ -25,6 +26,15 @@ const SAME_FILE = { look: "ok", title: "passport.sameFile" };
 const OTHER_FILE = { look: "tripped", title: "passport.otherFile" };
 const FOUND = { look: "", title: "passport.found" };
 const SHOWN_CHANGES = 3;
+const SHOWN_FUNCTIONS = 12;
+const SAID = 2000; // ms
+
+/** Well-known contracts of the public network. The names are proper names, the words after them are in the language files. */
+const KNOWN = {
+  blend: "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+  soroswap: "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+  reflector: "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+};
 
 function sourceAnswer({ repo, attested }) {
   if (!repo) return "none";
@@ -41,29 +51,72 @@ function limitTexts({ token, perPayment, perDay, spent, until }) {
   ].filter(Boolean);
 }
 
-function historyNodes({ since, changes }) {
+function historyNodes({ since, changes }, network) {
   const day = since.slice(0, 10);
   if (!changes.length) return [t("passport.history.none", { day })];
   const list = element("ul", "", { class: "changes" });
   for (const { at, tx, undone } of changes.slice(0, SHOWN_CHANGES)) {
     const item = element("li", `${at.slice(0, 16).replace("T", " ")} UTC `);
-    item.append(explorerLink(t("story.transaction"), `tx/${tx}`));
+    item.append(explorerLink(t("story.transaction"), `tx/${tx}`, network));
     if (undone) item.append(` (${t("passport.history.undone")})`);
     list.append(item);
   }
   return [t("passport.history.since", { day, count: changes.length }), list];
 }
 
-function keeperNodes({ replaceable, keepers }) {
+function keeperNodes({ replaceable, keepers }, network) {
   if (!replaceable) return [t("passport.keepers.nobody")];
   if (!keepers.length) return [t("passport.keepers.unknown")];
   const nodes = keepers.flatMap(({ name, address, signatures }) => {
     const line = element("p", `${name.slice(0, 40)}: `);
-    line.append(explorerLink(short(address), `${address.startsWith("C") ? "contract" : "account"}/${address}`));
+    line.append(explorerLink(short(address), `${address.startsWith("C") ? "contract" : "account"}/${address}`, network));
     if (signatures) line.append(". ", t("passport.keepers.signatures", { count: signatures }));
     return line;
   });
   return [...nodes, element("p", t("passport.keepers.hint"), { class: "note" })];
+}
+
+/** The functions that another version of the code has, lacks or has changed. The names in them are written by strangers. */
+function differenceNodes({ kind, answer, failed }) {
+  const intro = element("p", t(`passport.diff.${kind}`));
+  if (failed) return [intro, element("p", t("passport.diff.unreadable"), { class: "note" })];
+  if (!answer) return [intro, element("span", t("check.reading"), { class: "shimmer" })];
+  const lines = [
+    ...answer.added.map((text) => ["added", text]),
+    ...answer.removed.map((text) => ["removed", text]),
+    ...answer.changed.map(([before, after]) => ["changed", before, after]),
+  ];
+  const list = element("ul", "", { class: "changes" });
+  for (const [what, ...texts] of lines.slice(0, SHOWN_FUNCTIONS)) {
+    const item = element("li", "", { class: what });
+    item.append(element("b", t(`passport.diff.${what}`)), ...texts.flatMap((text) => [" ", element("code", text.slice(0, 200))]));
+    list.append(item);
+  }
+  const nodes = [intro, lines.length ? list : element("p", t("passport.diff.same"))];
+  if (lines.length > SHOWN_FUNCTIONS) nodes.push(element("p", t("passport.diff.more", { count: lines.length - SHOWN_FUNCTIONS })));
+  const [before, after] = answer.replaceable;
+  if (before !== after) nodes.push(element("p", t(after ? "passport.diff.opened" : "passport.diff.closed")));
+  return [...nodes, element("p", t("passport.diff.hint"), { class: "note" })];
+}
+
+/** A link that opens this page with the same contract, for somebody else. */
+function shareLink(contractId, isPublic) {
+  const link = new URL(location.pathname, location.href);
+  link.search = new URLSearchParams({ contract: contractId, ...(isPublic && { net: "public" }) });
+  link.hash = "check-contract";
+  const node = element("a", t("check.link"), { class: "quiet", href: link.href, "aria-live": "polite" });
+  node.addEventListener("click", async (event) => {
+    event.preventDefault();
+    try {
+      await navigator.clipboard.writeText(link.href);
+      node.textContent = t("prove.copied");
+    } catch {
+      history.replaceState(history.state, "", link); // not allowed here: then the address bar has it
+      node.textContent = t("check.link.bar");
+    }
+    setTimeout(() => (node.textContent = t("check.link")), SAID);
+  });
+  return node;
 }
 
 /** The form that reads one contract and shows its passport. onRead(): a contract was read. onVerdict(good): there is something to compare, and the answer. */
@@ -71,8 +124,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   const form = $("check");
   const submit = form.querySelector("button[type=submit]");
   const mound = createMound($("mound"));
+  const servers = { testnet: testnet.server, public: openServer(PUBLIC) };
+  const networkOf = ({ isPublic }) => (isPublic ? PUBLIC : TESTNET);
   let latest = 0;
   let shown = null;
+  let difference = null; // { key, kind, answer or failed }: the code that runs now, and an older one
 
   /** True, false, or null when there is no file or no code to compare it with. */
   const sameFile = () => (file.hash && shown?.passport?.wasmHash ? file.hash === shown.passport.wasmHash : null);
@@ -86,7 +142,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   }
 
   function statuses({ passport, approval }) {
-    const list = [];
+    const list = shown.isPublic ? [status("info", t("status.network"), t("status.public"))] : [];
     if (approval) {
       const { sign, word } = VERDICT[approval.status];
       list.push(status(sign, t("status.code"), t(word)));
@@ -106,9 +162,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       cell.append(...values);
       list.append(element("dt", t(key)), cell);
     };
+    const network = networkOf(shown);
     const title = element("h3", t(verdict().title));
-    const todo = element("p", t(verdict().title.replace("passport.", "passport.todo.")), { class: "todo" });
-    row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`));
+    const advice = shown.isPublic && verdict() !== OTHER_FILE ? "passport.todo.public" : verdict().title.replace("passport.", "passport.todo.");
+    const todo = element("p", t(advice), { class: "todo" });
+    row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`, network));
     row("passport.type", t(`passport.kind.${passport.kind}`));
     if (!passport.wasmHash) return [title, list];
 
@@ -116,6 +174,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     if (approval?.approved) row("passport.approved", element("code", approval.approved));
     if (file.hash) row("passport.file", element("code", file.hash));
     row("passport.source", t(`passport.source.${sourceAnswer(passport)}`, { repo: passport.repo }));
+    if (difference) row("passport.diff", ...differenceNodes(difference));
     if (terms?.error) row("passport.limits", element("span", t(...terms.error), { class: "error" }));
     if (terms?.limits) row("passport.limits", limitTexts(terms.limits).join(" "));
     if (terms?.next) {
@@ -127,7 +186,13 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       if (passport.kind !== "wasm") break; // there another contract decides, as "Type" says
       const { answer, error } = more?.[name] ?? {};
       if (error) row(`passport.${name}`, element("span", t(...error), { class: "error" }));
-      else row(`passport.${name}`, ...(answer ? nodes(answer) : [element("span", t("check.reading"), { class: "shimmer" })]));
+      else row(`passport.${name}`, ...(answer ? nodes(answer, network) : [element("span", t("check.reading"), { class: "shimmer" })]));
+    }
+    const actions = element("div", "", { class: "passport-actions" });
+    const link = shareLink(passport.contractId, shown.isPublic);
+    if (shown.isPublic) {
+      actions.append(link); // PixelWarden and its watch are on testnet only
+      return [title, todo, statuses({ passport, approval }), list, actions];
     }
     const watched = store.isWatched(passport.contractId);
     const watch = element("button", t(watched ? "check.saved" : "check.save"), { type: "button" });
@@ -138,8 +203,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       onWatch();
     });
     const trial = element("a", t("check.trial"), { class: "quiet", href: `./trial.html?contract=${passport.contractId}#pay` });
-    const actions = element("div", "", { class: "passport-actions" });
-    actions.append(watch, trial);
+    actions.append(watch, trial, link);
     return [title, todo, statuses({ passport, approval }), list, actions];
   }
 
@@ -157,8 +221,37 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     );
   }
 
+  /** Which other code there is to compare with: what the payer approved, the visitor's file, or what ran before the last change. */
+  function otherCode({ passport, approval, more }) {
+    if (!passport?.wasm) return null;
+    if (approval?.approved && approval.approved !== passport.wasmHash) return { kind: "approved", hash: approval.approved };
+    if (sameFile() === false) return { kind: "file", hash: file.hash, bytes: file.bytes };
+    const before = more?.history?.answer?.changes[0]?.before;
+    return before && before !== passport.wasmHash ? { kind: "history", hash: before } : null;
+  }
+  async function compare() {
+    const other = otherCode(shown);
+    const key = other && [other.kind, other.hash, shown.passport.wasmHash].join();
+    if (key === (difference?.key ?? null)) return;
+    difference = other && { key, kind: other.kind };
+    if (!other) return;
+    const { passport, isPublic } = shown;
+    const server = servers[isPublic ? "public" : "testnet"];
+    let found;
+    try {
+      const older = other.bytes ?? (await retryBusy(() => server.getContractWasmByHash(other.hash, "hex")));
+      found = { answer: await compareCode(older, passport.wasm) };
+    } catch {
+      found = { failed: true }; // the ledger has let go of the old code, or it does not say what its functions are
+    }
+    if (difference?.key !== key) return;
+    difference = { ...difference, ...found };
+    render();
+  }
+
   /** The letters and the warden answer once per result, not on every repaint. */
   function answer() {
+    compare();
     render();
     const { look } = verdict();
     mound.set(shown.reading ? "busy" : shown.error || look === "tripped" ? "bad" : look || "rest");
@@ -169,11 +262,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     answer();
   };
   /** In a low window the answer is below whatever asked for it. Whoever has gone elsewhere stays there. */
-  let askedAt = 0;
+  let askedAt = 0; // null: he came for this answer, wherever the page stands
   function reveal() {
     const chapter = form.closest("section").getBoundingClientRect();
     const away = chapter.bottom < 0 || chapter.top > innerHeight || Math.abs(scrollY - askedAt) > innerHeight / 2;
-    if (away || document.querySelector("dialog[open]")) return;
+    if ((away && askedAt !== null) || document.querySelector("dialog[open]")) return;
     const { top, bottom } = $("passport").getBoundingClientRect();
     const free = document.querySelector(".top").offsetHeight + 24;
     const down = Math.min(bottom + 24 - innerHeight, top - free);
@@ -201,7 +294,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   }
 
   const refuse = (error) => {
-    show({ error });
+    show({ error, isPublic: form.elements.public.checked });
     reveal();
   };
 
@@ -225,29 +318,38 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   }
 
   /** A slow answer does not hold the passport, and one that does not come says so in its own line. */
-  function readMore({ contractId, wasm }, outdated) {
+  function readMore({ contractId, wasm }, server, failed, outdated) {
     const add = (name, value) => {
       if (outdated()) return;
       shown = { ...shown, more: { ...shown.more, [name]: value } };
+      compare();
       render();
     };
     for (const [name, asked] of [
-      ["keepers", readKeepers(testnet.server, contractId, wasm)],
-      ["history", readHistory(testnet.server, contractId)],
+      ["keepers", readKeepers(server, contractId, wasm)],
+      ["history", readHistory(server, contractId, outdated)],
     ]) {
       asked.then(
         (answer) => add(name, { answer }),
-        (error) => add(name, { error: failure("check.failed", error) }),
+        (error) => add(name, { error: failure(failed, error) }),
       );
     }
   }
+
+  /** The payer's approvals are on testnet, so on the public network there is no payer to ask about. */
+  const showNetwork = () => ($("owner-field").hidden = form.elements.public.checked);
+  form.elements.public.addEventListener("change", showNetwork);
+  showNetwork(); // a browser may bring back what was chosen before the page was loaded anew
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const thisCheck = ++latest;
     const outdated = () => thisCheck !== latest;
     const contractId = form.elements.contract.value.trim();
-    const owner = form.elements.owner.value.trim();
+    const isPublic = form.elements.public.checked;
+    const server = servers[isPublic ? "public" : "testnet"];
+    const failed = isPublic ? "check.failed.public" : "check.failed";
+    const owner = isPublic ? "" : form.elements.owner.value.trim();
     submit.disabled = false;
     askedAt = scrollY;
     wrong.contract = wrong.owner = null;
@@ -257,10 +359,10 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       return refuseField("owner", "check.badOwner");
     }
     submit.disabled = true;
-    show({ reading: true });
+    show({ reading: true, isPublic });
     try {
       const [passport, approval, terms] = await Promise.all([
-        readPassport(testnet.server, contractId),
+        readPassport(server, contractId),
         owner ? readApproval(owner, contractId) : null,
         // Without them the verdict still stands, so a failure here stays in its own line.
         owner ? readTerms(testnet, tripwire, owner, contractId).catch((error) => ({ error: failure("check.failed", error) })) : null,
@@ -269,29 +371,34 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       if (approval?.accepted && passport.wasmHash) {
         store.compareWithApproved(contractId, approval.accepted, passport.wasmHash);
       }
-      show({ passport, approval, terms });
+      show({ passport, approval, terms, isPublic });
       reveal();
-      if (passport.kind === "wasm" && passport.wasm) readMore(passport, outdated);
+      if (passport.kind === "wasm" && passport.wasm) readMore(passport, server, failed, outdated);
       onRead();
     } catch (error) {
-      if (!outdated()) refuse(failure("check.failed", error));
+      if (!outdated()) refuse(failure(failed, error));
     } finally {
       if (!outdated()) submit.disabled = false;
     }
   });
   form.addEventListener("input", (event) => {
-    if (event.target.type === "file") return;
+    if (["file", "checkbox"].includes(event.target.type)) return;
     wrong[event.target.name] = null;
     showWrong();
     mound.set("rest");
     mound.typed();
   });
 
-  function example(name, { contractId, owner }, prepare) {
+  function fill({ contractId, owner = "", isPublic = false }) {
+    form.elements.contract.value = contractId;
+    form.elements.owner.value = owner;
+    form.elements.public.checked = isPublic;
+    showNetwork();
+  }
+  function example(name, asked, prepare, place = "examples") {
     const button = labelled(`check.example.${name}`, { type: "button", class: "example" }, "button");
     button.addEventListener("click", async () => {
-      form.elements.contract.value = contractId;
-      form.elements.owner.value = owner;
+      fill(asked);
       askedAt = scrollY;
       try {
         await prepare();
@@ -300,7 +407,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
         refuse(failure("check.failed", error));
       }
     });
-    $("examples").append(button);
+    $(place).append(button);
   }
   // The file the shop showed before it swapped its code belongs to one example, not to the others.
   let shownHash = null;
@@ -314,10 +421,19 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     await file.read(new File([await fetchShownWasm()], "shop.wasm"));
     shownHash = file.hash;
   });
+  for (const [name, contractId] of Object.entries(KNOWN)) example(name, { contractId, isPublic: true }, forgetShown, "examples-public");
 
   store.addEventListener("change", render);
   window.addEventListener("pw:locale", () => {
     render();
     showWrong();
   });
+  return {
+    /** Somebody has sent a link to a contract, see shareLink(). It is only read. */
+    open(contractId, isPublic) {
+      fill({ contractId, isPublic });
+      form.requestSubmit();
+      askedAt = null;
+    },
+  };
 }

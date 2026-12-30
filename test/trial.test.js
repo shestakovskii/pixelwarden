@@ -110,8 +110,9 @@ test("an amount is read exactly or not at all", () => {
   assert.equal(parseAmount("5", 7), 5n * UNITS);
   assert.equal(parseAmount(" 0.0000001 ", 7), 1n);
   assert.equal(parseAmount("1,5", 7), 15_000_000n);
+  assert.equal(parseAmount("0,125", 7), 1_250_000n);
   assert.equal(parseAmount("0", 7), 0n);
-  for (const bad of ["", ".5", "-1", "1e3", "1.", "0.00000001", "5 XLM", "1 000"]) assert.equal(parseAmount(bad, 7), null, bad);
+  for (const bad of ["", ".5", "-1", "1e3", "1.", "0.00000001", "5 XLM", "1 000", "1,000", "10,000"]) assert.equal(parseAmount(bad, 7), null, bad);
 });
 
 test("what a wallet gives back is sent only if it is the same transaction, signed", async () => {

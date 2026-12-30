@@ -65,7 +65,7 @@ function parseMeta(buffer) {
 
 /** SEP-55 stores the repository as "github:owner/name". */
 export function parseSourceRepo(value) {
-  const match = /^github:([\w.-]+)\/([\w.-]+)$/.exec(value ?? "");
+  const match = /^github:([\w-]{1,39})\/([\w.-]{1,100})$/.exec(value ?? "");
   return match ? `${match[1]}/${match[2]}` : null;
 }
 
@@ -91,7 +91,7 @@ export async function readPassport(server, contractId) {
   const code = await readCode(server, contractId);
   if (!code.wasmHash) return { contractId, ...code, wasm: null, repo: null, attested: null };
   const wasm = await retryBusy(() => server.getContractWasmByHash(code.wasmHash, "hex"));
-  const meta = await readMeta(wasm);
+  const meta = await readMeta(wasm).catch(() => ({})); // whoever writes nonsense there has named no source
   const repo = parseSourceRepo(meta.source_repo);
   return {
     contractId,

@@ -21,6 +21,14 @@ export const TESTNET = {
   explorer: "https://stellar.expert/explorer/testnet",
 };
 
+/** The network with the real money. This project only looks at it: there is a server to ask, and nothing here signs or sends. */
+export const PUBLIC = {
+  rpcUrl: "https://mainnet.sorobanrpc.com",
+  patience: 20_000,
+  explorer: "https://stellar.expert/explorer/public",
+  pace: { most: 40, per: 10_000 }, // it lets one visitor ask 50 times in 10 seconds, and hangs up on whoever asks more
+};
+
 /** Error numbers of the Tripwire contract, see contracts/tripwire/src/lib.rs. */
 export const TRIPWIRE_ERRORS = {
   1: "NotApproved",
@@ -141,14 +149,37 @@ export class UnsureError extends Error {
   }
 }
 
+/** Gives turn(): it waits while there were `most` turns within the last `per` ms. */
+export function createPace({ most, per }) {
+  const turns = [];
+  let last = Promise.resolve();
+  return () =>
+    (last = last.then(async () => {
+      if (turns.length === most) await wait(Math.max(0, turns.shift() + per - Date.now()));
+      turns.push(Date.now());
+    }));
+}
+
+export function openServer({ rpcUrl, patience, pace }) {
+  const server = new rpc.Server(rpcUrl, { timeout: patience });
+  if (pace) {
+    const turn = createPace(pace);
+    server.httpClient.interceptors.request.use(async (request) => {
+      await turn();
+      return request;
+    });
+  }
+  // An answer that breaks off comes out of the library as one without data, and then as a TypeError.
+  server.httpClient.interceptors.response.use((response) => {
+    if (response.data === undefined) throw new Error(`network error: the answer broke off, or a timeout of ${patience} ms`);
+    return response;
+  });
+  return server;
+}
+
 export class Testnet {
   constructor({ rpcUrl, passphrase, patience } = TESTNET) {
-    this.server = new rpc.Server(rpcUrl, { timeout: patience });
-    // An answer that breaks off comes out of the library as one without data, and then as a TypeError.
-    this.server.httpClient.interceptors.response.use((response) => {
-      if (response.data === undefined) throw new Error(`network error: the answer broke off, or a timeout of ${patience} ms`);
-      return response;
-    });
+    this.server = openServer({ rpcUrl, patience });
     this.passphrase = passphrase;
   }
 
