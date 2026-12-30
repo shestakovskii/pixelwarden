@@ -12,6 +12,8 @@
     "demo": "node scripts/demo.js",
     "demo:vault": "node scripts/demo-vault.js",
     "demo:rules": "node scripts/demo-rules.js",
+    "pay": "node scripts/pay.js",
+    "agent": "node scripts/agent.js",
     "verify": "node scripts/verify.js",
     "watch": "node scripts/watch.js",
     "deploy": "node scripts/deploy.js",
@@ -20,7 +22,9 @@
     "build": "vite build web"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "17.5.0"
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@stellar/stellar-sdk": "17.5.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@albedo-link/intent": "0.13.0",

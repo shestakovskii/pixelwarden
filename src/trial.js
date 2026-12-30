@@ -75,10 +75,11 @@ export class Trial {
     yield* this.ready({ limits: true, fresh: false });
     if (swap) yield await this.swapped();
     const before = await this.received();
+    const has = await this.payer.balance();
     const { ok, reason, tx } = await this.payer.pay(this.shop.address, amount);
     expect(!(ok && swap), "swapped code was paid");
     expect((await this.received()) === before + (ok ? amount : 0n), "the balance of the shop does not fit the answer");
-    yield ok ? { id: "arrived", tx, amount } : { id: "refusedOwn", tx, reason, amount, kept: amount };
+    yield ok ? { id: "arrived", tx, amount } : { id: "refusedOwn", tx, reason, amount, kept: reason === "NotEnough" ? 0n : amount < has ? amount : has };
   }
 
   /** A shop with the reviewed code, approved, and with limits or none at all. fresh: nothing counts against them yet. */
@@ -88,8 +89,9 @@ export class Trial {
     let fits = Boolean(this.shop) && !this.shop.isSwapped;
     if (fits) {
       const terms = await this.payer.terms(this.shop.address);
-      limited = Boolean(terms.limits);
-      fits = limits ? !fresh || terms.spent === 0n : !limited;
+      // Whoever has set other limits for this shop meanwhile gets those of the trick again.
+      limited = terms.limits?.token === XLM && terms.limits.per_payment === LIMITS.perPayment && terms.limits.per_day === LIMITS.perDay && !terms.limits.until;
+      fits = limits ? !fresh || terms.spent === 0n : !terms.limits;
     }
     if (fits) ({ status } = await this.payer.look(this.shop.address));
     else {

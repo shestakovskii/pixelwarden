@@ -5,7 +5,7 @@ import { $, button, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { still } from "../motion.js";
 import { stepItem } from "../run-view.js";
-import { DECIMALS, plain, trouble, xlm } from "./words.js";
+import { DECIMALS, plain, tell, trouble, xlm } from "./words.js";
 
 /** openShop: see createShops in src/trial.js. onStep(step): the ledger has confirmed one more. */
 export function createTricksView({ session, openShop, onStep }) {
@@ -48,7 +48,7 @@ export function createTricksView({ session, openShop, onStep }) {
       $("outcome").replaceChildren(element("b", t(answer.title)), element("span", t(answer.text)));
     }
     $("trick-steps").replaceChildren(...(run?.steps ?? []).map((step) => stepItem("trick.step", { ...step, amount: plain(step.amount ?? 0n) })));
-    $("trick-note").textContent = run ? t(...run.note) : t("trick.idle");
+    tell($("trick-note"), run?.note ?? ["trick.idle"], run?.tx);
     $("trick-note").classList.toggle("shimmer", Boolean(run?.running));
     $("trick-note").classList.toggle("error", Boolean(run?.failed));
   }
@@ -68,7 +68,7 @@ export function createTricksView({ session, openShop, onStep }) {
         for await (const step of play(trial)) {
           run.steps.push(step);
           run.note = ["trick.live"];
-          if (step.reason) count.refused++;
+          if (step.reason && step.reason !== "NotEnough") count.refused++; // that one is not the work of PixelWarden
           count.kept += step.kept ?? 0n;
           count.lost += step.lost ?? 0n;
           render();
@@ -76,8 +76,11 @@ export function createTricksView({ session, openShop, onStep }) {
         }
       });
       run.note = ["trick.done"];
+      const { reason, tx } = run.steps.at(-1);
+      session.note({ did: reason ? "trickHeld" : "trickPassed", trick: name, target: trial.shop.address, tx, ...(reason && { reason }) });
     } catch (error) {
       run.note = trouble(error);
+      run.tx = error.tx;
       run.failed = true;
       trial = null; // whatever state that shop is in, the next trick begins with a new one
     } finally {
@@ -108,10 +111,4 @@ export function createTricksView({ session, openShop, onStep }) {
   session.addEventListener("change", render);
   window.addEventListener("pw:locale", render);
   render();
-  return {
-    /** The shop of the tricks, if its code is still the reviewed one. */
-    get shop() {
-      return trial?.shop && !trial.shop.isSwapped ? trial.shop : null;
-    },
-  };
 }

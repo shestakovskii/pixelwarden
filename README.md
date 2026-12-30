@@ -150,6 +150,28 @@ stellar contract invoke --id CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI
   -- guarded_transfer --owner me --token <address of the token> --target <contract you pay> --amount 50000000
 ```
 
+The same with one command. It makes a test wallet the first time (its key goes into `.env`, which Git ignores), shows
+the code, who can probably replace it, and pays only if you have approved exactly that code:
+
+```sh
+npm run pay -- <contract you pay> 5                      # refused at first, and says which hash to approve
+npm run pay -- <contract you pay> 5 --approve <hash>     # approves this code, then pays 5 XLM
+npm run pay -- <contract you pay> --per-payment 5 --per-day 20
+```
+
+### Let an AI agent pay
+
+`npm run agent` is an [MCP](https://modelcontextprotocol.io) server on standard input and output, with three tools: `look`,
+`check` and `pay`. It uses the test wallet of `npm run pay`. No tool approves code or sets limits: a person does that, and
+an agent pays only a contract with a daily limit. Every answer is searched for the key before it leaves.
+
+```json
+{ "mcpServers": { "pixelwarden": { "command": "node", "args": ["<this folder>/scripts/agent.js"] } } }
+```
+
+What this does not stop: an agent that may also read files or run commands on the same computer can read the key in `.env`
+and do with it whatever you can. Give it only these three tools, or run the server under another user.
+
 ### Get told about a swap
 
 ```sh
@@ -238,7 +260,8 @@ npm run deploy                             # puts a new contract on testnet, upd
 | `contracts/demo-vault-next` | Its next version: the same credits, and depositors can take their money back |
 | `contracts/demo-till`, `contracts/demo-till-swapped` | The demo shop before and after the swap |
 | `src` | Story, passport, watcher and network code shared by the scripts and the page |
-| `scripts` | The demos, the watcher, `verify` and the deployment |
+| `testing` | A testnet without a network, for the tests |
+| `scripts` | The demos, `pay`, the server for agents, the watcher, `verify` and the deployment |
 | `web` | The page. Static, no server |
 | `tools` | Makes the clothes of the figure, the flowers behind the page, the garden under it and the map data. Not needed to run anything |
 | `wasm` | Built contracts, so that the demo needs no Rust |
@@ -250,6 +273,7 @@ npm run deploy                             # puts a new contract on testnet, upd
 | [soroban-sdk](https://github.com/stellar/rs-soroban-sdk), [stellar-sdk](https://github.com/stellar/js-stellar-sdk) | Apache-2.0 |
 | [Varial SDK](https://www.npmjs.com/package/@stellar/varial-sdk), talks to the visitor's own wallet | Apache-2.0 |
 | [Albedo intent](https://www.npmjs.com/package/@albedo-link/intent), the same for Albedo | MIT |
+| [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk), [Zod](https://github.com/colinhacks/zod), for `npm run agent` | MIT |
 | [three.js](https://github.com/mrdoob/three.js), draws the figure | MIT |
 | [Paper Shaders](https://github.com/paper-design/shaders), the liquid metal on the buttons | Apache-2.0 |
 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |

@@ -9,7 +9,7 @@ import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
 import { startCopying } from "./ui/copy.js";
 import { startDither } from "./ui/dither.js";
-import { $ } from "./ui/dom.js";
+import { $, element } from "./ui/dom.js";
 import { burst, initFx } from "./ui/fx/fx.js";
 import { wayOfPress } from "./ui/fx/press.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -54,6 +54,12 @@ function translatePage() {
 await initLocale();
 initSettings();
 translatePage();
+// Inside the page of somebody else a press could be led to a button the visitor does not see. So nothing works there.
+if (window.top !== window.self) {
+  const link = element("a", t("nav.trial"), { class: "metal", href: location.href, target: "_blank", rel: "noopener" });
+  document.querySelector("main").replaceChildren(link);
+  throw new Error("This page works only in a window of its own");
+}
 window.addEventListener("pw:locale", translatePage);
 $("version").textContent = `v${version}`;
 startCopying();
@@ -61,10 +67,10 @@ setLetters($("plate"), store.data.plate || "PixelWarden");
 tintPage(store.data.colour);
 
 createWalletView({ session, press: createSigning() });
-const tricks = createTricksView({ session, openShop, onStep: (step) => warden?.react(reactionTo(step)) });
+createTricksView({ session, openShop, onStep: (step) => warden?.react(reactionTo(step)) });
 const pay = createPayView({
   session,
-  openShop: () => tricks.shop ?? openShop(),
+  openShop,
   onOutcome: (good) => warden?.react(good ? "ok" : "held"),
 });
 session.addEventListener("change", () => warden?.setTask(session.busy ? "working" : null));

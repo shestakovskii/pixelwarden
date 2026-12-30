@@ -4,8 +4,11 @@ const SILENCE = /failed to fetch|networkerror|load failed|network error|timed? ?
 // The library's words for an address of testnet where nothing is.
 const NOTHING = /could not obtain contract instance/i;
 
+// Where the visitor has written the address: only there it is an answer.
+const ASKED = new Set(["check.failed", "trial.failed"]);
+
 /** The arguments of t() for something that went wrong. key: the text for every other reason, with a {reason}. */
 export const failure = (key, error) =>
   SILENCE.test(error.message) ? ["error.network"]
-    : key === "check.failed" && NOTHING.test(error.message) ? ["error.noContract"]
+    : ASKED.has(key) && NOTHING.test(error.message) ? ["error.noContract"]
     : [key, { reason: error.message }];

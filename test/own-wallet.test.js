@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
-import { TESTNET } from "../src/network.js";
+import { TESTNET, Testnet, UnsureError } from "../src/network.js";
 import { WalletError, connect } from "../web/ui/trial/own-wallet.js";
 import { Session } from "../web/ui/trial/session.js";
 
@@ -132,6 +132,14 @@ test("a broken or blocked storage does not stop the page", async () => {
   assert.equal(none.recall(), false);
   await none.make();
   assert.equal(none.kind, "practice");
+});
+
+test("a payment without an answer is not called a failure", async () => {
+  const testnet = new Testnet();
+  for (const pollTransaction of [async () => ({ status: "NOT_FOUND" }), async () => { throw new Error("Network Error"); }]) {
+    testnet.server = { sendTransaction: async () => ({ status: "PENDING", hash: "ab12" }), pollTransaction };
+    await assert.rejects(testnet.submit({}), (error) => error instanceof UnsureError && error.tx === "ab12");
+  }
 });
 
 test("one thing at a time, and the next one may begin after a failure", async () => {

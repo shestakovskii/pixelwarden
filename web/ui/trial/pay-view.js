@@ -6,7 +6,8 @@ import { $, element, short } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { explorerLink } from "../run-view.js";
 import { status } from "../status.js";
-import { DECIMALS, plain, trouble } from "./words.js";
+import { WalletError } from "./own-wallet.js";
+import { DECIMALS, plain, tell, trouble } from "./words.js";
 
 const STATUS = {
   NotApproved: { look: "", sign: "info" },
@@ -33,9 +34,10 @@ export function createPayView({ session, openShop, onOutcome }) {
     t("passport.limit.token", { token }),
   ].filter(Boolean).join(" ");
 
-  function historyItem({ time, did, target: address, tx, amount, reason }) {
+  function historyItem({ time, did, target: address, tx, amount, reason, trick }) {
     const item = element("li");
-    const words = t(`pay.did.${did}`, { amount: amount ?? "", reason: reason ?? "" });
+    const name = trick === "own" ? t("trick.own.title") : t(`trick.name.${trick}`);
+    const words = t(`pay.did.${did}`, { amount: amount ?? "", reason: reason ?? "", trick: name });
     item.append(element("span", new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), " ", element("b", words), " ");
     item.append(explorerLink(short(address), `contract/${address}`));
     if (tx) item.append(" ", explorerLink(t("story.transaction"), `tx/${tx}`));
@@ -48,7 +50,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     $("pay-need").hidden = Boolean(payer);
     for (const button of document.querySelectorAll("#pay button")) button.disabled = busy || !payer;
     $("pay").classList.toggle("is-running", Boolean(note?.running));
-    $("pay-note").textContent = note ? t(...note.words) : "";
+    tell($("pay-note"), note?.words, note?.tx);
     $("pay-note").classList.toggle("shimmer", Boolean(note?.running));
     $("pay-note").classList.toggle("error", Boolean(note?.failed));
     $("pay-outcome").hidden = !answer;
@@ -86,7 +88,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     } catch (error) {
       // The contract says no to a question too, for example about something that is not a contract with code.
       const reason = tripwireErrorName(error.message);
-      note = { words: reason ? [`refusal.${reason}`] : trouble(error), failed: true };
+      note = { words: reason ? [`refusal.${reason}`] : trouble(error), failed: true, tx: error.tx };
       return false;
     } finally {
       render();
@@ -98,6 +100,7 @@ export function createPayView({ session, openShop, onOutcome }) {
       payer.look(target),
       readTerms(session.testnet, session.tripwire, payer.address, target),
     ]);
+    if (!wasmHash) throw new WalletError("refusal.NotWasmContract"); // a coin of the network: there is nothing to approve
     seen = { wasmHash, status, limits: terms.limits };
     owner = payer.address;
   }

@@ -133,6 +133,14 @@ export const refusalOf = (signing) =>
     },
   );
 
+/** It was sent, and nobody knows yet what became of it. Whoever tries again without a look may pay twice. */
+export class UnsureError extends Error {
+  constructor(tx) {
+    super(`Transaction ${tx} was sent, but the ledger has not answered. It may still go through: look at it before you try again`);
+    this.tx = tx;
+  }
+}
+
 export class Testnet {
   constructor({ rpcUrl, passphrase, patience } = TESTNET) {
     this.server = new rpc.Server(rpcUrl, { timeout: patience });
@@ -204,9 +212,8 @@ export class Testnet {
     if (sent.status !== "PENDING" && sent.status !== "DUPLICATE") {
       throw new Error(`Transaction ${sent.hash} was not accepted: ${sent.status}`);
     }
-    const result = await retryBusy(() =>
-      this.server.pollTransaction(sent.hash, { attempts: 40 }),
-    );
+    const result = await retryBusy(() => this.server.pollTransaction(sent.hash, { attempts: 40 })).catch(() => null);
+    if (!result || result.status === "NOT_FOUND") throw new UnsureError(sent.hash);
     return { hash: sent.hash, status: result.status, result };
   }
 

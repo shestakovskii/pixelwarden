@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { Keypair } from "@stellar/stellar-sdk";
+import { PAID, REFUSED, readOptions, runPay } from "../src/pay-command.js";
+import { Payer } from "../src/payer.js";
+import { createShops } from "../src/trial.js";
+import { makeWallet, readWallet } from "../src/wallet-file.js";
+import { FakeNetwork } from "../testing/fake-network.js";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
+const words = JSON.parse(await read("web/ui/i18n/locales/en.json"));
+const UNITS = 10_000_000n;
+
+async function begin() {
+  const network = new FakeNetwork({ wasm: await read("wasm/demo_till.wasm") });
+  const signer = Keypair.random();
+  await network.fund(signer.publicKey());
+  const payer = new Payer(network, "CCDPEH6QY4F3NEM35HIGY6YRLNBKUMAH4AYQ6WOAWPQPPBNRXPI4HIZE", signer);
+  const shop = await createShops(network, { reviewedWasm: "a", replacementWasm: "b" })();
+  const said = [];
+  const pay = (options) => {
+    said.length = 0;
+    return runPay({ payer, words, say: (line) => said.push(line), link: (tx) => `link ${tx}` }, readOptions({ contract: shop.address, ...options }));
+  };
+  return { payer, shop, pay, said, received: () => payer.balance(shop.address) };
+}
+
+test("nothing is paid before the whole hash was approved, and again after a swap", async () => {
+  const { shop, pay, said, received } = await begin();
+  assert.equal(await pay({ amount: "5" }), REFUSED);
+  assert.match(said.join("\n"), new RegExp(`REFUSED: NotApproved[^]*npm run pay -- ${shop.address} 5 --approve ${"aa".repeat(32)}`));
+  assert.equal(await pay({ amount: "5", approve: "bb".repeat(32) }), REFUSED);
+  assert.match(said.join("\n"), /UnexpectedCode/);
+  assert.equal(await received(), 0n);
+  assert.equal(await pay({ amount: "5", approve: "AA".repeat(32) }), PAID);
+  assert.equal(await received(), 5n * UNITS);
+
+  await shop.swap();
+  assert.equal(await pay({ amount: "5" }), REFUSED);
+  assert.match(said.join("\n"), /REFUSED: CodeChanged/);
+  assert.equal(await received(), 5n * UNITS);
+});
+
+test("limits: one can be changed without losing the other, and removed", async () => {
+  const { payer, shop, pay, said } = await begin();
+  await pay({ approve: "aa".repeat(32), perPayment: "5", perDay: "8" });
+  await pay({ perDay: "20" });
+  assert.match(said.join("\n"), /Limits set: 5 XLM in one payment, 20 XLM in one day/);
+  assert.equal(await pay({ amount: "6" }), REFUSED);
+  assert.match(said.join("\n"), /OverPaymentLimit/);
+  await pay({ noLimits: true });
+  assert.equal((await payer.terms(shop.address)).limits, null);
+  assert.equal(await pay({ amount: "6" }), PAID);
+});
+
+test("a wrong option is told before anything is done", () => {
+  for (const wrong of [{ amount: "0" }, { amount: "five" }, { approve: "aa" }, { perDay: "-1" }, { perDay: "5", noLimits: true }]) {
+    assert.throws(() => readOptions({ contract: "C", ...wrong }), undefined, JSON.stringify(wrong));
+  }
+});
+
+test("the key lies in .env, beside what was there, and an error does not repeat it", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "pixelwarden-")), ".env");
+  assert.equal(await readWallet(path), null);
+  await writeFile(path, "OTHER=1");
+  await assert.rejects(makeWallet({ fund: async () => { throw new Error("crowded"); } }, path), /crowded/);
+  assert.equal(await readWallet(path), null);
+  const made = await makeWallet({ fund: async () => {} }, path);
+  assert.equal((await readWallet(path)).publicKey(), made.publicKey());
+  assert.match(await readFile(path, "utf8"), /^OTHER=1$/m);
+  await writeFile(path, "PIXELWARDEN_TEST_KEY=SNOTAKEY");
+  await assert.rejects(readWallet(path), (error) => !error.message.includes("SNOTAKEY"));
+});
