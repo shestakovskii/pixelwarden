@@ -1,4 +1,4 @@
-// The third part of the page "Free trial": any contract of testnet, paid through PixelWarden.
+// The part "Pay" of the page "Wallet": any contract of testnet, paid through PixelWarden.
 import { XLM, isContract } from "../../../src/payer.js";
 import { tripwireErrorName } from "../../../src/network.js";
 import { parseAmount, readTerms } from "../../../src/terms.js";
@@ -30,6 +30,12 @@ export function createPayView({ session, openShop, onOutcome }) {
   let note = null; // { words, failed, running }
   let answer = null; // { ok, words } of what was done last
 
+  /** The limits of the registration, for a contract that has none yet. */
+  function ownLimits() {
+    const { perPayment, perDay } = session.card ?? {};
+    return !seen.limits && (perPayment || perDay) ? { perPayment, perDay } : null;
+  }
+
   const limitTexts = ({ token, perPayment, perDay, spent, until }) => [
     perPayment && t("passport.limit.payment", { amount: perPayment }),
     perDay && t("passport.limit.day", { amount: perDay, spent }),
@@ -50,7 +56,6 @@ export function createPayView({ session, openShop, onOutcome }) {
   function render() {
     const { payer, busy, history } = session;
     if (seen && payer?.address !== owner) target = seen = answer = null; // another wallet has other approvals
-    $("pay-need").hidden = Boolean(payer);
     for (const button of document.querySelectorAll("#pay button")) button.disabled = busy || !payer;
     $("pay").classList.toggle("is-running", Boolean(note?.running));
     tell($("pay-note"), note?.words, note?.tx);
@@ -73,6 +78,9 @@ export function createPayView({ session, openShop, onOutcome }) {
       $("target-limits").textContent = seen.limits ? limitTexts(seen.limits) : t("pay.limits.none");
       const isApproved = ["Unchanged", "NextAccepted"].includes(seen.status);
       $("approve-box").hidden = isApproved;
+      const own = isApproved ? null : ownLimits();
+      const amounts = own && [own.perPayment && t("dash.once", { once: plain(own.perPayment) }), own.perDay && t("dash.day", { day: plain(own.perDay) })];
+      $("approve-limits").textContent = own ? t("pay.approve.limits", { limits: amounts.filter(Boolean).join(", ") }) : "";
       $("limits-lift").hidden = !seen.limits;
       pay.hidden = !isApproved;
     }
@@ -128,7 +136,7 @@ export function createPayView({ session, openShop, onOutcome }) {
       const words = amount === null ? {} : { amount: plain(amount) };
       session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
       answer = { ok, words: ok ? [[`pay.done.${did}`, words], ...(lostEnd ? [["pay.lostEnd"]] : [])] : [["pay.refused"], [`refusal.${reason}`]] };
-      onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen.limits) });
+      onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen?.limits) });
       isRead = await read(payer).then(() => true, () => false);
     });
     // The ledger has answered, so this is no failure. Only what is shown of the contract is old now.
@@ -154,7 +162,14 @@ export function createPayView({ session, openShop, onOutcome }) {
     }
   });
   // What was looked at is what is approved: when other code runs there by then, the contract refuses.
-  $("approve").addEventListener("click", () => send((payer) => payer.approve(target, seen.wasmHash), "approved", "notApproved"));
+  $("approve").addEventListener("click", () => send(async (payer) => {
+    const own = ownLimits();
+    if (own) {
+      const limited = await payer.setLimits(target, own);
+      if (!limited.ok) return limited; // without its limits it is not approved
+    }
+    return payer.approve(target, seen.wasmHash);
+  }, "approved", "notApproved"));
 
   /** Empty: null. Not an amount: undefined, and it says so. */
   function amountOf(field, error, { needed }) {
@@ -192,6 +207,14 @@ export function createPayView({ session, openShop, onOutcome }) {
   window.addEventListener("pw:locale", render);
   render();
   return {
+    /** Takes the approval of a contract back, whatever is looked at now. */
+    revoke(address) {
+      if (session.busy) return;
+      target = address;
+      seen = null;
+      find.elements.contract.value = address;
+      return send((payer) => payer.revoke(address), "revoked", "notRevoked");
+    },
     /** The address of this page may name a contract: the passport of the main page leads here with one. */
     fill(address) {
       find.elements.contract.value = address;

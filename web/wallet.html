@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-i18n="trial.meta">PixelWarden, free trial: try to trick it with play money</title>
-    <meta name="description" content="Pay testnet contracts through PixelWarden, or try to trick it: swap the code, break a limit, ask for another coin." data-i18n-attr="content:trial.description" />
+    <title data-i18n="wallet.meta">PixelWarden, Wallet: register one, pay, and see who can still take</title>
+    <meta name="description" content="Pay testnet contracts through PixelWarden, or try to trick it: swap the code, break a limit, ask for another coin." data-i18n-attr="content:wallet.description" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <script>
@@ -27,7 +27,7 @@
       }
     </script>
     <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./ui/trial/trial.css" />
+    <link rel="stylesheet" href="./ui/wallet/wallet.css" />
   </head>
   <body>
     <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -50,6 +50,7 @@
       <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
         <a class="tool" href="./" data-i18n="nav.home">Main page</a>
         <a class="tool" href="./#check-contract" data-i18n="check.title">Check a contract</a>
+        <a id="wallet-chip" class="tool chip" href="#wallet" aria-current="page">Wallet</a>
         <span class="gap"></span>
         <button id="motion-toggle" class="tool" type="button" title="Animations on or off" data-i18n-attr="title:nav.motion">
           <svg class="play" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H2z" /></svg>
@@ -71,44 +72,78 @@
         <span class="sr-only" data-i18n="nav.menu">Menu</span>
       </button>
     </header>
-    <nav id="rail" data-i18n-attr="aria-label:nav.trial" aria-label="Free trial"></nav>
+    <nav id="rail" data-i18n-attr="aria-label:nav.wallet" aria-label="Wallet"></nav>
 
     <main id="top">
       <section class="chapter" data-mood="listening" id="wallet" aria-labelledby="wallet-title">
-        <p class="mark" aria-hidden="true"><b>01</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
-        <h2 id="wallet-title" data-i18n="wallet.title">First, a wallet</h2>
-        <p data-i18n="wallet.lead"></p>
-        <div id="wallet-none">
-          <section class="choice" data-dither>
-            <h3 data-i18n="wallet.practice">A practice wallet</h3>
-            <p data-i18n="wallet.practice.text"></p>
-            <button id="wallet-make" class="metal" type="button"><span data-i18n="wallet.make">Make a practice wallet</span></button>
-          </section>
-          <section class="choice" data-dither>
-            <h3 data-i18n="wallet.own">Your own wallet</h3>
-            <p data-i18n="wallet.own.text">With Varial, switch it to testnet first. You sign each step in your wallet, and this page never sees your key.</p>
-            <div id="wallet-own"></div>
-          </section>
-        </div>
-        <div id="wallet-have" class="choice" data-dither hidden>
-          <h3 id="wallet-kind"></h3>
-          <p class="fact"><b id="wallet-balance"></b> <button id="wallet-fill" type="button" data-i18n="wallet.fill" hidden>Get play money</button></p>
-          <p class="wallet-line"><code id="wallet-address"></code> <button class="quiet" type="button" data-copy="wallet-address" aria-describedby="wallet-address" data-i18n="prove.copy">Copy</button></p>
-          <p class="wallet-line"><span id="wallet-explorer"></span> <button id="wallet-leave" class="quiet" type="button"></button></p>
-          <p id="wallet-warning" class="note" data-i18n="wallet.warning"></p>
-        </div>
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
+        <h2 id="wallet-title">Register a wallet</h2>
+        <p id="wallet-lead" data-i18n="wallet.lead"></p>
+        <ol id="wallet-stages">
+          <li data-i18n="wallet.stage.1">1. Your wallet</li>
+          <li data-i18n="wallet.stage.2">2. Your limits</li>
+          <li data-i18n="wallet.stage.3">3. Try it, pay, watch</li>
+        </ol>
+        <form id="register" class="choice" data-dither novalidate>
+          <fieldset>
+            <legend data-i18n="wallet.which">Which wallet?</legend>
+            <label class="kind"><input type="radio" name="kind" value="practice" checked /> <span data-i18n="wallet.practice">New practice wallet</span></label>
+            <label class="kind"><input type="radio" name="kind" value="varial" /> <span>Varial</span></label>
+            <label class="kind"><input type="radio" name="kind" value="albedo" /> <span>Albedo</span></label>
+          </fieldset>
+          <p class="note" id="register-kind-note"></p>
+          <label>
+            <span data-i18n="wallet.name">Its name</span>
+            <input name="name" maxlength="24" autocomplete="off" placeholder="My wallet" data-i18n-attr="placeholder:wallet.name.usual" />
+          </label>
+          <p class="note" data-i18n="wallet.private"></p>
+          <button class="metal" type="submit"><span data-i18n="wallet.register">Register</span></button>
+        </form>
+        <form id="register-limits" class="choice" data-dither novalidate hidden>
+          <p data-i18n="wallet.limits.text"></p>
+          <div class="pair">
+            <label><span data-i18n="pay.perPayment">Most per payment, XLM</span> <input name="perPayment" inputmode="decimal" autocomplete="off" value="5" aria-describedby="register-error" /></label>
+            <label><span data-i18n="pay.perDay">Most per day, XLM</span> <input name="perDay" inputmode="decimal" autocomplete="off" value="20" aria-describedby="register-error" /></label>
+          </div>
+          <p class="field-error error" id="register-error" aria-live="polite"></p>
+          <div class="row">
+            <button class="metal" type="submit"><span data-i18n="wallet.limits.save">Save</span></button>
+            <button id="register-none" class="quiet" type="button" data-i18n="wallet.limits.none">Go on without limits</button>
+            <button id="register-back" class="quiet" type="button"></button>
+          </div>
+        </form>
         <p id="wallet-note" role="status"></p>
-        <div class="actions">
-          <a class="quiet" href="#trick" data-i18n="wallet.next"></a>
-          <a class="quiet" href="#pay" data-i18n="pay.title">Pay a contract</a>
+        <div id="dashboard" hidden>
+          <ul class="lanes" id="dash-tiles"></ul>
+          <section class="choice" data-dither aria-labelledby="dash-title">
+            <h3 id="dash-title" data-i18n="dash.title">Contracts you approved</h3>
+            <ul class="rows" id="dash-list"></ul>
+            <p id="dash-empty" data-i18n="dash.empty"></p>
+            <p class="note" id="dash-more"></p>
+            <p class="row"><button id="dash-again" class="quiet" type="button" data-i18n="dash.again">Look again</button> <span id="dash-note" role="status"></span></p>
+          </section>
+          <p class="ledger" id="ledger"></p>
+          <details id="wallet-details">
+            <summary id="wallet-kind"></summary>
+            <p class="wallet-line"><code id="wallet-address"></code> <button class="quiet" type="button" data-copy="wallet-address" aria-describedby="wallet-address" data-i18n="prove.copy">Copy</button></p>
+            <p class="wallet-line"><span id="wallet-explorer"></span> <button id="wallet-leave" class="quiet" type="button"></button></p>
+            <p class="wallet-line"><span><span data-i18n="wallet.limits.new">Limits for new contracts:</span> <b id="wallet-limits"></b></span> <button id="wallet-change" class="quiet" type="button" data-i18n="wallet.limits.change">Change</button></p>
+            <p id="wallet-warning" class="note" data-i18n="wallet.warning"></p>
+          </details>
+          <div class="actions">
+            <button id="wallet-fill" type="button" data-i18n="wallet.fill" hidden>Get play money</button>
+            <a class="quiet" href="#trick" data-i18n="wallet.next"></a>
+            <a class="quiet" href="#pay" data-i18n="pay.title">Pay a contract</a>
+            <a class="quiet" href="#rights" data-i18n="rights.title">Who can still take?</a>
+          </div>
         </div>
       </section>
 
-      <section class="chapter" data-mood="guarding" id="trick" aria-labelledby="trick-title">
-        <p class="mark" aria-hidden="true"><b>02</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
+      <section class="chapter" data-mood="guarding" id="trick" data-needs-wallet aria-labelledby="trick-title">
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
         <p data-i18n="trick.lead">Pick an attack. We open a shop on testnet, and your wallet really tries to pay it. The first trick takes about a minute.</p>
-        <p id="trick-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
+        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
         <div id="tricks"></div>
         <span class="neon-line" aria-hidden="true"></span>
         <ul class="lanes" id="tally"></ul>
@@ -132,7 +167,7 @@
       </section>
 
       <section class="chapter" data-mood="scanning" id="decide" aria-labelledby="decide-title">
-        <p class="mark" aria-hidden="true"><b>03</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="decide-title" data-i18n="decide.title">How it decides</h2>
         <p data-i18n="decide.lead">PixelWarden asks these questions in this order. The first no refuses the payment, and the money stays with you. Questions 4 to 7 are asked only if you have set limits.</p>
         <p class="note" id="decide-note"></p>
@@ -144,11 +179,11 @@
         </details>
       </section>
 
-      <section class="chapter" data-mood="scanning" id="pay" aria-labelledby="pay-title">
-        <p class="mark" aria-hidden="true"><b>04</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
+      <section class="chapter" data-mood="scanning" id="pay" data-needs-wallet aria-labelledby="pay-title">
+        <p class="mark" aria-hidden="true"><b>04</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="pay-title" data-i18n="pay.title">Pay a contract</h2>
         <p data-i18n="pay.lead"></p>
-        <p id="pay-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
+        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
         <form id="find" novalidate>
           <div class="field">
             <label>
@@ -178,6 +213,7 @@
           </dl>
           <div id="approve-box">
             <p class="note" data-i18n="pay.approve.note"></p>
+            <p class="note" id="approve-limits"></p>
             <button id="approve" class="metal" type="button"><span data-i18n="pay.approve">Approve this code</span></button>
           </div>
           <form id="pay-form" novalidate>
@@ -210,6 +246,23 @@
           <ul class="changes" id="history-list"></ul>
         </div>
       </section>
+
+      <section class="chapter" data-mood="guarding" id="rights" data-needs-wallet aria-labelledby="rights-title">
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
+        <h2 id="rights-title" data-i18n="rights.title">Who can still take?</h2>
+        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
+        <p data-i18n="rights.lead"></p>
+        <section class="choice" data-dither aria-labelledby="rights-title">
+          <p class="fact"><b id="rights-sum"></b></p>
+          <ul class="rows" id="rights-list"></ul>
+          <p id="rights-none" data-i18n="rights.none" hidden></p>
+          <button id="rights-example" type="button" data-i18n="rights.example" hidden></button>
+        </section>
+        <p id="rights-note" class="note" role="status"></p>
+        <p id="rights-scope" class="note"></p>
+        <p id="rights-foreign" class="note"></p>
+        <p id="rights-more" class="note"></p>
+      </section>
     </main>
 
     <footer>
@@ -222,6 +275,6 @@
         </div>
       </div>
     </footer>
-    <script type="module" src="./trial.js"></script>
+    <script type="module" src="./wallet.js"></script>
   </body>
 </html>

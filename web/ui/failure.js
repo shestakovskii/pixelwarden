@@ -5,7 +5,7 @@ const SILENCE = /failed to fetch|networkerror|load failed|network error|timed? ?
 const NOTHING = /could not obtain contract instance/i;
 
 // Where the visitor has written the address: only there it is an answer.
-const ASKED = { "check.failed": "error.noContract", "check.failed.public": "error.noContract.public", "trial.failed": "error.noContract" };
+const ASKED = { "check.failed": "error.noContract", "check.failed.public": "error.noContract.public", "wallet.failed": "error.noContract" };
 
 /** The arguments of t() for something that went wrong. key: the text for every other reason, with a {reason}. */
 export const failure = (key, error) =>

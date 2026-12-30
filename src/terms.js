@@ -9,6 +9,16 @@ export function formatAmount(units, decimals) {
   return `${units < 0n ? "-" : ""}${whole}${rest && `.${rest}`}`;
 }
 
+/**
+ * What the contract still lets through today, by limits as it keeps them. Null: there is no limit for a day.
+ * now: in seconds. An end that has passed lets nothing through.
+ */
+export function leftToday(limits, spent, now = Date.now() / 1000) {
+  if (limits?.until != null && Number(limits.until) <= now) return 0n;
+  if (limits?.per_day == null) return null;
+  return spent < limits.per_day ? limits.per_day - spent : 0n;
+}
+
 /** The contract keeps seconds, and any number of them. Later than a calendar can say: the last day it knows. */
 function toMoment(seconds) {
   const [day, time] = new Date(Math.min(Number(seconds) * 1000, 8.64e15)).toISOString().replace(/^\+0*/, "").split("T");

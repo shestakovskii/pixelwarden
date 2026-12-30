@@ -1,27 +1,108 @@
-/* The page "Free trial", on top of style.css. */
+/* The page "Wallet", on top of style.css. */
 
 #plate {
   pointer-events: none;
 }
 
-/* ---- The wallet ---- */
+/* ---- Registering ---- */
 
-#wallet :is(#wallet-none, #wallet-have) {
-  margin-top: var(--gap-title);
+/* Until there is a wallet, the parts that need one say only what they are. */
+.need {
+  display: none;
+  color: var(--blue);
+  font-weight: 700;
 }
-#wallet-none {
+.is-locked > :not(.mark, h2, .need) {
+  display: none !important; /* some of them have a layout by their id */
+}
+.is-locked .need {
+  display: block;
+}
+.chapter.is-locked {
+  min-height: 0;
+  padding-block: var(--gap-block);
+}
+#wallet-stages {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: var(--gap-title) 0 0;
+  padding: 0;
+  list-style: none;
+}
+#wallet-stages li {
+  padding-top: 10px;
+  border-top: 4px solid var(--line);
+  color: var(--soft);
+  font-size: 14px;
+}
+#wallet-stages :is(.done, [aria-current]) {
+  border-color: var(--blue);
+}
+#wallet-stages [aria-current] {
+  color: var(--ink);
+  font-weight: 700;
 }
 .choice {
   display: grid;
-  gap: 10px;
+  gap: 14px;
+  margin-top: 14px;
   padding: 20px 24px;
 }
-.choice > .metal {
+.choice[hidden] {
+  display: none;
+}
+.choice :is(p, h3, ul) {
+  margin: 0;
+}
+.choice > :is(button, .metal) {
   justify-self: start;
 }
-#wallet-own,
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 700;
+}
+.kind {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 2px solid var(--soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+.kind input:not([type="checkbox"], [type="file"]) {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.kind:hover {
+  border-color: var(--ink);
+}
+.kind:has(:checked) {
+  border-color: var(--blue);
+  background: var(--button);
+  color: #fff;
+}
+.kind:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -42,22 +123,88 @@
   flex: 1 1 20em;
   color: var(--ink);
 }
-.choice .fact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-}
 #wallet-note:empty,
-.note:empty {
+.note:empty,
+.fact:has(b:empty) {
   display: none;
 }
 #wallet-note {
   margin-top: var(--gap-text);
 }
-.need {
+
+/* ---- The registered wallet ---- */
+
+#dash-tiles {
+  margin: var(--gap-title) 0 0;
+}
+#dash-tiles b {
+  font-size: 22px;
+}
+#dash-tiles small {
+  font-size: 12px;
+}
+.bar {
+  display: block;
+  height: 8px;
+  margin: 6px 0 4px;
+  background: linear-gradient(90deg, var(--blue) calc(var(--share) * 100%), var(--line) 0);
+}
+.rows {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.rows:empty {
+  display: none;
+}
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 10px 0;
+  border-top: 2px solid var(--line);
+}
+.rows li:first-child {
+  border-top: 0;
+}
+.who b,
+.state :is(b, small) {
+  display: block;
+}
+.who,
+.state small {
+  font-size: 13px;
+}
+.who b,
+.state b {
+  font-size: 15px;
+}
+.state small {
+  color: var(--soft);
+}
+.state.ok b {
   color: var(--blue);
-  font-weight: 700;
+}
+.state.bad b {
+  color: var(--danger);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 14px;
+}
+.acts .quiet {
+  padding-inline: 0;
+  font-size: 13px;
+}
+#wallet-details {
+  margin-top: var(--gap-text);
+}
+#rights-note {
+  margin-top: var(--gap-text);
 }
 
 /* ---- The tricks ---- */
@@ -289,6 +436,16 @@ details[open] > form {
   .choice,
   #target {
     padding: 16px;
+  }
+  #wallet-stages,
+  #dash-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rows li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acts {
+    justify-content: flex-start;
   }
 }
 @media (forced-colors: active) {

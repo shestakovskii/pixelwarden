@@ -1,11 +1,15 @@
-// What the parts of the page "Free trial" share: whose wallet it is, what it holds, and whether something is on its way.
+// What the parts of the page "Wallet" share: whose wallet it is, what it holds, and whether something is on its way.
 import { Keypair } from "@stellar/stellar-sdk";
 import { readAccount } from "../../../src/network.js";
 import { Payer } from "../../../src/payer.js";
 
-const KEY = "pixelwarden.trial"; // the secret key of the practice wallet: testnet only, for play money
-const PAST = "pixelwarden.trial.history";
+const KEY = "pixelwarden.wallet"; // the secret key of the practice wallet: testnet only, for play money
+const PAST = "pixelwarden.wallet.history";
+const CARDS = "pixelwarden.wallet.cards"; // by address: { name, perPayment, perDay }, amounts as texts of the smallest units
+const SHOWN = "pixelwarden.wallet.address"; // of the practice wallet, for the button on the main page
 const MOST = 30; // entries of the history
+
+const units = (text) => (/^[1-9]\d{0,30}$/.test(text) ? BigInt(text) : null);
 
 /** "change" tells about another wallet, another balance, a new entry of the history, or that something has begun or ended. */
 export class Session extends EventTarget {
@@ -15,14 +19,26 @@ export class Session extends EventTarget {
   busy = false;
   #storage;
   #reads = 0;
+  #cards;
 
   constructor({ testnet, tripwire, storage }) {
     super();
     Object.assign(this, { testnet, tripwire });
     this.#storage = storage;
+    this.#cards = this.#read(CARDS) ?? {};
   }
 
   #tell = () => this.dispatchEvent(new Event("change"));
+
+  /** null: nothing is stored there, or nothing that can be read. */
+  #read(name) {
+    try {
+      const value = JSON.parse(this.#storage?.getItem(name) ?? null);
+      return typeof value === "object" ? value : null;
+    } catch {
+      return null;
+    }
+  }
 
   #save(name, value) {
     try {
@@ -37,6 +53,21 @@ export class Session extends EventTarget {
     this.payer = new Payer(this.testnet, this.tripwire, signer);
     this.kind = kind;
     this.balance = undefined;
+    this.#tell();
+  }
+
+  /** What the visitor wrote when registering this wallet: { name, perPayment, perDay }, or null: it is not registered. */
+  get card() {
+    const card = this.payer && Object.hasOwn(this.#cards, this.payer.address) ? this.#cards[this.payer.address] : null;
+    return typeof card?.name === "string" ? { name: card.name, perPayment: units(card.perPayment), perDay: units(card.perDay) } : null;
+  }
+
+  /** Limits in the smallest units, or null. They are for the contracts this wallet will approve; the ledger keeps them for each one. */
+  register({ name, perPayment, perDay }) {
+    const { address } = this.payer;
+    this.#cards[address] = { name, perPayment: perPayment && String(perPayment), perDay: perDay && String(perDay) };
+    this.#save(CARDS, JSON.stringify(this.#cards));
+    if (this.kind === "practice") this.#save(SHOWN, address);
     this.#tell();
   }
 
@@ -62,7 +93,11 @@ export class Session extends EventTarget {
 
   /** The practice wallet is gone with its key; a wallet of the visitor is only let go. */
   leave() {
-    if (this.kind === "practice") this.#save(KEY, null);
+    if (this.kind === "practice") {
+      delete this.#cards[this.payer.address];
+      for (const name of [KEY, SHOWN]) this.#save(name, null);
+      this.#save(CARDS, JSON.stringify(this.#cards));
+    }
     this.payer = this.kind = null;
     this.balance = undefined;
     this.#tell();
@@ -97,12 +132,8 @@ export class Session extends EventTarget {
   }
 
   #past() {
-    try {
-      const past = JSON.parse(this.#storage?.getItem(PAST));
-      return Array.isArray(past) ? past.filter((entry) => typeof entry?.did === "string" && typeof entry.owner === "string") : [];
-    } catch {
-      return [];
-    }
+    const past = this.#read(PAST);
+    return Array.isArray(past) ? past.filter((entry) => typeof entry?.did === "string" && typeof entry.owner === "string") : [];
   }
 
   /** What this wallet did here, newest first: { time, did, target, tx, amount?, reason? } */

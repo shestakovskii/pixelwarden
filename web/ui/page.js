@@ -1,4 +1,4 @@
-// What both pages, index.html and trial.html, begin with.
+// What both pages, index.html and wallet.html, begin with.
 import { inStudio } from "./choices.js";
 import { KEY } from "./profile/store.js";
 

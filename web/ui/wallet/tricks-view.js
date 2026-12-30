@@ -27,7 +27,6 @@ export function createTricksView({ session, openShop, onStep }) {
   function render() {
     const off = session.busy || !session.payer;
     for (const node of [...$("tricks").children, form.querySelector("button")]) node.disabled = off;
-    $("trick-need").hidden = Boolean(session.payer);
     $("trick").classList.toggle("is-running", Boolean(run?.running));
 
     const total = [

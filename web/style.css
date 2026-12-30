@@ -494,6 +494,22 @@ button.example:hover {
   background: none;
   color: inherit;
 }
+/* The wallet has a rim of its own: it is a place to go in, not a list to open. */
+.chip {
+  white-space: nowrap;
+}
+#menu .chip::before {
+  clip-path: none;
+  border: 2px solid var(--blue);
+  background: var(--bg);
+}
+.chip.is-mine::after {
+  content: "";
+  order: -1;
+  width: 8px;
+  height: 8px;
+  background: #5fe0a0;
+}
 .gap {
   flex: 1;
 }
@@ -1245,6 +1261,29 @@ html {
 .part[data-part="2"]::before {
   --first: var(--line);
   --second: var(--blue);
+}
+/* The newest ledger, as long as somebody looks. */
+.ledger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ledger:not(:empty)::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--soft);
+}
+.ledger[data-state="live"]::before {
+  background: #5fe0a0;
+}
+[data-theme="light"] :is(.ledger[data-state="live"]::before, .chip.is-mine::after) {
+  background: #12805c;
 }
 .mark::after {
   content: "";

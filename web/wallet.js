@@ -1,4 +1,4 @@
-// The page "Free trial": a wallet, seven tricks against it, and payments to any contract of testnet.
+// The page "Wallet": registering one, what the ledger knows of it, seven tricks against it, and payments to any contract of testnet.
 import { Testnet } from "../src/network.js";
 import { createShops } from "../src/trial.js";
 import { tripwire } from "../deployments.json";
@@ -23,13 +23,19 @@ import { fetchBytes, reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
 import { keepAbove } from "./ui/strip.js";
 import { tintPage } from "./ui/tint.js";
-import { createPayView } from "./ui/trial/pay-view.js";
-import { createQuestionsView, verdictOf } from "./ui/trial/questions-view.js";
-import { Session } from "./ui/trial/session.js";
-import { createSigning } from "./ui/trial/signing.js";
-import { createTricksView } from "./ui/trial/tricks-view.js";
-import { createWalletView } from "./ui/trial/wallet-view.js";
+import { createPayView } from "./ui/wallet/pay-view.js";
+import { createQuestionsView, verdictOf } from "./ui/wallet/questions-view.js";
+import { Session } from "./ui/wallet/session.js";
+import { createSigning } from "./ui/wallet/signing.js";
+import { createTricksView } from "./ui/wallet/tricks-view.js";
+import { createWalletView } from "./ui/wallet/wallet-view.js";
 import { startWaves } from "./ui/wave.js";
+import { createChip } from "./ui/wallet/chip.js";
+import { createDashboard } from "./ui/wallet/dashboard-view.js";
+import { createLedgerLine } from "./ui/ledger-line.js";
+import { Overview } from "./ui/wallet/overview.js";
+import { createRightsView } from "./ui/wallet/rights-view.js";
+import { about } from "./ui/wallet/words.js";
 
 const storage = browserStorage();
 const store = new ProfileStore(profileStorage()); // he looks here as he does on the main page
@@ -50,7 +56,7 @@ async function openShop() {
 }
 
 function translatePage() {
-  document.title = t("trial.meta");
+  document.title = t("wallet.meta");
   applyI18n(document);
 }
 
@@ -59,7 +65,7 @@ initSettings();
 translatePage();
 // Inside the page of somebody else a press could be led to a button the visitor does not see. So nothing works there.
 if (window.top !== window.self) {
-  const link = element("a", t("nav.trial"), { class: "metal", href: location.href, target: "_blank", rel: "noopener" });
+  const link = element("a", t("nav.wallet"), { class: "metal", href: location.href, target: "_blank", rel: "noopener" });
   document.querySelector("main").replaceChildren(link);
   throw new Error("This page works only in a window of its own");
 }
@@ -87,11 +93,35 @@ const pay = createPayView({
     if (verdict) questions.show(verdict);
   },
 });
-session.addEventListener("change", () => warden?.setTask(session.busy ? "working" : null));
-
+const overview = new Overview(session);
+const showPay = () => $("pay").scrollIntoView({ block: "start" });
+createDashboard({
+  session,
+  overview,
+  onOpen: (target) => {
+    pay.fill(target);
+    showPay();
+  },
+  onRevoke: (target) => {
+    pay.revoke(target);
+    showPay();
+  },
+});
+createRightsView({ session, overview, openShop, onClosed: () => warden?.react("ok") });
+createLedgerLine($("ledger"), testnet.server);
+const showChip = createChip($("wallet-chip"), () => session.card && { address: session.payer.address, balance: session.balance ? about(session.balance) : "" });
+// The address of the page may name a contract to pay. It waits until there is a wallet for it.
+let asked = new URLSearchParams(location.search).get("contract");
+session.addEventListener("change", () => {
+  showChip();
+  warden?.setTask(session.busy ? "working" : null);
+  if (!asked || !session.card || session.busy) return;
+  const target = asked.slice(0, 80);
+  asked = null;
+  pay.fill(target);
+  showPay();
+});
 if (session.recall()) session.refresh();
-const asked = new URLSearchParams(location.search).get("contract");
-if (asked) pay.fill(asked.slice(0, 80));
 
 await decorate("The effects", initFx);
 decorate("The gradients", startDither);

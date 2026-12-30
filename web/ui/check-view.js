@@ -249,7 +249,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       store.watch(passport.contractId, passport.wasmHash, approval?.accepted ?? undefined);
       onWatch();
     });
-    const trial = element("a", t("check.trial"), { class: "quiet", href: `./trial.html?contract=${passport.contractId}#pay` });
+    const trial = element("a", t("check.trial"), { class: "quiet", href: `./wallet.html?contract=${passport.contractId}#pay` });
     actions.append(watch, trial);
     // Nobody is led to approve code that was swapped, or that he has approved already.
     if ([VERDICT.found, VERDICT.sameFile, VERDICT.NotApproved].includes(verdict())) {

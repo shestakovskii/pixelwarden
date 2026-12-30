@@ -27,7 +27,9 @@ import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
-import { STUDIO_KEY, decorate, profileStorage } from "./ui/page.js";
+import { createLedgerLine } from "./ui/ledger-line.js";
+import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
+import { createChip, registeredHere } from "./ui/wallet/chip.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
@@ -133,6 +135,8 @@ for (const link of document.querySelectorAll("[data-contract]")) link.href = `${
 $("prove-address").textContent = tripwire;
 createProve({ server: testnet.server, known: { tripwire, wasmHash, steps: RECORDED } });
 startCopying();
+createChip($("wallet-chip"), () => registeredHere(browserStorage()));
+createLedgerLine($("ledger"), testnet.server);
 
 // First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
 store.addEventListener("change", dressWarden);

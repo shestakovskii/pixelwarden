@@ -33,7 +33,7 @@ const BACKDROP = { flowers: "цветы", stars: "звёзды", grid: "сетк
 const everyThing = Object.entries(SLOTS).flatMap(([slot, values]) => values.map((value) => ({ slot, value, name: nameOf(slot, value), rarity: THINGS[slot][value].rarity })));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-/** copy: the key of the copy of the profile in the storage of the browser. Without openProfile it is the page Free trial, which has fewer parts to try. */
+/** copy: the key of the copy of the profile in the storage of the browser. Without openProfile it is the page Wallet, which has fewer parts to try. */
 export function createStudio({ choices, store, warden, tellWorn, openProfile, copy }) {
   const root = element("details", "", { id: "studio", open: "" });
   const line = element("p", "", { class: "studio-line", role: "status" });
@@ -162,7 +162,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKE).map((name) => press(POKE[name], () => warden?.poke(name))));
   const styles = oneOf("Стиль целиком", Object.fromEntries(Object.entries(LOOKS).map(([name, { title }]) => [name, title])), () => choices.look, wear);
   const here = Boolean(openProfile);
-  const other = element("a", here ? "Те же пробы на Free trial" : "Те же пробы на главной", { class: "studio-other", href: here ? "./trial.html?studio" : "./?studio" });
+  const other = element("a", here ? "Те же пробы на Wallet" : "Те же пробы на главной", { class: "studio-other", href: here ? "./wallet.html?studio" : "./?studio" });
   const colours = oneOf("Цвет его и сайта", Object.fromEntries(Object.keys(COLOURS).map((name) => [name, COLOUR[name]])),
     () => store.data.colour, (name) => store.dress(store.data.outfit, name));
   const backdrops = oneOf("Фон", Object.fromEntries(BACKDROPS.map((name) => [name, BACKDROP[name]])),

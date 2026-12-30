@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
 import { TESTNET, Testnet, UnsureError } from "../src/network.js";
-import { WalletError, connect } from "../web/ui/trial/own-wallet.js";
-import { Session } from "../web/ui/trial/session.js";
-import { createSigning } from "../web/ui/trial/signing.js";
-import { tell, trouble } from "../web/ui/trial/words.js";
+import { WalletError, connect } from "../web/ui/wallet/own-wallet.js";
+import { Session } from "../web/ui/wallet/session.js";
+import { createSigning } from "../web/ui/wallet/signing.js";
+import { tell, trouble } from "../web/ui/wallet/words.js";
 
 const ADDRESS = Keypair.random().publicKey();
 const says = (key) => (error) => error instanceof WalletError && error.key === key;
@@ -102,7 +102,7 @@ test("a practice wallet is there again on the next visit, until it is forgotten"
   assert.deepEqual(second.history.map(({ did, tx }) => [did, tx]), [["paid", "1"]]);
   second.leave();
   assert.equal(second.payer, null);
-  assert.equal(storage.get("pixelwarden.trial"), undefined);
+  assert.equal(storage.get("pixelwarden.wallet"), undefined);
   assert.equal(begin(storage).recall(), false);
 });
 
@@ -113,15 +113,15 @@ test("a wallet that got no money is not kept, and the key of an own wallet is ne
 
   const session = begin(storage);
   await session.make();
-  const key = storage.get("pixelwarden.trial");
+  const key = storage.get("pixelwarden.wallet");
   session.use("albedo", { address: ADDRESS, signTransaction: async () => "" });
   assert.deepEqual(session.history, []);
   session.leave();
-  assert.equal(storage.get("pixelwarden.trial"), key, "letting an own wallet go does not touch the practice wallet");
+  assert.equal(storage.get("pixelwarden.wallet"), key, "letting an own wallet go does not touch the practice wallet");
 });
 
 test("a broken or blocked storage does not stop the page", async () => {
-  const broken = begin(new Storage([["pixelwarden.trial", "not a key"], ["pixelwarden.trial.history", '[1, null, {"did": 5}]']]));
+  const broken = begin(new Storage([["pixelwarden.wallet", "not a key"], ["pixelwarden.wallet.history", '[1, null, {"did": 5}]']]));
   assert.equal(broken.recall(), false);
   assert.deepEqual(broken.history, []);
 
@@ -192,13 +192,13 @@ test("a server that is busy or says no has not taken the payment", async () => {
 });
 
 test("the page tells whoever got no answer to look first, and links the transaction", () => {
-  assert.deepEqual(trouble(new UnsureError(HASH)), ["trial.unsure"]);
+  assert.deepEqual(trouble(new UnsureError(HASH)), ["wallet.unsure"]);
   assert.deepEqual(trouble(new WalletError("wallet.declined")), ["wallet.declined"]);
   assert.deepEqual(trouble(new Error("Failed to fetch")), ["error.network"]);
   Object.assign(globalThis, fakePage());
   try {
     const note = document.createElement();
-    tell(note, ["trial.unsure"], HASH);
+    tell(note, ["wallet.unsure"], HASH);
     assert.equal(note.children.at(-1).getAttribute("href"), `https://stellar.expert/explorer/testnet/tx/${HASH}`);
   } finally {
     delete globalThis.document;

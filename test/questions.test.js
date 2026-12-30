@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { TRIPWIRE_ERRORS } from "../src/network.js";
 import { ELSEWHERE, QUESTIONS, answers } from "../src/questions.js";
-import { verdictOf } from "../web/ui/trial/questions-view.js";
+import { verdictOf } from "../web/ui/wallet/questions-view.js";
 import { passportVerdict } from "../web/ui/verdict.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
