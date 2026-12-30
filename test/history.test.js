@@ -32,9 +32,9 @@ test("the whole time the server remembers is asked for, without gaps", async () 
 });
 
 /** A server with events of these ledgers that gives the oldest 10000 of what is asked for, as the real one does. */
-function crowded(ledgers) {
+function crowded(ledgers, { latestLedgerCloseTime = "145000" } = {}) {
   let asked = 0;
-  const health = { latestLedger: 25_000, oldestLedger: 1_000, oldestLedgerCloseTime: "1000", latestLedgerCloseTime: "145000" }; // 6 seconds each
+  const health = { latestLedger: 25_000, oldestLedger: 1_000, oldestLedgerCloseTime: "1000", latestLedgerCloseTime }; // 6 seconds each
   const getEvents = async ({ startLedger, endLedger, limit }) => {
     asked++;
     assert.ok(startLedger <= health.latestLedger, "the server refuses to look into the future");
@@ -74,6 +74,10 @@ test("a crowd in the newest ledgers is read too, and one ledger with too many is
 
   const end = await readEvents(crowded(Array.from({ length: 900_000 }, (_, i) => 24_990 + (i % 11))).server, []);
   assert.ok(Date.parse(end.since) <= 145_000_000, "not in the future");
+  assert.deepEqual([end.events.length, end.older.length > 0], [0, true], "the newest ledger was cut off too");
+
+  const unnamed = await readEvents(crowded([...Array(10_001).fill(23_000), 23_001], { latestLedgerCloseTime: null }).server, []);
+  assert.ok(Date.parse(unnamed.since) > 1_000_000 && Date.parse(unnamed.since) < Date.now(), "a server that does not name the time of its last ledger");
 });
 
 test("changes are listed newest first, and one that was taken back is marked", async () => {

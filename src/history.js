@@ -51,9 +51,10 @@ export async function readEvents(server, filters, isStale = () => false) {
     ranges = [...again, ...ranges];
   }
   found.sort((a, b) => a.from - b.from);
-  cut = Math.min(Math.max(cut, ranges[0]?.to ?? 0), latestLedger);
-  const [first, last] = [oldestLedgerCloseTime, latestLedgerCloseTime].map(Number);
-  const since = cut ? first + ((cut - oldestLedger) / (latestLedger - oldestLedger)) * (last - first) : first;
+  cut = Math.max(cut, ranges[0]?.to ?? 0);
+  const first = Number(oldestLedgerCloseTime);
+  const last = Number(latestLedgerCloseTime) || Date.now() / 1000; // not every server names it
+  const since = cut ? first + ((Math.min(cut, latestLedger) - oldestLedger) / (latestLedger - oldestLedger)) * (last - first) : first;
   const eventsOf = (parts) => parts.flatMap(({ events }) => events);
   return {
     since: new Date(since * 1000).toISOString(),
