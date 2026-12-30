@@ -115,6 +115,16 @@ test("an end time that has passed does not stand in the way of new limits, and t
   assert.doesNotMatch(said.join("\n"), /end time/);
 });
 
+test("limits refused on the ledger are not sent a second time without a word", async () => {
+  const { payer, shop } = await begin();
+  const sent = [];
+  const refused = { ok: false, reason: "InvalidLimits", tx: "aa".repeat(32) };
+  payer.setLimits = async (target, limits) => (sent.push(limits), refused);
+  const outcome = await payer.changeLimits(shop.address, { until: 9n }, { perPayment: 3n, perDay: null });
+  assert.deepEqual(outcome, refused);
+  assert.equal(sent.length, 1);
+});
+
 test("a coin of the network is refused before anything is sent", async () => {
   const { network, pay, said, received } = await begin();
   const { getContractInstance } = network.server;

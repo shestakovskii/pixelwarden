@@ -30,7 +30,8 @@ The page, `npm run pay` and `npm run agent`. Tests are in [`test`](test).
 | The key gets into an answer to an agent | Every answer is searched for it, in its usual forms | `agent.test.js`: "no answer holds the key, whoever repeats it" |
 | A stranger's site shows "Free trial" inside itself and leads presses to it | The page works only in a window of its own | none, tried by hand |
 
-Names that a contract gives itself are written by strangers. The page shows them as text, and an agent gets addresses only.
+Names that a contract gives itself are written by strangers. The page shows them as text. An agent gets addresses
+only, except for the name of the coin in the limits you set, cut to 12 characters.
 
 ## Where the keys are
 

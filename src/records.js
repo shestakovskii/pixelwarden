@@ -11,7 +11,9 @@ async function outcomeOf(server, hash, ask) {
   const response = await ask(`${TESTNET.horizon}/transactions/${hash}`, { signal: AbortSignal.timeout(TESTNET.patience) });
   if (response.status === 404) return { status: "GONE", reason: null, old: true };
   if (!response.ok) throw new Error(`Horizon answered with status code ${response.status}`);
-  return { status: (await response.json()).successful ? "SUCCESS" : "FAILED", reason: null, old: true };
+  const { successful } = await response.json();
+  if (typeof successful !== "boolean") throw new Error("Horizon did not say how the transaction ended");
+  return { status: successful ? "SUCCESS" : "FAILED", reason: null, old: true };
 }
 
 /**

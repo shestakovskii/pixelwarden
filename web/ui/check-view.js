@@ -128,7 +128,7 @@ function commandButton(contractId, wasmHash) {
   const command = `npm run pay -- ${contractId} --approve ${wasmHash}`;
   const node = element("button", t("check.command"), { type: "button", class: "quiet", title: command, "aria-live": "polite" });
   node.addEventListener("click", async () => {
-    const isCopied = await navigator.clipboard.writeText(command).then(() => true, () => false);
+    const isCopied = await navigator.clipboard?.writeText(command).then(() => true, () => false);
     if (isCopied) {
       node.textContent = t("prove.copied");
       setTimeout(() => (node.textContent = t("check.command")), SAID);

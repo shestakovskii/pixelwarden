@@ -29,6 +29,9 @@ test("what the server has forgotten is asked of Horizon, which does not know the
   assert.equal((await checkRecord(server, { tx: "a" }, horizon(200, { successful: false }))).holds, false);
   assert.deepEqual(await checkRecord(server, { tx: "a" }, horizon(404)), { holds: false, status: "GONE", reason: null, old: false });
   await assert.rejects(checkRecord(server, { tx: "a" }, horizon(503)), /503/);
+  for (const body of [{}, { successful: "false" }]) {
+    await assert.rejects(checkRecord(server, { tx: "a", reason: "CodeChanged" }, horizon(200, body)), /did not say/);
+  }
 });
 
 test("all records are counted, a step without a transaction is not one of them", async () => {

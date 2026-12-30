@@ -317,7 +317,7 @@
   "prove.ask": "Fazer aqui",
   "prove.asking": "A perguntar à rede...",
   "prove.holds": "As {count} transações gravadas e o código do nosso contrato estão na testnet como diz esta página.",
-  "prove.differs": "{wrong} de {count} transações gravadas não terminaram como diz esta página, ou a testnet foi apagada entretanto.",
+  "prove.differs": "Transações gravadas que não terminaram como diz esta página: {wrong} de {count}. Também é possível que a testnet tenha sido apagada entretanto.",
   "prove.otherCode": "O nosso contrato não executa o código que publicámos.",
   "prove.old": "O motivo de uma recusa só é guardado uma semana, por isso essa parte não foi comparada.",
   "prove.failed": "Não foi possível perguntar à rede: {reason}",

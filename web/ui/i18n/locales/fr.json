@@ -317,7 +317,7 @@
   "prove.ask": "Le faire ici",
   "prove.asking": "Interrogation du réseau...",
   "prove.holds": "Les {count} transactions enregistrées et le code de notre contrat sont sur testnet comme l'indique cette page.",
-  "prove.differs": "{wrong} des {count} transactions enregistrées ne se sont pas terminées comme l'indique cette page, ou testnet a été effacé depuis.",
+  "prove.differs": "Transactions enregistrées qui ne se sont pas terminées comme l'indique cette page : {wrong} sur {count}. Il se peut aussi que testnet ait été effacé depuis.",
   "prove.otherCode": "Notre contrat n'exécute pas le code que nous avons publié.",
   "prove.old": "Le motif d'un refus n'est gardé qu'une semaine : cette partie n'a donc pas été comparée.",
   "prove.failed": "Impossible d'interroger le réseau : {reason}",

@@ -317,7 +317,7 @@
   "prove.ask": "Hacerlo aquí",
   "prove.asking": "Preguntando a la red...",
   "prove.holds": "Las {count} transacciones grabadas y el código de nuestro contrato están en testnet como dice esta página.",
-  "prove.differs": "{wrong} de {count} transacciones grabadas no terminaron como dice esta página, o testnet se ha borrado desde entonces.",
+  "prove.differs": "Transacciones grabadas que no terminaron como dice esta página: {wrong} de {count}. También es posible que testnet se haya borrado desde entonces.",
   "prove.otherCode": "Nuestro contrato no ejecuta el código que publicamos.",
   "prove.old": "El motivo de un rechazo solo se guarda una semana, así que esa parte no se ha comparado.",
   "prove.failed": "No se pudo preguntar a la red: {reason}",

@@ -58,11 +58,12 @@ export class Payer {
   /**
    * Sets changedLimits. An end time that has passed would be refused, so then the new limits have none, and lostEnd is true.
    * The contract says whether it has passed: the clock of this computer may be wrong, and a limit would be lost by it.
+   * A refusal that is on the ledger is given back: whoever signed it is told before anything else is signed.
    */
   async changeLimits(target, before, asked) {
     const limits = changedLimits(before, asked);
     const first = await this.setLimits(target, limits);
-    if (first.ok || first.reason !== "InvalidLimits" || limits.until === null) return first;
+    if (first.ok || first.reason !== "InvalidLimits" || limits.until === null || first.tx) return first;
     const second = await this.setLimits(target, { ...limits, until: null });
     return { ...second, lostEnd: second.ok };
   }

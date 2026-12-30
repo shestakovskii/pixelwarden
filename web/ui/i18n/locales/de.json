@@ -317,7 +317,7 @@
   "prove.ask": "Gleich hier",
   "prove.asking": "Das Ledger wird gefragt...",
   "prove.holds": "Alle {count} aufgezeichneten Transaktionen und der Code unseres Vertrags stehen so im Testnet, wie es hier steht.",
-  "prove.differs": "{wrong} von {count} aufgezeichneten Transaktionen endeten nicht so, wie es hier steht, oder das Testnet wurde seitdem geleert.",
+  "prove.differs": "Aufgezeichnete Transaktionen, die nicht so endeten, wie es hier steht: {wrong} von {count}. Möglich ist auch, dass das Testnet seitdem geleert wurde.",
   "prove.otherCode": "Unser Vertrag führt nicht den veröffentlichten Code aus.",
   "prove.old": "Der Grund einer Ablehnung wird nur eine Woche aufbewahrt, dieser Teil wurde also nicht verglichen.",
   "prove.failed": "Das Ledger konnte nicht gefragt werden: {reason}",
