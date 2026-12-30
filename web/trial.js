@@ -1,0 +1,111 @@
+// The page "Free trial": a wallet, seven tricks against it, and payments to any contract of testnet.
+import { Testnet } from "../src/network.js";
+import { createShops } from "../src/trial.js";
+import { tripwire } from "../deployments.json";
+import { version } from "../package.json";
+import reviewedUrl from "../wasm/demo_till.wasm?url";
+import replacementUrl from "../wasm/demo_till_swapped.wasm?url";
+import { startBackdrop } from "./ui/backdrop/backdrop.js";
+import { createChapters } from "./ui/chapters.js";
+import { startCopying } from "./ui/copy.js";
+import { startDither } from "./ui/dither.js";
+import { $ } from "./ui/dom.js";
+import { burst, initFx } from "./ui/fx/fx.js";
+import { wayOfPress } from "./ui/fx/press.js";
+import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
+import { decode, setLetters } from "./ui/letters.js";
+import mapData from "./ui/map/data.json";
+import { browserStorage, decorate } from "./ui/page.js";
+import { ProfileStore } from "./ui/profile/store.js";
+import { COLOURS, lookNamed, often, rarityOf } from "./ui/profile/things.js";
+import { fetchBytes, reactionTo } from "./ui/run-view.js";
+import { initSettings } from "./ui/settings.js";
+import { keepAbove } from "./ui/strip.js";
+import { tintPage } from "./ui/tint.js";
+import { createPayView } from "./ui/trial/pay-view.js";
+import { Session } from "./ui/trial/session.js";
+import { createSigning } from "./ui/trial/signing.js";
+import { createTricksView } from "./ui/trial/tricks-view.js";
+import { createWalletView } from "./ui/trial/wallet-view.js";
+import { startWaves } from "./ui/wave.js";
+
+const storage = browserStorage();
+const store = new ProfileStore(storage); // he looks here as he does on the main page
+const testnet = new Testnet();
+const session = new Session({ testnet, tripwire, storage });
+let warden = null;
+
+/** All demo shops of a visit have one owner, so the second one opens faster. */
+let shops = null;
+async function openShop() {
+  shops ??= Promise.all([reviewedUrl, replacementUrl].map(fetchBytes)).then(([reviewedWasm, replacementWasm]) => createShops(testnet, { reviewedWasm, replacementWasm }));
+  const open = await shops.catch((error) => {
+    shops = null;
+    throw error;
+  });
+  return open();
+}
+
+function translatePage() {
+  document.title = t("trial.meta");
+  applyI18n(document);
+}
+
+await initLocale();
+initSettings();
+translatePage();
+window.addEventListener("pw:locale", translatePage);
+$("version").textContent = `v${version}`;
+startCopying();
+setLetters($("plate"), store.data.plate || "PixelWarden");
+tintPage(store.data.colour);
+
+createWalletView({ session, press: createSigning() });
+const tricks = createTricksView({ session, openShop, onStep: (step) => warden?.react(reactionTo(step)) });
+const pay = createPayView({
+  session,
+  openShop: () => tricks.shop ?? openShop(),
+  onOutcome: (good) => warden?.react(good ? "ok" : "held"),
+});
+session.addEventListener("change", () => warden?.setTask(session.busy ? "working" : null));
+
+if (session.recall()) session.refresh();
+const asked = new URLSearchParams(location.search).get("contract");
+if (asked) pay.fill(asked.slice(0, 80));
+
+await decorate("The effects", initFx);
+decorate("The gradients", startDither);
+decorate("The waves", startWaves);
+decorate("The flowers", async () => (await startBackdrop($("backdrop"), store.data.backdrop))?.(store.data.backdrop));
+createChapters({
+  onChapter: (chapter) => {
+    document.documentElement.dataset.chapter = chapter.id;
+    warden?.setMood(chapter.dataset.mood);
+  },
+});
+await decorate("The warden", async () => {
+  const { createWarden } = await import("./ui/warden/warden.js");
+  warden = await createWarden($("warden"), {
+    stage: $("stage"),
+    world: { grid: mapData.globe, places: mapData.places },
+    outfit: store.data.outfit,
+    colours: COLOURS,
+    canHave: (name) => store.isOpen(name),
+    often,
+    rarityOf,
+    floor: keepAbove(document.querySelector(".strip"), $("stage")),
+    onWear: (slot, value) => store.wear(slot, value),
+    onPop: burst,
+    isWhole: (outfit) => Boolean(lookNamed(outfit)),
+    hasSecret: () => false,
+    wayOfPress,
+  });
+  warden.setOutfit(store.data.outfit);
+  warden.setColour(store.data.colour);
+  warden.setLocked(store.data.locked);
+  warden.setOutlined(store.data.outline);
+  warden.setMood(document.querySelector(`#${document.documentElement.dataset.chapter}`)?.dataset.mood ?? "listening");
+  warden.setTask(session.busy ? "working" : null);
+});
+store.addEventListener("change", () => warden?.setOutfit(store.data.outfit));
+decode($("plate"));

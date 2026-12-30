@@ -18,6 +18,14 @@ export function button(key, onClick, attributes = {}) {
   return node;
 }
 
+/** The label is a span inside it: the metal rim lives next to it. */
+export function metalButton(key, onClick, attributes = {}) {
+  const node = element("button", "", { type: "button", class: "metal", ...attributes });
+  node.append(labelled(key));
+  node.addEventListener("click", onClick);
+  return node;
+}
+
 /** A flag as it is: stars and stripes made of squares would run together at this size. */
 export const flagOf = (url) => element("img", "", { class: "flag", src: url, alt: "", width: 24, height: 18, loading: "lazy" });
 

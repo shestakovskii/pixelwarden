@@ -1,0 +1,231 @@
+/* The page "Free trial", on top of style.css. */
+
+#menu a.tool {
+  text-decoration: none;
+}
+#plate {
+  pointer-events: none;
+}
+
+/* ---- The wallet ---- */
+
+#wallet :is(#wallet-none, #wallet-have) {
+  margin-top: var(--gap-title);
+}
+#wallet-none {
+  display: grid;
+  gap: 16px;
+}
+.choice {
+  display: grid;
+  gap: 10px;
+  padding: 20px 24px;
+}
+.choice > .metal {
+  justify-self: start;
+}
+#wallet-own,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.wallet-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.wallet-line code {
+  flex: 1 1 20em;
+  color: var(--ink);
+}
+.choice .fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+#wallet-note:empty,
+.note:empty {
+  display: none;
+}
+#wallet-note {
+  margin-top: var(--gap-text);
+}
+.need {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* ---- The tricks ---- */
+
+#tricks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: var(--gap-title);
+}
+#tricks button {
+  padding: 10px 16px;
+}
+main #tricks button[aria-pressed="true"]::before {
+  background: var(--button);
+}
+main #tricks button[aria-pressed="true"] {
+  color: #fff;
+}
+#attack {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 20px;
+}
+#attack > :is(h3, .note, .switch) {
+  grid-column: 1 / -1;
+}
+#attack .switch {
+  order: 1;
+}
+#tally {
+  margin-top: var(--gap-block);
+}
+/* The answer of the contract, as large as it is important. */
+.outcome {
+  display: grid;
+  gap: 2px;
+  margin: var(--gap-text) 0;
+  padding: 12px 24px 14px;
+  clip-path: var(--steps);
+  background: var(--button);
+  color: #fff;
+  text-align: center;
+}
+.outcome b {
+  font: 700 clamp(20px, 1.9vw, 28px) / 1.25 var(--font);
+}
+.outcome[data-state="open"] {
+  background: color-mix(in srgb, var(--danger) 45%, black);
+}
+.outcome[data-state="ok"] {
+  background: var(--surface);
+  color: var(--blue);
+}
+[data-motion="on"] .outcome {
+  animation: plate-in 0.35s steps(5);
+}
+
+/* ---- Paying ---- */
+
+#target {
+  display: grid;
+  gap: 14px;
+  margin-top: var(--gap-text);
+  padding: 20px 24px;
+  border: 2px solid var(--soft);
+  border-image: var(--metal) 1;
+  background: var(--bg);
+}
+#target.tripped {
+  border-color: var(--danger);
+  border-image-source: none;
+}
+#target.ok h3 {
+  color: var(--blue);
+}
+#target.tripped h3 {
+  color: var(--danger);
+}
+#target :is(dl, form) {
+  margin: 0;
+}
+#approve-box {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+#pay-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 20px;
+}
+summary {
+  width: fit-content;
+  font-weight: 700;
+}
+details[open] > form {
+  margin-top: 12px !important;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px 20px;
+}
+#history {
+  margin-top: var(--gap-block);
+}
+#history-list li {
+  padding: 6px 0;
+  border-bottom: 2px solid var(--line);
+  font-size: 14px;
+}
+#history-list span {
+  color: var(--soft);
+}
+/* On the main page a mistake stands beside its field; here it stays under it. */
+#trick .field-error,
+#pay .field-error {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  margin: 10px 0 0;
+}
+:is(#trick, #pay) .field-error::before {
+  top: -10px;
+  bottom: auto;
+  left: 18px;
+}
+
+/* ---- What a wallet asks for ---- */
+
+#signing {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  padding: 16px var(--edge);
+  border-top: 2px solid var(--blue);
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.strip {
+  position: relative;
+  padding: 4px var(--edge) 16px;
+  background: var(--bg);
+  pointer-events: auto;
+}
+
+@media (max-width: 480px) {
+  #attack,
+  #pay-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choice,
+  #target {
+    padding: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .outcome {
+    clip-path: none;
+    border: 3px solid;
+  }
+}

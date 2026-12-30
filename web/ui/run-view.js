@@ -8,7 +8,7 @@ import { status, statusRow } from "./status.js";
 const TURN = 30; // seconds the visitor has for his turn
 
 /** Red is only what does harm: the swap itself, and money that is lost. A refusal is the protection at work. */
-export const isHarm = ({ id }) => ["swapped", "plain"].includes(id);
+export const isHarm = ({ id }) => ["swapped", "plain", "swept"].includes(id);
 /** What the warden does about a step. */
 export const reactionTo = (step) => (step.reason ? "held" : isHarm(step) ? "harm" : "ok");
 
@@ -19,6 +19,26 @@ export async function fetchBytes(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(TESTNET.patience) });
   if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
+}
+
+/**
+ * One step of a list. texts: where its sentence is, such as "story.step"; the step itself fills the {places} in it.
+ * codes: show the hash of the code. waits: it has not come yet. It is there too, dimmed: the page is never empty, and
+ * nothing moves when it comes.
+ */
+export function stepItem(texts, step, { codes = false, waits = false } = {}) {
+  const item = element("li");
+  item.append(element("span", t(`${texts}.${step.id}`, step)));
+  if (step.tx) item.append(explorerLink(t("story.transaction"), `tx/${step.tx}`));
+  if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
+  if (step.reason) {
+    if (!waits) item.className = "held";
+    item.append(statusRow([status("held", t("story.refused"), step.reason)]));
+  }
+  if (isHarm(step) && !waits) item.className = "harm";
+  item.classList.toggle("waiting", waits);
+  if (waits) item.setAttribute("aria-hidden", "true"); // read aloud it would sound as if it had happened
+  return item;
 }
 
 /**
@@ -35,25 +55,9 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
   let answer = null; // set while it is the visitor's turn
   let state = { ...record, note: ["story.recorded", { day }], button: "story.run", running: false, failed: false };
 
-  /** A step that has not come yet is there too, dimmed: the page is never empty, and nothing moves when it comes. */
-  function stepItem(step, waits) {
-    const item = element("li");
-    item.append(element("span", t(`${texts}.${step.id}`)));
-    if (step.tx) item.append(explorerLink(t("story.transaction"), `tx/${step.tx}`));
-    if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
-    if (step.reason) {
-      if (!waits) item.className = "held";
-      item.append(statusRow([status("held", t("story.refused"), step.reason)]));
-    }
-    if (isHarm(step) && !waits) item.className = "harm";
-    item.classList.toggle("waiting", waits);
-    if (waits) item.setAttribute("aria-hidden", "true"); // read aloud it would sound as if it had happened
-    return item;
-  }
-
   function render() {
     const { steps } = state;
-    nodes.list.replaceChildren(...recorded.steps.map((known, i) => stepItem(steps[i] ?? known, i >= steps.length)));
+    nodes.list.replaceChildren(...recorded.steps.map((known, i) => stepItem(texts, steps[i] ?? known, { codes, waits: i >= steps.length })));
     if (state.running) nodes.list.children[steps.length]?.classList.add("next");
     nodes.status?.replaceChildren(
       status(state.running ? "live" : "info", t(state.live ? "story.mode.live" : "story.mode.recorded"), state.live ? "testnet" : day),

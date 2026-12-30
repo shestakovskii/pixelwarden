@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="trial.meta">PixelWarden, free trial: try to trick it with play money</title>
+    <meta name="description" content="Pay testnet contracts through PixelWarden, or try to trick it: swap the code, break a limit, ask for another coin." data-i18n-attr="content:trial.description" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // Before the first paint, so the saved look does not flash. ui/settings.js owns these keys.
+      {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("pixelwarden.theme");
+        } catch {
+          // No storage: the page keeps its own black.
+        }
+        if (theme === "light") document.documentElement.dataset.theme = theme;
+        // The page has the colour of his light, see ui/tint.js.
+        try {
+          const { colour } = JSON.parse(localStorage.getItem("pixelwarden.profile")) ?? {};
+          if (/^[a-z]+$/.test(colour)) document.documentElement.dataset.colour = colour;
+        } catch {
+          // No profile yet: the blue of the page.
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./ui/trial/trial.css" />
+  </head>
+  <body>
+    <canvas id="backdrop" aria-hidden="true"></canvas>
+    <div id="stage">
+      <div id="warden" role="img" aria-label="A guard made of pixels who follows your pointer" data-i18n-attr="aria-label:warden.alt"></div>
+      <p id="plate">PixelWarden</p>
+    </div>
+
+    <header class="top">
+      <a class="logo" href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M15 2h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm1 0h4v1h-4zm5 0h1v1h-1zm2 0h1v1h-1zm-8 1h4v1h-4zm5 0h1v1h-1zm-5 1h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
+          <path d="M14 2h1v1h-1zm2 0h2v1h-2zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h3v1h-3zm-9 1h1v1h-1zm2 0h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-12 1h1v1h-1zm2 0h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-14 1h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-12 1h1v1h-1zm2 0h1v1h-1zm2 0h3v1h-3zm7 0h1v1h-1zm2 0h1v1h-1zm-16 1h1v1h-1zm2 0h1v1h-1zm2 0h5v1h-5zm-3 1h1v1h-1zm2 0h5v1h-5zm-3 1h1v1h-1zm2 0h6v1h-6zm-1 1h6v1h-6zm-1 1h4v1h-4zm5 0h1v1h-1zm-5 1h5v1h-5zm6 0h1v1h-1zm-6 1h2v1h-2zm3 0h1v1h-1zm2 0h1v1h-1zm-5 1h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
+          <path d="M20 4h1v1h-1zm2 0h2v1h-2zm-1 1h1v1h-1zm2 0h5v1h-5zm-5 1h1v1h-1zm2 0h6v1h-6zm7 0h1v1h-1zm-8 1h1v1h-1zm2 0h7v1h-7zm-2 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h5v1h-5zm6 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 1h2v1h-2zm3 0h3v1h-3zm-16 1h1v1h-1zm2 0h1v1h-1zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h1v1h-1zm9 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-20 1h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm9 0h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-22 1h1v1h-1zm2 0h1v1h-1zm2 0h4v1h-4zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h6v1h-6zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-22 1h1v1h-1zm2 0h4v1h-4zm5 0h1v1h-1zm2 0h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm4 0h1v1h-1zm-20 1h8v1h-8zm15 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-21 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-4 1h4v1h-4zm21 0h1v1h-1zm-19 1h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm16 0h1v1h-1zm-17 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm12 0h1v1h-1zm-13 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 2h1v1h-1zm4 0h1v1h-1z" />
+          <path d="M26 6h1v1h-1zm-6 2h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm4 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-15 1h1v1h-1zm8 0h1v1h-1zm2 0h1v1h-1zm3 0h1v1h-1zm2 0h1v1h-1zm-14 1h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-17 1h1v1h-1zm2 0h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm3 0h2v1h-2zm4 0h1v1h-1zm-8 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-19 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-2 1h2v1h-2zm-17 1h1v1h-1zm19 0h1v1h-1zm-18 1h1v1h-1zm16 0h1v1h-1zm2 0h1v1h-1zm-17 1h1v1h-1zm15 0h1v1h-1zm-14 1h1v1h-1zm1 1h1v1h-1zm2 0h1v1h-1zm7 0h1v1h-1zm2 0h1v1h-1zm-10 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm4 0h1v1h-1zm-8 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 1h1v1h-1zm2 0h2v1h-2zm0 1h1v1h-1z" />
+          <path d="M24 16h1v1h-1zm2 0h1v1h-1zm-4 2h1v1h-1zm4 0h1v1h-1zm-4 2h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1zm-2 2h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
+        </svg>
+        <span>PixelWarden</span>
+      </a>
+      <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
+        <a class="tool" href="./" data-i18n="nav.home">Main page</a>
+        <a class="tool" href="./#check-contract" data-i18n="check.title">Check a contract</a>
+        <span class="gap"></span>
+        <button id="motion-toggle" class="tool" type="button" title="Animations on or off" data-i18n-attr="title:nav.motion">
+          <svg class="play" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H2z" /></svg>
+          <svg class="pause" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M1 1h3v7H1zM5 1h3v7H5z" /></svg>
+          <span class="tool-text" data-i18n="nav.motion">Animations on or off</span>
+        </button>
+        <button id="theme-toggle" class="tool" type="button" title="Light or dark theme" data-i18n-attr="title:nav.theme">
+          <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H5v1H4v3h1v1h3v1H7v1H6v1H3V8H2V7H1V6H0V3h1V2h1V1h1z" /></svg>
+          <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h3v3H3zM4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7z" /></svg>
+          <span class="tool-text" data-i18n="nav.theme">Light or dark theme</span>
+        </button>
+        <div class="drop lang">
+          <button id="lang-button" class="tool opener" type="button" title="Language" data-i18n-attr="title:nav.language" aria-controls="lang-menu" aria-expanded="false">English</button>
+          <ul class="panel" id="lang-menu" hidden></ul>
+        </div>
+      </nav>
+      <button id="menu-button" class="tool" type="button" popovertarget="menu">
+        <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z" /></svg>
+        <span class="sr-only" data-i18n="nav.menu">Menu</span>
+      </button>
+    </header>
+    <nav id="rail" data-i18n-attr="aria-label:nav.trial" aria-label="Free trial"></nav>
+
+    <main id="top">
+      <section class="chapter" data-mood="listening" id="wallet" aria-labelledby="wallet-title">
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <h2 id="wallet-title" data-i18n="wallet.title">First, a wallet</h2>
+        <p data-i18n="wallet.lead"></p>
+        <div id="wallet-none">
+          <section class="choice" data-dither>
+            <h3 data-i18n="wallet.practice">A practice wallet</h3>
+            <p data-i18n="wallet.practice.text"></p>
+            <button id="wallet-make" class="metal" type="button"><span data-i18n="wallet.make">Make a practice wallet</span></button>
+          </section>
+          <section class="choice" data-dither>
+            <h3 data-i18n="wallet.own">Your own wallet</h3>
+            <p data-i18n="wallet.own.text"></p>
+            <div id="wallet-own"></div>
+          </section>
+        </div>
+        <div id="wallet-have" class="choice" data-dither hidden>
+          <h3 id="wallet-kind"></h3>
+          <p class="fact"><b id="wallet-balance"></b> <button id="wallet-fill" type="button" data-i18n="wallet.fill" hidden>Get play money</button></p>
+          <p class="wallet-line"><code id="wallet-address"></code> <button class="quiet" type="button" data-copy="wallet-address" aria-describedby="wallet-address" data-i18n="prove.copy">Copy</button></p>
+          <p class="wallet-line"><span id="wallet-explorer"></span> <button id="wallet-leave" class="quiet" type="button"></button></p>
+          <p id="wallet-warning" class="note" data-i18n="wallet.warning"></p>
+        </div>
+        <p id="wallet-note" role="status"></p>
+        <div class="actions">
+          <a class="quiet" href="#trick" data-i18n="wallet.next"></a>
+          <a class="quiet" href="#pay" data-i18n="pay.title">Pay a contract</a>
+        </div>
+      </section>
+
+      <section class="chapter" data-mood="guarding" id="trick" aria-labelledby="trick-title">
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
+        <p data-i18n="trick.lead"></p>
+        <p id="trick-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
+        <div id="tricks"></div>
+        <span class="neon-line" aria-hidden="true"></span>
+        <ul class="lanes" id="tally"></ul>
+        <p id="outcome" class="outcome" role="status" hidden></p>
+        <p class="note" id="trick-note" role="status"></p>
+        <ol class="run-steps" id="trick-steps"></ol>
+        <form id="attack" novalidate>
+          <h3 data-i18n="trick.own.title">Your own attack</h3>
+          <p class="note" data-i18n="trick.own.note"></p>
+          <div class="field">
+            <label>
+              <span data-i18n="trick.own.amount"></span>
+              <input name="amount" inputmode="decimal" autocomplete="off" value="100" aria-describedby="attack-error" />
+            </label>
+            <p class="field-error error" id="attack-error" aria-live="polite"></p>
+          </div>
+          <label class="switch"><input name="swap" type="checkbox" /> <span data-i18n="trick.own.swap"></span></label>
+          <button type="submit" data-i18n="trick.own.go">Attack</button>
+        </form>
+      </section>
+
+      <section class="chapter" data-mood="scanning" id="pay" aria-labelledby="pay-title">
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <h2 id="pay-title" data-i18n="pay.title">Pay a contract</h2>
+        <p data-i18n="pay.lead"></p>
+        <p id="pay-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
+        <form id="find" novalidate>
+          <div class="field">
+            <label>
+              <span data-i18n="check.contract">Contract address</span>
+              <input name="contract" aria-describedby="find-error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
+            </label>
+            <p class="field-error error" id="find-error" aria-live="polite"></p>
+          </div>
+          <div class="row">
+            <button class="metal" type="submit"><span data-i18n="pay.look">Look at it</span></button>
+            <button id="demo-shop" class="quiet" type="button" data-i18n="pay.demo"></button>
+          </div>
+        </form>
+        <span class="neon-line" aria-hidden="true"></span>
+        <p class="note" id="pay-note" role="status"></p>
+        <p id="pay-outcome" class="outcome" role="status" hidden></p>
+        <div id="target" hidden>
+          <h3 id="target-title"></h3>
+          <p class="statuses" id="target-status"></p>
+          <dl>
+            <dt data-i18n="passport.contract">Contract</dt>
+            <dd id="target-address"></dd>
+            <dt data-i18n="passport.now">Code running now</dt>
+            <dd><code id="target-code"></code></dd>
+            <dt data-i18n="pay.limits">Your limits</dt>
+            <dd id="target-limits"></dd>
+          </dl>
+          <div id="approve-box">
+            <p class="note" data-i18n="pay.approve.note"></p>
+            <button id="approve" class="metal" type="button"><span data-i18n="pay.approve">Approve this code</span></button>
+          </div>
+          <form id="pay-form" novalidate>
+            <div class="field">
+              <label>
+                <span data-i18n="pay.amount">Amount in XLM</span>
+                <input name="amount" inputmode="decimal" autocomplete="off" aria-describedby="pay-error" />
+              </label>
+              <p class="field-error error" id="pay-error" aria-live="polite"></p>
+            </div>
+            <button class="metal" type="submit"><span data-i18n="pay.go">Pay through PixelWarden</span></button>
+          </form>
+          <details>
+            <summary data-i18n="pay.limits.change">Change your limits</summary>
+            <form id="limits-form" novalidate>
+              <div class="pair">
+                <label><span data-i18n="pay.perPayment"></span> <input name="perPayment" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+                <label><span data-i18n="pay.perDay"></span> <input name="perDay" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+              </div>
+              <p class="field-error error" id="limits-error" aria-live="polite"></p>
+              <div class="row">
+                <button type="submit" data-i18n="pay.limits.save">Set limits</button>
+                <button id="limits-lift" class="quiet" type="button" data-i18n="pay.limits.lift">Remove limits</button>
+              </div>
+            </form>
+          </details>
+        </div>
+        <div id="history" hidden>
+          <h3 data-i18n="pay.history">What this wallet did here</h3>
+          <ul class="changes" id="history-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="strip">
+        <div class="foot-end">
+          <span>© 2026 PixelWarden <span id="version"></span></span>
+          <span data-i18n="badge.testnet">Stellar testnet prototype, not audited</span>
+          <a href="./#privacy" data-i18n="footer.privacy">Privacy</a>
+          <a href="./#terms" data-i18n="footer.terms">Terms of use</a>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./trial.js"></script>
+  </body>
+</html>

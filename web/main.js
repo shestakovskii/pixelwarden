@@ -27,6 +27,7 @@ import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
 import { notify, settleNotices } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
+import { browserStorage, decorate } from "./ui/page.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
@@ -43,14 +44,6 @@ import { initSettings } from "./ui/settings.js";
 import { createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
-
-function browserStorage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
 
 /** Whoever tries looks in the studio does it with a copy, so the real profile stays as it is. */
 const STUDIO_KEY = `${KEY}.studio`;
@@ -69,16 +62,6 @@ let showBackdrop = null;
 let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
 let guest = null; // the card of another warden that is open now: ours shows how that one looks
-
-/** The page is complete without its decoration, so a failure there must not stop it. */
-async function decorate(name, start) {
-  try {
-    return await start();
-  } catch (error) {
-    console.warn(`${name} is off: ${error.message}`);
-    return null;
-  }
-}
 
 /** What he does because of something that matters more than the place on the page. The map keeps its Earth meanwhile. */
 const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && mood !== "earth" ? "working" : null);

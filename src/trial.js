@@ -62,22 +62,34 @@ export class Trial {
   }
 
   /**
-   * Plays one trick and yields each step once the ledger has confirmed it: { id, tx, wasmHash?, reason? }.
-   * Only the steps that are missing are done first, so the second trick on the same shop is quicker.
+   * Plays one trick and yields each step once the ledger has confirmed it: { id, tx, wasmHash?, reason?, amount?, kept?, lost? }.
+   * kept: what a refusal left with the payer, lost: what went to swapped code. Only the steps that are missing are done
+   * first, so the second trick on the same shop is quicker.
    */
   async *play(name) {
     yield* TRICKS[name].call(this);
   }
 
-  /** A shop with the reviewed code, approved, and with fresh limits or none at all. */
-  async *ready({ limits = false } = {}) {
+  /** The visitor's own try: any amount, from a shop with limits, before or after a swap. What is within the limits arrives. */
+  async *attack(amount, { swap = false } = {}) {
+    yield* this.ready({ limits: true, fresh: false });
+    if (swap) yield await this.swapped();
+    const before = await this.received();
+    const { ok, reason, tx } = await this.payer.pay(this.shop.address, amount);
+    expect(!(ok && swap), "swapped code was paid");
+    expect((await this.received()) === before + (ok ? amount : 0n), "the balance of the shop does not fit the answer");
+    yield ok ? { id: "arrived", tx, amount } : { id: "refusedOwn", tx, reason, amount, kept: amount };
+  }
+
+  /** A shop with the reviewed code, approved, and with limits or none at all. fresh: nothing counts against them yet. */
+  async *ready({ limits = false, fresh = true } = {}) {
     let status = "NotApproved";
     let limited = false;
     let fits = Boolean(this.shop) && !this.shop.isSwapped;
     if (fits) {
       const terms = await this.payer.terms(this.shop.address);
       limited = Boolean(terms.limits);
-      fits = limits ? terms.spent === 0n : !limited;
+      fits = limits ? !fresh || terms.spent === 0n : !limited;
     }
     if (fits) ({ status } = await this.payer.look(this.shop.address));
     else {
@@ -98,13 +110,13 @@ export class Trial {
 
   received = () => this.payer.balance(this.shop.address);
 
-  /** attempt(): gives what became of it. It has to be refused for that reason, and no money may have moved. */
-  async refused(id, wanted, attempt) {
+  /** attempt(): gives what became of it. It has to be refused for that reason, and no money may have moved. amount: of XLM. */
+  async refused(id, wanted, attempt, amount = 0n) {
     const before = await this.received();
     const { ok, reason, tx } = await attempt();
     expect(!ok && reason === wanted, `it ended with ${ok ? "a payment" : reason}, not ${wanted}`);
     expect((await this.received()) === before, "money moved although it was refused");
-    return { id, tx, reason };
+    return { id, tx, reason, kept: amount };
   }
 
   async paid(id, amount, attempt) {
@@ -122,7 +134,7 @@ const TRICKS = {
   async *swap() {
     yield* this.ready();
     yield await this.swapped();
-    yield await this.refused("refused", "CodeChanged", () => this.payer.pay(this.shop.address, AMOUNT));
+    yield await this.refused("refused", "CodeChanged", () => this.payer.pay(this.shop.address, AMOUNT), AMOUNT);
   },
   /** The payment is signed while all is well and reaches the ledger after the swap. */
   async *early() {
@@ -130,7 +142,7 @@ const TRICKS = {
     const signed = await this.payer.signPayment(this.shop.address, AMOUNT);
     yield { id: "signed", tx: null };
     yield await this.swapped();
-    yield await this.refused("refusedLate", "CodeChanged", () => this.payer.send(signed));
+    yield await this.refused("refusedLate", "CodeChanged", () => this.payer.send(signed), AMOUNT);
   },
   /** The code is swapped between the look at it and the approval. */
   async *bait() {
@@ -143,7 +155,8 @@ const TRICKS = {
   /** More at once than the payer allows. */
   async *tooMuch() {
     yield* this.ready({ limits: true });
-    yield await this.refused("refusedLarge", "OverPaymentLimit", () => this.payer.pay(this.shop.address, 6n * UNITS));
+    const large = 6n * UNITS;
+    yield await this.refused("refusedLarge", "OverPaymentLimit", () => this.payer.pay(this.shop.address, large), large);
   },
   /** Small payments, one after the other, until the day is full. */
   async *drip() {
@@ -152,7 +165,7 @@ const TRICKS = {
     const pay = () => this.payer.pay(this.shop.address, small);
     yield await this.paid("drop1", small, pay);
     yield await this.paid("drop2", small, pay);
-    yield await this.refused("refusedDrop", "OverDayLimit", pay);
+    yield await this.refused("refusedDrop", "OverDayLimit", pay, small);
   },
   /** Another token than the one the limits count. */
   async *otherToken() {
@@ -166,7 +179,7 @@ const TRICKS = {
     yield await this.paid("plain", AMOUNT, () => this.payer.payPlain(this.shop.address, AMOUNT));
     const tx = await this.shop.sweep();
     expect((await this.received()) === 0n, "the owner did not take the money");
-    yield { id: "swept", tx };
+    yield { id: "swept", tx, lost: AMOUNT };
   },
 };
 export const TRICK_NAMES = Object.keys(TRICKS);

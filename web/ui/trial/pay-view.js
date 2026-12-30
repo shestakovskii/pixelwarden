@@ -1,0 +1,188 @@
+// The third part of the page "Free trial": any contract of testnet, paid through PixelWarden.
+import { isContract } from "../../../src/payer.js";
+import { tripwireErrorName } from "../../../src/network.js";
+import { parseAmount, readTerms } from "../../../src/terms.js";
+import { $, element, short } from "../dom.js";
+import { t } from "../i18n/i18n.js";
+import { explorerLink } from "../run-view.js";
+import { status } from "../status.js";
+import { DECIMALS, plain, trouble } from "./words.js";
+
+const STATUS = {
+  NotApproved: { look: "", sign: "info" },
+  Unchanged: { look: "ok", sign: "ok" },
+  NextAccepted: { look: "ok", sign: "ok" },
+  Changed: { look: "tripped", sign: "bad" },
+};
+
+/** openShop: gives a demo shop to pay. onOutcome(good): the contract has let something through, or refused it. */
+export function createPayView({ session, openShop, onOutcome }) {
+  const find = $("find");
+  const limits = $("limits-form");
+  const pay = $("pay-form");
+  let target = null; // the contract that was looked at
+  let seen = null; // { wasmHash, status, limits } of it
+  let owner = null; // for whom it was looked at
+  let note = null; // { words, failed, running }
+  let answer = null; // { ok, words } of what was done last
+
+  const limitTexts = ({ token, perPayment, perDay, spent, until }) => [
+    perPayment && t("passport.limit.payment", { amount: perPayment }),
+    perDay && t("passport.limit.day", { amount: perDay, spent }),
+    until && t("passport.limit.until", { day: until }),
+    t("passport.limit.token", { token }),
+  ].filter(Boolean).join(" ");
+
+  function historyItem({ time, did, target: address, tx, amount, reason }) {
+    const item = element("li");
+    const words = t(`pay.did.${did}`, { amount: amount ?? "", reason: reason ?? "" });
+    item.append(element("span", new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), " ", element("b", words), " ");
+    item.append(explorerLink(short(address), `contract/${address}`));
+    if (tx) item.append(" ", explorerLink(t("story.transaction"), `tx/${tx}`));
+    return item;
+  }
+
+  function render() {
+    const { payer, busy, history } = session;
+    if (seen && payer?.address !== owner) target = seen = answer = null; // another wallet has other approvals
+    $("pay-need").hidden = Boolean(payer);
+    for (const button of document.querySelectorAll("#pay button")) button.disabled = busy || !payer;
+    $("pay").classList.toggle("is-running", Boolean(note?.running));
+    $("pay-note").textContent = note ? t(...note.words) : "";
+    $("pay-note").classList.toggle("shimmer", Boolean(note?.running));
+    $("pay-note").classList.toggle("error", Boolean(note?.failed));
+    $("pay-outcome").hidden = !answer;
+    if (answer) {
+      $("pay-outcome").dataset.state = answer.ok ? "ok" : "held";
+      $("pay-outcome").replaceChildren(...answer.words.map((words, i) => element(i ? "span" : "b", t(...words))));
+    }
+
+    $("target").hidden = !seen;
+    if (seen) {
+      const { look, sign } = STATUS[seen.status];
+      $("target").className = look;
+      $("target-title").textContent = t(`pay.status.${seen.status}`);
+      $("target-status").replaceChildren(status(sign, "", seen.status));
+      $("target-address").replaceChildren(explorerLink(target, `contract/${target}`));
+      $("target-code").textContent = seen.wasmHash;
+      $("target-limits").textContent = seen.limits ? limitTexts(seen.limits) : t("pay.limits.none");
+      const isApproved = ["Unchanged", "NextAccepted"].includes(seen.status);
+      $("approve-box").hidden = isApproved;
+      $("limits-lift").hidden = !seen.limits;
+      pay.hidden = !isApproved;
+    }
+    $("history").hidden = !history.length;
+    $("history-list").replaceChildren(...history.map(historyItem));
+  }
+
+  /** One thing with the ledger. Gives false when it failed, and then says why. */
+  async function wait(words, work) {
+    if (session.busy) return false;
+    note = { words, running: true };
+    try {
+      await session.run(work);
+      note = null;
+      return true;
+    } catch (error) {
+      // The contract says no to a question too, for example about something that is not a contract with code.
+      const reason = tripwireErrorName(error.message);
+      note = { words: reason ? [`refusal.${reason}`] : trouble(error), failed: true };
+      return false;
+    } finally {
+      render();
+    }
+  }
+
+  async function read(payer) {
+    const [{ wasmHash, status }, terms] = await Promise.all([
+      payer.look(target),
+      readTerms(session.testnet, session.tripwire, payer.address, target),
+    ]);
+    seen = { wasmHash, status, limits: terms.limits };
+    owner = payer.address;
+  }
+
+  function look() {
+    const address = find.elements.contract.value.trim();
+    const isGood = isContract(address);
+    $("find-error").textContent = isGood ? "" : t(address ? "check.badContract" : "check.noContract");
+    find.elements.contract.setAttribute("aria-invalid", String(!isGood));
+    if (!isGood) return find.elements.contract.focus();
+    seen = answer = null;
+    target = address;
+    return wait(["check.reading"], read);
+  }
+
+  /** act(payer) gives { ok, reason, tx }. did: how the history calls it, and how it calls a refusal. */
+  async function send(act, did, refusedAs, amount = null) {
+    answer = null;
+    await wait(["pay.sending"], async (payer) => {
+      const { ok, reason, tx } = await act(payer);
+      const words = amount === null ? {} : { amount: plain(amount) };
+      session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
+      answer = { ok, words: ok ? [[`pay.done.${did}`, words]] : [["pay.refused"], [`refusal.${reason}`]] };
+      onOutcome(ok);
+      await read(payer);
+    });
+  }
+
+  find.addEventListener("submit", (event) => {
+    event.preventDefault();
+    look();
+  });
+  find.addEventListener("input", () => {
+    $("find-error").textContent = "";
+    find.elements.contract.removeAttribute("aria-invalid");
+  });
+  $("demo-shop").addEventListener("click", async () => {
+    let shop = null;
+    if (await wait(["trick.preparing"], async () => (shop = await openShop()))) {
+      find.elements.contract.value = shop.address;
+      look();
+    }
+  });
+  // What was looked at is what is approved: when other code runs there by then, the contract refuses.
+  $("approve").addEventListener("click", () => send((payer) => payer.approve(target, seen.wasmHash), "approved", "notApproved"));
+
+  /** Empty: null, no such limit. Not an amount: undefined, and it says so. */
+  function amountOf(field, error, { needed }) {
+    const text = field.value.trim();
+    const units = text ? parseAmount(text, DECIMALS) : null;
+    const isGood = text ? units !== null && units > 0n : !needed;
+    error.textContent = isGood ? "" : t("pay.badAmount");
+    field.setAttribute("aria-invalid", String(!isGood));
+    if (isGood) return units;
+    field.focus();
+    return undefined;
+  }
+  limits.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { perPayment, perDay } = limits.elements;
+    const one = amountOf(perPayment, $("limits-error"), { needed: !perDay.value.trim() });
+    if (one === undefined) return;
+    const day = amountOf(perDay, $("limits-error"), { needed: false });
+    if (day === undefined) return;
+    send(async (payer) => {
+      const before = await payer.terms(target); // the day until which it may be paid is not in this form, so it stays
+      return payer.setLimits(target, { perPayment: one, perDay: day, until: before.limits?.until ?? null });
+    }, "limited", "notLimited");
+  });
+  $("limits-lift").addEventListener("click", () => send((payer) => payer.setLimits(target, null), "lifted", "notLimited"));
+  pay.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const units = amountOf(pay.elements.amount, $("pay-error"), { needed: true });
+    if (units === undefined) return;
+    send((payer) => payer.pay(target, units), "paid", "refused", units);
+  });
+
+  session.addEventListener("change", render);
+  window.addEventListener("pw:locale", render);
+  render();
+  return {
+    /** The address of this page may name a contract: the passport of the main page leads here with one. */
+    fill(address) {
+      find.elements.contract.value = address;
+      if (session.payer && isContract(address)) look();
+    },
+  };
+}
