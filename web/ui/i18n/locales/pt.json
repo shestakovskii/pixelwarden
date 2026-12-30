@@ -647,6 +647,7 @@
   "pay.done.approved": "Autorizado. Já pode pagar este contrato.",
   "pay.done.limited": "Os seus limites estão definidos.",
   "pay.done.lifted": "Os seus limites foram removidos.",
+  "pay.lostEnd": "A data final anterior já tinha passado. Os novos limites não têm data final.",
   "pay.done.paid": "{amount} XLM pagos.",
   "pay.history": "O que esta carteira fez aqui",
   "pay.did.approved": "Código autorizado",

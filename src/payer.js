@@ -8,12 +8,11 @@ export const isContract = (address) => StrKey.isValidContract(address);
 
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
-/** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away.
- * An end time that has passed is not sent again: the contract refuses it. The new limits then have no end. now: seconds. */
-export const changedLimits = (before, { perPayment, perDay }, now = Date.now() / 1000) => ({
+/** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away. */
+export const changedLimits = (before, { perPayment, perDay }) => ({
   perPayment: perPayment ?? before?.per_payment ?? null,
   perDay: perDay ?? before?.per_day ?? null,
-  until: before?.until > now ? before.until : null,
+  until: before?.until ?? null,
 });
 
 /**
@@ -54,6 +53,18 @@ export class Payer {
   setLimits(target, limits) {
     const value = limits ? args.limits({ token: XLM, ...limits }) : xdr.ScVal.scvVoid();
     return this.#attempt(this.#ours("set_limits", args.address(target), value));
+  }
+
+  /**
+   * Sets changedLimits. An end time that has passed would be refused, so then the new limits have none, and lostEnd is true.
+   * The contract says whether it has passed: the clock of this computer may be wrong, and a limit would be lost by it.
+   */
+  async changeLimits(target, before, asked) {
+    const limits = changedLimits(before, asked);
+    const first = await this.setLimits(target, limits);
+    if (first.ok || first.reason !== "InvalidLimits" || limits.until === null) return first;
+    const second = await this.setLimits(target, { ...limits, until: null });
+    return { ...second, lostEnd: second.ok };
   }
 
   #payment(target, amount, token) {

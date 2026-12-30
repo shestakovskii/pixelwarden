@@ -647,6 +647,7 @@
   "pay.done.approved": "Freigegeben. Du kannst diesen Vertrag jetzt zahlen.",
   "pay.done.limited": "Deine Grenzen sind gesetzt.",
   "pay.done.lifted": "Deine Grenzen sind aufgehoben.",
+  "pay.lostEnd": "Die alte Endzeit war vorbei. Die neuen Grenzen haben keine Endzeit.",
   "pay.done.paid": "{amount} XLM bezahlt.",
   "pay.history": "Was diese Wallet hier tat",
   "pay.did.approved": "Code freigegeben",

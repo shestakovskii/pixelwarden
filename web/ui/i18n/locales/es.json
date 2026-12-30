@@ -647,6 +647,7 @@
   "pay.done.approved": "Autorizado. Ya puedes pagar este contrato.",
   "pay.done.limited": "Tus límites están puestos.",
   "pay.done.lifted": "Tus límites se quitaron.",
+  "pay.lostEnd": "La fecha límite anterior ya había pasado. Los nuevos límites no tienen fecha límite.",
   "pay.done.paid": "{amount} XLM pagados.",
   "pay.history": "Qué hizo este monedero aquí",
   "pay.did.approved": "Código autorizado",

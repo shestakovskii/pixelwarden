@@ -64,6 +64,7 @@ export class FakeNetwork {
       if (write) this.approvals.set(first, toHex(second));
       return null;
     }
+    if (method === "set_limits" && second?.until != null && second.until <= BigInt(Math.floor(Date.now() / 1000))) return "InvalidLimits";
     if (method === "set_limits") return write && this.limits.set(first, second), null;
     assert.equal(method, "guarded_transfer");
     const limits = this.limits.get(second);
@@ -102,4 +103,4 @@ export class FakeNetwork {
     return { status: [!approved ? "NotApproved" : approved === this.code.get(second) ? "Unchanged" : "Changed"] };
   }
 }
-const NUMBERS = { NotApproved: 1, CodeChanged: 2, UnexpectedCode: 4, OverPaymentLimit: 8, OverDayLimit: 9, OtherToken: 10 };
+const NUMBERS = { NotApproved: 1, CodeChanged: 2, UnexpectedCode: 4, OverPaymentLimit: 8, OverDayLimit: 9, OtherToken: 10, InvalidLimits: 12 };

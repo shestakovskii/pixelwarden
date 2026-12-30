@@ -647,6 +647,7 @@
   "pay.done.approved": "Autorisé. Vous pouvez payer ce contrat maintenant.",
   "pay.done.limited": "Vos limites sont fixées.",
   "pay.done.lifted": "Vos limites sont retirées.",
+  "pay.lostEnd": "L'ancienne date de fin était passée. Les nouvelles limites n'ont pas de date de fin.",
   "pay.done.paid": "{amount} XLM payés.",
   "pay.history": "Actions de ce portefeuille",
   "pay.did.approved": "Code autorisé",

@@ -647,6 +647,7 @@
   "pay.done.approved": "Approved. You can pay this contract now.",
   "pay.done.limited": "Your limits are set.",
   "pay.done.lifted": "Your limits are removed.",
+  "pay.lostEnd": "The old end time had passed. The new limits have no end time.",
   "pay.done.paid": "{amount} XLM paid.",
   "pay.history": "What this wallet did here",
   "pay.did.approved": "Code approved",

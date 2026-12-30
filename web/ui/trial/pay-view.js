@@ -1,5 +1,5 @@
 // The third part of the page "Free trial": any contract of testnet, paid through PixelWarden.
-import { XLM, changedLimits, isContract } from "../../../src/payer.js";
+import { XLM, isContract } from "../../../src/payer.js";
 import { tripwireErrorName } from "../../../src/network.js";
 import { parseAmount, readTerms } from "../../../src/terms.js";
 import { $, element, short } from "../dom.js";
@@ -124,10 +124,10 @@ export function createPayView({ session, openShop, onOutcome }) {
     answer = null;
     let isRead = true;
     const isDone = await wait(["pay.sending"], async (payer) => {
-      const { ok, reason, tx } = await act(payer);
+      const { ok, reason, tx, lostEnd } = await act(payer);
       const words = amount === null ? {} : { amount: plain(amount) };
       session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
-      answer = { ok, words: ok ? [[`pay.done.${did}`, words]] : [["pay.refused"], [`refusal.${reason}`]] };
+      answer = { ok, words: ok ? [[`pay.done.${did}`, words], ...(lostEnd ? [["pay.lostEnd"]] : [])] : [["pay.refused"], [`refusal.${reason}`]] };
       onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen.limits) });
       isRead = await read(payer).then(() => true, () => false);
     });
@@ -177,7 +177,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     send(async (payer) => {
       const before = await payer.terms(target); // a field that is left empty changes nothing
       if (before.limits && before.limits.token !== XLM) throw new WalletError("pay.otherCoin"); // not replaced silently
-      return payer.setLimits(target, changedLimits(before.limits, { perPayment: one, perDay: day }));
+      return payer.changeLimits(target, before.limits, { perPayment: one, perDay: day });
     }, "limited", "notLimited");
   });
   $("limits-lift").addEventListener("click", () => send((payer) => payer.setLimits(target, null), "lifted", "notLimited"));
