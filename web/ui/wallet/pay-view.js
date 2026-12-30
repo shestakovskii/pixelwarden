@@ -162,14 +162,28 @@ export function createPayView({ session, openShop, onOutcome }) {
     }
   });
   // What was looked at is what is approved: when other code runs there by then, the contract refuses.
-  $("approve").addEventListener("click", () => send(async (payer) => {
+  $("approve").addEventListener("click", async () => {
     const own = ownLimits();
-    if (own) {
-      const limited = await payer.setLimits(target, own);
-      if (!limited.ok) return limited; // without its limits it is not approved
-    }
-    return payer.approve(target, seen.wasmHash);
-  }, "approved", "notApproved"));
+    const { wasmHash } = seen;
+    let isLimited = false;
+    await send(async (payer) => {
+      if (own) {
+        const limited = await payer.setLimits(target, own);
+        if (!limited.ok) return limited; // without its limits it is not approved
+        isLimited = true;
+        session.note({ did: "limited", target, tx: limited.tx });
+      }
+      try {
+        return await payer.approve(target, wasmHash);
+      } catch (error) {
+        if (isLimited) await read(payer).catch(() => (seen = null)); // the limits it shows are old
+        throw error;
+      }
+    }, "approved", "notApproved");
+    if (!isLimited || answer) return;
+    answer = { ok: true, words: [["pay.onlyLimits"]] }; // the second signature failed, the first one counts
+    render();
+  });
 
   /** Empty: null. Not an amount: undefined, and it says so. */
   function amountOf(field, error, { needed }) {

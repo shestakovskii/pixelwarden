@@ -4,10 +4,11 @@ import { formatAmount } from "../../../src/terms.js";
 import { $, button, element } from "../dom.js";
 import { applyI18n, getLocale, t } from "../i18n/i18n.js";
 import { nameOf } from "./names.js";
-import { tell, trouble, xlm } from "./words.js";
+import { tell, trouble } from "./words.js";
 
 const EXAMPLE = 400_000_000n; // 40 XLM
 const DAY = 17_280; // ledgers, one in about 5 seconds
+const worth = ({ amount, decimals, symbol }) => `${formatAmount(amount, decimals)} ${symbol}`;
 const STATES = ["Unchanged", "NextAccepted", "Changed", "Account"];
 
 /** openShop: gives a demo shop for the example. onClosed(): a right is gone. */
@@ -30,7 +31,12 @@ export function createRightsView({ session, overview, openShop, onClosed }) {
   }
 
   const close = async ({ token, spender }) => {
-    if (await act(["pay.sending"], (payer) => payer.allow(token, spender, 0n), ["rights.closed"])) onClosed();
+    const isClosed = await act(["pay.sending"], async (payer) => {
+      const tx = await payer.allow(token, spender, 0n);
+      overview.forget({ token, spender });
+      return tx;
+    }, ["rights.closed"]);
+    if (isClosed) onClosed();
   };
 
   const example = () =>
@@ -54,7 +60,7 @@ export function createRightsView({ session, overview, openShop, onClosed }) {
     const item = element("li");
     const state = element("span", "", { class: `state ${status === "Changed" ? "bad" : ""}` });
     const code = STATES.includes(status) ? `${t(`rights.status.${status}`)} ` : "";
-    state.append(element("b", t("rights.may", { amount: `${formatAmount(amount, decimals)} ${symbol}` })), element("small", code + endOf(until)));
+    state.append(element("b", t("rights.may", { amount: worth({ amount, decimals, symbol }) })), element("small", code + endOf(until)));
     const act = button("rights.close", () => close(right));
     act.disabled = session.busy;
     item.append(nameOf(spender), state, act);
@@ -65,17 +71,20 @@ export function createRightsView({ session, overview, openShop, onClosed }) {
   function render() {
     const { data, state } = overview;
     const open = data?.open ?? [];
-    const sum = open.filter(({ token }) => token === XLM).reduce((total, { amount }) => total + amount, 0n);
+    const sums = new Map(); // by coin: two coins may have the same name
+    for (const { token, amount, ...coin } of open) sums.set(token, { ...coin, amount: (sums.get(token)?.amount ?? 0n) + amount });
     $("rights-list").replaceChildren(...open.map(row));
-    $("rights-none").hidden = !data || open.length > 0;
+    $("rights-none").hidden = !data || open.length + data.foreign + data.morePairs > 0; // only if nothing was left out
     $("rights-example").hidden = !data || open.length > 0;
     $("rights-example").disabled = session.busy;
-    $("rights-sum").textContent = open.length ? t("rights.sum", { amount: xlm(sum) }) : "";
+    $("rights-sum").textContent = open.length ? t("rights.sum", { amount: [...sums.values()].map(worth).join(", ") }) : "";
     const day = data && new Date(data.since).toLocaleDateString(getLocale(), { day: "numeric", month: "long" });
     $("rights-scope").textContent = data ? t("rights.scope", { day }) : "";
     $("rights-foreign").textContent = data?.foreign ? t("rights.foreign", { count: data.foreign }) : "";
     $("rights-more").textContent = data?.morePairs ? t("rights.more", { count: data.morePairs }) : "";
-    const shown = note ?? (state ? { words: [`dash.${state}`], running: state === "reading", failed: state === "failed" } : null);
+    const reading = state && { words: [`dash.${state}`], running: state === "reading", failed: state === "failed" };
+    const isOver = state === "failed" && !note?.running && !note?.failed; // what went well is said until something else goes wrong
+    const shown = isOver ? reading : (note ?? reading);
     tell($("rights-note"), shown?.words, shown?.tx);
     $("rights-note").classList.toggle("shimmer", Boolean(shown?.running));
     $("rights-note").classList.toggle("error", Boolean(shown?.failed));

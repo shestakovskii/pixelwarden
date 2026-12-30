@@ -25,7 +25,7 @@ export class Session extends EventTarget {
     super();
     Object.assign(this, { testnet, tripwire });
     this.#storage = storage;
-    this.#cards = { ...this.#read(CARDS) }; // a list, if somebody has put one there, would not keep new ones
+    this.#readCards();
   }
 
   #tell = () => this.dispatchEvent(new Event("change"));
@@ -38,6 +38,11 @@ export class Session extends EventTarget {
     } catch {
       return null;
     }
+  }
+
+  /** Another window may have written some meanwhile. A list, if somebody has put one there, would not keep new ones. */
+  #readCards() {
+    this.#cards = { ...(this.#read(CARDS) ?? this.#cards) };
   }
 
   #save(name, value) {
@@ -65,6 +70,7 @@ export class Session extends EventTarget {
   /** Limits in the smallest units, or null. They are for the contracts this wallet will approve; the ledger keeps them for each one. */
   register({ name, perPayment, perDay }) {
     const { address } = this.payer;
+    this.#readCards();
     this.#cards[address] = { name, perPayment: perPayment && String(perPayment), perDay: perDay && String(perDay) };
     this.#save(CARDS, JSON.stringify(this.#cards));
     if (this.kind === "practice") this.#save(SHOWN, address);
@@ -94,6 +100,7 @@ export class Session extends EventTarget {
   /** The practice wallet is gone with its key; a wallet of the visitor is only let go. */
   leave() {
     if (this.kind === "practice") {
+      this.#readCards();
       delete this.#cards[this.payer.address];
       for (const name of [KEY, SHOWN]) this.#save(name, null);
       this.#save(CARDS, JSON.stringify(this.#cards));

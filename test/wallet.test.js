@@ -8,6 +8,10 @@ import { onPage } from "../testing/fake-page.js";
 import { createLedgerLine } from "../web/ui/ledger-line.js";
 import { createChip, registeredHere } from "../web/ui/wallet/chip.js";
 import { Overview, today } from "../web/ui/wallet/overview.js";
+import { createDashboard } from "../web/ui/wallet/dashboard-view.js";
+import { createPayView } from "../web/ui/wallet/pay-view.js";
+import { createRightsView } from "../web/ui/wallet/rights-view.js";
+import { WalletError } from "../web/ui/wallet/own-wallet.js";
 import { Session } from "../web/ui/wallet/session.js";
 
 const at = (n) => StrKey.encodeContract(new Uint8Array(32).fill(n));
@@ -31,6 +35,7 @@ test("the sum of a day counts only contracts that can be paid", () => {
     today([one("Unchanged", 10n, 4n), one("NextAccepted", 5n, 5n), one("Unchanged", null, null), one("Changed", 100n, 100n), one("Unknown", 100n, 100n)]),
     { left: 9n, all: 15n, free: 1 },
   );
+  assert.deepEqual(today([{ ...one("Unchanged", null, null), otherCoin: true }]), { left: 0n, all: 0n, free: 0 }, "limits in another coin let no XLM through");
   assert.deepEqual(today([one("Unchanged", null, 0n)]), { left: 0n, all: 0n, free: 0 }, "its end has passed: it is not without a limit");
 });
 
@@ -262,4 +267,119 @@ test("more contracts than are listed are counted", async (context) => {
   await soon();
   assert.equal(overview.data.contracts.length, 8);
   assert.equal(overview.data.moreContracts, 19);
+});
+
+test("what is not listed counts too: swapped code, the sum of a day, and what nobody has looked at", async (context) => {
+  context.mock.method(globalThis, "fetch", async () => ({ ok: false, status: 404 }));
+  const { net, session, overview } = await registered({ targets: Array.from({ length: 27 }, (_, i) => i + 1) });
+  for (let n = 5; n <= 27; n++) net.code.set(at(n), CODES.b);
+  await session.payer.setLimits(at(4), { perPayment: null, perDay: 30n, until: null });
+  session.register(card);
+  await soon();
+  const { contracts, swapped, unread, today: sum } = overview.data;
+  assert.equal(contracts.length, 8);
+  assert.ok(contracts.every(({ status }) => status === "Changed"));
+  assert.deepEqual([swapped, unread], [23, 3], "the latest 24 are looked at: 27 to 4");
+  assert.deepEqual(sum, { left: 30n, all: 30n, free: 0 });
+});
+
+test("two windows do not take each other's wallets away", () => {
+  const storage = new Storage();
+  const [one, other] = [begin(storage), begin(storage)];
+  const [first, second] = [own(), own()];
+  other.use("varial", second);
+  other.register({ name: "Second", perPayment: 5n, perDay: null });
+  one.use("varial", first);
+  one.register({ name: "First", perPayment: null, perDay: null });
+  const later = begin(storage);
+  later.use("varial", second);
+  assert.deepEqual(later.card, { name: "Second", perPayment: 5n, perDay: null });
+  assert.deepEqual(Object.keys(JSON.parse(storage.get(CARDS))).sort(), [first.address, second.address].sort());
+});
+
+const idle = () => Object.assign(new EventTarget(), { payer: { address: "G" }, busy: false, balance: undefined });
+const found = (data, state = null) => Object.assign(new EventTarget(), { data: data && { contracts: [], moreContracts: 0, today: today([]), swapped: 0, unread: 0, open: [], foreign: 0, morePairs: 0, ledger: 1000, since: "2026-12-24T00:00:00Z", ...data }, state });
+
+test("the dashboard says that all is well only after it has read everything", () =>
+  onPage(() => {
+    const shown = (data, state) => {
+      createDashboard({ session: idle(), overview: found(data, state) });
+      return document.getElementById("dash-tiles").children.map(({ words }) => words);
+    };
+    const fine = /no approved contract has other code/;
+    for (const state of [null, "reading", "failed"]) assert.ok(shown(null, state).every((words) => !fine.test(words) && !/\d/.test(words)), String(state));
+    assert.match(shown({})[2], fine);
+    const [, sum, needs] = shown({ unread: 2 });
+    assert.doesNotMatch(needs, fine);
+    assert.match(needs, /not read: 2/);
+    assert.match(sum, /not read: 2/);
+    assert.match(shown({ swapped: 9 })[2], /9 swapped code/);
+  }));
+
+test("rights: each coin has its own sum, and nobody is said only if nothing was left out", () =>
+  onPage(() => {
+    const see = (data, state) => {
+      createRightsView({ session: idle(), overview: found(data, state), openShop: null, onClosed: null });
+      return { sum: document.getElementById("rights-sum").textContent, nobody: !document.getElementById("rights-none").hidden };
+    };
+    const right = (token, symbol, amount) => ({ token, symbol, decimals: 7, spender: at(1), amount, until: null, status: "Unchanged" });
+    assert.deepEqual(see({ open: [right(at(8), "USDC", 500_000_000n)] }), { sum: "50 USDC can still be taken", nobody: false });
+    assert.equal(see({ open: [right(XLM, "XLM", 10_000_000n), right(at(8), "USDC", 5n), right(XLM, "XLM", 5_000_000n)] }).sum, "1.5 XLM, 0.0000005 USDC can still be taken");
+    assert.deepEqual(see({}), { sum: "", nobody: true });
+    for (const left of [{ foreign: 1 }, { morePairs: 1 }, null]) assert.equal(see(left).nobody, false);
+  }));
+
+test("a right that was closed is gone from the list even if the ledger is silent then, and the silence is said", async (context) => {
+  context.mock.method(globalThis, "fetch", async () => ({ ok: false, status: 404 }));
+  context.mock.method(console, "warn", () => {});
+  const { net, session, overview } = await registered({ targets: [1] });
+  await session.payer.allow(XLM, at(1), 40n, 9000);
+  overview.know({ token: XLM, spender: at(1) });
+  session.register(card);
+  overview.know({ token: XLM, spender: at(1) });
+  await overview.read();
+  await onPage(async () => {
+    createRightsView({ session, overview, openShop: null, onClosed: () => {} });
+    const rows = () => document.getElementById("rights-list").children;
+    assert.equal(rows().length, 1);
+    net.server.getLatestLedger = async () => { throw new Error("silent"); };
+    rows()[0].children[2].click();
+    await soon();
+    assert.equal(net.allowances.get(at(1)), 0n);
+    assert.equal(rows().length, 0);
+    assert.match(document.getElementById("rights-note").textContent, /did not answer/);
+  });
+});
+
+test("approve with limits: when only the first signature is given, it is said and shown", async (context) => {
+  context.mock.method(globalThis, "fetch", async () => ({ ok: false, status: 404 }));
+  const { net, session } = await registered();
+  net.code.set(at(1), CODES.a);
+  session.register({ name: "Mine", perPayment: 50_000_000n, perDay: null });
+  await soon();
+  await onPage(async () => {
+    const $ = (id) => document.getElementById(id);
+    createPayView({ session, openShop: null, onOutcome: () => {} }).fill(at(1));
+    await soon();
+    assert.match($("approve-limits").textContent, /up to 5 XLM/);
+    const approve = session.payer.approve;
+    session.payer.approve = async () => {
+      net.code.set(at(1), CODES.b); // swapped just then: the next approval has to show it first
+      throw new WalletError("wallet.declined");
+    };
+    $("approve").click();
+    await soon();
+    assert.equal(net.limits.get(at(1)).per_payment, 50_000_000n);
+    assert.match($("pay-note").textContent, /You said no/);
+    assert.match($("pay-outcome").words, /Your limits were set/);
+    assert.match($("target-limits").textContent, /5/);
+    assert.equal($("target-code").textContent, CODES.b);
+    assert.deepEqual(session.history.map(({ did }) => did), ["limited"]);
+
+    session.payer.approve = approve;
+    $("approve").click();
+    await soon();
+    assert.equal(net.approvals.get(at(1)), CODES.b);
+    assert.deepEqual(session.history.map(({ did }) => did), ["approved", "limited"], "the limits are not set twice");
+  });
 });

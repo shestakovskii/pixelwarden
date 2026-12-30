@@ -7,11 +7,12 @@ import { leftToday } from "../../../src/terms.js";
 const LISTED = 8; // contracts
 const LOOKED_AT = 24; // so many are asked for their state
 
+const isSwapped = ({ status }) => status === "Changed";
 const same = (one, other) => one.token === other.token && one.spender === other.spender;
 
 /** "change": `data` or `state` is another one. */
 export class Overview extends EventTarget {
-  data = null; // { contracts, moreContracts, open, foreign, morePairs, ledger, since }, null: not read yet
+  data = null; // { contracts, moreContracts, today, swapped, unread, open, foreign, morePairs, ledger, since }, null: not read yet
   state = null; // "reading", "failed", or null
   #session;
   #owner = null;
@@ -55,6 +56,11 @@ export class Overview extends EventTarget {
     this.#known.push(pair);
   }
 
+  /** A right that was just closed on this page: it is gone, even if the ledger cannot be read again now. */
+  forget(pair) {
+    if (this.data) this.data = { ...this.data, open: this.data.open.filter((one) => !same(one, pair)) };
+  }
+
   /** again: also search the ledger once more, not only look at what is known. */
   async read({ again = false } = {}) {
     const { payer, testnet, tripwire } = this.#session;
@@ -80,6 +86,10 @@ export class Overview extends EventTarget {
       this.data = {
         contracts: contracts.slice(0, LISTED),
         moreContracts: Math.max(0, contracts.length - LISTED) + Math.max(0, approved.length - LOOKED_AT),
+        // These count what is not listed too.
+        today: today(contracts),
+        swapped: contracts.filter(isSwapped).length,
+        unread: contracts.filter(({ status }) => status === "Unknown").length + Math.max(0, approved.length - LOOKED_AT),
         open: open.map((one, i) => ({ ...one, status: statuses[i] })),
         foreign,
         morePairs: more,
@@ -105,19 +115,18 @@ export class Overview extends EventTarget {
       targets.slice(0, LOOKED_AT).map(async (target) => {
         const [{ status, wasmHash }, { limits, spent }] = await Promise.all([this.#look(target), payer.terms(target)]);
         const counts = limits?.token === XLM;
-        return { target, status, wasmHash, limits, perDay: counts ? limits.per_day : null, left: counts ? leftToday(limits, spent) : null };
+        return { target, status, wasmHash, limits, perDay: counts ? limits.per_day : null, left: counts ? leftToday(limits, spent) : null, otherCoin: Boolean(limits) && !counts };
       }),
     );
-    const isSwapped = ({ status }) => status === "Changed";
     const approved = looked.filter(({ status }) => status !== "NotApproved");
     return [...approved.filter(isSwapped), ...approved.filter((one) => !isSwapped(one))];
   }
 }
 
-/** What all shops together may still get today: { left, all, free }. free: how many contracts have no limit for a day. */
+/** How many XLM all shops together may still get today: { left, all, free }. free: how many have no limit for a day. Limits in another coin let no XLM through. */
 export function today(contracts) {
   const payable = contracts.filter(({ status }) => status === "Unchanged" || status === "NextAccepted");
   const limited = payable.filter(({ left }) => left !== null);
   const sum = (name) => limited.reduce((total, one) => total + (one[name] ?? 0n), 0n);
-  return { left: sum("left"), all: sum("perDay"), free: payable.length - limited.length };
+  return { left: sum("left"), all: sum("perDay"), free: payable.filter(({ left, otherCoin }) => left === null && !otherCoin).length };
 }

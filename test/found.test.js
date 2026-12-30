@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Keypair, StrKey, nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
+import { Keypair, StrKey, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { readAllowed, readOpen } from "../src/found.js";
 import { args } from "../src/network.js";
 import { Payer, XLM } from "../src/payer.js";
@@ -30,7 +30,7 @@ function remembering(events) {
   return { server, asked };
 }
 
-test("approvals and allowances are found in events and in operations, each once, the latest first", async () => {
+test("approvals and allowances are found in events and in operations, each once, what the account wrote itself first", async () => {
   const { server, asked } = remembering([
     event(TRIPWIRE, "approved", args.address(at(1))),
     event(XLM, "approve", args.address(at(1)), nativeToScVal("native")),
@@ -48,13 +48,25 @@ test("approvals and allowances are found in events and in operations, each once,
   assert.deepEqual(found, {
     since: "2026-12-23T20:34:58.000Z",
     approved: [at(2), at(1), at(3)],
-    pairs: [{ token: XLM, spender: at(1) }, { token: XLM, spender: at(4) }],
+    pairs: [{ token: XLM, spender: at(4) }, { token: XLM, spender: at(1) }],
   });
   assert.equal(asked.length, 3);
   for (const { filters } of asked) {
     assert.deepEqual(filters.map(({ contractIds }) => contractIds), [undefined, [TRIPWIRE]], "any coin, but only our contract");
-    for (const { topics } of filters) assert.equal(scValToNative(args.address(me)), me, topics[0][1]);
+    for (const { topics } of filters) assert.equal(scValToNative(xdr.ScVal.fromXDR(topics[0][1], "base64")), me, "only what names this account");
+    assert.deepEqual(filters.map(({ topics }) => scValToNative(xdr.ScVal.fromXDR(topics[0][0], "base64"))), ["approve", "approved"]);
   }
+});
+
+test("nonsense that a stranger writes about this account is left out, and stops nothing", async () => {
+  const strange = [undefined, args.symbol("x"), args.i128(5n), args.bytes(new Uint8Array(3)), args.map({ a: args.u32(1) }), xdr.ScVal.scvVoid()];
+  const { server } = remembering([
+    ...strange.map((value) => event(at(50), "approve", ...(value ? [value] : []))),
+    event(XLM, "approve", args.address(at(1))),
+  ]);
+  const own = [call(at(50), "approve"), call(at(50), "approve", args.symbol("x"), args.symbol("y")), call(at(50), "approve", args.address(me), args.symbol("y"))];
+  const { pairs } = await readAllowed({ server }, network, TRIPWIRE, me, { fetcher: horizon(own) });
+  assert.deepEqual(pairs, [{ token: XLM, spender: at(1) }]);
 });
 
 test("a new account has no operations, a silent server is an error, and nobody waits for an old question", async () => {
@@ -75,10 +87,11 @@ test("only what is open is listed, and coins with code of their own cannot crowd
   await payer.allow(XLM, at(2), 0n);
   net.code.set(at(50), CODES.a);
   const noise = Array.from({ length: 60 }, (_, i) => ({ token: at(50), spender: at(100 + i) }));
-  const pairs = [...noise, { token: at(51), spender: at(1) }, { token: XLM, spender: at(1) }, { token: XLM, spender: at(2) }];
+  const crowd = Array.from({ length: 1300 }, (_, i) => ({ token: StrKey.encodeContract(new Uint8Array(32).fill(7).fill(i >> 8, 0, 1).fill(i & 255, 1, 2)), spender: at(1) }));
+  const pairs = [...noise, ...crowd, { token: at(51), spender: at(1) }, { token: XLM, spender: at(1) }, { token: XLM, spender: at(2) }];
   const { open, foreign, more } = await readOpen(net, payer, pairs);
   assert.deepEqual(open, [{ token: XLM, symbol: "XLM", decimals: 7, spender: at(1), amount: 7n, until: 99 }]);
-  assert.deepEqual([foreign, more], [2, 0]);
+  assert.deepEqual([foreign, more], [999, 303], "1000 coins are looked at, and the others are counted");
 });
 
 test("an end that cannot be read is not made up", async () => {

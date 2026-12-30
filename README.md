@@ -85,7 +85,7 @@ The page can also
   itself. It compares names and types, not what a function does. A function that the code has but does not describe is shown too;
 - **register a wallet** ("Wallet"): a practice wallet made in the browser, or your own, Varial or [Albedo](https://albedo.link).
   You give it a name and the limits that every contract you approve will get. No e-mail, no password: name and limits stay
-  in that browser. Then the page shows the balance, what contracts may still get today, and every contract you approved,
+  in that browser. Then the page shows the balance, what contracts may still get today, and the contracts you approved,
   the one whose code was swapped first;
 - **let you trick it yourself** ("Wallet"): seven ways to get at your money, and one of your own, each played on
   testnet against the deployed contract, with a count of what was refused, kept and lost;
@@ -246,9 +246,11 @@ Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.
 - Contracts that the target itself calls, such as the pool behind a vault, are not checked.
 - A token allowance that you gave the target earlier needs no new signature, so a target can spend it
   whatever PixelWarden says. "Who can still take?" on the Wallet page finds and closes such rights, with these gaps: it
-  searches about the last week of the whole ledger and the last 200 operations of the account, so an older right that was
-  given inside a call of another contract is missing. Only coins built into the network are listed. Coins with code of
-  their own are counted, because closing one would mean signing for code that nobody has checked.
+  searches about the last week of the whole ledger and the last 200 operations of the account, so older rights are
+  missing. Only coins built into the network are listed, and it looks at 20 rights at most. Coins with code of their own
+  are counted, because closing one would mean signing for code that nobody has checked. The page says how many it left out.
+- The list of the contracts you approved comes from the same search and from what the browser remembers of the Wallet
+  page, so an older approval may be missing. It looks at 24 contracts, shows eight and counts the others.
 - Anyone can make PixelWarden call a target they approved. Never send tokens to PixelWarden itself or
   give it rights in another contract.
 - The same hash does not mean the code is safe, and says nothing about the contract's stored data. An

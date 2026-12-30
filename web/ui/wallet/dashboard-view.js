@@ -3,7 +3,6 @@ import { XLM } from "../../../src/payer.js";
 import { $, button, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { nameOf } from "./names.js";
-import { today } from "./overview.js";
 import { about, plain, xlm } from "./words.js";
 
 const LOOK = { Unchanged: "ok", NextAccepted: "ok", Changed: "bad", Unknown: "" };
@@ -49,14 +48,16 @@ export function createDashboard({ session, overview, onOpen, onRevoke }) {
     const { balance } = session;
     const { data, state } = overview;
     const contracts = data?.contracts ?? [];
-    const { left, all, free } = today(contracts);
-    const swapped = contracts.filter(({ status }) => status === "Changed").length;
+    const { left, all, free } = data?.today ?? {};
+    const { swapped = 0, unread = 0 } = data ?? {};
+    const notRead = unread ? t("dash.unread", { count: unread }) : "";
+    const notes = (...texts) => texts.filter(Boolean).join(", ");
     const wait = "...";
     const mayGet = all ? t("dash.leftOf", { left: plain(left), all: plain(all) }) : free ? t("dash.unlimited") : xlm(0n);
     $("dash-tiles").replaceChildren(
       tile("balance", balance === null ? t("wallet.empty") : balance === undefined ? wait : about(balance), { look: "kept", note: t("dash.play") }),
-      tile("today", data ? mayGet : wait, { look: "kept", share: all ? Number((left * 100n) / all) / 100 : null, note: data && all && free ? t("dash.free", { count: free }) : "" }),
-      tile("needs", data ? String(swapped) : wait, { look: swapped ? "gone" : "", note: t(swapped ? "dash.swapped" : "dash.fine") }),
+      tile("today", data ? mayGet : wait, { look: "kept", share: all ? Number((left * 100n) / all) / 100 : null, note: notes(all && free ? t("dash.free", { count: free }) : "", notRead) }),
+      tile("needs", data ? String(swapped) : wait, { look: swapped ? "gone" : "", note: notes(swapped ? t("dash.swapped") : data && !unread ? t("dash.fine") : "", notRead) }),
     );
     $("dash-list").replaceChildren(...contracts.map(row));
     $("dash-empty").hidden = !data || contracts.length > 0;

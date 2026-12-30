@@ -24,6 +24,7 @@ export class FakeNetwork {
   allowances = new Map(); // by spender, of XLM
   spent = 0n;
   failure = null; // { at, message }: what the server says about one contract instead of an answer
+  assets = new Set(); // coins built into the network, besides XLM
   leaks = false; // a network where a refused payment moves money all the same
   #count = 0;
 
@@ -32,11 +33,17 @@ export class FakeNetwork {
     this.server = {
       getContractInstance: async (id) => {
         if (this.failure?.at === id) throw new Error(this.failure.message);
-        if (id === XLM) return { executable: { type: "contractExecutableStellarAsset" }, storage: [] };
+        if (id === XLM || this.assets.has(id)) return { executable: { type: "contractExecutableStellarAsset" }, storage: [] };
         if (!this.code.has(id)) throw new Error("Could not obtain contract instance from server");
         return { executable: { type: "contractExecutableWasm", wasmHash: { value: fromHex(this.code.get(id)) } }, storage: [] };
       },
       getContractWasmByHash: async () => wasm,
+      getLedgerEntries: async (...keys) => {
+        assert.ok(keys.length <= 200, "the server takes no more keys");
+        const known = keys.map((key) => ({ key, id: Address.fromScAddress(key.value.contract).toString() })).filter(({ id }) => id === XLM || this.assets.has(id) || this.code.has(id));
+        const type = (id) => (this.code.has(id) ? "contractExecutableWasm" : "contractExecutableStellarAsset");
+        return { entries: known.map(({ key, id }) => ({ key, val: { value: { val: { value: { executable: { type: type(id) } } } } } })) };
+      },
     };
   }
   fund = async (address) => this.balances.set(address, 10_000n * UNITS);

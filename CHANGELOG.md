@@ -5,7 +5,8 @@
 The page only, the contract is the same:
 
 - "Free trial" is now "Wallet". You register a wallet first: a practice wallet or your own, a name, and the limits that
-  every contract you approve will get. No e-mail, no password. The header shows its address, on both pages.
+  every contract you approve will get. No e-mail, no password. The header shows its address, that of a practice wallet
+  on the main page too.
 - A dashboard: the balance, what contracts may still get today, and the contracts you approved, the one with swapped code
   first. An approval can be taken back there.
 - "Who can still take?": rights to take your coins that are still open, found on the ledger, each with a button that

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { canReplaceItself, namedKeepers, readHistory, readKeepers, signaturesNeeded } from "../src/history.js";
+import { canReplaceItself, namedKeepers, readEvents, readHistory, readKeepers, signaturesNeeded } from "../src/history.js";
 import { args, fromHex } from "../src/network.js";
 
 const wasm = (name) => readFile(new URL(`../wasm/${name}.wasm`, import.meta.url));
@@ -18,7 +18,7 @@ function serverWith(events, latestLedger = 25_000) {
     getHealth: async () => ({ latestLedger, oldestLedger: 1_000, oldestLedgerCloseTime: "1000" }),
     getEvents: async ({ startLedger, endLedger }) => {
       asked.push([startLedger, endLedger]);
-      return { events: events[asked.length - 1] ?? [] };
+      return { events: events[(startLedger - 1_020) / 10_000] ?? [] };
     },
   };
 }
@@ -28,7 +28,38 @@ test("the whole time the server remembers is asked for, without gaps", async () 
   const { since, changes } = await readHistory(server, "C1");
   assert.equal(since, new Date(1_000_000).toISOString());
   assert.deepEqual(changes, []);
-  assert.deepEqual(server.asked, [[1_020, 11_020], [11_020, 21_020], [21_020, 31_020]]);
+  assert.deepEqual(server.asked, [[21_020, 31_020], [11_020, 21_020], [1_020, 11_020]]);
+});
+
+/** A server with events of these ledgers that gives the oldest 10000 of what is asked for, as the real one does. */
+function crowded(ledgers) {
+  let asked = 0;
+  const health = { latestLedger: 25_000, oldestLedger: 1_000, oldestLedgerCloseTime: "1000" };
+  const getEvents = async ({ startLedger, endLedger, limit }) => {
+    asked++;
+    return { events: ledgers.filter((ledger) => ledger >= startLedger && ledger < endLedger).slice(0, limit).map((ledger) => ({ ledger })) };
+  };
+  return { server: { getHealth: async () => health, getEvents }, asked: () => asked };
+}
+
+test("a crowd of events hides none: what may be cut off is asked for again in halves", async () => {
+  const ledgers = [2_000, ...Array.from({ length: 15_000 }, (_, i) => 12_000 + Math.floor(i / 10)), 20_999];
+  const { server } = crowded(ledgers);
+  const { since, events } = await readEvents(server, []);
+  assert.deepEqual(events.map(({ ledger }) => ledger), ledgers, "each once, the oldest first");
+  assert.equal(since, new Date(1_000_000).toISOString());
+});
+
+test("more events than anybody can read: it stops, and says from when on it has read everything", async () => {
+  const flood = Array.from({ length: 400_000 }, (_, i) => 11_100 + Math.floor(i / 50));
+  const { server, asked } = crowded([2_000, ...flood, 21_100]);
+  const { since, events } = await readEvents(server, []);
+  assert.ok(asked() <= 45, String(asked()));
+  assert.equal(events.at(-1).ledger, 21_100);
+  const from = 1_000 + (Date.parse(since) / 1000 - 1000) / 5;
+  assert.ok(from > 1_020 && from < 21_100, String(from));
+  const read = events.filter(({ ledger }) => ledger >= from).length;
+  assert.equal(read, flood.filter((ledger) => ledger >= from).length + 1, "nothing after that is missing");
 });
 
 test("changes are listed newest first, and one that was taken back is marked", async () => {

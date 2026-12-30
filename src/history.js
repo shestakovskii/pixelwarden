@@ -2,8 +2,11 @@
 import { scValToNative } from "@stellar/stellar-sdk";
 import { readAccount, retryBusy, toHex } from "./network.js";
 
+const SECONDS = 5; // about as often a ledger is closed
 const WINDOW = 10_000; // ledgers: the server looks through that many for one question
 const AT_ONCE = 5;
+const MOST = 10_000; // events: the server gives no more for one question
+const QUESTIONS = 40; // about 13 are enough, unless somebody writes events by the thousand
 
 /** ["Wasm", hash] of an "executable_update" event. Other kinds have no hash of their own. */
 function codeIn(topic) {
@@ -18,31 +21,33 @@ function toChange({ topic, ledgerClosedAt, txHash }) {
 
 /**
  * Every event that fits the filters and that the public server still remembers, the oldest first: { since, events }.
- * It keeps about a week, `since` says from when on. isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
+ * It keeps about a week, `since` says from when on. That is later when somebody has written more events than anybody can read:
+ * nothing is left out silently. isStale(): nobody waits for the answer any more. Then it stops asking and gives null.
  */
 export async function readEvents(server, filters, isStale = () => false) {
   const { latestLedger, oldestLedger, oldestLedgerCloseTime } = await retryBusy(() => server.getHealth());
-  const starts = [];
+  let ranges = []; // the newest first
   // The oldest ledgers may be dropped while we ask, so those few are left out.
-  for (let from = oldestLedger + 20; from <= latestLedger; from += WINDOW) starts.push(from);
+  for (let from = oldestLedger + 20; from <= latestLedger; from += WINDOW) ranges.unshift({ from, to: from + WINDOW });
   const found = [];
-  while (starts.length) {
+  for (let questions = 0; ranges.length && questions < QUESTIONS; ) {
     if (isStale()) return null;
+    const now = ranges.splice(0, AT_ONCE);
+    questions += now.length;
     const answers = await Promise.all(
-      starts.splice(0, AT_ONCE).map((startLedger) =>
-        retryBusy(() =>
-          server.getEvents({
-            startLedger,
-            endLedger: startLedger + WINDOW,
-            filters,
-            limit: 10_000, // the most it gives: nobody hides a change behind a hundred others
-          }),
-        ),
-      ),
+      now.map(({ from, to }) => retryBusy(() => server.getEvents({ startLedger: from, endLedger: to, filters, limit: MOST }))),
     );
-    found.push(...answers.flatMap(({ events }) => events));
+    const again = now.flatMap(({ from, to }, i) => {
+      const { events } = answers[i];
+      const middle = Math.floor((from + to) / 2);
+      if (events.length < MOST || middle === from) return found.push({ from, events }), [];
+      return [{ from: middle, to }, { from, to: middle }]; // there may be more than it gave: asked again in halves
+    });
+    ranges = [...again, ...ranges];
   }
-  return { since: new Date(Number(oldestLedgerCloseTime) * 1000).toISOString(), events: found };
+  found.sort((a, b) => a.from - b.from);
+  const second = Number(oldestLedgerCloseTime) + (ranges.length ? (ranges[0].to - oldestLedger) * SECONDS : 0);
+  return { since: new Date(second * 1000).toISOString(), events: found.flatMap(({ events }) => events) };
 }
 
 /**

@@ -1,27 +1,32 @@
 // What an account has allowed, found on the ledger: the contracts it approved in PixelWarden, and who may take its coins.
-import { rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Contract, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { readCalls } from "./account.js";
 import { readEvents } from "./history.js";
 import { args, retryBusy } from "./network.js";
-import { readCode } from "./passport.js";
+import { XLM } from "./payer.js";
 import { readToken } from "./terms.js";
 
-const LISTED = 20; // coins that are looked at, and pairs of them
+const LISTED = 20; // pairs that are looked at
+const AT_ONCE = 200; // entries of the ledger: the most the server gives for one question
+const COINS = 5 * AT_ONCE;
+
+/** Anybody can write an event that names this account, with any nonsense in it. */
+const addressIn = (value) => (value?.type === "scvAddress" ? scValToNative(value) : null);
 
 /** What a call of "approve" names after the owner, or null for any other call. Others may write nonsense there. */
 function approvalIn(parameters, owner) {
   try {
-    const [, method, from, whom] = parameters.map(({ value }) => scValToNative(xdr.ScVal.fromXDR(value, "base64")));
-    return method === "approve" && from === owner && typeof whom === "string" ? whom : null;
+    const [, method, from, whom] = parameters.map(({ value }) => xdr.ScVal.fromXDR(value, "base64"));
+    return scValToNative(method) === "approve" && addressIn(from) === owner ? addressIn(whom) : null;
   } catch {
     return null;
   }
 }
 
 /**
- * { since, approved: [contractId], pairs: [{ token, spender }] }, the latest first. Taken from the events of about a week, `since`
- * says from when on, and from the last 200 operations of the account. An older allowance that was given inside a call of another
- * contract is in neither. Null when isStale() says that nobody waits any more.
+ * { since, approved: [contractId], pairs: [{ token, spender }] }. Taken from the events of about a week, `since` says from when on,
+ * and from the last 200 operations of the account. What is older than both is missing. Null when isStale() says that nobody waits
+ * any more. The pairs that the account itself wrote come first: anybody can put others into the events.
  */
 export async function readAllowed(testnet, network, tripwire, owner, { isStale, fetcher } = {}) {
   const topic = (name) => [args.symbol(name).toXDR("base64"), args.address(owner).toXDR("base64"), "**"];
@@ -31,20 +36,12 @@ export async function readAllowed(testnet, network, tripwire, owner, { isStale, 
   ];
   const [seen, calls] = await Promise.all([readEvents(testnet.server, filters, isStale), readCalls(network, owner, fetcher)]);
   if (!seen) return null;
-  const approved = new Set();
+  const told = seen.events.toReversed().map(({ contractId, topic: names }) => ({ token: String(contractId), spender: addressIn(names[2]) }));
+  const written = (calls ?? []).map(({ contractId, parameters }) => ({ token: contractId, spender: approvalIn(parameters, owner) }));
+  const isOurs = ({ token }) => token === tripwire;
   const pairs = new Map();
-  const add = (contract, whom) => {
-    if (contract === tripwire) approved.add(whom);
-    else pairs.set(`${contract} ${whom}`, { token: contract, spender: whom });
-  };
-  for (const { contractId, topic: names } of seen.events.toReversed()) {
-    const whom = scValToNative(names[2]);
-    if (typeof whom === "string") add(String(contractId), whom);
-  }
-  for (const { contractId, parameters } of calls ?? []) {
-    const whom = approvalIn(parameters, owner);
-    if (whom) add(contractId, whom);
-  }
+  for (const pair of [...written, ...told]) if (pair.spender && !isOurs(pair)) pairs.set(`${pair.token} ${pair.spender}`, pair);
+  const approved = new Set([...told, ...written].filter((pair) => pair.spender && isOurs(pair)).map(({ spender }) => spender));
   return { since: seen.since, approved: [...approved], pairs: [...pairs.values()] };
 }
 
@@ -59,12 +56,15 @@ async function readEnd({ server }, token, from, spender) {
   }
 }
 
-/** Something that only calls itself a coin may be gone by now, or never have been one. */
-const isBuiltIn = ({ server }, token) =>
-  readCode(server, token).then(
-    ({ kind }) => kind === "asset",
-    (error) => (/Could not obtain|not found/i.test(error.message) ? false : Promise.reject(error)),
-  );
+/** Those of these coins that are built into the network. One question for 200 of them, so that a crowd of others hides none. */
+async function builtInOf({ server }, tokens) {
+  const keys = new Map(tokens.map((token) => [new Contract(token).getFootprint().toXDR("base64"), token]));
+  const parts = [];
+  for (let i = 0; i < tokens.length; i += AT_ONCE) parts.push([...keys.keys()].slice(i, i + AT_ONCE));
+  const answers = await Promise.all(parts.map((part) => retryBusy(() => server.getLedgerEntries(...part.map((key) => xdr.LedgerKey.fromXDR(key, "base64"))))));
+  const isAsset = ({ val }) => val.value.val.value.executable.type === "contractExecutableStellarAsset";
+  return new Set(answers.flatMap(({ entries }) => entries).filter(isAsset).map(({ key }) => keys.get(key.toXDR("base64"))));
+}
 
 /**
  * Which of these pairs are still open: { open: [{ token, symbol, decimals, spender, amount, until }], foreign, more }.
@@ -72,10 +72,9 @@ const isBuiltIn = ({ server }, token) =>
  * more: coins and pairs that were not looked at. until: a ledger, or null.
  */
 export async function readOpen(testnet, payer, pairs) {
-  const tokens = [...new Set(pairs.map(({ token }) => token))];
-  const asked = tokens.slice(0, LISTED);
-  const answers = await Promise.all(asked.map((token) => isBuiltIn(testnet, token)));
-  const builtIn = new Set(asked.filter((_, i) => answers[i]));
+  const tokens = [...new Set(pairs.map(({ token }) => token))].sort((a, b) => (b === XLM) - (a === XLM));
+  const asked = tokens.slice(0, COINS);
+  const builtIn = await builtInOf(testnet, asked);
   // Only the account itself can have put these here, so nobody else can crowd one out.
   const own = pairs.filter(({ token }) => builtIn.has(token));
   const looked = await Promise.all(
