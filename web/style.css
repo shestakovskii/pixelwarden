@@ -2364,6 +2364,16 @@ dd p {
 #passport .changes code {
   overflow-wrap: anywhere;
 }
+/* The contracts an account has called. */
+.called li + li {
+  margin-top: 12px;
+}
+.called p {
+  margin: 0;
+}
+.called ~ .note {
+  margin-top: 18px;
+}
 /* What to do after an answer. */
 #passport .todo {
   margin: 10px 0 14px;

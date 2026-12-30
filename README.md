@@ -78,6 +78,8 @@ The page can also
 - **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
 - **look at contracts of the public network**, read only: who can replace the code of Blend, Soroswap or Reflector, and how many
   signatures that takes. "Copy a link to this" gives a link that opens the same contract for somebody else;
+- **show which contracts an account has called**: paste an address that starts with G. It lists up to eight contracts from the
+  last 200 operations of the account, and says which of them can have their code replaced;
 - **say what is different in swapped code**: functions that are new, gone or changed, and whether the code can still replace
   itself. It compares names and types, not what a function does;
 - **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on

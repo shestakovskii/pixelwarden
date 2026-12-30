@@ -1,4 +1,5 @@
 import { StrKey } from "@stellar/stellar-sdk";
+import { readCalled, readChangeable } from "../../src/account.js";
 import { compareCode } from "../../src/functions.js";
 import { PUBLIC, TESTNET, args, openServer, retryBusy, toHex } from "../../src/network.js";
 import { readHistory, readKeepers } from "../../src/history.js";
@@ -119,6 +120,26 @@ function shareLink(contractId, isPublic) {
   return node;
 }
 
+/** The contracts an account has called. onOpen(contractId): the visitor wants to see one of them. */
+function accountNodes({ contracts, more, changeable }, onOpen) {
+  if (!contracts.length) return [element("h3", t("account.empty")), element("p", t("account.hint"), { class: "note" })];
+  const list = element("ul", "", { class: "changes called" });
+  for (const { contractId, count, last } of contracts) {
+    const item = element("li");
+    const open = element("button", short(contractId), { type: "button", class: "example", title: contractId });
+    open.addEventListener("click", () => onOpen(contractId));
+    const answer = changeable?.[contractId];
+    const change = changeable
+      ? element("p", t(["reference", "asset"].includes(answer) ? `passport.kind.${answer}` : `account.change.${answer}`))
+      : element("p", t("check.reading"), { class: "shimmer" });
+    item.append(open, " ", t("account.calls", { count, day: last.slice(0, 10) }), change);
+    list.append(item);
+  }
+  const nodes = [element("h3", t("account.title")), element("p", t("account.todo"), { class: "todo" }), list];
+  if (more) nodes.push(element("p", t("passport.diff.more", { count: more })));
+  return [...nodes, element("p", t("account.hint"), { class: "note" })];
+}
+
 /** The form that reads one contract and shows its passport. onRead(): a contract was read. onVerdict(good): there is something to compare, and the answer. */
 export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWatch }) {
   const form = $("check");
@@ -128,6 +149,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
   const networkOf = ({ isPublic }) => (isPublic ? PUBLIC : TESTNET);
   let latest = 0;
   let shown = null;
+  let cameFrom = null; // the list of an account from which the contract being asked about was opened
   let difference = null; // { key, kind, answer or failed }: the code that runs now, and an older one
 
   /** True, false, or null when there is no file or no code to compare it with. */
@@ -190,6 +212,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     }
     const actions = element("div", "", { class: "passport-actions" });
     const link = shareLink(passport.contractId, shown.isPublic);
+    if (shown.from) {
+      const back = element("button", t("account.back"), { type: "button", class: "quiet" });
+      back.addEventListener("click", backTo(shown.from));
+      actions.append(back);
+    }
     if (shown.isPublic) {
       actions.append(link); // PixelWarden and its watch are on testnet only
       return [title, todo, statuses({ passport, approval }), list, actions];
@@ -217,9 +244,24 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     }
     $("passport").className = shown.error ? "" : verdict().look;
     $("passport").replaceChildren(
-      ...(shown.error ? [element("p", t(...shown.error), { class: "error" })] : passportNodes(shown)),
+      ...(shown.error ? [element("p", t(...shown.error), { class: "error" })]
+        : shown.account ? accountNodes(shown.account, openFrom(shown))
+        : passportNodes(shown)),
     );
   }
+
+  /** On testnet whoever called a contract may have approved it too, so the account becomes the payer to compare with. */
+  const openFrom = (list) => (contractId) => {
+    fill({ contractId, owner: list.isPublic ? "" : list.account.address, isPublic: list.isPublic });
+    cameFrom = list;
+    form.requestSubmit();
+  };
+  const backTo = (list) => () => {
+    latest++; // whatever is still being read about the contract is not waited for
+    fill({ contractId: list.account.address, isPublic: list.isPublic });
+    show(list);
+    $("passport").querySelector("button").focus();
+  };
 
   /** Which other code there is to compare with: what the payer approved, the visitor's file, or what ran before the last change. */
   function otherCode({ passport, approval, more }) {
@@ -336,6 +378,28 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     }
   }
 
+  async function checkAccount(address, isPublic, server, outdated) {
+    const suffix = isPublic ? ".public" : "";
+    try {
+      const called = await readCalled(networkOf({ isPublic }), address);
+      if (outdated()) return;
+      if (!called) return refuse([`account.missing${suffix}`]);
+      const list = { account: { address, ...called }, isPublic };
+      show(list);
+      submit.disabled = false; // the rest is a line in the list, nobody has to wait for it
+      reveal();
+      const answers = await Promise.all(
+        called.contracts.map(async ({ contractId }) => [contractId, await readChangeable(server, contractId).catch(() => "unknown")]),
+      );
+      list.account.changeable = Object.fromEntries(answers); // also for whoever comes back to the list
+      if (shown === list) render();
+    } catch (error) {
+      if (!outdated()) refuse(failure(`account.failed${suffix}`, error));
+    } finally {
+      if (!outdated()) submit.disabled = false;
+    }
+  }
+
   /** The payer's approvals are on testnet, so on the public network there is no payer to ask about. */
   const showNetwork = () => ($("owner-field").hidden = form.elements.public.checked);
   form.elements.public.addEventListener("change", showNetwork);
@@ -350,16 +414,22 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     const server = servers[isPublic ? "public" : "testnet"];
     const failed = isPublic ? "check.failed.public" : "check.failed";
     const owner = isPublic ? "" : form.elements.owner.value.trim();
+    const from = cameFrom;
+    cameFrom = null;
     submit.disabled = false;
     askedAt = scrollY;
     wrong.contract = wrong.owner = null;
     showWrong();
-    if (!StrKey.isValidContract(contractId)) return refuseField("contract", contractId ? "check.badContract" : "check.noContract");
+    const isAccount = StrKey.isValidEd25519PublicKey(contractId);
+    if (!isAccount && !StrKey.isValidContract(contractId)) {
+      return refuseField("contract", contractId ? "check.badAddress" : "check.noContract");
+    }
     if (owner && !StrKey.isValidEd25519PublicKey(owner) && !StrKey.isValidContract(owner)) {
       return refuseField("owner", "check.badOwner");
     }
     submit.disabled = true;
     show({ reading: true, isPublic });
+    if (isAccount) return checkAccount(contractId, isPublic, server, outdated);
     try {
       const [passport, approval, terms] = await Promise.all([
         readPassport(server, contractId),
@@ -371,7 +441,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       if (approval?.accepted && passport.wasmHash) {
         store.compareWithApproved(contractId, approval.accepted, passport.wasmHash);
       }
-      show({ passport, approval, terms, isPublic });
+      show({ passport, approval, terms, isPublic, from });
       reveal();
       if (passport.kind === "wasm" && passport.wasm) readMore(passport, server, failed, outdated);
       onRead();

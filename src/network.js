@@ -16,6 +16,7 @@ import {
 
 export const TESTNET = {
   rpcUrl: "https://soroban-testnet.stellar.org",
+  horizon: "https://horizon-testnet.stellar.org",
   passphrase: Networks.TESTNET,
   patience: 20_000, // ms a server may be silent
   explorer: "https://stellar.expert/explorer/testnet",
@@ -24,6 +25,7 @@ export const TESTNET = {
 /** The network with the real money. This project only looks at it: there is a server to ask, and nothing here signs or sends. */
 export const PUBLIC = {
   rpcUrl: "https://mainnet.sorobanrpc.com",
+  horizon: "https://horizon.stellar.org",
   patience: 20_000,
   explorer: "https://stellar.expert/explorer/public",
   pace: { most: 40, per: 10_000 }, // it lets one visitor ask 50 times in 10 seconds, and hangs up on whoever asks more
