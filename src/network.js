@@ -80,6 +80,9 @@ export function tripwireErrorName(message) {
   return code ? (TRIPWIRE_ERRORS[code] ?? null) : null;
 }
 
+/** Who signs: a Keypair, or a wallet of somebody else: { address, signTransaction(xdr) }, which gives back the signed XDR. */
+export const addressOf = (signer) => (signer instanceof Keypair ? signer.publicKey() : signer.address);
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** -32004: the public RPC server is busy. 429/503: rate limit or restart. */
@@ -141,13 +144,14 @@ export class Testnet {
     this.passphrase = passphrase;
   }
 
-  #build(account, operation) {
+  /** seconds: until when the ledger takes it. Whoever signs in a wallet of their own reads it first. */
+  #build(account, operation, seconds = 180) {
     return new TransactionBuilder(account, {
       fee: String(Number(BASE_FEE) * 100),
       networkPassphrase: this.passphrase,
     })
       .addOperation(operation)
-      .setTimeout(180)
+      .setTimeout(seconds)
       .build();
   }
 
@@ -173,12 +177,20 @@ export class Testnet {
 
   /** Simulates and signs, but does not send. Throws if the simulation fails. */
   async sign(signer, operation) {
-    const address = signer.publicKey();
+    const address = addressOf(signer);
+    const isOurs = signer instanceof Keypair;
     const { seqNum } = await retryBusy(() => readAccount(this.server, address));
-    const tx = this.#build(new Account(address, String(seqNum)), operation);
+    const tx = this.#build(new Account(address, String(seqNum)), operation, isOurs ? 180 : 600);
     const prepared = await retryBusy(() => this.server.prepareTransaction(tx));
-    prepared.sign(signer);
-    return prepared;
+    if (isOurs) {
+      prepared.sign(signer);
+      return prepared;
+    }
+    // What a wallet gives back is sent only if it is the transaction that was given to it, now with a signature.
+    const signed = TransactionBuilder.fromXDR(await signer.signTransaction(prepared.toXDR()), this.passphrase);
+    if (toHex(signed.hash()) !== toHex(prepared.hash())) throw new Error("The wallet gave back another transaction. Nothing was sent.");
+    if (!signed.signatures.length) throw new Error("The wallet gave back no signature. Nothing was sent.");
+    return signed;
   }
 
   /** Sends a signed transaction and waits for the ledger to accept or reject it. */

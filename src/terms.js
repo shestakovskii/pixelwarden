@@ -39,3 +39,10 @@ export async function readTerms(testnet, tripwire, owner, target) {
   }
   return seen;
 }
+
+/** "1.5" with 7 decimals is 15000000n. null: not an amount, or finer than the token can be divided. */
+export function parseAmount(text, decimals) {
+  const match = /^(\d{1,15})(?:[.,](\d+))?$/.exec(text.trim());
+  if (!match || (match[2]?.length ?? 0) > decimals) return null;
+  return BigInt(match[1] + (match[2] ?? "").padEnd(decimals, "0"));
+}
