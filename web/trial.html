@@ -75,7 +75,7 @@
 
     <main id="top">
       <section class="chapter" data-mood="listening" id="wallet" aria-labelledby="wallet-title">
-        <p class="mark" aria-hidden="true"><b>01</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
         <h2 id="wallet-title" data-i18n="wallet.title">First, a wallet</h2>
         <p data-i18n="wallet.lead"></p>
         <div id="wallet-none">
@@ -105,7 +105,7 @@
       </section>
 
       <section class="chapter" data-mood="guarding" id="trick" aria-labelledby="trick-title">
-        <p class="mark" aria-hidden="true"><b>02</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
         <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
         <p data-i18n="trick.lead"></p>
         <p id="trick-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
@@ -113,6 +113,7 @@
         <span class="neon-line" aria-hidden="true"></span>
         <ul class="lanes" id="tally"></ul>
         <p id="outcome" class="outcome" role="status" hidden></p>
+        <a id="decide-see" class="quiet" href="#decide" data-i18n="decide.see" hidden></a>
         <p class="note" id="trick-note" role="status"></p>
         <ol class="run-steps" id="trick-steps"></ol>
         <form id="attack" novalidate>
@@ -130,8 +131,21 @@
         </form>
       </section>
 
+      <section class="chapter" data-mood="scanning" id="decide" aria-labelledby="decide-title">
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <h2 id="decide-title" data-i18n="decide.title">How it decides</h2>
+        <p data-i18n="decide.lead"></p>
+        <p class="note" id="decide-note"></p>
+        <ol class="run-steps" id="decide-list"></ol>
+        <p data-i18n="decide.end"></p>
+        <details>
+          <summary data-i18n="decide.others"></summary>
+          <div id="decide-others"></div>
+        </details>
+      </section>
+
       <section class="chapter" data-mood="scanning" id="pay" aria-labelledby="pay-title">
-        <p class="mark" aria-hidden="true"><b>03</b><i>/ 03</i> <span data-i18n="nav.trial">Free trial</span></p>
+        <p class="mark" aria-hidden="true"><b>04</b><i>/ 04</i> <span data-i18n="nav.trial">Free trial</span></p>
         <h2 id="pay-title" data-i18n="pay.title">Pay a contract</h2>
         <p data-i18n="pay.lead"></p>
         <p id="pay-need" class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>

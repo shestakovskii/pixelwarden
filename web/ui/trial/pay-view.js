@@ -16,7 +16,10 @@ const STATUS = {
   Changed: { look: "tripped", sign: "bad" },
 };
 
-/** openShop: gives a demo shop to pay. onOutcome(good): the contract has let something through, or refused it. */
+/**
+ * openShop: gives a demo shop to pay. onOutcome(good, verdict): the contract has let something through, or refused it.
+ * verdict: { reason, limited }, of a payment and of everything that was refused.
+ */
 export function createPayView({ session, openShop, onOutcome }) {
   const find = $("find");
   const limits = $("limits-form");
@@ -124,7 +127,7 @@ export function createPayView({ session, openShop, onOutcome }) {
       const words = amount === null ? {} : { amount: plain(amount) };
       session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
       answer = { ok, words: ok ? [[`pay.done.${did}`, words]] : [["pay.refused"], [`refusal.${reason}`]] };
-      onOutcome(ok);
+      onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen.limits) });
       await read(payer);
     });
   }

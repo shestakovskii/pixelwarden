@@ -1,0 +1,21 @@
+name: Ledger check
+# Asks testnet every day whether the README and the page still say the truth. Nothing is sent, no keys are needed.
+# It is red after a reset of testnet too: then the recorded transactions are gone.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify

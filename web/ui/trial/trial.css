@@ -116,6 +116,45 @@ main #tricks button[aria-pressed="true"] {
   animation: plate-in 0.35s steps(5);
 }
 
+/* ---- How it decides ---- */
+
+#decide-see {
+  justify-self: start;
+}
+#decide-list li {
+  padding-bottom: 14px;
+}
+#decide-list li.unasked {
+  color: var(--soft);
+}
+#decide-list li.unasked::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+#decide-list .status {
+  align-self: start;
+  justify-self: start;
+}
+#decide summary {
+  cursor: pointer;
+}
+#decide-list summary {
+  width: auto;
+  font-weight: inherit;
+}
+#decide > details {
+  margin-top: var(--gap-text);
+}
+#decide details p {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+#decide details p code {
+  color: var(--blue);
+}
+
 /* ---- Paying ---- */
 
 #target {

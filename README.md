@@ -1,5 +1,7 @@
 # PixelWarden
 
+[![Tests](https://github.com/shestakovskii/pixelwarden/actions/workflows/tests.yml/badge.svg)](https://github.com/shestakovskii/pixelwarden/actions/workflows/tests.yml) [![Ledger check](https://github.com/shestakovskii/pixelwarden/actions/workflows/ledger.yml/badge.svg)](https://github.com/shestakovskii/pixelwarden/actions/workflows/ledger.yml)
+
 **Approve a Stellar contract once. If its code changes behind the same address, PixelWarden refuses your payment.**
 
 You look at a contract once and then pay its address for months. On Stellar, the admin of an upgradeable
@@ -110,6 +112,7 @@ from the names in its storage, not a proof), and earlier changes of code as far 
 
 `npm run verify` asks the ledger about this table, without keys and without an account. It ends with an
 error if the contract, its code or one of the recorded transactions is not what is said here.
+GitHub is set to run it every day, and the tests at every push: the two badges at the top show the last result.
 
 ## How it works
 
@@ -130,6 +133,30 @@ so a change made for a whole fleet at once is caught too. There is a test for th
 | `withdraw_next(owner, target)` | Takes the next version back. |
 | `terms(owner, target)` | Returns the limits, what counts against today's limit, and the next version. Free to call. |
 | `revoke(owner, target)` | Forgets the approval, its limits and the next version. |
+
+### What its errors mean
+
+A payment is asked these questions in this order, and the first no ends it: is the amount above zero (5), is the target
+approved (1), does it run the approved code or an accepted next version (2, 11), and, if you set limits, is their end still
+ahead (7), is it the right token (10), is it within the limit of one payment (8) and of the day (9). The other errors come from
+approving, setting limits and guarded calls.
+
+| | Error | What it means | What to do |
+|---|---|---|---|
+| 1 | `NotApproved` | You have not approved the code of this contract. | Look at its code first. If you trust it, approve it. |
+| 2 | `CodeChanged` | The code behind the address is not the one you approved. | Do not pay it. Ask the owner what was changed. Approve the new code only if you trust it. |
+| 3 | `NotWasmContract` | There is no replaceable code at this address, so there is nothing to approve. | Check the address. An ordinary account or a built-in coin cannot be paid through PixelWarden. |
+| 4 | `UnexpectedCode` | The code that runs there now is not the one you looked at. | Look at the contract again. Approve what runs there now only if you trust it. |
+| 5 | `InvalidAmount` | The amount has to be above zero. | Write an amount above zero. |
+| 6 | `TargetFailed` | The contract itself did not accept the call. | Ask the owner of the contract. The code was the approved one, so there is another reason. |
+| 7 | `Expired` | The day until which you allowed payments is over. | If you still want to pay it, set limits with a later day, or remove them. |
+| 8 | `OverPaymentLimit` | It is more than you allow in one payment. | Pay less. If the amount is right, raise your limit. |
+| 9 | `OverDayLimit` | It would be more than you allow in one day. | Wait: the day ends 24 hours after its first payment. If the amount is right, raise your limit. |
+| 10 | `OtherToken` | Your limits name another coin than this one. | Pay in the coin your limits name, or change your limits. |
+| 11 | `NextTooEarly` | The version you accepted in advance does not count yet. | Wait until the time you set. If you trust the new code, you can approve it now. |
+| 12 | `InvalidLimits` | A limit is not above zero, or its last day is already over. | Write limits above zero, and a last day that lies in the future. |
+| 13 | `NoNext` | No next version was accepted in advance. | Nothing to do: there is no version to take back. |
+| 14 | `AllowanceGrew` | The call would have left a larger allowance behind. | Do not repeat it. The contract wanted the right to take more later: ask its owner why. |
 
 ### Pay through it
 

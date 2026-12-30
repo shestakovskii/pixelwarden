@@ -23,6 +23,7 @@ import { initSettings } from "./ui/settings.js";
 import { keepAbove } from "./ui/strip.js";
 import { tintPage } from "./ui/tint.js";
 import { createPayView } from "./ui/trial/pay-view.js";
+import { createQuestionsView, verdictOf } from "./ui/trial/questions-view.js";
 import { Session } from "./ui/trial/session.js";
 import { createSigning } from "./ui/trial/signing.js";
 import { createTricksView } from "./ui/trial/tricks-view.js";
@@ -67,11 +68,22 @@ setLetters($("plate"), store.data.plate || "PixelWarden");
 tintPage(store.data.colour);
 
 createWalletView({ session, press: createSigning() });
-createTricksView({ session, openShop, onStep: (step) => warden?.react(reactionTo(step)) });
+const questions = createQuestionsView();
+createTricksView({
+  session,
+  openShop,
+  onStep: (step) => {
+    warden?.react(reactionTo(step));
+    questions.show(verdictOf(step));
+  },
+});
 const pay = createPayView({
   session,
   openShop,
-  onOutcome: (good) => warden?.react(good ? "ok" : "held"),
+  onOutcome: (good, verdict) => {
+    warden?.react(good ? "ok" : "held");
+    if (verdict) questions.show(verdict);
+  },
 });
 session.addEventListener("change", () => warden?.setTask(session.busy ? "working" : null));
 
