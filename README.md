@@ -123,6 +123,7 @@ week).
 `npm run verify` asks the ledger about this table, without keys and without an account. It ends with an
 error if the contract, its code or one of the recorded transactions is not what is said here.
 GitHub is set to run it every day, and the tests at every push: the two badges at the top show the last result.
+Without a terminal: on the page, under "Check it yourself", "Do it here" compares the recorded transactions and the code.
 
 ## How it works
 
@@ -196,6 +197,8 @@ npm run pay -- <contract you pay> 5 --approve <hash>     # approves this code, t
 npm run pay -- <contract you pay> --per-payment 5 --per-day 20
 ```
 
+"Check a contract" on the page has a button that copies the command which approves the code it shows.
+
 ### Let an AI agent pay
 
 `npm run agent` is an [MCP](https://modelcontextprotocol.io) server on standard input and output, with three tools: `look`,
@@ -219,6 +222,8 @@ The watcher asks for the hash every 10 seconds, prints a line when it changes an
 webhook. If the webhook fails, it tries again on the next round. It remembers hashes only while it runs.
 
 ## Limits
+
+Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.md). What is not protected:
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
 - Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays

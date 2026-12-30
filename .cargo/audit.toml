@@ -1,0 +1,4 @@
+[advisories]
+# crypto-bigint 0.5.5, timing of secret operations. It comes with the test tools of soroban-sdk only: the contract on the
+# ledger does not contain it, and the tests have no secrets. See: cargo tree -p tripwire -e normal --target wasm32v1-none
+ignore = ["RUSTSEC-2026-0387"]

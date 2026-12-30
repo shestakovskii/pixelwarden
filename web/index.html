@@ -400,8 +400,12 @@ npm ci</pre>
           </li>
           <li data-dither>
             <pre id="prove-verify">npm run verify</pre>
-            <button class="quiet" type="button" data-copy="prove-verify" aria-describedby="prove-verify" data-i18n="prove.copy">Copy</button>
-            <small data-i18n="prove.verify">Compares our contract and the recorded transactions with the ledger.</small>
+            <!-- prove-view.js: the browser does the same with the records of this page, and answers in the line below. -->
+            <span class="prove-ways">
+              <button id="ask-ledger" class="quiet" type="button" aria-describedby="ask-answer" data-i18n="prove.ask">Do it here</button>
+              <button class="quiet" type="button" data-copy="prove-verify" aria-describedby="prove-verify" data-i18n="prove.copy">Copy</button>
+            </span>
+            <small id="ask-answer" role="status" data-i18n="prove.verify">Compares our contract and the recorded transactions with the ledger.</small>
           </li>
           <li data-dither>
             <pre id="prove-demo">npm run demo</pre>

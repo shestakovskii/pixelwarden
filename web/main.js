@@ -1,6 +1,6 @@
 import { TESTNET, Testnet } from "../src/network.js";
 import { readCode } from "../src/passport.js";
-import { tripwire } from "../deployments.json";
+import { tripwire, wasmHash } from "../deployments.json";
 import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
@@ -41,7 +41,8 @@ import { choices, inStudio } from "./ui/choices.js";
 import { tintPage } from "./ui/tint.js";
 import { reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
-import { createRules, createStory } from "./ui/story-view.js";
+import { createProve } from "./ui/prove-view.js";
+import { RECORDED, createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
 
@@ -130,6 +131,7 @@ initSettings();
 $("version").textContent = `v${version}`;
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 $("prove-address").textContent = tripwire;
+createProve({ server: testnet.server, known: { tripwire, wasmHash, steps: RECORDED } });
 startCopying();
 
 // First of all who listen: he changes, then the profile and the wardrobe draw him as he is.

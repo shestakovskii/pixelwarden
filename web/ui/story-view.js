@@ -12,6 +12,8 @@ import { t } from "./i18n/i18n.js";
 import { createRun, fetchBytes } from "./run-view.js";
 
 const LANES = ["before", "guarded", "plain"];
+/** Every step of both recorded runs. */
+export const RECORDED = [...recordedStory.steps, ...recordedRules.steps];
 
 /** The code that the demo shop shows its customers. */
 export const fetchShownWasm = () => fetchBytes(reviewedUrl);

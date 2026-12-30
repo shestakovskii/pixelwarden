@@ -123,6 +123,24 @@ function shareLink(contractId, isPublic) {
   return node;
 }
 
+/** The command that approves this code from a terminal. The hash in it is the one on the page: other code would be refused. */
+function commandButton(contractId, wasmHash) {
+  const command = `npm run pay -- ${contractId} --approve ${wasmHash}`;
+  const node = element("button", t("check.command"), { type: "button", class: "quiet", title: command, "aria-live": "polite" });
+  node.addEventListener("click", async () => {
+    const isCopied = await navigator.clipboard.writeText(command).then(() => true, () => false);
+    if (isCopied) {
+      node.textContent = t("prove.copied");
+      setTimeout(() => (node.textContent = t("check.command")), SAID);
+      return;
+    }
+    const text = element("code", command); // not allowed here: it is marked, ready to be copied by hand
+    node.replaceWith(text);
+    getSelection().selectAllChildren(text);
+  });
+  return node;
+}
+
 /** The contracts an account has called. onOpen(contractId): the visitor wants to see one of them. */
 function accountNodes({ contracts, more, changeable }, onOpen) {
   if (!contracts.length) return [element("h3", t("account.empty")), element("p", t("account.hint"), { class: "note" })];
@@ -232,7 +250,12 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
       onWatch();
     });
     const trial = element("a", t("check.trial"), { class: "quiet", href: `./trial.html?contract=${passport.contractId}#pay` });
-    actions.append(watch, trial, link);
+    actions.append(watch, trial);
+    // Nobody is led to approve code that was swapped, or that he has approved already.
+    if ([VERDICT.found, VERDICT.sameFile, VERDICT.NotApproved].includes(verdict())) {
+      actions.append(commandButton(passport.contractId, passport.wasmHash));
+    }
+    actions.append(link);
     return [title, todo, statuses({ passport, approval }), list, actions];
   }
 

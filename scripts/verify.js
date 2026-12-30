@@ -6,8 +6,9 @@
 import { createHash } from "node:crypto";
 import { Asset } from "@stellar/stellar-sdk";
 import { canReplaceItself, namedKeepers } from "../src/history.js";
-import { TESTNET, args, failureReason, retryBusy } from "../src/network.js";
+import { TESTNET, args, retryBusy } from "../src/network.js";
 import { readCode } from "../src/passport.js";
+import { checkRecord } from "../src/records.js";
 import { read, readJson, testnet, tripwire } from "./play.js";
 
 const PAGE = "https://shestakovskii.github.io/pixelwarden/";
@@ -27,15 +28,6 @@ async function claim(text, check) {
   console.log(`${good ? "ok  " : "FAIL"} ${text}${answer === true ? "" : `\n     ${answer.note ?? answer}`}`);
 }
 const same = (seen, wanted) => seen === wanted || `expected ${wanted}, found ${seen}`;
-
-/** What happened to a transaction. The RPC server knows the reason but forgets after a week, Horizon only the result. */
-async function outcome(hash) {
-  const result = await retryBusy(() => testnet.server.getTransaction(hash));
-  if (result.status !== "NOT_FOUND") return { status: result.status, reason: result.status === "FAILED" ? failureReason(result) : null };
-  const response = await fetch(`${TESTNET.horizon}/transactions/${hash}`, patient());
-  if (!response.ok) throw new Error(`nobody knows this transaction any more (${response.status}); testnet is wiped now and then`);
-  return { status: (await response.json()).successful ? "SUCCESS" : "FAILED", old: true };
-}
 
 const wasm = await read("wasm/tripwire.wasm");
 const { wasmHash } = await readJson("deployments.json");
@@ -58,12 +50,13 @@ await claim("the contract holds no XLM", async () =>
   same(await testnet.read(Asset.native().contractId(TESTNET.passphrase), "balance", args.address(tripwire)), 0n));
 
 for (const [name, { steps }] of Object.entries({ story, rules })) {
-  for (const { id, tx, reason } of steps.filter(({ tx }) => tx)) {
+  for (const step of steps.filter(({ tx }) => tx)) {
+    const { id, tx, reason } = step;
     await claim(`${name}, ${id}: ${reason ? `refused with ${reason}` : "went through"} (${tx.slice(0, 8)})`, async () => {
-      const seen = await outcome(tx);
-      if (seen.status !== (reason ? "FAILED" : "SUCCESS")) return `it ended with ${seen.status}`;
-      if (!reason) return true;
-      return seen.old ? { note: "refused; the reason is older than a week and no longer kept by the server" } : same(seen.reason, reason);
+      const seen = await checkRecord(testnet.server, step);
+      if (seen.status === "GONE") return "nobody knows this transaction any more; testnet is wiped now and then";
+      if (seen.old) return { note: "refused; the reason is older than a week and no longer kept by the server" };
+      return seen.holds || `it ended with ${seen.reason ?? seen.status}`;
     });
   }
 }

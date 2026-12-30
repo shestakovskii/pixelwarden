@@ -19,6 +19,9 @@ The contract is the same. New around it:
 - A refusal is blue with a shield, because the money is safe. Red is left for swapped code and for money that is gone.
 - The first page names the theft at Bybit and leads to the page with its source.
 - GitHub runs the tests at every push and compares the project with the ledger every day.
+- "Do it here" beside `npm run verify`: the browser itself compares the recorded transactions with testnet.
+- A passport has a button that copies the command which approves its code.
+- SECURITY.md: which attack is stopped by what, which test shows it, and where the keys are.
 
 ## 0.0.6 (29 December 2026)
 

@@ -14,7 +14,9 @@ through PixelWarden is refused with `CodeChanged`, and the money stays with you.
    new payment is refused before it is sent.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
    Three of them are real contracts of the public network, which the page only reads.
-4. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
+4. Open **Resources**, **Check it yourself** and press **Do it here**: your browser asks testnet about every recorded
+   transaction and the code of our contract. It takes a few seconds and sends nothing.
+5. Open **Free trial**, make a practice wallet and press one of the seven tricks: the deployed contract answers. The first
    one takes about a minute. Below, **How it decides** marks the question that refused the payment, if it came that far.
 
 ## 2. In a terminal, about three minutes
@@ -50,7 +52,7 @@ It has 33 tests, and those about a swap replace real Wasm: `cargo test -p tripwi
 Only transfers and calls sent through PixelWarden are protected. The same code does not mean safe code. Guarded calls
 were tried with our own demo vault only. The live runs of the page use throwaway accounts; "Free trial" pays with
 a practice wallet or your own, in XLM and on testnet only.
-The full list is under [Limits](README.md#limits).
+The full list is under [Limits](README.md#limits). Which test stands behind which protection: [SECURITY.md](SECURITY.md).
 
 The code, texts and translations were written with Claude (Anthropic), directed by the author. Work on it began on
 28 December 2026.
