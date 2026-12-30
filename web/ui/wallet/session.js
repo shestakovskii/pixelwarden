@@ -25,7 +25,7 @@ export class Session extends EventTarget {
     super();
     Object.assign(this, { testnet, tripwire });
     this.#storage = storage;
-    this.#cards = this.#read(CARDS) ?? {};
+    this.#cards = { ...this.#read(CARDS) }; // a list, if somebody has put one there, would not keep new ones
   }
 
   #tell = () => this.dispatchEvent(new Event("change"));

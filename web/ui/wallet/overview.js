@@ -5,6 +5,7 @@ import { XLM, isContract } from "../../../src/payer.js";
 import { leftToday } from "../../../src/terms.js";
 
 const LISTED = 8; // contracts
+const LOOKED_AT = 24; // so many are asked for their state
 
 const same = (one, other) => one.token === other.token && one.spender === other.spender;
 
@@ -78,7 +79,7 @@ export class Overview extends EventTarget {
       if (isStale()) return;
       this.data = {
         contracts: contracts.slice(0, LISTED),
-        moreContracts: Math.max(0, contracts.length - LISTED),
+        moreContracts: Math.max(0, contracts.length - LISTED) + Math.max(0, approved.length - LOOKED_AT),
         open: open.map((one, i) => ({ ...one, status: statuses[i] })),
         foreign,
         morePairs: more,
@@ -101,7 +102,7 @@ export class Overview extends EventTarget {
   async #contracts(targets) {
     const { payer } = this.#session;
     const looked = await Promise.all(
-      targets.slice(0, 3 * LISTED).map(async (target) => {
+      targets.slice(0, LOOKED_AT).map(async (target) => {
         const [{ status, wasmHash }, { limits, spent }] = await Promise.all([this.#look(target), payer.terms(target)]);
         const counts = limits?.token === XLM;
         return { target, status, wasmHash, limits, perDay: counts ? limits.per_day : null, left: counts ? leftToday(limits, spent) : null };

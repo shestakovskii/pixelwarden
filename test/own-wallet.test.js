@@ -6,6 +6,7 @@ import { WalletError, connect } from "../web/ui/wallet/own-wallet.js";
 import { Session } from "../web/ui/wallet/session.js";
 import { createSigning } from "../web/ui/wallet/signing.js";
 import { tell, trouble } from "../web/ui/wallet/words.js";
+import { onPage } from "../testing/fake-page.js";
 
 const ADDRESS = Keypair.random().publicKey();
 const says = (key) => (error) => error instanceof WalletError && error.key === key;
@@ -195,15 +196,11 @@ test("the page tells whoever got no answer to look first, and links the transact
   assert.deepEqual(trouble(new UnsureError(HASH)), ["wallet.unsure"]);
   assert.deepEqual(trouble(new WalletError("wallet.declined")), ["wallet.declined"]);
   assert.deepEqual(trouble(new Error("Failed to fetch")), ["error.network"]);
-  Object.assign(globalThis, fakePage());
-  try {
+  return onPage(() => {
     const note = document.createElement();
     tell(note, ["wallet.unsure"], HASH);
     assert.equal(note.children.at(-1).getAttribute("href"), `https://stellar.expert/explorer/testnet/tx/${HASH}`);
-  } finally {
-    delete globalThis.document;
-    delete globalThis.window;
-  }
+  });
 });
 
 test("what is not the address of an account is not taken from a wallet", async () => {
@@ -231,29 +228,8 @@ test("an older question about the balance does not overwrite a later one", async
   assert.equal(session.balance, 5n);
 });
 
-/** As much of a page as the bar for signatures needs. */
-function fakePage() {
-  class Node extends EventTarget {
-    children = [];
-    hidden = false;
-    textContent = "";
-    #attributes = {};
-    setAttribute = (name, value) => (this.#attributes[name] = value);
-    getAttribute = (name) => this.#attributes[name] ?? null;
-    append = (...nodes) => this.children.push(...nodes);
-    replaceChildren = (...nodes) => (this.children = nodes);
-    contains = () => false;
-    querySelectorAll = () => [];
-    focus() {}
-    click = () => this.dispatchEvent(new Event("click"));
-  }
-  const body = new Node();
-  return { document: { body, createElement: () => new Node() }, window: new EventTarget() };
-}
-
-test("a signature that comes after Cancel is not used, and a new question ends the old one", async () => {
-  Object.assign(globalThis, fakePage());
-  try {
+test("a signature that comes after Cancel is not used, and a new question ends the old one", () =>
+  onPage(async () => {
     const press = createSigning();
     const bar = () => document.body.children[0].children;
     let sign;
@@ -268,11 +244,7 @@ test("a signature that comes after Cancel is not used, and a new question ends t
     await assert.rejects(first, says("wallet.cancelled"));
     bar()[1].click(); // "Open the wallet"
     assert.equal(await second, "two");
-  } finally {
-    delete globalThis.document;
-    delete globalThis.window;
-  }
-});
+  }));
 
 test("one thing at a time, and the next one may begin after a failure", async () => {
   const session = begin(new Storage());
