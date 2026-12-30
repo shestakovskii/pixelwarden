@@ -81,9 +81,10 @@ The page can also
 - **show which contracts an account has called**: paste an address that starts with G. It lists up to eight contracts from the
   last 200 operations of the account, and says which of them can have their code replaced;
 - **say what is different in swapped code**: functions that are new, gone or changed, and whether the code can still replace
-  itself. It compares names and types, not what a function does;
+  itself. It compares names and types, not what a function does. A function that the code has but does not describe is shown too;
 - **let you trick it yourself** ("Free trial"): seven ways to get at your money, and one of your own, each played on
   testnet against the deployed contract, with a count of what was refused, kept and lost;
+- **show how it decides** ("Free trial"): the questions a payment is asked, in their order, and which one said no;
 - **pay any testnet contract through PixelWarden** ("Free trial"): approve its code, set limits, pay in XLM. With a
   practice wallet made in the browser, or with your own: Varial or
   [Albedo](https://albedo.link);
@@ -94,6 +95,8 @@ The page can also
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
   stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
   inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
+
+![A payment over the payer's own limit: the page marks the sixth question, the one that said no](docs/decides.png)
 
 The passport of a contract also shows whether its code can be replaced at all, who seems to be able to ask for it (a hint
 from the names in its storage, not a proof), and earlier changes of code as far as the testnet server remembers them

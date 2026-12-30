@@ -1,8 +1,28 @@
 # Changes
 
+## 0.0.7 (30 December 2026)
+
+The contract is the same. New around it:
+
+- "Free trial", a page of its own: a practice wallet filled with play money, or your own (Varial, Albedo).
+- There you can try to trick PixelWarden: seven ways to get at the money and one of your own, each against the deployed
+  contract, with a count of what was refused, kept and lost.
+- There you can also pay any testnet contract: look at its code, approve it, set limits, pay in XLM.
+- "How it decides": the questions a payment is asked, in their order. After an attack or a payment the page marks the one
+  that said no. All 14 errors are told in plain words, here and in the README, from one source.
+- "Check a contract" also reads contracts of the public network. Nothing is signed or sent there.
+- It shows what is different in swapped code: functions that are new, gone or changed, and those the code does not describe.
+- An account address in the same field gives the contracts that account has called, and whether their code can be replaced.
+- A passport has a link that opens it for somebody else.
+- `npm run pay` pays from a terminal with one command. `npm run agent` lets an AI agent look, check and pay; only a
+  person approves code and sets limits.
+- A refusal is blue with a shield, because the money is safe. Red is left for swapped code and for money that is gone.
+- The first page names the theft at Bybit and leads to the page with its source.
+- GitHub runs the tests at every push and compares the project with the ledger every day.
+
 ## 0.0.6 (29 December 2026)
 
-The page only, the contract is the same:
+The page only, the contract is the same. It was never published on its own and came out with 0.0.7:
 
 - A lever on page 01: the visitor swaps the shop's code and sees the payment bounce. "Play it all" does it by
   itself. Both play back the recorded testnet transactions, say so and link them.
