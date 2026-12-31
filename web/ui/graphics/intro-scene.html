@@ -1,0 +1,29 @@
+<!-- One way with him, the shield and the shop. Both cases by turns, see graphics.js; the labels hold one of them. -->
+<div class="g-scene" data-plays>
+  <div class="g-scene-stage">
+    <div class="g-scene-one"><canvas data-him width="456" height="552" aria-hidden="true"></canvas><b data-i18n="g.intro.you">You</b></div>
+    <span class="g-scene-way is-in"><span class="is-bad" data-i18n="g.intro.stays">5 XLM stays</span></span>
+    <div class="g-scene-one is-gate"><svg class="g-scene-logo" viewBox="2 2 28 29" shape-rendering="crispEdges" aria-hidden="true"><use href="#shield" /></svg><b data-i18n="g.intro.warden">PixelWarden</b></div>
+    <span class="g-scene-way is-out"><span class="is-ok" data-i18n="g.intro.arrives">5 XLM arrives</span><span class="is-bad" data-i18n="g.intro.noTransfer">Nothing sent</span></span>
+    <div class="g-scene-one is-shop"><svg class="is-ok" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop" /></svg><svg class="is-bad" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop-bad" /></svg><b data-i18n="g.intro.shop">Shop</b><small data-i18n="g.intro.sameAddr">Same address</small></div>
+    <span class="g-scene-run" aria-hidden="true"><i data-run><svg class="p-coin" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-coin" /></svg></i></span>
+  </div>
+  <fieldset class="g-scene-cases">
+    <legend class="g-limits-sr" data-i18n="g.limits.choose">Choose a case to test</legend>
+    <label class="g-pick">
+      <input type="radio" name="g-scene-case" value="ok" checked />
+      <i aria-hidden="true"></i> <span data-i18n="g.intro.approved">Approved code</span>
+    </label>
+  <div class="g-scene-check">
+    <svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code" /></svg>
+    <svg class="is-ok" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-same" /></svg><svg class="is-bad" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-other" /></svg>
+    <svg class="is-ok" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code" /></svg><svg class="is-bad" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code-bad" /></svg>
+    <b class="is-ok" data-i18n="g.intro.match">Match</b><b class="is-bad" data-i18n="g.intro.stopped">Stopped</b>
+  </div>
+    <label class="g-pick">
+      <input type="radio" name="g-scene-case" value="swap" />
+      <i aria-hidden="true"></i> <span data-i18n="g.intro.swapped">Swapped code</span>
+    </label>
+  </fieldset>
+  <p class="g-scene-foot" data-i18n="g.intro.testnet">Stellar testnet, not audited</p>
+</div>

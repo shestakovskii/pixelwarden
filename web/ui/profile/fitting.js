@@ -9,8 +9,8 @@ import { spin } from "../spin.js";
 import { drawSign } from "./scenery.js";
 import { BACKDROPS, COLOURS, LOOKS, SLOTS, isOpen, keyOfLook, lookNamed, nameOf, rarityOf, sameLook, whole } from "./things.js";
 
-const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
-const RIGHT = "M2 1h2v1h1v1h1v1h1v1H6v1H5v1H4v1H2V6h1V5h1V4H3V3H2z";
+export const LEFT = "M5 1h2v2H6v1H5v1h1v1h1v2H5V7H4V6H3V5H2V4h1V3h1V2h1z";
+export const RIGHT = "M2 1h2v1h1v1h1v1h1v1H6v1H5v1H4v1H2V6h1V5h1V4H3V3H2z";
 const NEXT = 5; // pictures of what comes next
 const ICON = 88; // px of the picture, shown at half of that
 

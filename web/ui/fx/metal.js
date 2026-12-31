@@ -23,7 +23,7 @@ const MOST = 200; // canvas pixels along a side
 const HOUSE = 0.3; // so much of a new picture is laid over the last one: the small metal of a house flows, it does not flicker
 
 // What always has a moving frame, and what gets one while it is pointed at.
-const SILVER = 'main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])'; // as in style.css
+const SILVER = 'main button:not(.metal, .quiet, .example, .fit-arrow), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])'; // as in style.css
 const FRAMED = `#profile-open, .figure, .house, [data-dither], [data-metal], #own-file, #passport:not(:empty), .notice, .panel, .glide, ${SILVER}`;
 const WHOLE = `.house, .panel, .glide, #profile-open, ${SILVER}`; // the metal lies under all of these, of the others only the edge is painted
 const EDGE = 2; // canvas pixels: whatever happens to the clip-path in style.css, no words are ever covered

@@ -10,6 +10,11 @@ import "./studio.css";
 
 const WALK = 1400; // ms for one thing
 const NAMES = {
+  intro: ["Схема на странице «Intro»", { scene: "Один путь: он, щит, магазин", pair: "Он между двумя магазинами", lanes: "Прежняя, исправленная" }],
+  rules: ["Лимиты (страница 04, часть 2)", { coins: "Монеты", meter: "Тонкая полоса", squares: "Прежние квадраты, меньше" }],
+  limits: ["Чего он не делает (страница 06, часть 1)", { guard: "Он сам отвечает", shield: "Большой щит", wall: "Прежняя стена" }],
+  past: ["Прошлые кражи (страница 06, часть 2)", { shields: "Разбитые щиты", wall: "Прежние карточки" }],
+  picker: ["Цвет и узор карты", { fitting: "Как в гардеробе", chips: "Кнопки, выбранная из металла", rings: "Кружки с кольцом" }],
   turn: ["Как листается страница", {
     wipe: "Линия стирает", gate: "Ворота", blinds: "Жалюзи", stairs: "Лестница", pixels: "Квадратики", slide: "Сдвиг вверх", sideways: "Сдвиг вбок",
     colour: "У каждого цвета своё",
@@ -65,8 +70,18 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     forward = !forward;
     if (!("turn" in document.documentElement.dataset) && !still.matches && scrollY === before) go();
   }
+  /** The page this drawing stands on. */
+  const goTo = (id) => () => {
+    document.querySelector("dialog[open]")?.close();
+    $(id).scrollIntoView({ behavior: "instant" });
+  };
   const show = {
     turn,
+    intro: goTo("intro"),
+    rules: goTo("rules"),
+    limits: goTo("limits"),
+    past: goTo("past"),
+    picker: goTo("wallet"),
     menu() {
       const opener = document.querySelector("#menu .opener");
       document.querySelector("dialog[open]")?.close();
@@ -106,13 +121,14 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     dispatchEvent(new Event("pw:theme")); // for whoever paints on a canvas
     line.textContent = `Стиль: ${LOOKS[name].title}. Цвет, фон и остальное можно менять ниже.`;
   }
-  const looks = Object.entries(NAMES).map(([name, [title, names]]) =>
+  // The card with its colours is on the page Wallet, everything else on the main page.
+  const here = Boolean(openProfile);
+  const looks = Object.entries(NAMES).filter(([name]) => (name === "picker") !== here).map(([name, [title, names]]) =>
     oneOf(title, names, () => choices[name], (value) => {
       choices.choose(name, value);
       show[name]();
     }),
   );
-  looks[0].append(press("Листнуть ещё раз", turn, { class: "studio-do" }));
 
   // --- He and his things ---
   let walk = 0;
@@ -161,7 +177,6 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   ));
   const pokes = group("Что с ним от частых нажатий (6, 10, 15 подряд)", ...Object.keys(POKE).map((name) => press(POKE[name], () => warden?.poke(name))));
   const styles = oneOf("Стиль целиком", Object.fromEntries(Object.entries(LOOKS).map(([name, { title }]) => [name, title])), () => choices.look, wear);
-  const here = Boolean(openProfile);
   const other = element("a", here ? "Те же пробы на Wallet" : "Те же пробы на главной", { class: "studio-other", href: here ? "./wallet.html?studio" : "./?studio" });
   const colours = oneOf("Цвет его и сайта", Object.fromEntries(Object.keys(COLOURS).map((name) => [name, COLOUR[name]])),
     () => store.data.colour, (name) => store.dress(store.data.outfit, name));
@@ -185,7 +200,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   }, { class: "studio-do" });
 
   const body = element("div", "", { class: "studio-body" });
-  body.append(line, styles, colours, backdrops, ...(here ? [...looks, pokes, things, fly] : []), keep, result, other);
+  body.append(line, ...looks, styles, colours, backdrops, ...(here ? [press("Листнуть страницу", turn, { class: "studio-do" }), pokes, things, fly] : []), keep, result, other);
   const handle = element("summary", "Пробы (можно перетащить)");
   root.append(handle, body);
   document.body.append(root);

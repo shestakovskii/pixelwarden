@@ -263,16 +263,16 @@ button,
   text-align: center;
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
-main button:not(.metal, .quiet, .example),
+main button:not(.metal, .quiet, .example, .fit-arrow),
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]),
 .metal {
   position: relative;
   isolation: isolate;
 }
 /* Dark in the middle, with an edge of silver: the metal of the others without its colour. */
-main button:not(.metal, .quiet, .example)::before,
+main button:not(.metal, .quiet, .example, .fit-arrow)::before,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before,
-main button:not(.metal, .quiet, .example)::after,
+main button:not(.metal, .quiet, .example, .fit-arrow)::after,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::after {
   content: "";
   position: absolute;
@@ -281,21 +281,21 @@ dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::after {
   clip-path: var(--steps);
   background: var(--silver);
 }
-main button:not(.metal, .quiet, .example)::before,
+main button:not(.metal, .quiet, .example, .fit-arrow)::before,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])::before {
   inset: 3px;
   z-index: -1;
   background: var(--surface);
 }
-main button:not(.metal, .quiet, .example):hover::before,
+main button:not(.metal, .quiet, .example, .fit-arrow):hover::before,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):hover::before {
   background: color-mix(in srgb, var(--ink) 16%, var(--surface));
 }
-main button:not(.metal, .quiet, .example):disabled,
+main button:not(.metal, .quiet, .example, .fit-arrow):disabled,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled {
   color: var(--soft);
 }
-main button:not(.metal, .quiet, .example):disabled::before,
+main button:not(.metal, .quiet, .example, .fit-arrow):disabled::before,
 dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled::before {
   background: var(--bg);
 }
@@ -399,12 +399,12 @@ canvas.rim-line[hidden],
   z-index: -2;
   clip-path: var(--steps);
 }
-:is(main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
+:is(main button:not(.metal, .quiet, .example, .fit-arrow), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
   z-index: -2;
   clip-path: var(--steps);
   filter: grayscale(1) brightness(1.5);
 }
-[data-theme="light"] :is(main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
+[data-theme="light"] :is(main button:not(.metal, .quiet, .example, .fit-arrow), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
   filter: grayscale(1) brightness(0.78);
 }
 

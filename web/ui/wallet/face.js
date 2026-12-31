@@ -2,8 +2,9 @@
 // Its colour and its pattern are only a look and stay in this browser; the ledger knows nothing of them.
 import { startTilt } from "../tilt.js";
 import { parseAmount } from "../../../src/terms.js";
-import { $, element } from "../dom.js";
+import { $, element, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
+import { LEFT, RIGHT } from "../profile/fitting.js";
 import { drawSign, loadScenery, paintBackdrop } from "../profile/scenery.js";
 import { BACKDROPS, COLOURS, isOpen } from "../profile/things.js";
 import { DECIMALS, about, plain } from "./words.js";
@@ -56,9 +57,40 @@ export function createFace({ session, store, storage }) {
     return node;
   };
   const sign = () => element("canvas", "", { class: "sign", "aria-hidden": "true", width: SIGN, height: SIGN });
+  /** The same as one row of the fitting room: back, the picture, its name, on. Which of them is seen, see choices.js. */
+  function row(box, names, part, title, fill, key) {
+    const picture = element("span", "", { class: "face-fit-picture" });
+    const [name, place] = [element("b", "", { "aria-live": "polite" }), element("small")];
+    const words = element("span", "", { class: "face-fit-words" });
+    words.append(name, place);
+    const arrow = (dir, path) => {
+      const press = element("button", "", { type: "button", class: "fit-arrow" });
+      press.append(pixels(path));
+      press.addEventListener("click", () => choose({ [part]: names[(names.indexOf(look()[part]) + dir + names.length) % names.length] }));
+      return press;
+    };
+    const arrows = [arrow(-1, LEFT), arrow(1, RIGHT)];
+    const node = element("div", "", { class: "face-fit", role: "group", "aria-labelledby": box.getAttribute("aria-labelledby") });
+    node.append(arrows[0], picture, words, arrows[1]);
+    box.after(node);
+    return () => {
+      const now = look()[part];
+      name.textContent = t(`${title}.${now}`);
+      place.textContent = t("wardrobe.parts", { done: names.indexOf(now) + 1, of: names.length });
+      arrows.forEach((press, i) => press.setAttribute("aria-label", `${t(i ? "wardrobe.next" : "wardrobe.previous")}: ${t(key)}`));
+      picture.replaceChildren(fill(now));
+      const canvas = picture.querySelector("canvas");
+      if (canvas) drawSign(canvas, now);
+    };
+  }
+  const scenes = BACKDROPS.filter((name) => isOpen(store.data.deeds, "backdrop", name));
+  const rows = [
+    row($("face-colours"), Object.keys(COLOURS), "colour", "wardrobe.colour", swatch, "face.colour"),
+    row($("face-scenes"), scenes, "scene", "wardrobe.backdrop", sign, "face.pattern"),
+  ];
   const presses = [
     ...choices($("face-colours"), Object.keys(COLOURS), "wardrobe.colour", (colour) => choose({ colour }), swatch),
-    ...choices($("face-scenes"), BACKDROPS.filter((name) => isOpen(store.data.deeds, "backdrop", name)), "wardrobe.backdrop", (scene) => choose({ scene }), sign),
+    ...choices($("face-scenes"), scenes, "wardrobe.backdrop", (scene) => choose({ scene }), sign),
   ];
 
   /** What is being written counts already; what is no amount is simply not shown. */
@@ -79,6 +111,7 @@ export function createFace({ session, store, storage }) {
     const { perPayment, perDay } = limitsNow();
     const words = [perPayment && t("dash.once", { once: plain(perPayment) }), perDay && t("dash.day", { day: plain(perDay) })].filter(Boolean);
     $("face-limits").textContent = payer ? words.join(", ") || t("dash.noLimits") : t("dash.play");
+    for (const write of rows) write();
     for (const { name, press, title } of presses) {
       press.setAttribute("aria-pressed", String(name === (title.endsWith("colour") ? colour : scene)));
       press.title = t(`${title}.${name}`);

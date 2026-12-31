@@ -1,0 +1,46 @@
+<!-- The same way as on the first drawing: what the shield stops, lets through, and what goes round it. -->
+<div class="g-limits g-scene is-shield">
+  <fieldset class="g-shield-cases">
+    <legend class="g-limits-sr" data-i18n="g.limits.choose">Choose a case to test</legend>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="swap" checked />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.caseSwap">Code swapped</span>
+    </label>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="direct" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.direct">Direct transfer</span>
+    </label>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="unsafe" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.unsafe">Unsafe from start</span>
+    </label>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="before" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.before">Sent before swap</span>
+    </label>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="admin" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.settings">Admin settings</span>
+    </label>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="real" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.real">Real money</span>
+    </label>
+  </fieldset>
+  <div class="g-scene-stage">
+    <div class="g-scene-one"><canvas data-him width="456" height="552" aria-hidden="true"></canvas><b data-i18n="g.limits.payer">Payer</b></div>
+    <span class="g-scene-way is-in"></span>
+    <div class="g-scene-one is-gate"><svg class="g-scene-logo" viewBox="2 2 28 29" shape-rendering="crispEdges" aria-hidden="true"><use href="#shield" /></svg><b data-i18n="g.limits.gate">Code check only</b></div>
+    <span class="g-scene-way is-out"></span>
+    <div class="g-scene-one is-shop"><svg class="is-ok" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop" /></svg><svg class="is-bad" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop-bad" /></svg><b data-i18n="g.limits.shop">Shop</b></div>
+    <span class="g-scene-run" aria-hidden="true"><i data-run><svg class="p-coin" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-coin" /></svg></i></span>
+  </div>
+  <div class="g-limits-result" aria-live="polite">
+    <div class="g-limits-ans g-limits-ans-swap"><span class="g-limits-verdict g-limits-verdict-stop" data-i18n="g.limits.vStopped">Stopped</span><p class="g-limits-text" data-i18n="g.limits.ansSwap">Code changed after approval. Transfer refused, your money stays.</p></div>
+    <div class="g-limits-ans g-limits-ans-direct"><span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span><p class="g-limits-text" data-i18n="g.limits.ansDirect">A transfer not sent through PixelWarden goes straight past it.</p></div>
+    <div class="g-limits-ans g-limits-ans-unsafe"><span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span><p class="g-limits-text" data-i18n="g.limits.ansUnsafe">Unsafe code that never changed still passes. You choose what to approve.</p></div>
+    <div class="g-limits-ans g-limits-ans-before"><span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span><p class="g-limits-text" data-i18n="g.limits.ansBefore">Money sent before the swap is not brought back.</p></div>
+    <div class="g-limits-ans g-limits-ans-admin"><span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span><p class="g-limits-text" data-i18n="g.limits.ansAdmin">Admin changed stored settings, not the code. The transfer passes.</p></div>
+    <div class="g-limits-ans g-limits-ans-real"><span class="g-limits-verdict g-limits-verdict-none" data-i18n="g.limits.vNotPossible">Not possible</span><p class="g-limits-text" data-i18n="g.limits.ansReal">It pays on testnet only, with no real money.</p></div>
+  </div>
+</div>

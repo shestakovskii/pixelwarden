@@ -6,7 +6,8 @@ import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { startGarden } from "./ui/backdrop/garden.js";
 import { createSprouts } from "./ui/sprouts.js";
 import { createChapters } from "./ui/chapters.js";
-import { placeGraphics } from "./ui/graphics/graphics.js";
+import { onCase, placeGraphics } from "./ui/graphics/graphics.js";
+import { createHim } from "./ui/graphics/him.js";
 import { drawShield } from "./ui/hero.js";
 import { startTilt } from "./ui/tilt.js";
 import { startDither } from "./ui/dither.js";
@@ -149,6 +150,12 @@ const his = createHis({
     showBackdrop?.(store.data.backdrop);
   },
   onDialog: tellWarden,
+});
+onCase((kind) => warden?.react(kind));
+// Another drawing of page 06 may need him, or need him gone.
+addEventListener("pw:graphics", () => {
+  mood = $(document.documentElement.dataset.chapter)?.dataset.mood ?? mood;
+  tellWarden();
 });
 const wire = createWire();
 let lever = null;
@@ -321,6 +328,7 @@ async function startWarden() {
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
   his.setWarden(created, headings.keys);
   createFigures({ store, warden: created });
+  createHim({ store, warden: created });
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);
     store.deed("secret");
