@@ -232,7 +232,8 @@ pages = createPages({
   onPush: createSprouts($("sprouts")),
 });
 createOnward(pages);
-if (sent.has("contract")) pages.open($("check-answer"));
+// An address that is none has no answer: its field says so.
+if (sent.has("contract")) pages.open($($("passport").childElementCount ? "check-answer" : "check-contract"));
 
 await decorate("The warden", startWarden);
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.

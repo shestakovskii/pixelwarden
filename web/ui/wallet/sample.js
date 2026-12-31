@@ -1,4 +1,5 @@
 // The card on the main page: how a wallet looks here. It has the light and the background of the visitor's warden.
+import { loadLetters } from "../backdrop/glyphs.js";
 import { loadScenery, paintBackdrop } from "../profile/scenery.js";
 import { COLOURS } from "../profile/things.js";
 
@@ -17,7 +18,7 @@ export async function createSample(card, store) {
     [canvas.width, canvas.height] = [Math.round(width * ratio), Math.round(height * ratio)];
     paintBackdrop(canvas.getContext("2d"), backdrop, { cell: CELL.map((size) => size * ratio), colours: [light, "#ffffff"], strength: (at) => 0.25 + 0.65 * at });
   }
-  await Promise.all([loadScenery(), document.fonts.load('700 12px "JetBrains Mono Variable"')]);
+  await Promise.all([loadScenery(), loadLetters()]);
   new ResizeObserver(paint).observe(card);
   store.addEventListener("change", paint);
 }

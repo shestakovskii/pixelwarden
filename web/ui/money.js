@@ -121,6 +121,7 @@ export function createMoney() {
   const context = canvas.getContext("2d");
   const pace = createPace();
   let timer = 0;
+  let now = null; // what is on the line: { end, place }
 
   function board(tone) {
     const { clientWidth, clientHeight } = canvas;
@@ -149,6 +150,7 @@ export function createMoney() {
   }
 
   function stop() {
+    now = null;
     pace.stop();
     clearTimeout(timer);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -161,28 +163,43 @@ export function createMoney() {
     word.style.color = `var(${tone})`;
   }
 
+  // In the middle of the way: other words, other colours, or no movement any more.
+  window.addEventListener("pw:locale", () => {
+    if (now && word.textContent) word.textContent = t(ENDS[now.end].word);
+  });
+  window.addEventListener("pw:theme", () => {
+    if (now?.place) now.place = board(ENDS[now.end].tone);
+  });
+  still.addEventListener("change", () => {
+    if (!now || !still.matches) return;
+    pace.stop();
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    say(ENDS[now.end]);
+  });
+
   return {
     stop,
     play(end) {
       stop();
-      const { passes, tone, ...rest } = ENDS[end];
+      const { passes, tone } = ENDS[end];
+      now = { end, place: null };
       timer = setTimeout(stop, (still.matches ? 0 : WAY) + WORD);
-      if (still.matches) return say({ tone, ...rest });
-      const place = board(tone);
+      if (still.matches) return say(ENDS[end]);
+      now.place = board(tone);
       const rows = COIN;
       const start = performance.now();
       const shop = $("figure-shop");
       let landed = 0;
-      const step = (now) => {
-        const time = Math.max(now - start, 0);
+      const step = (at) => {
+        const time = Math.max(at - start, 0);
         context.clearRect(0, 0, canvas.width, canvas.height);
-        const there = draw(place, rows, { way: clamp(time / WAY), after: clamp((time - WAY) / AFTER), passes });
+        const there = draw(now.place, rows, { way: clamp(time / WAY), after: clamp((time - WAY) / AFTER), passes });
         // Each coin that arrives gives the picture of the shop a small push.
         if (passes && there > landed) shop.animate([{ translate: "0" }, { translate: "5px 0" }, { translate: "0" }], { duration: 170, easing: "steps(4)" });
         landed = there;
         // A payment that is refused is over in the middle of the way.
-        if (time > (passes ? WAY : WAY * 0.62)) say({ tone, ...rest });
-        if (time < WAY + AFTER) pace.next(step, 16, now);
+        if (time > (passes ? WAY : WAY * 0.62)) say(ENDS[end]);
+        if (time < WAY + AFTER) pace.next(step, 16, at);
       };
       pace.next(step);
     },

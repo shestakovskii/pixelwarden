@@ -11,6 +11,7 @@ import { DECIMALS, plain, tell, trouble, xlm } from "./words.js";
 export function createTricksView({ session, openShop, onStep }) {
   let trial = null;
   let run = null; // { steps, note, failed, running } of the trick that was chosen last
+  let owner = null; // whose tricks these are
   const count = { refused: 0, kept: 0n, lost: 0n };
   const form = $("attack");
 
@@ -24,7 +25,18 @@ export function createTricksView({ session, openShop, onStep }) {
     return null;
   }
 
+  /** Another wallet begins with nothing. */
+  function follow() {
+    const address = session.payer?.address ?? null;
+    if (address === owner) return;
+    owner = address;
+    trial = run = null;
+    Object.assign(count, { refused: 0, kept: 0n, lost: 0n });
+    for (const node of $("tricks").children) node.setAttribute("aria-pressed", "false");
+  }
+
   function render() {
+    follow();
     const off = session.busy || !session.payer;
     for (const node of [...$("tricks").children, form.querySelector("button")]) node.disabled = off;
     $("trick").classList.toggle("is-running", Boolean(run?.running));
@@ -79,7 +91,7 @@ export function createTricksView({ session, openShop, onStep }) {
       });
       run.note = ["trick.done"];
     } catch (error) {
-      run.note = trouble(error);
+      run.note = error.reason === "NotEnough" ? ["refusal.NotEnough"] : trouble(error);
       run.tx = error.tx;
       run.failed = true;
       trial = null; // whatever state that shop is in, the next trick begins with a new one

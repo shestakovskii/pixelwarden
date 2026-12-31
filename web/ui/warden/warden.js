@@ -288,6 +288,7 @@ export async function createWarden(container, {
   }
   function lookAt(clientX, clientY, pressed = false) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+    if (still.matches) return; // he does not follow, so there is nothing to draw
     lastSign = performance.now();
     if (pressed || lastSign - opened > SHY) noticed ??= lastSign;
     if (Math.hypot(clientX - resting.x, clientY - resting.y) < DEAD && lastSign - lastPointer > 400) return;

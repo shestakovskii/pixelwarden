@@ -26,7 +26,8 @@ export function createPayView({ session, openShop, onOutcome }) {
   const pay = $("pay-form");
   let target = null; // the contract that was looked at
   let seen = null; // { wasmHash, status, limits } of it
-  let owner = null; // for whom it was looked at
+  let owner = null; // the wallet all of this is about
+  let isWarned = false; // that the end time of the old limits is over, so new ones would have none
   let note = null; // { words, failed, running }
   let answer = null; // { ok, words } of what was done last
 
@@ -55,7 +56,11 @@ export function createPayView({ session, openShop, onOutcome }) {
 
   function render() {
     const { payer, busy, history } = session;
-    if (seen && payer?.address !== owner) target = seen = answer = null; // another wallet has other approvals
+    if ((payer?.address ?? null) !== owner) { // another wallet has other approvals
+      owner = payer?.address ?? null;
+      target = seen = answer = note = null;
+      isWarned = false;
+    }
     for (const button of document.querySelectorAll("#pay button")) button.disabled = busy || !payer;
     $("pay").classList.toggle("is-running", Boolean(note?.running));
     tell($("pay-note"), note?.words, note?.tx);
@@ -114,7 +119,6 @@ export function createPayView({ session, openShop, onOutcome }) {
     ]);
     if (!wasmHash) throw new WalletError("refusal.NotWasmContract"); // a coin of the network: there is nothing to approve
     seen = { wasmHash, status: approval, limits: terms.limits };
-    owner = payer.address;
   }
 
   function lookUp() {
@@ -124,6 +128,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     find.elements.contract.setAttribute("aria-invalid", String(!isGood));
     if (!isGood) return find.elements.contract.focus();
     seen = answer = null;
+    isWarned = false;
     target = address;
     return wait(["check.reading"], read);
   }
@@ -131,12 +136,14 @@ export function createPayView({ session, openShop, onOutcome }) {
   /** act(payer) gives { ok, reason, tx }. did: how the history calls it, and how it calls a refusal. */
   async function send(act, did, refusedAs, amount = null) {
     answer = null;
+    isWarned = false;
     let isRead = true;
     const isDone = await wait(["pay.sending"], async (payer) => {
-      const { ok, reason, tx, lostEnd } = await act(payer);
+      const { ok, reason, tx, lostEnd, endPassed } = await act(payer);
+      isWarned = Boolean(endPassed);
       const words = amount === null ? {} : { amount: plain(amount) };
       session.note({ did: ok ? did : refusedAs, target, tx, ...words, ...(!ok && { reason }) });
-      answer = { ok, words: ok ? [[`pay.done.${did}`, words], ...(lostEnd ? [["pay.lostEnd"]] : [])] : [["pay.refused"], [`refusal.${reason}`]] };
+      answer = { ok, words: ok ? [[`pay.done.${did}`, words], ...(lostEnd ? [["pay.lostEnd"]] : [])] : [["pay.refused"], [`refusal.${reason}`], ...(endPassed ? [["pay.endPassed"]] : [])] };
       onOutcome(ok, amount === null && ok ? null : { reason: ok ? null : reason, limited: Boolean(seen?.limits) });
       isRead = await read(payer).then(() => true, () => false);
     });
@@ -204,10 +211,11 @@ export function createPayView({ session, openShop, onOutcome }) {
     if (one === undefined) return;
     const day = amountOf(perDay, $("limits-error"), { needed: false });
     if (day === undefined) return;
+    const isSure = isWarned; // payments that had come to an end would pass again, so that is not done without asking
     send(async (payer) => {
       const before = await payer.terms(target); // a field that is left empty changes nothing
       if (before.limits && before.limits.token !== XLM) throw new WalletError("pay.otherCoin"); // not replaced silently
-      return payer.changeLimits(target, before.limits, { perPayment: one, perDay: day });
+      return payer.changeLimits(target, before.limits, { perPayment: one, perDay: day }, () => isSure);
     }, "limited", "notLimited");
   });
   $("limits-lift").addEventListener("click", () => send((payer) => payer.setLimits(target, null), "lifted", "notLimited"));

@@ -6,6 +6,9 @@ import { readCode } from "./passport.js";
 export const XLM = Asset.native().contractId(TESTNET.passphrase);
 export const isContract = (address) => StrKey.isValidContract(address);
 
+/** What the coin itself may answer to a payment: guarded_transfer has none of these errors. */
+const OF_THE_COIN = ["TargetFailed", "NextTooEarly", "InvalidLimits", "NoNext", "AllowanceGrew"];
+
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
 /** New limits over the ones the contract keeps, or null: what is not named (null) stays as it was. Only removing them all takes one away. */
@@ -74,12 +77,14 @@ export class Payer {
   /**
    * Sets changedLimits. An end time that has passed would be refused, so then the new limits have none, and lostEnd is true.
    * The contract says whether it has passed: the clock of this computer may be wrong, and a limit would be lost by it.
+   * mayDropEnd(): asked before that; false: nothing is signed, the refusal is Expired and endPassed is true.
    * A refusal that is on the ledger is given back: whoever signed it is told before anything else is signed.
    */
-  async changeLimits(target, before, asked) {
+  async changeLimits(target, before, asked, mayDropEnd = () => true) {
     const limits = changedLimits(before, asked);
     const first = await this.setLimits(target, limits);
     if (first.ok || first.reason !== "InvalidLimits" || limits.until === null || first.tx) return first;
+    if (!mayDropEnd()) return { ...first, reason: "Expired", endPassed: true };
     const second = await this.setLimits(target, { ...limits, until: null });
     return { ...second, lostEnd: second.ok };
   }
@@ -96,8 +101,9 @@ export class Payer {
   signPayment = (target, amount) => this.testnet.sign(this.signer, this.#payment(target, amount, XLM));
 
   /** A payment as everybody makes it: nothing compares the code. */
-  payPlain(target, amount) {
-    return this.#attempt(call(XLM, "transfer", args.address(this.address), args.address(target), args.i128(amount)));
+  async payPlain(target, amount) {
+    const outcome = await this.#attempt(call(XLM, "transfer", args.address(this.address), args.address(target), args.i128(amount)));
+    return outcome.ok ? outcome : { ...outcome, reason: "NotEnough" }; // XLM refuses nothing else between two such addresses
   }
 
   async send(signed) {
@@ -114,8 +120,12 @@ export class Payer {
     return reason ? { ok: false, reason, tx: null } : this.send(await signing);
   }
 
-  /** The token of the network numbers its errors itself, and its 10, too little money, looks like our OtherToken. */
+  /**
+   * A coin numbers its errors itself. Those of the network say 10 for too little money, which looks like our OtherToken,
+   * and 12 for more than there can be of a coin.
+   */
   async #explain(outcome, target, token) {
+    if (OF_THE_COIN.includes(outcome.reason)) return { ...outcome, reason: token === XLM ? "NotEnough" : "TargetFailed" };
     if (outcome.reason !== "OtherToken") return outcome;
     const { limits } = await this.terms(target);
     return limits && limits.token !== token ? outcome : { ...outcome, reason: "NotEnough" };

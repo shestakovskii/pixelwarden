@@ -68,6 +68,35 @@ test("a registered wallet keeps its name and limits until the next visit, and is
   assert.deepEqual(JSON.parse(storage.get(CARDS)), {}, "nothing of it stays");
 });
 
+test("what a wallet did is listed although nothing can be stored, and entries that are broken are left out", async () => {
+  const full = new Storage();
+  full.setItem = () => {
+    throw new Error("QuotaExceededError");
+  };
+  for (const storage of [full, null]) {
+    const session = begin(storage);
+    session.use("varial", own());
+    session.note({ did: "approved", target: TRIPWIRE, tx: null });
+    session.note({ did: "paid", target: TRIPWIRE, tx: null });
+    assert.deepEqual(session.history.map(({ did }) => did), ["paid", "approved"]);
+  }
+  const storage = new Storage();
+  const session = begin(storage);
+  session.use("varial", own());
+  storage.setItem("pixelwarden.wallet.history", JSON.stringify([{ did: "paid", owner: session.payer.address }]));
+  assert.deepEqual(session.history, []);
+});
+
+test("a wallet that another window has registered meanwhile is known here", () => {
+  const storage = new Storage();
+  const [here, there] = [begin(storage), begin(storage)];
+  const signer = own();
+  there.use("varial", signer);
+  there.register({ name: "Mine", perPayment: 5n, perDay: null });
+  here.use("varial", signer);
+  assert.deepEqual(here.card, { name: "Mine", perPayment: 5n, perDay: null });
+});
+
 test("the wallet of the visitor is known again, but not shown on the main page", () => {
   const storage = new Storage();
   const signer = own();

@@ -106,7 +106,7 @@ export class Trial {
 
   async done(attempt) {
     const { ok, tx, reason } = await attempt;
-    expect(ok, `it was refused with ${reason}`);
+    if (!ok) throw Object.assign(new Error(`The trick did not go as promised: it was refused with ${reason}`), { reason, tx });
     return tx;
   }
 

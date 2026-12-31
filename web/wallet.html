@@ -20,7 +20,7 @@
         // The page has the colour of his light, see ui/tint.js.
         try {
           const { colour } = JSON.parse(localStorage.getItem("pixelwarden.profile")) ?? {};
-          if (/^[a-z]+$/.test(colour)) document.documentElement.dataset.colour = colour;
+          if (/^[a-z]+$/.test(colour ?? "")) document.documentElement.dataset.colour = colour;
         } catch {
           // No profile yet: the blue of the page.
         }

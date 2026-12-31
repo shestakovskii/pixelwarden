@@ -4,6 +4,7 @@ import { $, element, flagOf } from "./dom.js";
 import { LOCALES, getLocale, setLocale } from "./i18n/i18n.js";
 import { createMenu } from "./menu.js";
 import { still } from "./motion.js";
+import { notify } from "./notices.js";
 
 const remember = (name, value) => {
   try {
@@ -60,7 +61,11 @@ function createLanguageMenu() {
         choice.append(flagOf(flag), element("span", name));
         choice.addEventListener("click", () => {
           opener.focus({ preventScroll: true }); // the bar is sticky: the browser would move the page to reach it
-          setLocale(code);
+          setLocale(code).catch((error) => {
+            console.warn("Could not load the language", error);
+            render(); // the mark goes back to the language that is still there
+            notify("info", ["notice.language"]);
+          });
         });
         const item = element("li");
         item.append(choice);

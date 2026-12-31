@@ -93,6 +93,7 @@ export function drawShield(store, canvas = $("hero-shield")) {
   const parts = partsOf(shieldOf(document.querySelector(".logo svg")));
   const context = canvas.getContext("2d");
   const pace = createPace();
+  const root = document.documentElement;
   let colours = [];
   let rings = []; // { x, y, reach, start }
   let grown = 0;
@@ -108,7 +109,7 @@ export function drawShield(store, canvas = $("hero-shield")) {
     paint();
   }
   function paint() {
-    const page = getComputedStyle(document.documentElement);
+    const page = getComputedStyle(root);
     colours = ["--ink", "--blue"].map((name) => page.getPropertyValue(name).trim());
     draw(performance.now());
   }
@@ -149,15 +150,18 @@ export function drawShield(store, canvas = $("hero-shield")) {
       context.fillRect(...from, to[0] - from[0], to[1] - from[1]);
     }
   }
+  /** Is the first page the one that is open? It may still be on its way out when this is false. */
+  const isHere = () => root.dataset.chapter === "hero" && !root.classList.contains("is-profile");
   function tick(now) {
     grown *= Math.exp(-Math.min((now - before) / 1000, 0.1) / CALM);
     const passed = Math.min(now - before, 100);
     before = now;
-    if (canvas.checkVisibility({ visibilityProperty: true })) {
+    const isSeen = canvas.checkVisibility({ visibilityProperty: true });
+    if (isSeen) {
       gone = now - active > IDLE ? Math.min(gone + passed / AWAY, 1) : Math.max(gone - passed / BACK, 0);
       draw(now);
     } else active = now; // on the other pages it waits, so nobody misses how it goes
-    if (gone < 1) pace.next(tick, FRAME, now);
+    if (gone < 1 && (isSeen || isHere())) pace.next(tick, FRAME, now);
   }
   function update() {
     pace.stop();
@@ -167,9 +171,15 @@ export function drawShield(store, canvas = $("hero-shield")) {
     draw(performance.now());
     if (!still.matches && !document.hidden) pace.next(tick);
   }
+  /** On the other pages it stands still. */
+  function comeBack() {
+    if (!isHere() || pace.waiting || gone === 1 || still.matches || document.hidden) return;
+    active = before = performance.now();
+    pace.next(tick);
+  }
   function press() {
     const ring = ringOfNow();
-    if (!ring || still.matches || document.documentElement.dataset.chapter !== "hero" || document.querySelector("dialog[open]")) return;
+    if (!ring || still.matches || root.dataset.chapter !== "hero" || document.querySelector("dialog[open]")) return;
     rings = [...rings, { ...ring, start: performance.now() }].slice(-6);
     grown = Math.min(grown + GROW, MOST);
   }
@@ -177,6 +187,7 @@ export function drawShield(store, canvas = $("hero-shield")) {
   addEventListener("pointerdown", ({ pointerType, button }) => pointerType !== "touch" && !button && press(), { passive: true });
   addEventListener("click", ({ pointerType }) => pointerType === "touch" && press(), { passive: true });
   new ResizeObserver(measure).observe(canvas);
+  new MutationObserver(comeBack).observe(root, { attributeFilter: ["data-chapter", "class"] });
   store.addEventListener("change", paint);
   const stay = () => (active = performance.now());
   for (const name of ["pointerdown", "keydown", "wheel", "scroll", "touchmove"]) addEventListener(name, stay, { capture: true, passive: true });

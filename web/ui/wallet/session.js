@@ -20,6 +20,7 @@ export class Session extends EventTarget {
   #storage;
   #reads = 0;
   #cards;
+  #kept = []; // entries of the history that could not be stored
 
   constructor({ testnet, tripwire, storage }) {
     super();
@@ -45,16 +46,19 @@ export class Session extends EventTarget {
     this.#cards = { ...(this.#read(CARDS) ?? this.#cards) };
   }
 
+  /** False: the storage is full or blocked, so it lasts until the page is closed. */
   #save(name, value) {
     try {
       if (value === null) this.#storage?.removeItem(name);
       else this.#storage?.setItem(name, value);
+      return Boolean(this.#storage);
     } catch {
-      // The storage is full or blocked: it lasts until the page is closed.
+      return false;
     }
   }
 
   use(kind, signer) {
+    this.#readCards();
     this.payer = new Payer(this.testnet, this.tripwire, signer);
     this.kind = kind;
     this.balance = undefined;
@@ -140,7 +144,8 @@ export class Session extends EventTarget {
 
   #past() {
     const past = this.#read(PAST);
-    return Array.isArray(past) ? past.filter((entry) => typeof entry?.did === "string" && typeof entry.owner === "string") : [];
+    const isWhole = (entry) => ["did", "owner", "target"].every((name) => typeof entry?.[name] === "string");
+    return [...this.#kept, ...(Array.isArray(past) ? past.filter(isWhole) : [])];
   }
 
   /** What this wallet did here, newest first: { time, did, target, tx, amount?, reason? } */
@@ -149,7 +154,9 @@ export class Session extends EventTarget {
   }
 
   note(entry) {
-    this.#save(PAST, JSON.stringify([{ time: Date.now(), owner: this.payer.address, ...entry }, ...this.#past()].slice(0, MOST)));
+    const mine = { time: Date.now(), owner: this.payer.address, ...entry };
+    const isStored = this.#save(PAST, JSON.stringify([mine, ...this.#past()].slice(0, MOST)));
+    this.#kept = isStored ? [] : [mine, ...this.#kept].slice(0, MOST);
     this.#tell();
   }
 }

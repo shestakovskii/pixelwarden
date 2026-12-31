@@ -110,11 +110,22 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     }, LEAVE);
   }
 
-  function turnBy(dir) {
+  /** Whoever got here with a key goes on from here with the next one: what was pressed is hidden by now, or far away. */
+  function enter(goal) {
+    const place = goal.matches("[data-mood]") ? (goal.querySelector("h1, h2") ?? goal) : goal;
+    if (place.tabIndex < 0) place.tabIndex = -1;
+    place.focus({ preventScroll: true });
+  }
+
+  function turnBy(dir, withFocus = false) {
     const all = places();
     const next = indexAt(all, scrollY) + dir;
     if (!all[next]) return dir > 0 && push();
-    turn(dir, chapters()[next], () => scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" }));
+    const goal = chapters()[next];
+    turn(dir, goal, () => {
+      scrollTo({ top: dir > 0 ? all[next].start : all[next].end, behavior: "instant" });
+      if (withFocus) enter(goal);
+    });
     return true;
   }
 
@@ -262,6 +273,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
       else location.hash = link.hash;
       // A part in the middle of a page that fits in the window: the whole page is shown, not half of the next one.
       if (goal !== page && page.offsetHeight <= innerHeight + 2) page.scrollIntoView({ behavior: "instant" });
+      if (!event.detail) enter(goal === page || goal.contains(page) ? page : goal);
     });
   });
 
@@ -269,9 +281,10 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   function put(page, hidden) {
     if (page.hidden === hidden) return;
     const here = chapters()[indexAt(places(), scrollY)];
+    const before = here.getBoundingClientRect().top;
     page.hidden = hidden;
     stand = null;
-    if (here !== page) scrollBy({ top: here.getBoundingClientRect().top, behavior: "instant" });
+    if (here !== page) scrollBy({ top: here.getBoundingClientRect().top - before, behavior: "instant" });
     remember();
     dispatchEvent(new Event("pw:pages"));
   }
@@ -282,8 +295,9 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
       const at = indexAt(all, scrollY);
       return Math.abs(scrollY - all[at].end) <= SLACK && at < chapters().filter((chapter) => chapter !== secret).length - 1;
     },
-    next() {
-      if (performance.now() >= busyUntil) turnBy(1);
+    /** withFocus: it was asked for with a key. */
+    next(withFocus) {
+      if (performance.now() >= busyUntil) turnBy(1, withFocus);
     },
     /** Something is on this page now: it turns to it. */
     open(page) {

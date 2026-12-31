@@ -39,9 +39,10 @@ export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) 
       const [reviewedWasm, replacementWasm] = await Promise.all([reviewedUrl, replacementUrl].map(fetchBytes));
       yield* playStory(testnet, { tripwire, reviewedWasm, replacementWasm, beforeSwap: () => ask("hero.lever", "story.yourTurn") });
     },
-    onShow(steps) {
+    onShow(steps, failed) {
       if (steps !== recordedStory.steps) wire.show(steps.at(-1)?.id);
-      $("story-note").hidden = !steps.length || steps === recordedStory.steps; // until then the lever says it all
+      // Until a live run has begun the lever says it all. Why one has stopped is said nowhere else.
+      $("story-note").hidden = !failed && (!steps.length || steps === recordedStory.steps);
       $("lever").setAttribute("aria-disabled", String($("play").disabled)); // it presses that button, see lever.js
       $("lanes").replaceChildren(...LANES.map((lane) => laneItem(lane, steps.find((step) => step.lane === lane))));
     },

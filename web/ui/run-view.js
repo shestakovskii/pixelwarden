@@ -45,7 +45,7 @@ export function stepItem(texts, step, { codes = false, waits = false } = {}) {
  * nodes: { section, button, list, note } and, where nothing else says whether it is live, status. texts: where the sentences of the steps are, such as "story.step".
  * codes: show the hash of the code under a step. play({ ask }): the live run, yields steps. ask(button, note) hands the
  * button to the visitor and waits for a press, but not for ever.
- * onShow(steps): the list has changed. onStep(step), onDone(), onRun(now): only of a live run.
+ * onShow(steps, failed): the list has changed. onStep(step), onDone(), onRun(now): only of a live run.
  */
 export function createRun({ nodes, texts, codes = false, recorded, play, onShow, onStep, onDone, onRun }) {
   const day = recorded.recordedAt.slice(0, 10);
@@ -71,7 +71,7 @@ export function createRun({ nodes, texts, codes = false, recorded, play, onShow,
     caption.textContent = t(state.button);
     nodes.button.disabled = state.running && !answer;
     nodes.section.classList.toggle("is-running", state.running);
-    onShow?.(state.steps);
+    onShow?.(state.steps, state.failed);
   }
 
   const show = (changes) => {

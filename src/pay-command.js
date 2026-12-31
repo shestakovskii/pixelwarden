@@ -53,10 +53,9 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
   }
   /** False when it was refused, which has been said by then. */
   async function done(what, attempt) {
-    const { ok, reason, tx, lostEnd } = await attempt;
+    const { ok, reason, tx } = await attempt;
     if (!ok) return refuse(reason, tx), false;
     say(`\n${what}\n${link(tx)}`);
-    if (lostEnd) say(words["pay.lostEnd"]);
     return true;
   }
 
@@ -66,9 +65,10 @@ export async function runPay({ payer, words, say, link }, { contract, amount, ap
     const before = (await payer.terms(contract)).limits;
     // Limits for another coin are not ours to replace silently.
     if (before && before.token !== XLM) throw new Error("There are limits in another coin for this contract. Remove them first, with --no-limits");
+    const sayLostEnd = () => (say(`\n${words["pay.lostEnd"]}`), true); // before it is signed
     const next = changedLimits(before, limits);
     const told = [next.perPayment && `${xlm(next.perPayment)} in one payment`, next.perDay && `${xlm(next.perDay)} in one day`].filter(Boolean);
-    if (!(await done(`Limits set: ${told.join(", ")}`, payer.changeLimits(contract, before, limits)))) return REFUSED;
+    if (!(await done(`Limits set: ${told.join(", ")}`, payer.changeLimits(contract, before, limits, sayLostEnd)))) return REFUSED;
   }
   if (approve && !(await done(`Approved: ${approve}`, payer.approve(contract, approve)))) return REFUSED;
   if (noLimits && !(await done("Limits removed", payer.setLimits(contract, null)))) return REFUSED;

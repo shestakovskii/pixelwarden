@@ -80,6 +80,15 @@ export function createWalletView({ session, press }) {
     }
   }
 
+  /** What was written for this wallet says nothing about the next one. */
+  function letGo() {
+    limits.reset();
+    clearWrong();
+    note = null;
+    failed = changes = false;
+    session.leave();
+  }
+
   who.addEventListener("submit", (event) => {
     event.preventDefault();
     const kind = kindOf();
@@ -118,18 +127,21 @@ export function createWalletView({ session, press }) {
     const [once, day] = [amountOf(limits.elements.perPayment), amountOf(limits.elements.perDay)];
     if (once !== undefined && day !== undefined) register(once, day);
   });
-  limits.addEventListener("input", () => {
+  function clearWrong() {
     $("register-error").textContent = "";
     for (const field of limits.querySelectorAll("input")) field.removeAttribute("aria-invalid");
-  });
+  }
+  limits.addEventListener("input", clearWrong);
   $("register-none").addEventListener("click", () => register(null, null));
   $("register-back").addEventListener("click", () => {
-    if (!session.card) return session.leave(); // it was made a moment ago and holds play money at most
+    if (!session.card) return letGo(); // it was made a moment ago and holds play money at most
     changes = false;
+    clearWrong();
     render();
   });
   $("wallet-change").addEventListener("click", () => {
     changes = true;
+    clearWrong();
     const { perPayment, perDay } = session.card;
     limits.elements.perPayment.value = perPayment ? plain(perPayment) : "";
     limits.elements.perDay.value = perDay ? plain(perDay) : "";
@@ -155,7 +167,7 @@ export function createWalletView({ session, press }) {
       return;
     }
     who.reset();
-    session.leave();
+    letGo();
   });
 
   session.addEventListener("change", render);

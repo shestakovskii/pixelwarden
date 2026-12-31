@@ -1,5 +1,6 @@
 // The wallet as a card: it is there while the visitor registers one and changes with every word that is written.
 // Its colour and its pattern are only a look and stay in this browser; the ledger knows nothing of them.
+import { loadLetters } from "../backdrop/glyphs.js";
 import { startTilt } from "../tilt.js";
 import { parseAmount } from "../../../src/terms.js";
 import { $, element, pixels } from "../dom.js";
@@ -97,7 +98,7 @@ export function createFace({ session, store, storage }) {
     card.style.setProperty("--card-deep", deep);
     $("face-name").textContent = session.card?.name || who.elements.name.value.trim() || t("wallet.name.usual");
     $("face-address").textContent = payer ? `${payer.address.slice(0, 4)} ···· ···· ${payer.address.slice(-4)}` : "G··· ···· ···· ····";
-    $("face-balance").textContent = balance ? about(balance) : "0 XLM";
+    $("face-balance").textContent = payer && balance === undefined ? "..." : balance ? about(balance) : "0 XLM"; // not read yet is not empty
     const { perPayment, perDay } = limitsNow();
     const words = [perPayment && t("dash.once", { once: plain(perPayment) }), perDay && t("dash.day", { day: plain(perDay) })].filter(Boolean);
     $("face-limits").textContent = payer ? words.join(", ") || t("dash.noLimits") : t("dash.play");
@@ -120,5 +121,5 @@ export function createFace({ session, store, storage }) {
   store.addEventListener("change", () => (render(), paint()));
   new ResizeObserver(paint).observe(card);
   render();
-  Promise.all([loadScenery(), document.fonts.load('700 12px "JetBrains Mono Variable"')]).then(paint);
+  Promise.all([loadScenery(), loadLetters()]).then(paint);
 }

@@ -1,5 +1,6 @@
 // The registered wallet at a glance: its money, what may still be spent today, and the contracts it approved.
 import { XLM } from "../../../src/payer.js";
+import { hasEnded, toMoment } from "../../../src/terms.js";
 import { $, button, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { nameOf } from "./names.js";
@@ -25,10 +26,12 @@ export function createDashboard({ session, overview, onOpen, onRevoke }) {
     if (status === "Changed") return t("dash.refused");
     if (!limits) return t("dash.noLimits");
     if (limits.token !== XLM) return t("dash.otherCoin");
-    const { per_payment: once, per_day: day } = limits;
+    if (hasEnded(limits)) return t("refusal.Expired");
+    const { per_payment: once, per_day: day, until } = limits;
     if (once != null && day != null) return t("dash.both", { once: plain(once), day: plain(day) });
     if (once != null) return t("dash.once", { once: plain(once) });
-    return day == null ? t("dash.noLimits") : t("dash.day", { day: plain(day) });
+    if (day != null) return t("dash.day", { day: plain(day) });
+    return until == null ? t("dash.noLimits") : t("passport.limit.until", { day: toMoment(until) });
   }
 
   function row(contract) {
@@ -60,7 +63,7 @@ export function createDashboard({ session, overview, onOpen, onRevoke }) {
       tile("needs", data ? String(swapped) : wait, { look: swapped ? "gone" : "", note: notes(swapped ? t("dash.swapped") : data && !unread ? t("dash.fine") : "", notRead) }),
     );
     $("dash-list").replaceChildren(...contracts.map(row));
-    $("dash-empty").hidden = !data || contracts.length > 0;
+    $("dash-empty").hidden = !data || contracts.length + data.moreContracts > 0;
     $("dash-more").textContent = data?.moreContracts ? t("dash.more", { count: data.moreContracts }) : "";
     $("dash-note").textContent = state ? t(`dash.${state}`) : "";
     $("dash-note").classList.toggle("shimmer", state === "reading");

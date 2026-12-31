@@ -20,10 +20,13 @@ function drawLetters(cell) {
   return canvas;
 }
 
+/** The letters of the patterns. Without this font the next one in the row draws them. */
+export const loadLetters = () => document.fonts.load('700 12px "JetBrains Mono Variable"').catch(() => []);
+
 export async function loadPicture(url) {
   const picture = new Image();
   picture.src = url;
-  await Promise.all([picture.decode(), document.fonts.load('700 12px "JetBrains Mono Variable"')]);
+  await Promise.all([picture.decode(), loadLetters()]);
   return picture;
 }
 

@@ -13,7 +13,7 @@ export function createOnward(pages) {
   sign.append(picture);
   applyI18n(sign);
   document.body.append(sign);
-  sign.addEventListener("click", () => pages.next());
+  sign.addEventListener("click", ({ detail }) => pages.next(!detail)); // 0: pressed with a key
   let frame = 0;
   const look = () => {
     frame ||= requestAnimationFrame(() => {

@@ -115,6 +115,32 @@ test("an end time that has passed does not stand in the way of new limits, and t
   assert.doesNotMatch(said.join("\n"), /end time/);
 });
 
+test("whoever does not agree to lose the end time signs nothing", async () => {
+  const over = { token: XLM, per_payment: 5n * UNITS, per_day: 8n * UNITS, until: 9n };
+  const { network, payer, shop } = await begin();
+  network.limits.set(shop.address, over);
+  const { ok, reason, tx, endPassed } = await payer.changeLimits(shop.address, over, { perPayment: 3n, perDay: null }, () => false);
+  assert.deepEqual([ok, reason, tx, endPassed], [false, "Expired", null, true]);
+  assert.deepEqual(network.limits.get(shop.address), over);
+});
+
+test("an error of the coin is not told as a refusal of the contract", async () => {
+  const { payer, shop } = await begin();
+  const answers = (code) => {
+    payer.testnet.sign = async () => {
+      throw new Error(`HostError: Error(Contract, #${code})`);
+    };
+  };
+  answers(12);
+  assert.equal((await payer.pay(shop.address, 1n)).reason, "NotEnough");
+  assert.equal((await payer.pay(shop.address, 1n, shop.address)).reason, "TargetFailed");
+  assert.equal((await payer.payPlain(shop.address, 1n)).reason, "NotEnough");
+  answers(10);
+  assert.equal((await payer.payPlain(shop.address, 1n)).reason, "NotEnough");
+  answers(2);
+  assert.equal((await payer.pay(shop.address, 1n)).reason, "CodeChanged");
+});
+
 test("limits refused on the ledger are not sent a second time without a word", async () => {
   const { payer, shop } = await begin();
   const sent = [];

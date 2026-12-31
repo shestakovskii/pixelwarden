@@ -43,7 +43,7 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
 
   function wait(least = 0) {
     clearTimeout(timer);
-    if (active && !still.matches) timer = setTimeout(begin, Math.max((due[active] ?? 0) - performance.now(), least));
+    if (active && !still.matches && !document.hidden) timer = setTimeout(begin, Math.max((due[active] ?? 0) - performance.now(), least));
   }
 
   function begin() {
@@ -210,6 +210,8 @@ export function createTransfers({ fields, keys, onStop, drawIcon }) {
     });
   }
 
+  // Nothing sets out while nobody looks. What is on its way waits by itself.
+  document.addEventListener("visibilitychange", () => !now && wait(FIRST));
   // Without movement nothing flies.
   still.addEventListener("change", () => {
     if (now) end();
