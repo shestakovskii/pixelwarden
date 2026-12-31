@@ -1,5 +1,5 @@
 // The button "Wallet" in the header of both pages: whoever has registered one sees whose it is.
-import { short } from "../dom.js";
+import { element, short } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 
 /** wallet(): { address, balance } or null. The balance is a text, and may be missing. Gives render(). */
@@ -8,8 +8,10 @@ export function createChip(node, wallet) {
     const { address, balance } = wallet() ?? {};
     node.classList.toggle("is-mine", Boolean(address));
     const words = node.querySelector("span") ?? node; // beside it lies the metal
-    words.textContent = address ? [`${short(address).slice(0, 4)}…${address.slice(-4)}`, balance].filter(Boolean).join(" · ") : t("nav.wallet");
-    if (address) node.setAttribute("aria-label", `${t("nav.wallet")} ${words.textContent}`);
+    const name = address ? `${short(address).slice(0, 4)}…${address.slice(-4)}` : t("nav.wallet");
+    const holds = address && balance ? ` · ${balance}` : "";
+    words.replaceChildren(name, ...(holds ? [element("span", holds, { class: "chip-balance" })] : [])); // a phone has no room for it
+    if (address) node.setAttribute("aria-label", `${t("nav.wallet")} ${name}${holds}`);
     else node.removeAttribute("aria-label");
   }
   window.addEventListener("pw:locale", render);

@@ -21,6 +21,7 @@ class Node extends EventTarget {
   }
   replaceChildren = (...nodes) => (this.children = nodes);
   contains = () => false;
+  querySelector = () => null;
   querySelectorAll = () => [];
   getBoundingClientRect = () => ({ width: 10, height: 10, left: 0, right: 10, top: 0, bottom: 10 });
   focus() {}

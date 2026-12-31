@@ -3873,6 +3873,17 @@ label.switch {
     white-space: nowrap;
   }
 }
+/* Here the middle of the window is taken by the tools: the menus stand in the middle of what is free. */
+@media (min-width: 1101px) and (max-width: 1400px) {
+  .menus {
+    position: static;
+    margin-inline: auto;
+    translate: none;
+  }
+  #menu > .gap {
+    display: none;
+  }
+}
 /* A page is as high as the window: its list takes what is left. In a very high window that would tear it apart. */
 @media (max-height: 1100px) {
   .chapter > :is(.run-steps, .ways, .prove, .limits):not(#about .limits, .links) {
@@ -4362,6 +4373,10 @@ label.switch {
     padding: 10px 11px;
     font-size: 14px;
   }
+  /* Beside it stand the profile and the menu; what the wallet holds is on its card. */
+  .chip-balance {
+    display: none;
+  }
   #profile-open {
     width: 44px;
     height: 44px;
@@ -4500,6 +4515,12 @@ label.switch {
   #wardrobe li button[aria-pressed="true"],
   .looks li:has([aria-pressed="true"]) {
     outline: 3px solid Highlight;
+  }
+}
+/* On a narrow phone the way to the profile and the menu needs the room of the word "Testnet". */
+@media (max-width: 389px) {
+  .net {
+    display: none;
   }
 }
 /* On the narrowest phones the names in the fitting room need the room more than the pictures do. */

@@ -119,16 +119,16 @@ test("the button in the header: Wallet, then whose it is and what it holds", () 
     const node = document.createElement();
     let wallet = null;
     const render = createChip(node, () => wallet);
-    assert.equal(node.textContent, "Wallet");
+    assert.equal(node.words, "Wallet");
     assert.equal(node.getAttribute("aria-label"), null);
     wallet = { address: `GABC${"D".repeat(48)}WXYZ`, balance: "9,995 XLM" };
     render();
-    assert.equal(node.textContent, "GABC…WXYZ · 9,995 XLM");
+    assert.equal(node.words.replace(/\s+/g, " "), "GABC…WXYZ · 9,995 XLM");
     assert.equal(node.getAttribute("aria-label"), "Wallet GABC…WXYZ · 9,995 XLM");
     assert.ok(node.classes.has("is-mine"));
     wallet = null;
     render();
-    assert.equal(node.textContent, "Wallet");
+    assert.equal(node.words, "Wallet");
     assert.equal(node.getAttribute("aria-label"), null);
   }));
 
