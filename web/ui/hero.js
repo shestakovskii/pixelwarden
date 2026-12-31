@@ -1,8 +1,8 @@
 // The first page behind him: the shield of the logo, on one axis with his head, white at the left and his colour at the right
-// as on him. It breathes, a light runs over it, and a press makes it grow: each part when the ring of the backdrop gets to it.
-// How it is drawn is a choice, see choices.js.
+// as on him. Its frame is metal, and inwards it goes over into the signs of the backdrop. One can see through all of it. It
+// breathes, a light runs over it, and a press makes it grow: each part when the ring of the backdrop gets to it.
+// Whoever does nothing for a while sees it fly apart, until only he is left. The first movement brings it back.
 import { LETTERS } from "./backdrop/glyphs.js";
-import { choices } from "./choices.js";
 import { $ } from "./dom.js";
 import { createPace, still } from "./motion.js";
 import { ringOfNow, wayAfter } from "./presses.js";
@@ -15,37 +15,31 @@ const GROW = 0.035; // of its size with each press...
 const MOST = 0.16; // ...until here
 const CALM = 1.6; // seconds until a third of that is left
 
+const IDLE = 10_000; // ms without any movement of the visitor, then it flies apart...
+const AWAY = 5200; // ...in this time...
+const BACK = 900; // ...and is together again in this one
+const WAIT = 0.6; // the last part sets out after this share of the time
+
 const near = (value, width) => Math.exp(-((value / width) ** 2));
+/** The same for the same part, from 0 to 1. */
+const chance = (x, y) => Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
 /**
- * fine: parts for one square of the logo. size(depth): how large a part is that lies so many parts from the edge, 0: none.
- * light(part, time): how much brighter it is now, 0 to 1. faint: how much of it is seen without light.
+ * The two layers of it. fine: parts for one square of the logo. size(depth): how large a part is that lies so many parts from
+ * the edge, 0: none. light(part, time): how much brighter it is now, 0 to 1. faint: how much of it is seen without light.
  */
-const STYLES = {
-  // Three outlines, one in the other. A light runs along each, every one the other way round.
-  lines: {
-    fine: 3, faint: 0.4, size: (deep) => (deep <= 2 ? 0.86 : deep === 9 ? 0.7 : deep === 17 ? 0.6 : 0),
-    light({ angle, deep }, time) {
-      const way = deep === 9 ? -1 : 1;
-      const turn = (((angle * way - time * 0.55 - deep * 0.4) / (2 * Math.PI)) % 1 + 1) % 1;
-      return turn ** 7 + (turn > 0.5 ? 0 : (0.5 - turn) ** 7 * 40);
-    },
+const LAYERS = [
+  // The frame: bands of light move across it.
+  {
+    fine: 3, faint: 0.34, gleam: 0.42, size: (deep) => (deep <= 5 ? 1 : deep === 7 ? 0.5 : 0),
+    // Brushed: each column has a light of its own. Its two edges are brighter than what lies between them.
+    light: ({ x, y, deep }, time) => 0.22 * chance(Math.round(x * 3), 3) + (deep === 1 || deep === 5 ? 0.3 : 0) + 0.75 * near(Math.sin((x * 0.8 + y) * 0.16 - time * 0.5 + (deep > 3 ? 0.7 : 0)) - 1, 0.35),
   },
-  // A broad frame of metal: bands of light move across it.
-  metal: {
-    isClosed: true, fine: 3, faint: 0.46, size: (deep) => (deep <= 7 ? 1 : deep === 11 ? 0.6 : 0),
-    light: ({ x, y, deep }, time) => near(Math.sin((x * 0.8 + y) * 0.16 - time * 0.5 + (deep > 4 ? 0.7 : 0)) - 1, 0.35) * (deep === 1 || deep === 7 ? 1 : 0.75),
-  },
-  // Of the signs that the backdrop and the name are made of, thinner towards the middle.
-  letters: {
-    fine: 1.3, faint: 0.3, isText: true, size: (deep) => Math.max(1.15 - deep * 0.075, 0),
+  // The signs, fewer and fainter towards the middle.
+  {
+    fine: 1.7, faint: 0.42, gleam: 0.45, isText: true, size: (deep) => (deep < 5 ? 0 : Math.max(1.05 - (deep - 5) * 0.075, 0)),
     light: ({ x, y }, time) => Math.max(Math.sin(x * 0.35 - y * 0.22 + time * 0.9), 0) ** 3,
   },
-  // Large squares, those of the edge the largest.
-  squares: {
-    fine: 1, faint: 0.34, size: (deep) => (deep === 1 ? 0.8 : Math.max(0.5 * (1 - (deep - 1) / 6), 0)),
-    light: ({ x, y }, time) => Math.max(Math.sin((x + y) * 0.11 - time * 0.9), 0) ** 4,
-  },
-};
+];
 
 /** The outline of the logo: in each row all from its first square to its last. */
 function shieldOf(logo) {
@@ -62,8 +56,9 @@ function shieldOf(logo) {
   return rows;
 }
 
-/** Its parts: { x, y } from the middle of the shield in squares of the logo, { deep, size, angle, isLeft }. */
-function partsOf(rows, { fine, size }) {
+/** Parts of one layer: { x, y } from the middle of the shield in squares of the logo, { deep, size, isLeft }, and { late, dx, dy }: when and where to it flies. */
+function partsOf(rows, layer) {
+  const { fine, size } = layer;
   const count = Math.round(SIDE * fine);
   // Between two rows of the logo its edge runs straight on.
   const edges = Array.from({ length: count }, (_, y) => {
@@ -94,7 +89,10 @@ function partsOf(rows, { fine, size }) {
       const wide = size(depth);
       if (wide < 0.1) continue;
       const [right, down] = [(x + 0.5) / fine - SIDE / 2, (y + 0.5) / fine - SIDE / 2];
-      parts.push({ x: right, y: down, deep: depth, size: wide / fine, angle: Math.atan2(down, right), isLeft: right < 0 });
+      const [one, two] = [chance(x + 1, y), chance(y, x + 7)];
+      // Up and outwards, those at the top first: as if a wind took them.
+      const late = WAIT * Math.min(Math.max(0.55 * one + 0.45 * (y / count), 0), 1);
+      parts.push({ layer, x: right, y: down, deep: depth, size: wide / fine, isLeft: right < 0, late, dx: Math.sign(right) * (2 + 7 * two), dy: -(2 + 8 * one) });
     }
   }
   return parts;
@@ -102,23 +100,17 @@ function partsOf(rows, { fine, size }) {
 
 export function drawShield(store, canvas = $("hero-shield")) {
   const outline = shieldOf(document.querySelector(".logo svg"));
-  let style = null; // none: nothing is drawn
-  let parts = [];
-  let known = "";
+  const parts = LAYERS.flatMap((layer) => partsOf(outline, layer));
   const context = canvas.getContext("2d");
   const pace = createPace();
   let colours = [];
   let rings = []; // { x, y, reach, start }
   let grown = 0;
   let before = 0;
+  let gone = 0; // 0: all of it is there, 1: only he is
+  let active = performance.now(); // when the visitor last did something
+  let pointer = "";
 
-  function choose() {
-    if (known === choices.shield) return;
-    known = choices.shield;
-    style = STYLES[known] ?? null;
-    parts = style ? partsOf(outline, style) : [];
-    draw(performance.now());
-  }
   function measure() {
     const ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(canvas.clientWidth * ratio);
@@ -127,7 +119,7 @@ export function drawShield(store, canvas = $("hero-shield")) {
   }
   function paint() {
     const page = getComputedStyle(document.documentElement);
-    colours = ["--ink", "--blue", "--bg"].map((name) => page.getPropertyValue(name).trim());
+    colours = ["--ink", "--blue"].map((name) => page.getPropertyValue(name).trim());
     draw(performance.now());
   }
   function draw(now) {
@@ -145,34 +137,33 @@ export function drawShield(store, canvas = $("hero-shield")) {
     });
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width, canvas.clientHeight);
-    if (!style) return;
-    if (style.isText) {
-      context.font = `700 ${(side / style.fine) * 1.3}px "JetBrains Mono Variable", Consolas, monospace`;
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-    }
-    // The name stretched over the page ends where the shield begins.
-    if (["tall", "two"].includes(choices.name)) {
-      context.globalAlpha = 1;
-      context.fillStyle = colours[2];
-      outline.forEach(([from, to], y) => to >= from && context.fillRect(middle[0] + (from - SIDE / 2) * side, middle[1] + (y - SIDE / 2) * side, (to - from + 1) * side, side + 1));
-    }
+    if (gone === 1) return;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    let layer = null;
     for (const part of parts) {
-      const { x, y, size, isLeft } = part;
-      const at = [middle[0] + x * side, middle[1] + y * side];
+      const { x, y, size, isLeft, late, dx, dy } = part;
+      const flown = gone ? Math.min(Math.max((gone - late) / (1 - WAIT), 0), 1) : 0;
+      if (flown === 1) continue;
+      if (layer !== part.layer) {
+        layer = part.layer;
+        if (layer.isText) context.font = `700 ${(side / layer.fine) * 1.3}px "JetBrains Mono Variable", Consolas, monospace`;
+      }
+      const far = flown ** 1.7;
+      const at = [middle[0] + (x + dx * far) * side, middle[1] + (y + dy * far + Math.sin(far * 5 + late * 20) * far) * side];
       let hit = 0;
       for (const front of fronts) {
         const gap = (Math.hypot(at[0] - front.x, at[1] - front.y) - front.far) / BAND;
         hit += Math.exp(-gap * gap) * front.light;
       }
       hit = Math.min(hit, 1);
-      const light = Math.min(style.light(part, quiet ? 0 : time), 1);
-      const wide = size * (1 + (style.isClosed ? 0 : light * 0.15 + hit * 0.7)) * side;
-      context.globalAlpha = Math.min(style.faint * (style.isText ? size * style.fine : 1) + light * 0.45 + hit * 0.5, 1);
+      const light = Math.min(layer.light(part, quiet ? 0 : time), 1);
+      context.globalAlpha = Math.min(layer.faint * (layer.isText ? size * layer.fine : 1) + light * layer.gleam + hit * 0.5, 1) * (1 - flown);
       context.fillStyle = colours[isLeft ? 0 : 1];
-      if (style.isText) context.fillText(LETTERS[Math.min(Math.floor((size * style.fine * 0.6 + light * 0.3 + hit * 0.4) * LETTERS.length), LETTERS.length - 1)], at[0], at[1]);
+      if (layer.isText) context.fillText(LETTERS[Math.min(Math.floor((size * layer.fine * 0.6 + light * 0.3 + hit * 0.4) * LETTERS.length), LETTERS.length - 1)], at[0], at[1]);
       else {
-        // On whole points of the screen, so no lines are seen between parts that touch.
+        // On whole points of the screen, so no lines are seen between parts that touch. One that flies is only a grain.
+        const wide = size * (1 - 0.45 * Math.min(flown * 4, 1)) * side;
         const [from, to] = [-0.5, 0.5].map((half) => at.map((place) => Math.round((place + half * wide) * scale) / scale));
         context.fillRect(...from, to[0] - from[0], to[1] - from[1]);
       }
@@ -180,13 +171,16 @@ export function drawShield(store, canvas = $("hero-shield")) {
   }
   function tick(now) {
     grown *= Math.exp(-Math.min((now - before) / 1000, 0.1) / CALM);
+    const passed = Math.min(now - before, 100);
     before = now;
+    gone = now - active > IDLE ? Math.min(gone + passed / AWAY, 1) : Math.max(gone - passed / BACK, 0);
     if (canvas.checkVisibility({ visibilityProperty: true })) draw(now);
     pace.next(tick, FRAME, now);
   }
   function update() {
     pace.stop();
-    grown = 0;
+    grown = gone = 0;
+    active = before = performance.now();
     draw(performance.now());
     if (!still.matches && !document.hidden) pace.next(tick);
   }
@@ -201,11 +195,15 @@ export function drawShield(store, canvas = $("hero-shield")) {
   addEventListener("click", ({ pointerType }) => pointerType === "touch" && press(), { passive: true });
   new ResizeObserver(measure).observe(canvas);
   store.addEventListener("change", paint);
-  choices.addEventListener("change", choose);
+  const stay = () => (active = performance.now());
+  for (const name of ["pointerdown", "keydown", "wheel", "scroll", "touchmove"]) addEventListener(name, stay, { capture: true, passive: true });
+  // The browser also tells of a pointer that rests while something moves under it.
+  addEventListener("pointermove", ({ screenX, screenY }) => {
+    if (pointer !== (pointer = `${screenX}:${screenY}`)) stay();
+  }, { passive: true });
   addEventListener("pw:theme", paint);
   still.addEventListener("change", update);
   document.addEventListener("visibilitychange", update);
-  choose();
   measure();
   update();
 }

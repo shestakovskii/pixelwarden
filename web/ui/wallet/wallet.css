@@ -164,7 +164,7 @@
 }
 #pay-way li::before {
   content: counter(way);
-  color: var(--blue);
+  color: var(--say);
   font: 800 30px/1 var(--font);
 }
 @media (min-width: 861px) {
@@ -336,10 +336,10 @@ legend {
   color: var(--soft);
 }
 .state.ok b {
-  color: var(--blue);
+  color: var(--say);
 }
 .state.bad b {
-  color: var(--danger);
+  color: var(--warn);
 }
 .acts {
   display: flex;
@@ -448,7 +448,7 @@ main #tricks button[aria-pressed="true"] {
 }
 .outcome[data-state="ok"] {
   background: var(--surface);
-  color: var(--blue);
+  color: var(--say);
 }
 [data-motion="on"] .outcome {
   animation: plate-in 0.35s steps(5);
@@ -492,7 +492,7 @@ main #tricks button[aria-pressed="true"] {
   font-weight: 400;
 }
 #decide details p code {
-  color: var(--blue);
+  color: var(--say);
 }
 
 /* ---- Paying ---- */
@@ -511,10 +511,10 @@ main #tricks button[aria-pressed="true"] {
   border-image-source: none;
 }
 #target.ok h3 {
-  color: var(--blue);
+  color: var(--say);
 }
 #target.tripped h3 {
-  color: var(--danger);
+  color: var(--warn);
 }
 #target :is(dl, form) {
   margin: 0;

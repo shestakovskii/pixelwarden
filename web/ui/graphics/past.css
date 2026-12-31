@@ -49,7 +49,7 @@
   font-weight: 400;
 }
 .g-broken strong {
-  color: var(--danger);
+  color: var(--warn);
   font-size: clamp(18px, 2.7svh, 25px);
   line-height: 1.2;
 }

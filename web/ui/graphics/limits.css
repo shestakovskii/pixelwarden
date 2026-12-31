@@ -19,7 +19,7 @@
   font-style: normal;
 }
 .g-guard-cases em.is-ok {
-  color: var(--blue);
+  color: var(--say);
 }
 .g-limits-result {
   display: grid;

@@ -48,7 +48,7 @@
   font-size: 15px;
 }
 .g-own .is-ok {
-  color: var(--blue);
+  color: var(--say);
 }
 /* Under the half that is paid, and under what is not. */
 .g-own footer {

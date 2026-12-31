@@ -11,8 +11,6 @@ const CHOICES = {
   lever: ["arm", "slot", "knife", "wall"],
   rows: ["strip", "track", "count"],
   press: ["glitch", "mix", "hop", "blast", "pull"],
-  shield: ["metal", "lines", "letters", "squares", "none"],
-  name: ["line", "tall", "two", "none"],
 };
 export const inStudio = new URLSearchParams(location.search).has("studio");
 

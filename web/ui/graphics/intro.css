@@ -62,7 +62,7 @@
   z-index: 2;
 }
 .g-scene-one.is-gate > b {
-  color: var(--blue);
+  color: var(--say);
 }
 .g-scene-logo {
   width: 100%;
@@ -96,7 +96,7 @@
   text-align: center;
 }
 .g-scene-way > .is-ok {
-  color: var(--blue);
+  color: var(--say);
 }
 .g-scene:has([value="swap"]:checked) .g-scene-way.is-out {
   --way: var(--line);
@@ -189,13 +189,13 @@
 .g-scene-check > svg:is(:nth-of-type(4), :nth-of-type(5)) { grid-area: 1 / 3; }
 .g-scene-check > b {
   grid-area: 2 / 1 / auto / -1;
-  color: var(--blue);
+  color: var(--say);
   font-size: 16px;
   line-height: 1.2;
   text-align: center;
 }
 .g-scene-check > .is-bad {
-  color: var(--danger);
+  color: var(--warn);
 }
 @media (max-width: 860px) {
   .g-scene {

@@ -74,7 +74,7 @@
 
 .g-faq-q:hover .g-faq-mark,
 .g-faq-item[open] .g-faq-mark {
-  color: var(--blue);
+  color: var(--say);
 }
 
 .g-faq-mark {
