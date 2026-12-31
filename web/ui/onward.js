@@ -22,5 +22,6 @@ export function createOnward(pages) {
     });
   };
   for (const name of ["scroll", "resize", "pw:page", "pw:pages"]) addEventListener(name, look, { passive: true });
+  new ResizeObserver(look).observe(document.body); // another language, or an answer that has come
   look();
 }

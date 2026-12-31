@@ -4551,6 +4551,56 @@ label.switch {
     outline: 3px solid Highlight;
   }
 }
+/* ---- The sign at the bottom that there is a page after this one, see onward.js ---- */
+
+#onward {
+  position: fixed;
+  z-index: 3;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  min-height: 0;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  translate: -50% 0;
+}
+#onward[hidden],
+.is-profile #onward,
+html[data-chapter="hero"] #onward {
+  display: none;
+}
+#onward svg {
+  width: 22px;
+  height: 14px;
+  shape-rendering: crispEdges;
+}
+#onward:hover {
+  color: var(--ink);
+}
+[data-motion="on"] #onward {
+  transition: opacity 0.2s;
+}
+html[data-turn] #onward {
+  opacity: 0;
+}
+[data-motion="on"] #onward svg {
+  animation: hop-on 1.8s steps(4) infinite alternate;
+}
+@keyframes hop-on {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+
 /* On the narrowest phones the names in the fitting room need the room more than the pictures do. */
 @media (max-width: 360px) {
   .fit-row {

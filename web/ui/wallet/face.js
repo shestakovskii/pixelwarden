@@ -49,7 +49,7 @@ export function createFace({ session, store, storage }) {
   };
   const sign = () => element("canvas", "", { class: "sign", "aria-hidden": "true", width: SIGN, height: SIGN });
   /** The same as one row of the fitting room: back, the picture, its name, on. */
-  function row(box, names, part, title, fill, key) {
+  function row(box, namesNow, part, title, fill, key) {
     const picture = element("span", "", { class: "face-fit-picture" });
     const [name, place] = [element("b", "", { "aria-live": "polite" }), element("small")];
     const words = element("span", "", { class: "face-fit-words" });
@@ -57,14 +57,19 @@ export function createFace({ session, store, storage }) {
     const arrow = (dir, path) => {
       const press = element("button", "", { type: "button", class: "fit-arrow" });
       press.append(pixels(path));
-      press.addEventListener("click", () => choose({ [part]: names[(names.indexOf(look()[part]) + dir + names.length) % names.length] }));
+      press.addEventListener("click", () => {
+        const names = namesNow();
+        choose({ [part]: names.at((names.indexOf(look()[part]) + dir) % names.length) });
+      });
       return press;
     };
     const arrows = [arrow(-1, LEFT), arrow(1, RIGHT)];
     box.append(arrows[0], picture, words, arrows[1]);
     return () => {
       const now = look()[part];
-      name.textContent = t(`${title}.${now}`);
+      const names = namesNow();
+      const called = t(`${title}.${now}`);
+      if (name.textContent !== called) name.textContent = called; // it is read aloud with every change
       place.textContent = t("wardrobe.parts", { done: names.indexOf(now) + 1, of: names.length });
       arrows.forEach((press, i) => press.setAttribute("aria-label", `${t(i ? "wardrobe.next" : "wardrobe.previous")}: ${t(key)}`));
       picture.replaceChildren(fill(now));
@@ -72,9 +77,9 @@ export function createFace({ session, store, storage }) {
       if (canvas) drawSign(canvas, now);
     };
   }
-  const scenes = BACKDROPS.filter((name) => isOpen(store.data.deeds, "backdrop", name));
+  const scenes = () => BACKDROPS.filter((name) => isOpen(store.data.deeds, "backdrop", name)); // more of them open with time
   const rows = [
-    row($("face-colours"), Object.keys(COLOURS), "colour", "wardrobe.colour", swatch, "face.colour"),
+    row($("face-colours"), () => Object.keys(COLOURS), "colour", "wardrobe.colour", swatch, "face.colour"),
     row($("face-scenes"), scenes, "scene", "wardrobe.backdrop", sign, "face.pattern"),
   ];
 
