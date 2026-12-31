@@ -112,6 +112,14 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   width: 34px;
   height: 34px;
 }
+/* A tablet: two buttons between two pictures, and German words. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  :is(#lever-play, #lever) {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
 .lever-head {
   justify-content: center;
 }
@@ -625,23 +633,23 @@ dl > div {
     padding-block: 7px;
   }
 }
-/* A low window and a language with longer words: each frame is as high as its own words, and the two notes stand side by side. */
+/* A low window: the two notes stand side by side. */
 @media (min-width: 861px) and (max-height: 760px) {
-  :root:not(:lang(en)) .chapter#story-steps .run-steps {
-    grid-template-rows: repeat(6, auto);
-    row-gap: 8px;
-  }
   #network .world-foot {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 24px;
   }
 }
-@media (min-width: 861px) and (max-height: 760px) {
-  #story-steps .run-steps li {
-    font-size: 14px;
-    line-height: 1.35;
+@media (min-width: 861px) and (max-height: 700px) {
+  :is(#product, #about) .graphic > * {
+    zoom: 0.88;
   }
+  #network #map > div {
+    max-width: 236px;
+  }
+}
+@media (min-width: 861px) and (max-height: 760px) {
   #check-answer #passport {
     margin-top: 8px;
     padding-block: 6px;

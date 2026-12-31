@@ -233,10 +233,32 @@
     grid-column: 1 / -1;
   }
 }
+/* The smallest phones: a sentence over the way takes two lines, a long word its own room. */
+@media (max-width: 400px) {
+  .g-scene > .g-scene-stage {
+    margin-top: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .g-scene-cases {
+    column-gap: 8px;
+  }
+  .g-scene-cases > .g-pick.g-pick {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
 /* A low window: the title above and the buttons below need the room more. */
+@media (min-width: 861px) and (max-height: 780px) {
+  #intro .g-scene {
+    --tall: 21svh;
+    gap: 10px;
+  }
+}
 @media (min-width: 861px) and (max-height: 700px) {
   #intro .g-scene {
-    --tall: 20svh;
+    --tall: 15.5svh;
     gap: 8px;
   }
 }

@@ -75,6 +75,17 @@
   transition: transform 0.22s ease, opacity 0.22s ease;
 }
 
+/* A low window: all questions on one page. */
+@media (min-width: 861px) and (max-height: 700px) {
+  .g-faq-q {
+    padding: 14px 0;
+    font-size: 20px;
+  }
+  .g-faq-a {
+    padding-bottom: 14px;
+  }
+}
+
 @media (max-width: 860px) {
   .g-faq-q {
     font-size: 19px;
