@@ -462,19 +462,20 @@ button.example:hover {
 [data-theme="light"] .logo svg {
   --lit: var(--lamp);
 }
-.logo path {
+/* By its own name: the last line of the page shows the same drawing once more, and there it has no .logo around it. */
+#shield path {
   fill: var(--lamp);
 }
-.logo path:nth-child(1) {
+#shield path:nth-child(1) {
   fill: color-mix(in srgb, var(--lamp) 30%, var(--lit));
 }
-.logo path:nth-child(2) {
+#shield path:nth-child(2) {
   fill: color-mix(in srgb, var(--lamp) 62%, var(--lit));
 }
-.logo path:nth-child(4) {
+#shield path:nth-child(4) {
   fill: color-mix(in srgb, var(--lamp) 38%, var(--lamp-deep));
 }
-.logo path:nth-child(5) {
+#shield path:nth-child(5) {
   fill: var(--lamp-deep);
 }
 #menu {
@@ -2656,12 +2657,6 @@ dd p {
   list-style: none;
 }
 
-#wordmark {
-  display: block;
-  width: calc(100% - 2 * var(--edge));
-  margin: 10px var(--edge) 18px;
-}
-
 /* ---- The last two pages: he over a black strip with the links, then the garden ---- */
 
 footer {
@@ -2749,16 +2744,56 @@ footer {
 .foot-links a:hover {
   text-decoration-color: currentColor;
 }
+/* The last line: whose page it is and where to find us, then the rules and the year. */
 .foot-end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 26px;
-  margin-top: 12px;
-  padding-top: 10px;
+  gap: 4px 22px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 2px solid var(--line);
   color: var(--soft);
   font-size: 15px;
+}
+.foot-end a {
+  color: inherit;
+  text-decoration-color: transparent;
+}
+.foot-end a:hover {
+  color: var(--ink);
+}
+.foot-end .logo {
+  color: var(--ink);
+  font-size: 21px;
+}
+.foot-end .logo svg {
+  width: 26px;
+  height: 26px;
+}
+.social {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--line);
+}
+.social:hover {
+  border-color: var(--blue);
+}
+.social svg {
+  width: 20px;
+  height: 22px;
+  shape-rendering: crispEdges;
+}
+.foot-note {
+  margin-inline-end: auto;
+}
+/* On the page Wallet nothing stands above it that it had to be parted from. */
+.strip > .foot-end:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 #garden-page > #garden {

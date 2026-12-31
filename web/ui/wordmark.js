@@ -1,4 +1,4 @@
-// The name at the end of the page, as wide as the page. Its letters are made of the background he stands before, so each
+// The name behind him on the first page, as wide as the page. Its letters are made of the background he stands before, so each
 // background has an ending of its own.
 import { LETTERS } from "./backdrop/glyphs.js";
 import { inWindow } from "./dom.js";

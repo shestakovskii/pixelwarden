@@ -518,9 +518,6 @@ dl > div {
     margin-top: 6px;
     padding-top: 6px;
   }
-  #wordmark {
-    margin-block: 6px 10px;
-  }
 }
 @media (min-width: 861px) and (max-height: 760px) {
   #story-steps .run-steps li {

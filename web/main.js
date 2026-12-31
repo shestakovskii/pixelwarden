@@ -9,7 +9,6 @@ import { createChapters } from "./ui/chapters.js";
 import { placeGraphics } from "./ui/graphics/graphics.js";
 import { drawShield } from "./ui/hero.js";
 import { startTilt } from "./ui/tilt.js";
-import { createWordmark } from "./ui/wordmark.js";
 import { startDither } from "./ui/dither.js";
 import { startCopying } from "./ui/copy.js";
 import { $ } from "./ui/dom.js";
@@ -20,6 +19,7 @@ import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { createLegal } from "./ui/legal.js";
+import { createWordmark } from "./ui/wordmark.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { landOf, lookupZone } from "./ui/map/geo.js";
@@ -121,7 +121,6 @@ createProve({ server: testnet.server, known: { tripwire, wasmHash, steps: RECORD
 startCopying();
 createChip($("wallet-chip"), () => registeredHere(browserStorage()));
 createLedgerLine($("ledger"), testnet.server);
-decorate("The name at the end", () => createWordmark($("wordmark"), store));
 decorate("The name behind him", () => createWordmark($("hero-word"), store));
 decorate("The shield behind him", drawShield);
 
