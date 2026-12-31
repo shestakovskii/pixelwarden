@@ -2285,52 +2285,7 @@ dd p {
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
-/* The steps of the story as a path: three rows, each on a line of squares. */
 @media (min-width: 861px) {
-  #story-steps .run-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-content: space-evenly;
-    gap: 0 36px;
-    counter-reset: step;
-  }
-  #story-steps .run-steps li {
-    display: block;
-    padding: 34px 12px 0 0;
-    counter-increment: step;
-    font-size: 16px;
-    line-height: 1.45;
-  }
-  #story-steps .run-steps li::before {
-    top: 0;
-    width: 20px;
-    height: 20px;
-  }
-  #story-steps .run-steps li::after {
-    top: 8px;
-    right: -30px;
-    bottom: auto;
-    left: 30px;
-    width: auto;
-    height: 4px;
-    background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
-    opacity: 0.55;
-  }
-  #story-steps .run-steps li:nth-child(3n)::after {
-    right: 0;
-    mask: linear-gradient(90deg, #000, transparent);
-  }
-  #story-steps .run-steps li > * {
-    display: block;
-  }
-  #story-steps .run-steps li > .statuses {
-    display: flex;
-    height: auto;
-    margin-top: 6px;
-  }
-  #story-steps .run-steps li > a {
-    width: fit-content;
-    margin-block: 8px 6px;
-  }
   #resources .links {
     flex: 1;
     grid-template-columns: repeat(2, minmax(0, 1fr));

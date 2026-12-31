@@ -23,7 +23,7 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 }
 /* The canvas is larger than the shield, see ROOM in hero.js. */
 #hero-shield {
-  --wide: 118svh;
+  --wide: 102svh;
   align-self: start;
   width: calc(var(--wide) * 1.24);
   height: calc(var(--wide) * 1.24);
@@ -45,7 +45,7 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 @media (max-width: 860px) {
   /* He is as wide as the window here and stands low. */
   #hero-shield {
-    --wide: min(126vw, 74svh);
+    --wide: min(98vw, 64svh);
     margin-top: calc(25svh - var(--wide) * 0.12);
   }
 }
@@ -82,6 +82,11 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 18px;
   margin-bottom: 4px;
+}
+@media (max-width: 480px) {
+  .lever-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 #lever-play,
 #lever {
@@ -229,9 +234,85 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 .path > .phase {
   display: none;
 }
+.chapter#story-steps .run-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  counter-reset: step;
+}
+#story-steps .run-steps li {
+  --tone: var(--blue);
+  --tile: clamp(42px, 3.2vw, 60px);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 0;
+  padding: clamp(4px, 1svh, 12px) 12px clamp(4px, 1svh, 12px) calc(var(--tile) + clamp(12px, 1.1vw, 20px));
+  border: 3px solid var(--tone);
+  border-image: var(--metal) 1;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 20%, var(--bg)), color-mix(in srgb, var(--tone) 6%, var(--bg)) 60%);
+  color: var(--ink);
+  counter-increment: step;
+  font-size: clamp(14px, 1vw, 18px);
+  line-height: 1.4;
+}
+#story-steps .run-steps li > span:first-child {
+  flex: 0 0 100%;
+}
+/* The number is white, on an edge in the colour of the step. */
+#story-steps .run-steps li::before {
+  content: counter(step);
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: auto;
+  /* Dark brushed metal with a little of the colour of the step: fine scratches from top to bottom, and no gleam. */
+  background: var(--brushed), linear-gradient(180deg, color-mix(in srgb, var(--tone) 34%, #1a1e29), color-mix(in srgb, var(--tone) 16%, #0c0e14));
+  background-blend-mode: overlay, normal;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8);
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--tone) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  color: #fff;
+  font: 800 clamp(26px, 2.2vw, 42px) / 1 var(--font); /* in the pixel font the 5 looks like an S */
+}
+#story-steps .run-steps li::after {
+  content: none;
+}
+/* The metal of the page moves in these frames, also in the red ones: the light of it over the red. */
+#story-steps .run-steps li > canvas.rim-line {
+  --out: 3px;
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 3px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(100% - 3px), 3px calc(100% - 3px), 3px 3px);
+}
+#story-steps .run-steps li.harm > canvas.rim-line {
+  display: block !important;
+  filter: grayscale(1) contrast(1.3);
+  mix-blend-mode: hard-light;
+  opacity: 0.8;
+}
+#story-steps .run-steps li:is(.held, .harm) > a {
+  color: inherit;
+}
+#story-steps .run-steps li.harm {
+  --tone: var(--danger);
+  border-image-source: var(--metal-red);
+}
+#story-steps .run-steps li > a {
+  margin: 0;
+}
+#story-steps .run-steps li > .statuses {
+  margin: 0;
+}
+@media (min-width: 861px) and (max-width: 1500px) {
+  #story-steps .status {
+    gap: 6px;
+    font-size: 12px;
+  }
+}
 @media (min-width: 861px) {
   .path {
-    grid-template-columns: 1fr 0.86fr 1.06fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
     gap: clamp(6px, 1.2svh, 14px) clamp(28px, 3vw, 60px);
     max-height: 760px;
@@ -285,72 +366,6 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
     grid-template-rows: repeat(6, minmax(0, 1fr));
     align-content: stretch;
     gap: 10px clamp(28px, 3vw, 60px);
-    margin: 0;
-    counter-reset: step;
-  }
-  #story-steps .run-steps li {
-    --tone: var(--blue);
-    --tile: clamp(42px, 3.2vw, 60px);
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    align-items: center;
-    gap: 4px 14px;
-    min-height: 0;
-    padding: clamp(4px, 1svh, 12px) 12px clamp(4px, 1svh, 12px) calc(var(--tile) + clamp(12px, 1.1vw, 20px));
-    border: 3px solid var(--tone);
-    border-image: var(--metal) 1;
-    background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 20%, var(--bg)), color-mix(in srgb, var(--tone) 6%, var(--bg)) 60%);
-    color: var(--ink);
-    counter-increment: step;
-    font-size: clamp(14px, 1vw, 18px);
-    line-height: 1.4;
-  }
-  #story-steps .run-steps li > span:first-child {
-    flex: 0 0 100%;
-  }
-  /* The number is white, on an edge in the colour of the step. */
-  #story-steps .run-steps li::before {
-    content: counter(step);
-    inset: 0 auto 0 0;
-    display: grid;
-    place-items: center;
-    width: var(--tile);
-    height: auto;
-    /* Dark brushed metal with a little of the colour of the step: fine scratches from top to bottom, and no gleam. */
-    background: var(--brushed), linear-gradient(180deg, color-mix(in srgb, var(--tone) 34%, #1a1e29), color-mix(in srgb, var(--tone) 16%, #0c0e14));
-    background-blend-mode: overlay, normal;
-    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8);
-    box-shadow: inset -1px 0 0 color-mix(in srgb, var(--tone) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.2);
-    color: #fff;
-    font: 800 clamp(26px, 2.2vw, 42px) / 1 var(--font); /* in the pixel font the 5 looks like an S */
-  }
-  #story-steps .run-steps li::after {
-    content: none;
-  }
-  /* The metal of the page moves in these frames, also in the red ones: the light of it over the red. */
-  #story-steps .run-steps li > canvas.rim-line {
-    --out: 3px;
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 3px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(100% - 3px), 3px calc(100% - 3px), 3px 3px);
-  }
-  #story-steps .run-steps li.harm > canvas.rim-line {
-    display: block !important;
-    filter: grayscale(1) contrast(1.3);
-    mix-blend-mode: hard-light;
-    opacity: 0.8;
-  }
-  #story-steps .run-steps li:is(.held, .harm) > a {
-    color: inherit;
-  }
-  #story-steps .run-steps li.harm {
-    --tone: var(--danger);
-    border-image-source: var(--metal-red);
-  }
-  #story-steps .run-steps li > a {
-    margin: 0;
-  }
-  #story-steps .run-steps li > .statuses {
-    margin: 0;
   }
   #story-steps .run-steps li:nth-child(-n + 3) {
     grid-column: 1;
@@ -413,6 +428,11 @@ dl > div {
   }
   .ask > form {
     margin-top: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .ask-examples {
+    margin-top: var(--gap-block);
   }
 }
 .ask-examples h3,

@@ -126,9 +126,13 @@
 .halves .neon-line + * {
   margin-top: 0;
 }
+.result {
+  position: relative;
+}
+/* Over the first line, so both sides begin at the same height. */
 .halves .neon-line {
-  display: block;
-  margin-bottom: 14px;
+  position: absolute;
+  inset: -8px 0 auto;
 }
 .result #trick-steps {
   margin-top: var(--gap-text);
@@ -287,7 +291,7 @@ legend {
 /* ---- The registered wallet ---- */
 
 #dash-tiles {
-  margin: var(--gap-title) 0 0;
+  margin: 0;
 }
 #dash-tiles b {
   font-size: 22px;

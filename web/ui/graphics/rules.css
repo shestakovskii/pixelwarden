@@ -5,8 +5,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(18px, 2.4vw, 40px);
   width: 100%;
-  max-width: 1180px;
-  margin-inline: auto;
 }
 .g-own > section {
   display: grid;
@@ -24,7 +22,7 @@
 }
 .g-own header > :is(span, strong) {
   color: var(--ink);
-  font: 700 clamp(28px, 4.6svh, 44px) / 1 var(--font);
+  font: 700 clamp(24px, min(4.6svh, 6.6vw), 44px) / 1 var(--font);
   letter-spacing: -0.03em;
 }
 .g-own header > strong {
