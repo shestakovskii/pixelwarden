@@ -271,10 +271,9 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   place-items: center;
   width: var(--tile);
   height: auto;
-  /* Made like the card of a wallet, see .face in card.css: its light, its pattern (plates.js) and its colour; the number is cut into it. */
+  /* Made like the card of a wallet, see .face in card.css: its light and its colour, without its pattern; the number is cut into it. */
   background:
     radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.26), transparent 70%),
-    var(--plate, linear-gradient(transparent)) center / 520px 480px,
     linear-gradient(120deg, color-mix(in srgb, var(--plate-deep) 88%, black), color-mix(in srgb, var(--plate-deep) 34%, black));
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.72), 0 1px 0 rgb(255 255 255 / 0.3);
   box-shadow: inset -2px 0 0 var(--plate-light);
@@ -300,7 +299,6 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 }
 #story-steps .run-steps li.harm {
   --tone: var(--danger);
-  --plate: var(--plate-red);
   --plate-light: #ff6b6b;
   --plate-deep: #b3203a;
   border-image-source: var(--metal-red);

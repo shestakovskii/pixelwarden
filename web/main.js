@@ -33,7 +33,6 @@ import { keepAbove } from "./ui/strip.js";
 import { createLedgerLine } from "./ui/ledger-line.js";
 import { browserStorage, decorate } from "./ui/page.js";
 import { createChip, registeredHere } from "./ui/wallet/chip.js";
-import { createPlates } from "./ui/wallet/plates.js";
 import { createSample } from "./ui/wallet/sample.js";
 import { createPages } from "./ui/pages.js";
 import { createHis } from "./ui/profile/his.js";
@@ -212,7 +211,6 @@ decorate("The flowers", async () => {
 });
 decorate("The garden", () => startGarden($("garden")));
 decorate("The card", () => createSample($("sample"), store));
-decorate("The plates", () => createPlates($("steps"), store));
 startTilt($("sample"));
 createChapters({
   onChapter: (chapter) => {
