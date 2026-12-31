@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="wallet.meta">PixelWarden, Wallet: register one, pay, and see who can still take</title>
-    <meta name="description" content="Pay testnet contracts through PixelWarden, or try to trick it: swap the code, break a limit, ask for another coin." data-i18n-attr="content:wallet.description" />
+    <meta name="description" content="Register a wallet on testnet, pay contracts through PixelWarden, try to trick it, and close the rights others still have to take your coins." data-i18n-attr="content:wallet.description" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <script>
@@ -32,7 +32,7 @@
   </head>
   <body>
     <canvas id="backdrop" aria-hidden="true"></canvas>
-    <div id="stage">
+    <div id="stage" role="complementary">
       <div id="warden" role="img" aria-label="A guard made of pixels who follows your pointer" data-i18n-attr="aria-label:warden.alt"></div>
       <p id="plate">PixelWarden</p>
     </div>
@@ -132,7 +132,7 @@
             </a>
             <a href="./#contact">
               <b aria-hidden="true">10</b>
-              <span><span data-i18n="footer.legal">Support and legal</span><small data-i18n="nav.legal.note">Questions, privacy, terms, licenses</small></span>
+              <span><span data-i18n="footer.legal">Support and legal</span><small data-i18n="nav.legal.note">Questions, privacy, terms, licences</small></span>
             </a>
           </div>
         </div>
@@ -163,7 +163,7 @@
         <span class="sr-only" data-i18n="nav.menu">Menu</span>
       </button>
     </header>
-    <nav id="rail" data-i18n-attr="aria-label:nav.wallet" aria-label="Wallet"></nav>
+    <nav id="rail" data-i18n-attr="aria-label:nav.pages" aria-label="Pages of this site"></nav>
 
     <main id="top">
       <section class="chapter is-wide" data-mood="veil" id="wallet" aria-labelledby="wallet-title">

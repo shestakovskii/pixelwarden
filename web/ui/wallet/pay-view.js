@@ -10,10 +10,10 @@ import { WalletError } from "./own-wallet.js";
 import { DECIMALS, plain, tell, trouble } from "./words.js";
 
 const STATUS = {
-  NotApproved: { look: "", sign: "info" },
-  Unchanged: { look: "ok", sign: "ok" },
-  NextAccepted: { look: "ok", sign: "ok" },
-  Changed: { look: "tripped", sign: "bad" },
+  NotApproved: { look: "", sign: "info", word: "status.notApproved" },
+  Unchanged: { look: "ok", sign: "ok", word: "status.same" },
+  NextAccepted: { look: "ok", sign: "ok", word: "status.next" },
+  Changed: { look: "tripped", sign: "bad", word: "status.changed" },
 };
 
 /**
@@ -70,10 +70,10 @@ export function createPayView({ session, openShop, onOutcome }) {
     $("target").hidden = !seen;
     $("pay-way").hidden = Boolean(seen || note || answer);
     if (seen) {
-      const { look, sign } = STATUS[seen.status];
+      const { look, sign, word } = STATUS[seen.status];
       $("target").className = look;
       $("target-title").textContent = t(`pay.status.${seen.status}`);
-      $("target-status").replaceChildren(status(sign, "", seen.status));
+      $("target-status").replaceChildren(status(sign, "", t(word)));
       $("target-address").replaceChildren(explorerLink(target, `contract/${target}`));
       $("target-code").textContent = seen.wasmHash;
       $("target-limits").textContent = seen.limits ? limitTexts(seen.limits) : t("pay.limits.none");

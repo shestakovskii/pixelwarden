@@ -90,7 +90,7 @@ export const STORY_TEXT = {
   swapped: "The shop's admin swaps the code. The address stays the same.",
   refused: "A payment signed before the swap reaches the ledger and is refused. No money moves.",
   refusedEarly: "A new payment is refused before it is even sent.",
-  plain: "A payment without PixelWarden goes straight to the shop with the swapped code. 5 XLM are gone.",
+  plain: "A payment without PixelWarden goes straight to the shop with the swapped code. 5 XLM is gone.",
   reapproved: "The payer looks at the new code and chooses to approve it.",
   paidAgain: "Payments work again.",
 };

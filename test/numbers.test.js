@@ -28,6 +28,7 @@ test("the README counts the things of the wardrobe right", async () => {
 test("the English of the page is that of the language file", async () => {
   const en = JSON.parse(await read("web/ui/i18n/locales/en.json"));
   const drawings = (await readdir(new URL("../web/ui/graphics/", import.meta.url))).filter((name) => name.endsWith(".html"));
-  const pages = await Promise.all(["web/index.html", ...drawings.map((name) => `web/ui/graphics/${name}`)].map(read));
-  for (const [, key, text] of pages.join("\n").matchAll(/data-i18n="([\w.]+)"[^<>]*>([^<>]*)</g)) assert.equal(text, en[key], key);
+  const pages = await Promise.all(["web/index.html", "web/wallet.html", ...drawings.map((name) => `web/ui/graphics/${name}`)].map(read));
+  for (const [, key, text] of pages.join("\n").matchAll(/data-i18n="([\w.]+)"[^<>]*>([^<>]*)</g)) if (text) assert.equal(text, en[key], key);
+  for (const [, text, key] of pages.join("\n").matchAll(/(?:content|aria-label)="([^"]*)"[^<>]* data-i18n-attr="(?:content|aria-label):([\w.]+)"/g)) assert.equal(text, en[key], key);
 });

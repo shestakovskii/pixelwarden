@@ -14,7 +14,7 @@ through PixelWarden is refused with `CodeChanged`, and the money stays with you.
    new payment is refused before it is sent.
 3. Open **Product**, **Check a contract** and press one of the examples, or paste the address of any testnet contract.
    Three of them are real contracts of the public network, which the page only reads.
-4. Open **Resources**, **Check it yourself** and press **Do it here**: your browser asks testnet about every recorded
+4. Open **Resources**, **Check it yourself in five minutes** and press **Do it here**: your browser asks testnet about every recorded
    transaction and the code of our contract. It takes a few seconds and sends nothing.
 5. Open **Wallet**, press **Register** and **Save**, then press one of the seven tricks: the deployed contract answers. The
    first one takes about a minute. Below, **How it decides** marks the question that refused the payment, if it came that

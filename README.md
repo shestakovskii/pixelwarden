@@ -131,7 +131,7 @@ week).
 `npm run verify` asks the ledger about this table, without keys and without an account. It ends with an
 error if the contract, its code or one of the recorded transactions is not what is said here.
 GitHub is set to run it every day, and the tests at every push: the two badges at the top show the last result.
-Without a terminal: on the page, under "Check it yourself", "Do it here" compares the recorded transactions and the code.
+Without a terminal: on the page, under "Check it yourself in five minutes", "Do it here" compares the recorded transactions and the code.
 
 ## How it works
 
