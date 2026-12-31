@@ -9,7 +9,7 @@ import { GRID, addAliases, aggregate, pack, parseZoneTab, project } from "../../
 
 const read = (name) => readFileSync(new URL(`../../../.tools/map/${name}`, import.meta.url), "utf8");
 const write = (name, value) =>
-  writeFileSync(new URL(`../../web/ui/map/${name}`, import.meta.url), JSON.stringify(value) + "\n");
+  writeFileSync(new URL(`../../web/ui/map/${name}`, import.meta.url), `${JSON.stringify(value)}\n`);
 
 // TopoJSON: arcs are delta encoded; a negative index ~i means arc i reversed.
 const topo = JSON.parse(read("land-50m.json"));

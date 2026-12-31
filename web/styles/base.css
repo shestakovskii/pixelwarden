@@ -1,0 +1,127 @@
+/* ---- Base ---- */
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--bg);
+}
+[data-motion="on"] {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  padding-top: var(--bar);
+  color: var(--ink);
+  font: 16px/1.7 var(--text-font);
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+/* The pixel font closes its capital C almost into an O when bold or small: lighter here, and not used for small text. */
+h2 {
+  font: 500 clamp(36px, 4vw, 60px) / 1.05 var(--pixel-font);
+  font-variant-ligatures: none; /* its "fi" reads as an A */
+}
+h3 {
+  font: 700 18px/1.4 var(--text-font);
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+a:hover {
+  text-decoration-color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.note,
+.optional {
+  color: var(--soft);
+  font-size: 15px;
+}
+.note {
+  max-width: 68ch;
+}
+.error {
+  color: var(--warn);
+  font-weight: 700;
+}
+code {
+  color: var(--soft);
+  font: 13px/1.6 var(--font);
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: var(--button);
+  color: #fff;
+}
+/* Square scroll bars in the page's colours. A finger has none, and forced colours keep the system's own. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid var(--bg);
+    background: color-mix(in srgb, var(--soft) 60%, var(--bg));
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--blue);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--bg);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: color-mix(in srgb, var(--soft) 60%, var(--bg)) var(--bg);
+    }
+  }
+}
+
+/* Pixel cursor. fx.js draws it in the page's colours; without it the native one stays. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html {
+    cursor: var(--cursor, auto);
+  }
+  a,
+  button,
+  label.switch,
+  label.switch input,
+  summary {
+    cursor: var(--cursor-hand, pointer);
+  }
+  input {
+    cursor: text;
+  }
+  button:disabled,
+  button.quiet[aria-disabled="true"] {
+    cursor: var(--cursor, default);
+  }
+}

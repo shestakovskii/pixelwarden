@@ -617,7 +617,7 @@ export function createScene(canvas, tones, world) {
   };
   const shader = (vertexShader, fragmentShader, extra = {}) =>
     new ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...extra });
-  const grains = { transparent: true, depthWrite: false };
+  const seeThrough = { transparent: true, depthWrite: false };
   const add = (Kind, geometry, material, order) => {
     const part = new Kind(geometry, material);
     part.frustumCulled = false; // the shader moves it
@@ -627,20 +627,20 @@ export function createScene(canvas, tones, world) {
   };
 
   // --- Him ---
-  const shape = solid();
+  const figure = solid();
   const bodyGeometry = new BufferGeometry();
-  bodyGeometry.setAttribute("position", new BufferAttribute(new Float32Array(shape.places), 3));
-  bodyGeometry.setIndex(shape.faces);
+  bodyGeometry.setAttribute("position", new BufferAttribute(new Float32Array(figure.places), 3));
+  bodyGeometry.setIndex(figure.faces);
   const his = [add(Mesh, bodyGeometry, shader(solidVertex, solidFragment, { transparent: true }), 1)];
 
-  const count = innerWidth < 760 ? GRAINS / 2 : GRAINS;
-  const specks = dust(count);
+  const amount = innerWidth < 760 ? GRAINS / 2 : GRAINS;
+  const specks = dust(amount);
   const dustGeometry = new BufferGeometry();
   dustGeometry.setAttribute("position", new BufferAttribute(specks.places, 3));
   dustGeometry.setAttribute("normal", new BufferAttribute(specks.normals, 3));
   dustGeometry.setAttribute("aSeed", new BufferAttribute(specks.seeds, 3));
-  dustGeometry.setAttribute("aSpot", new BufferAttribute(globe(count, world), 4));
-  his.push(add(Points, dustGeometry, shader(dustVertex, plainFragment, grains), 3));
+  dustGeometry.setAttribute("aSpot", new BufferAttribute(globe(amount, world), 4));
+  his.push(add(Points, dustGeometry, shader(dustVertex, plainFragment, seeThrough), 3));
 
   const core = add(Mesh, new SphereGeometry(PLANET.radius - 0.4, 64, 40), shader(coreVertex, coreFragment, { transparent: true }), 2);
   core.position.set(PLANET.x, PLANET.y, PLANET.z);
@@ -650,14 +650,14 @@ export function createScene(canvas, tones, world) {
   const moteGeometry = new BufferGeometry();
   moteGeometry.setAttribute("position", new BufferAttribute(new Float32Array(MOTES * 3), 3));
   moteGeometry.setAttribute("aSeed", new BufferAttribute(Float32Array.from({ length: MOTES * 4 }, random), 4));
-  add(Points, moteGeometry, shader(moteVertex, plainFragment, grains), 2);
+  add(Points, moteGeometry, shader(moteVertex, plainFragment, seeThrough), 2);
 
   // --- His clothes ---
   const cube = new BoxGeometry(1, 1, 1);
   const defines = { TONES: tones, LUMP: LUMP.toFixed(1) };
   const cubeMaterial = shader(cubeVertex, cubeFragment, { defines });
-  const grainMaterial = shader(grainVertex, plainFragment, { defines, ...grains });
-  const frameMaterial = shader(frameVertex, plainFragment, grains);
+  const grainMaterial = shader(grainVertex, plainFragment, { defines, ...seeThrough });
+  const frameMaterial = shader(frameVertex, plainFragment, seeThrough);
   /** dots: along an edge. */
   function boxOf(dots) {
     const geometry = new BufferGeometry();
@@ -809,7 +809,7 @@ export function createScene(canvas, tones, world) {
     const [cubes, folded] = [shape.worn, shape.folded].map((list) =>
       Array.from({ length: count }, (_, i) => list[Math.floor((i * list.length) / count)]),
     );
-    const solid = cube.clone();
+    const geometry = cube.clone();
     const places = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
     const matrix = new Matrix4();
     cubes.forEach((item, i) => matrix.makeTranslation(item.x, item.y, item.z).toArray(places.array, i * 16));
@@ -820,12 +820,12 @@ export function createScene(canvas, tones, world) {
         writeLook(look, i * 4, item, seedOf(item));
         writeFacing(facing, i * 4, item.normal);
       });
-      solid.setAttribute(`${prefix}Look`, new InstancedBufferAttribute(look, 4));
-      solid.setAttribute(`${prefix}Facing`, new InstancedBufferAttribute(facing, 4, true));
+      geometry.setAttribute(`${prefix}Look`, new InstancedBufferAttribute(look, 4));
+      geometry.setAttribute(`${prefix}Facing`, new InstancedBufferAttribute(facing, 4, true));
     }
-    solid.setAttribute("aFolded", new InstancedBufferAttribute(Float32Array.from(folded.flatMap(({ x, y, z }) => [x, y, z])), 3));
-    solid.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
-    const pattern = { solid, places, count, grains: strew(cubes, folded, rank, THIN.test(name)), spare: [] };
+    geometry.setAttribute("aFolded", new InstancedBufferAttribute(Float32Array.from(folded.flatMap(({ x, y, z }) => [x, y, z])), 3));
+    geometry.setAttribute("aRank", new InstancedBufferAttribute(Float32Array.from(cubes, rank), 1));
+    const pattern = { geometry, places, count, grains: strew(cubes, folded, rank, THIN.test(name)), spare: [] };
     patterns.set(name, pattern);
     return pattern;
   }
@@ -867,9 +867,9 @@ export function createScene(canvas, tones, world) {
       if (alpha === 0 || alpha === 255) continue;
       for (let i = at - 3; i < at; i++) data[i] = (data[i] * 255) / alpha;
     }
-    const canvas = new OffscreenCanvas(width, height);
-    canvas.getContext("2d").putImageData(image, 0, 0);
-    return canvas;
+    const sheet = new OffscreenCanvas(width, height);
+    sheet.getContext("2d").putImageData(image, 0, 0);
+    return sheet;
   }
 
   return {
@@ -932,7 +932,7 @@ export function createScene(canvas, tones, world) {
      */
     addCloth(name, shape, rank) {
       const pattern = patternOf(name, shape, rank);
-      const { solid, places, count, grains, spare } = pattern;
+      const { geometry, places, count, grains, spare } = pattern;
       // The graphics card keeps something for every mesh there ever was, so those taken off are used again.
       const used = spare.pop();
       if (used) {
@@ -942,7 +942,7 @@ export function createScene(canvas, tones, world) {
         scene.add(used);
         return used;
       }
-      const mesh = new InstancedMesh(solid, cubeMaterial, 0);
+      const mesh = new InstancedMesh(geometry, cubeMaterial, 0);
       mesh.instanceMatrix = places;
       mesh.count = count;
       mesh.userData = ownState();

@@ -1,5 +1,21 @@
 # Changes
 
+## 0.0.9 (31 December 2026)
+
+The page only, the contract is the same:
+
+- A new look: every page is one slide that fits in the window, most with a drawing that explains it, a new text font, and
+  menus in the middle of the header. The first page has only the warden and a shield of three lines. It falls apart
+  when nobody moves the pointer for ten seconds.
+- "See it happen", "Step by step", the answer of a check and the run of your own rules have pages of their own.
+- The Wallet page is made of slides too. It shows the wallet as a card, and registering is shorter.
+- The profile fills the window and has a new tab, "Tools".
+- One turn of the wheel turns one page. A sign at the bottom says that there is another one.
+- The last line of the page has the terms, the privacy note and the brand policy.
+- The colours of words were measured against WCAG 2 AA and APCA, in the dark and in the light theme.
+- For whoever reads the code: ESLint with no findings, also at every push, and the styles in a file for each part of the
+  page instead of one of 4,500 lines.
+
 ## 0.0.8 (31 December 2026)
 
 The page only, the contract is the same:

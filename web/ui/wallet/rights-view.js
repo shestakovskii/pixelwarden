@@ -61,9 +61,9 @@ export function createRightsView({ session, overview, openShop, onClosed }) {
     const state = element("span", "", { class: `state ${status === "Changed" ? "bad" : ""}` });
     const code = STATES.includes(status) ? `${t(`rights.status.${status}`)} ` : "";
     state.append(element("b", t("rights.may", { amount: worth({ amount, decimals, symbol }) })), element("small", code + endOf(until)));
-    const act = button("rights.close", () => close(right));
-    act.disabled = session.busy;
-    item.append(nameOf(spender), state, act);
+    const press = button("rights.close", () => close(right));
+    press.disabled = session.busy;
+    item.append(nameOf(spender), state, press);
     applyI18n(item);
     return item;
   }

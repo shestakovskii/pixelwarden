@@ -58,7 +58,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   company.addEventListener("input", () => store.update({ company: company.value.trim() }));
   const companyLabel = element("label");
   companyLabel.append(labelled("share.company"), company);
-  const country = createCountry((code) => store.update({ country: code }));
+  const country = createCountry((chosen) => store.update({ country: chosen }));
   const fields = element("div", "", { class: "share-fields" });
   fields.append(companyLabel, country.node);
 

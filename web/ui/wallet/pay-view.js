@@ -108,16 +108,16 @@ export function createPayView({ session, openShop, onOutcome }) {
   }
 
   async function read(payer) {
-    const [{ wasmHash, status }, terms] = await Promise.all([
+    const [{ wasmHash, status: approval }, terms] = await Promise.all([
       payer.look(target),
       readTerms(session.testnet, session.tripwire, payer.address, target),
     ]);
     if (!wasmHash) throw new WalletError("refusal.NotWasmContract"); // a coin of the network: there is nothing to approve
-    seen = { wasmHash, status, limits: terms.limits };
+    seen = { wasmHash, status: approval, limits: terms.limits };
     owner = payer.address;
   }
 
-  function look() {
+  function lookUp() {
     const address = find.elements.contract.value.trim();
     const isGood = isContract(address);
     $("find-error").textContent = isGood ? "" : t(address ? "check.badContract" : "check.noContract");
@@ -149,7 +149,7 @@ export function createPayView({ session, openShop, onOutcome }) {
 
   find.addEventListener("submit", (event) => {
     event.preventDefault();
-    look();
+    lookUp();
   });
   find.addEventListener("input", () => {
     $("find-error").textContent = "";
@@ -159,7 +159,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     let shop = null;
     if (await wait(["trick.preparing"], async () => (shop = await openShop()))) {
       find.elements.contract.value = shop.address;
-      look();
+      lookUp();
     }
   });
   // What was looked at is what is approved: when other code runs there by then, the contract refuses.
@@ -233,7 +233,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     /** The address of this page may name a contract: the passport of the main page leads here with one. */
     fill(address) {
       find.elements.contract.value = address;
-      if (session.payer && isContract(address)) look();
+      if (session.payer && isContract(address)) lookUp();
     },
   };
 }

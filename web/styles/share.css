@@ -1,0 +1,99 @@
+/* ---- The card to share, and who he is ---- */
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.card-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+}
+.card-code {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin-bottom: 14px;
+}
+.card-code[hidden] {
+  display: none;
+}
+#share h3 + .note {
+  margin-top: 8px;
+}
+.share-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+}
+.country-field {
+  position: relative;
+}
+.country-flag {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+}
+.country.has-flag .country-field input {
+  padding-left: 50px;
+}
+#country-list {
+  max-height: 264px;
+  margin-top: 6px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid;
+  border-image: var(--metal) 1;
+  background: var(--bg);
+}
+#country-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 10px;
+  cursor: var(--cursor-hand, pointer);
+}
+#country-list .flag {
+  background: var(--line);
+}
+#country-list li:hover {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+#country-list .is-chosen {
+  color: var(--say);
+  font-weight: 700;
+}
+#country-list li.is-at {
+  background: var(--button);
+  color: #ffffff;
+}
+.complete {
+  color: var(--say);
+}
+.complete:empty {
+  display: none;
+}
+#share .looks {
+  margin-top: 12px;
+}
+#card > p {
+  margin: 20px 0;
+}
+#share input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#share .quiet,
+#wardrobe .quiet {
+  padding-inline: 0;
+}
+#wardrobe .quiet[aria-disabled="true"] {
+  opacity: 0.5;
+}

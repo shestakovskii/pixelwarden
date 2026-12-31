@@ -16,7 +16,7 @@ const POINT = 9; // px: the visitor
 const BEAT = 2400; // ms from one ring around that point to the next
 
 /** Squares along these places of a line, evenly on the screen; where the Earth hides it there are none. */
-export function spread(places, gap) {
+function spread(places, gap) {
   const dots = [];
   let run = 0; // how far it is on the screen
   let next = 0;

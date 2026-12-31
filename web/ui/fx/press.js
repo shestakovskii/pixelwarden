@@ -207,10 +207,10 @@ export function jolt({ x, y, strength, colour, delayAt }) {
   const way = wayOfPress();
   // First every place is read, then the texts are taken apart, then everything is read once more and moves.
   const texts = textsInSight();
-  const words = texts.flatMap((item) => item.words);
-  for (const word of words) word.far = Math.hypot(...middle(word.box).map((v, i) => v - [x, y][i]));
+  const allWords = texts.flatMap((item) => item.words);
+  for (const word of allWords) word.far = Math.hypot(...middle(word.box).map((v, i) => v - [x, y][i]));
   let count = document.querySelectorAll("pw-letter").length;
-  for (const word of words.sort((a, b) => a.far - b.far)) {
+  for (const word of allWords.sort((a, b) => a.far - b.far)) {
     count += word.end - word.from;
     if (count > MOST) break;
     word.apart = true;

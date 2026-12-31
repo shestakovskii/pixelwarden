@@ -54,13 +54,13 @@ test("a crowded faucet is asked again, an account that is there already is enoug
     };
     return () => calls;
   };
-  const answer = (status) => Object.assign(new Error(`status ${status}`), { response: { status } });
+  const refusal = (status) => Object.assign(new Error(`status ${status}`), { response: { status } });
 
-  let calls = refusing([answer(429), answer(504), new Error("transaction status NOT_FOUND")]);
+  let calls = refusing([refusal(429), refusal(504), new Error("transaction status NOT_FOUND")]);
   await testnet.fund("G", 1);
   assert.equal(calls(), 4);
 
-  calls = refusing([answer(504)], true);
+  calls = refusing([refusal(504)], true);
   await testnet.fund("G", 1);
   assert.equal(calls(), 1);
 
@@ -68,11 +68,11 @@ test("a crowded faucet is asked again, an account that is there already is enoug
   await assert.rejects(testnet.fund("G", 1), /timeout of/);
   assert.equal(calls(), 2);
 
-  calls = refusing([answer(400)]);
+  calls = refusing([refusal(400)]);
   await assert.rejects(testnet.fund("G", 1), /status 400/);
   assert.equal(calls(), 1);
 
-  calls = refusing(Array(9).fill(answer(503)));
+  calls = refusing(Array(9).fill(refusal(503)));
   await assert.rejects(testnet.fund("G", 1), /status 503/);
   assert.equal(calls(), 5);
 });

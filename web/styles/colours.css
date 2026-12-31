@@ -1,0 +1,126 @@
+/* ---- Black by default, white on request, one blue ---- */
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0b0d;
+  --ink: #f2f3f5;
+  --soft: #cacdd6;
+  --line: #24262c;
+  /* The colour of his light, on black and on white: the same pairs as COLOURS in ui/profile/things.js. */
+  --lamp: #4c82ff;
+  --lamp-deep: #1f4fd8;
+  --blue: var(--lamp);
+  --button: var(--lamp-deep);
+  --rim: color-mix(in srgb, var(--lamp) 50%, white);
+  --danger: #ff6b6b;
+  /* The same two for words. On black they have to be paler to be read well: APCA asks for Lc 60, and 45 for a large title. */
+  --say: color-mix(in srgb, var(--blue) 60%, white);
+  --say-large: color-mix(in srgb, var(--blue) 85%, white);
+  --warn: color-mix(in srgb, var(--danger) 72%, white);
+  /* Frames: the metal of the buttons, standing still. metal.js lays the moving one over it where it can. */
+  --metal: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
+  --silver: linear-gradient(100deg, #757b88, #f1f4f9 30%, #757b88 55%, #f1f4f9 78%, #757b88);
+  --metal-red: linear-gradient(100deg, color-mix(in srgb, var(--danger) 55%, black), color-mix(in srgb, var(--danger) 60%, white) 30%, color-mix(in srgb, var(--danger) 55%, black) 55%, color-mix(in srgb, var(--danger) 60%, white) 78%, color-mix(in srgb, var(--danger) 55%, black));
+  /* Scratches of brushed metal, laid over a colour with background-blend-mode: overlay. */
+  --brushed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* An arrow of squares, one of a row that points the way. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1v1h1v1h-1v1h-1v1h-2v-1h1v-1h1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+  --metal-quiet: linear-gradient(100deg, var(--line), var(--soft) 30%, var(--line) 55%, var(--soft) 78%, var(--line));
+  --flowers: 0.24; /* how clear the flowers behind the page are */
+  --flowers-quiet: #6b7a99; /* and their colour behind the words */
+  --neon: 0 0 6px color-mix(in srgb, var(--blue) 33%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 20%, transparent);
+  --font: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-font: "Archivo Variable", system-ui, "Segoe UI", sans-serif; /* sentences; --font is for addresses, code and numbers */
+  --pixel-font: "Pixelify Sans", system-ui, sans-serif;
+
+  --bar: 68px;
+  --head: clamp(10px, 8svh - 48px, 64px); /* from the bar at the top to the number of a page */
+  /* One measure for all pages, by the height of the window: under the number, under the title, between two texts, between two blocks. */
+  --gap-mark: clamp(8px, 1.5svh, 14px);
+  --gap-title: clamp(14px, 2.4svh, 26px);
+  --gap-text: clamp(10px, 1.5svh, 14px);
+  --gap-block: clamp(16px, 2.8svh, 30px);
+  --edge: clamp(20px, 7vw, 150px);
+  --column: min(44vw, 760px);
+  --px: 4px;
+  /* A rectangle with stepped corners, two squares per corner. */
+  --steps: polygon(
+    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)), var(--px) var(--px), calc(2 * var(--px)) var(--px), calc(2 * var(--px)) 0,
+    calc(100% - 2 * var(--px)) 0, calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) 100%,
+    calc(2 * var(--px)) 100%, calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px))
+  );
+}
+:root[data-colour="ice"] {
+  --lamp: #7fe3ff;
+  --lamp-deep: #0a7ea4;
+}
+:root[data-colour="mint"] {
+  --lamp: #5df2b0;
+  --lamp-deep: #0b8457;
+}
+:root[data-colour="violet"] {
+  --lamp: #a98bff;
+  --lamp-deep: #6a3fd1;
+}
+:root[data-colour="rose"] {
+  --lamp: #ff7eb6;
+  --lamp-deep: #c2246b;
+}
+:root[data-colour="amber"] {
+  --lamp: #ffb84d;
+  --lamp-deep: #a85f00;
+}
+:root[data-colour="teal"] {
+  --lamp: #3de0d8;
+  --lamp-deep: #0a7572;
+}
+:root[data-colour="lime"] {
+  --lamp: #c6f24e;
+  --lamp-deep: #54760a;
+}
+:root[data-colour="indigo"] {
+  --lamp: #7d7aff;
+  --lamp-deep: #3b38c2;
+}
+:root[data-colour="silver"] {
+  --lamp: #d2d8e6;
+  --lamp-deep: #4b5263;
+}
+/* A new colour, see tint.js: the old page fades over the new one. */
+:root[data-tint]::view-transition-old(root),
+:root[data-tint]::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+/* The movement is switched off: the moving page fades into the calm one. */
+:root[data-calm]::view-transition-old(root),
+:root[data-calm]::view-transition-new(root) {
+  animation-duration: 0.9s;
+}
+/* From dark to light and back, see dawn.js: the new page lies over the old one and is cut into squares. */
+:root[data-dawn]::view-transition-old(root),
+:root[data-dawn]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition {
+  pointer-events: none;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f7f8;
+  --ink: #08090b;
+  --soft: #54575f;
+  --line: #d7d9de;
+  --silver: linear-gradient(100deg, #5b616d, #c3c9d4 30%, #5b616d 55%, #c3c9d4 78%, #5b616d);
+  --blue: var(--lamp-deep);
+  --danger: #bd1230;
+  --say: var(--blue);
+  --say-large: var(--blue);
+  --warn: var(--danger);
+  --flowers: 0.2;
+  --flowers-quiet: #6d7a93;
+  --neon: 0 0 transparent;
+}

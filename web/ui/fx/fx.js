@@ -9,18 +9,18 @@ const FLIGHT = 420; // ms
 const CLEAR = 0.4; // how solid the squares are
 const MAX_SQUARES = 64; // on screen at once, however fast someone clicks
 
-let layer = null;
+let shared = null;
 
 function layerOfNow() {
-  if (!layer) {
-    layer = document.createElement("div");
-    layer.setAttribute("aria-hidden", "true");
-    layer.style.cssText = "position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;pointer-events:none";
+  if (!shared) {
+    shared = document.createElement("div");
+    shared.setAttribute("aria-hidden", "true");
+    shared.style.cssText = "position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;pointer-events:none";
   }
   // A modal dialog covers everything else, so the squares have to fly inside it.
   const host = document.querySelector("dialog[open]") ?? document.documentElement;
-  if (layer.parentNode !== host) host.append(layer);
-  return layer;
+  if (shared.parentNode !== host) host.append(shared);
+  return shared;
 }
 
 const OUT = "cubic-bezier(0.1, 0.8, 0.3, 1)";
@@ -96,7 +96,7 @@ function closeMenuInTime() {
   menu?.addEventListener("click", (event) => {
     if (event.target.closest("a") && menu.matches(":popover-open")) menu.hidePopover();
   });
-  // On a wide window the same element is a plain row. The width is the one in style.css.
+  // On a wide window the same element is a plain row. The width is the one in styles/narrow.css.
   matchMedia("(min-width: 1101px)").addEventListener("change", ({ matches }) => {
     if (matches && menu?.matches(":popover-open")) menu.hidePopover();
   });

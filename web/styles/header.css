@@ -1,0 +1,297 @@
+/* ---- Header ---- */
+
+/* Fixed, not sticky: the browser would scroll the page to every key in it that gets the focus. */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--bar);
+  padding: 8px clamp(16px, 3vw, 56px);
+  background: var(--bg);
+}
+/* The bar ends in loose squares, so nothing behind it touches the words. */
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 0 / 8px 4px;
+  pointer-events: none;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 24px/1 var(--pixel-font);
+  text-decoration: none;
+}
+.logo svg {
+  width: 32px;
+  height: 32px;
+  shape-rendering: crispEdges;
+  --lit: white;
+}
+[data-theme="light"] .logo svg {
+  --lit: var(--lamp);
+}
+/* By its own name: the last line of the page shows the same drawing once more, and there it has no .logo around it. */
+#shield path {
+  fill: var(--lamp);
+}
+#shield path:nth-child(1) {
+  fill: color-mix(in srgb, var(--lamp) 30%, var(--lit));
+}
+#shield path:nth-child(2) {
+  fill: color-mix(in srgb, var(--lamp) 62%, var(--lit));
+}
+#shield path:nth-child(4) {
+  fill: color-mix(in srgb, var(--lamp) 38%, var(--lamp-deep));
+}
+#shield path:nth-child(5) {
+  fill: var(--lamp-deep);
+}
+#menu {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+.menus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.gap {
+  flex: 1;
+}
+.tool {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 9px 13px;
+  font-size: 15px;
+  font-weight: 500;
+}
+/* Under the pointer, and while its panel is open, a button gets the same stepped shape as everything else. */
+.tool::before,
+.panel a::before,
+.panel button::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  clip-path: var(--steps);
+  background: transparent;
+}
+.tool:not(#menu .drop:not(.lang) > *):hover::before,
+.panel a:hover::before,
+.panel button:hover::before {
+  background: color-mix(in srgb, var(--blue) 24%, var(--bg));
+}
+/* One plate for the whole row of menus: it glides from entry to entry and is only an outline around the place of now. */
+.glide {
+  position: absolute;
+  inset: 2px auto 2px 0;
+  z-index: -1;
+  width: 0;
+  clip-path: var(--steps);
+  background: var(--metal);
+}
+.glide::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: var(--steps);
+  background: color-mix(in srgb, var(--blue) 24%, var(--bg));
+}
+[data-motion="on"] .glide {
+  transition: translate 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), width 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), clip-path 0.16s, background-color 0.16s;
+}
+.glide[data-state="open"]::before {
+  background: var(--button);
+}
+.glide[data-state="here"]::before {
+  background: var(--bg);
+}
+.glide[data-state=""] {
+  visibility: hidden;
+}
+.lang .opener[aria-expanded="true"]::before {
+  background: var(--button);
+}
+.opener[aria-expanded="true"] {
+  color: #ffffff;
+}
+.opener::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 75% 33%, 75% 66%, 62% 66%, 62% 100%, 38% 100%, 38% 66%, 25% 66%, 25% 33%, 0 33%);
+}
+.opener[aria-expanded="true"]::after {
+  transform: scaleY(-1);
+}
+#menu a.tool {
+  text-decoration: none;
+}
+.tool svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  shape-rendering: crispEdges;
+}
+[data-theme="light"] .sun,
+[data-theme="dark"] .moon,
+[data-motion="on"] .play,
+[data-motion="off"] .pause {
+  display: none;
+}
+#motion-toggle .play {
+  color: var(--say);
+}
+#menu-button {
+  display: none;
+}
+.drop {
+  position: relative;
+}
+/* So the pointer never leaves the menu on its way down. */
+.drop:has(> .panel:not([hidden], .is-closing))::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1;
+  min-width: 260px;
+  margin: 0;
+  padding: 15px;
+  list-style: none;
+  isolation: isolate;
+}
+.panel.is-closing {
+  pointer-events: none;
+}
+.lang .panel {
+  right: 0;
+  left: auto;
+}
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--steps);
+  background: var(--metal);
+}
+/* As wide as the rim of the buttons. */
+.panel::after {
+  inset: 5px;
+  z-index: -1;
+  background: var(--bg);
+}
+.panel a,
+.panel button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* A number of a page, or an arrow out of this one; the name, and what is there. */
+.panel a > b {
+  flex: none;
+  align-self: start;
+  min-width: 26px;
+  color: var(--say);
+  font: 800 18px/1.1 var(--font);
+}
+.panel a > b i {
+  display: block;
+  margin-top: 3px;
+  color: var(--soft);
+  font: 500 12px/1 var(--font);
+}
+.panel a > span > * {
+  display: block;
+}
+.panel small {
+  margin-top: 1px;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+.panel [aria-current="true"],
+.panel [aria-current="true"] :is(b, i, small) {
+  color: #ffffff;
+}
+.panel [aria-current="true"]::before,
+.panel [aria-current="true"]:hover::before {
+  background: var(--button);
+}
+.flag {
+  flex: none;
+  width: 24px;
+  height: 18px;
+}
+/* A round picture of him, with a rim of squares. */
+#profile-open {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  color: var(--say);
+}
+#profile-open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+}
+#profile-open:hover::before {
+  border-style: dashed;
+  box-shadow: var(--neon);
+}
+#profile-open > :not(.rim-line) {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+}

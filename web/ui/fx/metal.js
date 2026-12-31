@@ -1,6 +1,6 @@
 // One hidden WebGL canvas makes the metal; every visible .metal button gets a 2D copy of it as its rim.
 // The frames of the page (.rim-line) are copies of the same metal, smaller and painted in turns.
-// Without WebGL the CSS gradients from style.css stay.
+// Without WebGL the CSS gradients from styles/colours.css stay.
 
 import { rgba } from "../colour.js";
 import { inWindow } from "../dom.js";
@@ -26,7 +26,7 @@ const HOUSE = 0.3; // so much of a new picture is laid over the last one: the sm
 const SILVER = 'main button:not(.metal, .quiet, .example, .fit-arrow), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])'; // as in style.css
 const FRAMED = `#profile-open, .figure, .house, [data-dither], [data-metal], #own-file, #passport:not(:empty), .notice, .panel, .glide, ${SILVER}`;
 const WHOLE = `.house, .panel, .glide, #profile-open, ${SILVER}`; // the metal lies under all of these, of the others only the edge is painted
-const EDGE = 2; // canvas pixels: whatever happens to the clip-path in style.css, no words are ever covered
+const EDGE = 2; // canvas pixels: whatever happens to the clip-path in styles/buttons.css, no words are ever covered
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }
@@ -167,8 +167,8 @@ export async function startMetal(reduced) {
   }
   const paintAll = () => paint(Infinity);
 
-  function frame(time) {
-    pace.next(frame, FRAME, time);
+  function tick(time) {
+    pace.next(tick, FRAME, time);
     const passed = Math.min(time - last, 100);
     clock += passed * SPEED * (1 + RUSH * rush);
     rush = rush < 0.01 ? 0 : rush * Math.exp(-passed / RUSH_LIFE);
@@ -180,7 +180,7 @@ export async function startMetal(reduced) {
   function update() {
     pace.stop();
     paintAll();
-    if (anySeen() && !lost && !document.hidden && !reduced.matches) pace.next(frame);
+    if (anySeen() && !lost && !document.hidden && !reduced.matches) pace.next(tick);
   }
 
   const seen = new IntersectionObserver((entries) => {

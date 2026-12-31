@@ -29,6 +29,7 @@ function flowerField(columns, rows, [wide, high]) {
   return (x, y) => data[(y * columns + x) * 4] / 255;
 }
 
+/** (columns, rows, cell) => (x, y) => how light this background is there. */
 const FIELDS = {
   flowers: flowerField,
   stars: () => (x, y) => (random(x, y) > 0.975 ? 0.35 + 0.65 * random(x + 11, y + 11) : 0),
@@ -56,9 +57,6 @@ const FIELDS = {
     return [0.42, 0.68, 0.98, 1.32].some((ring) => Math.abs(far - ring) < line) ? 0.5 : 0;
   },
 };
-
-/** (columns, rows, cell) => (x, y) => how light this background is there. */
-export const fieldOf = (name) => FIELDS[name];
 
 /** A background as a small sign of nine by nine squares. */
 const SIGNS = {

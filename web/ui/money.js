@@ -31,7 +31,7 @@ const ENDS = {
 
 const THICK = 2; // squares, seen from the side
 /** A flat picture turned about its middle by so many radians: narrower, and with an edge. 4 is the colour of the edge. */
-export function turned(rows, angle) {
+function turned(rows, angle) {
   const wide = rows[0].length;
   const face = Math.max(Math.round(wide * Math.abs(Math.cos(angle))), 1);
   const edge = Math.round(THICK * Math.abs(Math.sin(angle)));

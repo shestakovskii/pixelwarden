@@ -4,7 +4,7 @@ const root = document.documentElement;
 let current = null;
 let lost = false; // the hand came down on the picture
 
-/** name: the attribute of the root that tells style.css which way this is. change(): makes the new look. */
+/** name: the attribute of the root that tells styles/colours.css which way this is. change(): makes the new look. */
 export function cross(name, change) {
   root.dataset[name] = "";
   const own = (current = document.startViewTransition(change));

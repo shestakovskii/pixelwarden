@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
 import { TESTNET, Testnet, UnsureError } from "../src/network.js";
-import { WalletError, connect } from "../web/ui/wallet/own-wallet.js";
+import { WalletError, connect as connectWallet } from "../web/ui/wallet/own-wallet.js";
 import { Session } from "../web/ui/wallet/session.js";
 import { createSigning } from "../web/ui/wallet/signing.js";
 import { tell, trouble } from "../web/ui/wallet/words.js";
@@ -22,7 +22,7 @@ function varial(changes = {}) {
     ...changes,
   };
   const library = Object.fromEntries(Object.keys(answers).map((name) => [name, async (...params) => (asked.push([name, ...params]), answers[name])]));
-  return { asked, answers, connect: () => connect("varial", { libraries: { varial: async () => library } }) };
+  return { asked, answers, connect: () => connectWallet("varial", { libraries: { varial: async () => library } }) };
 }
 /** Albedo throws, and opens a window, so each signature waits for a press. */
 function albedo(changes = {}) {
@@ -33,7 +33,7 @@ function albedo(changes = {}) {
     ...changes,
   };
   const press = (open) => (asked.push(["press"]), open());
-  return { asked, connect: () => connect("albedo", { press, libraries: { albedo: async () => library } }) };
+  return { asked, connect: () => connectWallet("albedo", { press, libraries: { albedo: async () => library } }) };
 }
 
 test("Varial: connects, and signs for testnet with the account that was connected", async () => {

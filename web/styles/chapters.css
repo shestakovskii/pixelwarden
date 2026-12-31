@@ -1,0 +1,171 @@
+/* ---- Chapters ---- */
+
+/* Every page begins at the same height, so its number is always at the same place. */
+.chapter {
+  display: flex;
+  flex-direction: column;
+  width: var(--column);
+  min-height: 100svh;
+  padding: calc(var(--bar) + var(--head)) 0 clamp(30px, 6svh - 24px, 48px); /* the sign of onward.js stands in it */
+  scroll-margin-top: calc(-1 * var(--bar));
+}
+html {
+  overflow-anchor: none; /* pages.js keeps the place */
+  scroll-padding-top: var(--bar);
+}
+/* "01 Product": where in the page this is. */
+/* The number, the words and the line stand on one axis: each is as high as its large letters. */
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: var(--gap-mark);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.mark > * {
+  text-box: trim-both cap alphabetic;
+}
+.mark b {
+  color: var(--say);
+  text-shadow: var(--neon);
+}
+.mark :is(b, i) {
+  font: 800 30px/1 var(--font);
+  white-space: nowrap;
+}
+.mark i {
+  margin-inline-end: 6px;
+  color: var(--soft);
+  font-weight: 500;
+}
+/* Two squares, the lit one is this half. */
+.part {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.part::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 8px;
+  margin-inline-end: 8px;
+  background: linear-gradient(90deg, var(--first) 8px, transparent 0 12px, var(--second) 0);
+  --first: var(--blue);
+  --second: var(--line);
+}
+.part[data-part="2"]::before {
+  --first: var(--line);
+  --second: var(--blue);
+}
+/* The newest ledger, as long as somebody looks. */
+.ledger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ledger:not(:empty)::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--soft);
+}
+.ledger[data-state="live"]::before {
+  background: #5fe0a0;
+}
+[data-theme="light"] .ledger[data-state="live"]::before {
+  background: #12805c;
+}
+.mark::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
+  mask: linear-gradient(90deg, #000, transparent);
+}
+.chapter > :is(h2, .section-head) + *,
+.foot > h2 + * {
+  margin-top: var(--gap-title);
+}
+.chapter > p + p:not(.examples) {
+  margin-top: var(--gap-text);
+}
+.chapter > p + :is(.ways, .prove) {
+  margin-top: var(--gap-title);
+}
+/* A chapter comes in piece by piece when it is reached. */
+[data-motion="on"].has-chapters .chapter > * {
+  transition:
+    opacity 0.7s,
+    translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-motion="on"].has-chapters .chapter:not(.is-seen) > * {
+  opacity: 0;
+  translate: -36px 0;
+}
+.chapter > :nth-child(3) {
+  transition-delay: 0.08s;
+}
+.chapter > :nth-child(n + 4) {
+  transition-delay: 0.16s;
+}
+
+/* Turning a page: pages.js says when, turns.js how. */
+[data-turn] {
+  scroll-behavior: auto;
+}
+[data-turn] :is(main, footer) {
+  overflow-x: clip;
+}
+[data-motion="on"][data-turn] .chapter > * {
+  transition: none;
+}
+.turn-line {
+  position: fixed;
+  z-index: 1;
+  top: -2px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
+  box-shadow: var(--neon);
+  pointer-events: none;
+}
+
+#rail {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  transform: translateY(-50%);
+}
+#rail a {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+#rail a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--soft);
+}
+#rail a:hover::before {
+  background: var(--ink);
+}
+#rail [aria-current]::before {
+  width: 14px;
+  height: 14px;
+  background: var(--blue);
+  box-shadow: var(--neon);
+}

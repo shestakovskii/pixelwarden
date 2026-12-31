@@ -168,11 +168,11 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   }
 
   const scale = new Vector3();
-  const place = new Vector3();
+  const spot = new Vector3();
   const spare = new Matrix4();
   /** Fills a matrix so that the item's own point `origin` lands on `place`. */
-  const pose = (target, place, turn, origin, size) =>
-    target.compose(place, turn, size).multiply(spare.makeTranslation(-origin.x, -origin.y, -origin.z));
+  const pose = (matrix, place, turn, origin, size) =>
+    matrix.compose(place, turn, size).multiply(spare.makeTranslation(-origin.x, -origin.y, -origin.z));
   function put(item, place, turn, origin, size = ONE) {
     pose(item.mesh.matrix, place, turn, origin, size);
     item.mesh.matrixWorldNeedsUpdate = true;
@@ -373,8 +373,8 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
 
   /** Is the hand close to the place this thing has on him? */
   function overHome({ item, cell, near, x, y }) {
-    const target = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
-    return !locked && Math.hypot(target.x - x, target.y - y) < near * target.size;
+    const there = view.toPage(cell.clone().applyMatrix4(homeOf(item)));
+    return !locked && Math.hypot(there.x - x, there.y - y) < near * there.size;
   }
 
   /** Opens the hand: close to its place the item goes back on, anywhere else it flies. */
@@ -463,8 +463,8 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     for (let i = 0; i < TRIES && best?.hidden !== 0; i++) {
       const [side, other] = SIDES.filter((one) => one !== lastSide).sort(() => Math.random() - 0.5);
       const way = { from: [side, between([0.06, 0.94])], to: [other, between([0.06, 0.94])] };
-      const hidden = behindHim(way);
-      if (!best || hidden < best.hidden) best = { ...way, hidden };
+      const covered = behindHim(way);
+      if (!best || covered < best.hidden) best = { ...way, hidden: covered };
     }
     const { from, to } = best;
     lastSide = from[0];
@@ -518,7 +518,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   function behindHim(way) {
     const [a, b] = ends(way);
     let count = 0;
-    for (let i = 1; i < 20; i++) if (coveredAt(place.lerpVectors(a, b, i / 20))) count++;
+    for (let i = 1; i < 20; i++) if (coveredAt(spot.lerpVectors(a, b, i / 20))) count++;
     return count / 19;
   }
 
@@ -604,7 +604,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
       if (!hidden && coveredAt(lane.place)) {
         // To the nearer side, but not to the left where there is no room between him and the words.
         const onLeft = view.toWorld(view.toPage(lane.place).x, 0, 0).x < 0;
-        const room = onLeft && !coveredAt(place.set(left, lane.place.y, BEHIND));
+        const room = onLeft && !coveredAt(spot.set(left, lane.place.y, BEHIND));
         lane.speed.x += (room ? -1 : 1) * ASIDE * Math.min(seconds, 0.05);
       }
       if (lane.place.x < left) {
@@ -644,7 +644,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     turn.slerp(UPRIGHT, held.drawn);
     // It is held by its top, but its middle has to come there.
     there.y += (item.grip.y - item.folded.centre.y) * item.size;
-    place.lerp(there, held.drawn);
+    spot.lerp(there, held.drawn);
   }
 
   function dropGhost() {
@@ -688,29 +688,29 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     // It follows the hand like something with a weight.
     const next = held.place.clone().lerp(view.toWorld(held.x, held.y, HAND_DEPTH), 1 - Math.exp(-FOLLOW * seconds));
     const speed = held.speed + ((next.x - held.place.x) / seconds - held.speed) * 0.5;
-    const push = clamp((speed - held.speed) / seconds, -1800, 1800);
+    const jerk = clamp((speed - held.speed) / seconds, -1800, 1800);
     held.speed = speed;
     held.place = next;
     // Two half steps keep the pendulum steady when frames are slow.
     for (let i = 0; i < 2; i++) {
-      const pull = -(SWING * Math.sin(held.angle) + push * Math.cos(held.angle)) / arm - SWING_LOSS * held.spin;
+      const pull = -(SWING * Math.sin(held.angle) + jerk * Math.cos(held.angle)) / arm - SWING_LOSS * held.spin;
       held.spin = clamp(held.spin + (pull * seconds) / 2, -14, 14);
       held.angle += (held.spin * seconds) / 2;
     }
     turn.setFromAxisAngle(AXIS, held.angle);
     item.size = held.size;
-    place.copy(next);
+    spot.copy(next);
     if (glide) {
       const passed = clamp((performance.now() - glide.start) / GLIDE, 0, 1);
       const share = 1 - (1 - passed) ** 3;
       item.size = glide.size + (held.size - glide.size) * share;
       item.mesh.userData.faint = glide.faint * (1 - share);
-      place.lerpVectors(glide.place, next, share);
+      spot.lerpVectors(glide.place, next, share);
       turn.slerp(glide.turn, 1 - share);
       if (passed === 1) held.glide = null;
     }
     drawIn(seconds);
-    put(item, place, turn, item.grip, scale.setScalar(item.size));
+    put(item, spot, turn, item.grip, scale.setScalar(item.size));
     if (!item.flow) return;
     item.mesh.userData.loose.copy(item.mesh.matrix);
     stream(item, seconds);
@@ -722,7 +722,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     turn.setFromRotationMatrix(matrix);
     if (item.flow) stream(item, seconds);
     const share = item.pop ? clamp((time - item.pop.start) / POP, 0, 1) : 1;
-    place.copy(item.root).applyMatrix4(matrix);
+    spot.copy(item.root).applyMatrix4(matrix);
     if (share < 1) {
       const fade = Math.exp(-5.5 * share) * item.pop.share;
       const side = Math.max(1 - fade * Math.cos(share * 13), 0.001);
@@ -736,7 +736,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
       item.pop = null;
       scale.set(1, 1, 1);
     }
-    put(item, place, turn, item.root, scale);
+    put(item, spot, turn, item.root, scale);
   }
 
   /** The edges of the window at this depth. */

@@ -1,0 +1,495 @@
+/* ---- Profile and setting up ---- */
+
+/* It stands where the words were, so he stays in sight and can be dressed. */
+.sheet {
+  --pad: 28px;
+  position: fixed; /* show() leaves it absolute: the page would jump to its top to show it */
+  top: calc(var(--bar) + 4px);
+  bottom: 20px;
+  left: calc(var(--edge) - 28px);
+  width: calc(var(--column) + 56px);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--pad);
+  overflow: hidden auto;
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--bg) 88%, transparent) padding-box;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+/* From one tab to another it gets wider or narrower, and what is on the new one comes from the side of its tab. */
+[data-motion="on"] .sheet[open] {
+  transition: width 0.42s cubic-bezier(0.3, 0.1, 0.15, 1), height 0.42s cubic-bezier(0.3, 0.1, 0.15, 1);
+}
+[data-motion="on"] .sheet.is-turning > [role="tabpanel"] {
+  animation: tab-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--side, 1) * 72px) 0;
+  }
+}
+.sheet::backdrop {
+  background: none;
+}
+/* The tabs of the profile without him have the whole page. */
+.sheet.is-full {
+  width: calc(100% - 2 * var(--edge) + 56px);
+}
+.columns {
+  display: grid;
+  gap: 0 clamp(32px, 4vw, 80px);
+}
+.sheet .columns > section > :first-child {
+  margin-top: 26px;
+}
+@media (min-width: 861px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .is-full .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 861px) and (max-height: 860px) {
+  .sheet.is-full {
+    --pad: 20px;
+    bottom: 10px;
+  }
+  .sheet .columns > section > :first-child,
+  .is-full .local {
+    margin-top: 14px;
+  }
+  .tool-list li {
+    padding-block: 8px 9px;
+  }
+}
+.columns label {
+  display: block;
+  margin-top: 24px;
+}
+.columns label.switch {
+  display: flex;
+}
+/* "Tools": a line for each thing that can be done, the whole line is the link. */
+.tool-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-list li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 13px 52px 14px 0;
+  border-bottom: 2px solid var(--line);
+}
+.tool-list a {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.tool-list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tool-list li::after {
+  content: "\2192";
+  position: absolute;
+  top: calc(50% - 0.65em);
+  right: 14px;
+  color: var(--say);
+  font-size: 24px;
+  line-height: 1.3;
+}
+.tool-list li:hover {
+  border-color: var(--blue);
+}
+.tool-list li:hover a {
+  color: var(--say);
+}
+.tool-list li:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.tool-list a:focus-visible {
+  outline: none;
+}
+.tool-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+}
+.tool-check label {
+  margin: 0;
+}
+.tool-check .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.tool-check .error:empty {
+  display: none;
+}
+.is-profile main,
+.is-profile #contact > *,
+.is-profile #garden-page > *,
+.is-profile #rail,
+.is-profile #plate-hint {
+  opacity: 0;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dialog-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.sheet h2 {
+  font-size: 36px;
+}
+.dialog-head .quiet {
+  align-self: flex-start;
+  margin-inline-end: -18px;
+}
+.sheet h3 {
+  margin-top: 28px;
+}
+.sheet > label,
+.sheet > [role="tabpanel"] > label {
+  margin-top: 24px;
+}
+/* The pages of the profile. The row stays in sight while a long page is scrolled. */
+.tabs.pages {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--pad));
+  gap: 0 26px;
+  margin: 20px calc(-1 * var(--pad)) 0;
+  padding: 0 var(--pad);
+  border-bottom: 2px solid var(--line);
+  background: var(--bg);
+}
+.tabs.pages button {
+  margin-bottom: -2px;
+  padding: 12px 0;
+  border: 0 solid transparent;
+  border-bottom-width: 4px;
+  border-image-source: none;
+  font-size: 15px;
+}
+.tabs.pages button[aria-selected="true"] {
+  border-image-source: none;
+  border-color: var(--blue);
+}
+.contracts + .note {
+  margin-top: 10px;
+}
+.tabs.pages .is-new::after {
+  right: -10px;
+}
+.sheet > [role="tabpanel"] > :first-child,
+.sheet > [role="tabpanel"] > section > :first-child {
+  margin-top: 22px;
+}
+.local {
+  margin-top: 24px;
+}
+.portrait {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+  image-rendering: pixelated;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); /* as wide as the longest word of the labels */
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.cards .bad b {
+  color: var(--warn);
+}
+.calendar {
+  margin-top: 12px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+.days b {
+  color: var(--soft);
+  font-weight: 500;
+}
+.days i {
+  padding: 9px 0;
+  font-style: normal;
+}
+.shade-0 {
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--soft);
+}
+.shade-1 {
+  background: color-mix(in srgb, var(--blue) 22%, var(--bg));
+}
+.shade-2 {
+  background: color-mix(in srgb, var(--blue) 42%, var(--bg));
+}
+.shade-3 {
+  background: var(--button);
+  color: #ffffff;
+}
+.calendar .changed {
+  background: var(--danger);
+  color: var(--bg);
+  font-weight: 700;
+}
+.calendar .changed::after {
+  content: "!";
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 18px;
+  height: 18px;
+  font: 700 13px/18px var(--font);
+  text-align: center;
+}
+.events {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.events th {
+  color: var(--soft);
+  font-weight: 500;
+  text-align: start;
+}
+.events th,
+.events td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.steps-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.steps-done i {
+  width: 28px;
+  height: 10px;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+.steps-done i.on {
+  background: var(--blue);
+  box-shadow: none;
+}
+#welcome h2 {
+  margin: 22px 0 10px;
+  outline: none;
+}
+.step {
+  display: grid;
+  gap: 12px;
+}
+.step .quiet {
+  padding-inline: 0;
+}
+.step .error:empty {
+  display: none;
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The whole card is the button; the button itself keeps the name and the state. */
+.looks li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 6px 4px;
+  border: 2px solid;
+  border-image: var(--metal-quiet) 1;
+}
+.looks li:hover {
+  border-image-source: var(--metal);
+}
+.looks li:has([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--blue) 22%, var(--bg));
+  border-image-source: var(--metal);
+}
+.looks li:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#share .looks button,
+#welcome .looks button {
+  position: static;
+  justify-self: center;
+  outline: none;
+  color: var(--ink);
+}
+#share .looks button::before,
+#welcome .looks button::before {
+  z-index: 0;
+  clip-path: none;
+  background: none;
+}
+.duty {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+.duty > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.duty b {
+  font: 700 28px/1.1 var(--pixel-font);
+}
+label .note {
+  display: block;
+  margin-top: 4px;
+}
+.contracts {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.watched {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--line);
+}
+.watched code {
+  color: var(--ink);
+}
+.watched .status {
+  margin-inline-end: auto;
+}
+.watched .quiet {
+  padding-inline: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
+label.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal-quiet) border-box;
+}
+.switch input:hover {
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal) border-box;
+}
+.switch input::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 16px;
+  background: var(--soft);
+}
+.switch input:checked {
+  background:
+    linear-gradient(var(--blue), var(--blue)) padding-box,
+    var(--metal) border-box;
+}
+.switch input:checked::before {
+  background: var(--surface);
+  transform: translateX(24px);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 12px;
+}
+.tabs button {
+  position: relative;
+  padding: 6px 12px;
+  border: 2px solid;
+  border-image: var(--metal-quiet) 1;
+  background: transparent;
+  color: var(--soft);
+  font-size: 15px;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected="true"] {
+  border-image-source: var(--metal);
+  color: var(--ink);
+}
+/* Something in there was won and not looked at yet. */
+.tabs .is-new::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: var(--blue);
+}

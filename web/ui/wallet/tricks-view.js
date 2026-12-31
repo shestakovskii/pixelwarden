@@ -90,7 +90,7 @@ export function createTricksView({ session, openShop, onStep }) {
   }
 
   for (const name of TRICK_NAMES) {
-    $("tricks").append(button(`trick.name.${name}`, () => start(name, (trial) => trial.play(name)), { "data-trick": name, "aria-pressed": "false" }));
+    $("tricks").append(button(`trick.name.${name}`, () => start(name, (prepared) => prepared.play(name)), { "data-trick": name, "aria-pressed": "false" }));
   }
   applyI18n($("tricks"));
   form.addEventListener("submit", (event) => {
@@ -101,7 +101,7 @@ export function createTricksView({ session, openShop, onStep }) {
     $("attack-error").textContent = isGood ? "" : t("pay.badAmount");
     amount.setAttribute("aria-invalid", String(!isGood));
     if (!isGood) return amount.focus();
-    start("own", (trial) => trial.attack(units, { swap: swap.checked }));
+    start("own", (prepared) => prepared.attack(units, { swap: swap.checked }));
   });
   form.addEventListener("input", () => {
     $("attack-error").textContent = "";

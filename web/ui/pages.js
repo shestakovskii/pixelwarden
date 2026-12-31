@@ -63,9 +63,9 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     if (stand && stand.layout !== now) {
       const { start, end } = places()[stand.index];
       // On the way between two chapters he stays between them.
-      const last = start + Math.max(end - start, innerHeight / 2 - 1);
+      const lowest = start + Math.max(end - start, innerHeight / 2 - 1);
       // The chapter is where it was and only grew: whoever scrolls in it now, such as to an answer, is not called back.
-      if (start !== stand.start || scrollY > last) scrollTo({ top: Math.min(start + stand.offset, last), behavior: "instant" });
+      if (start !== stand.start || scrollY > lowest) scrollTo({ top: Math.min(start + stand.offset, lowest), behavior: "instant" });
       Object.assign(stand, { start, width: root.clientWidth, layout: now });
     }
     remember();

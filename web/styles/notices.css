@@ -1,0 +1,166 @@
+/* ---- Messages ---- */
+
+/* The stage holds the pointer while it carries something. A rule for every element would restyle the whole page at each press. */
+.is-dragging #stage {
+  cursor: var(--cursor-grabbing, grabbing);
+}
+
+#notices {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--bar) - 32px);
+  overflow: auto;
+  pointer-events: none;
+}
+.notice {
+  --tone: var(--soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 6px 12px 14px;
+  border: 2px solid var(--tone);
+  border-image: var(--metal) 1;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  pointer-events: auto;
+}
+[data-motion="on"] .notice {
+  animation: arrive 0.3s steps(6);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.notice p {
+  min-width: 0;
+}
+/* What it is about, as a picture: beside the words, large above them, or not at all. */
+.notice-thing {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
+}
+.notice.bad {
+  border-image-source: none;
+}
+/* The line under it has the colour of how rare the thing is. */
+.notice:has(.notice-thing)[data-rarity]:not([data-rarity="common"]) {
+  --tone: var(--kind);
+}
+.notice:has(.notice-thing) .sign {
+  display: none;
+}
+[data-notice-style="picture"] .notice-thing {
+  grid-row: 1 / span 2;
+}
+[data-notice-style="big"] .notice-thing {
+  grid-column: 1 / span 2;
+  justify-self: center;
+  width: 120px;
+  height: 120px;
+}
+[data-notice-style="big"] .notice:has(.notice-thing) p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  padding-inline-end: 8px;
+  text-align: center;
+}
+[data-notice-style="big"] .notice:has(.notice-thing) .quiet {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+[data-notice-style="words"] .notice-thing {
+  display: none;
+}
+[data-notice-style="words"] .notice .sign {
+  display: grid;
+}
+[data-motion="on"] .notice-thing {
+  animation: show-thing 0.7s cubic-bezier(0.18, 0.9, 0.3, 1) backwards;
+}
+@keyframes show-thing {
+  from {
+    transform: perspective(300px) rotateY(-200deg) scale(0.4);
+  }
+}
+.notice .quiet {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  padding: 4px 0;
+}
+#profile .notice .quiet {
+  display: none; /* it would open what is open */
+}
+.close {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  width: 44px;
+  padding: 0;
+  color: var(--soft);
+}
+.close:hover {
+  color: var(--ink);
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+  shape-rendering: crispEdges;
+  vertical-align: middle;
+}
+/* How long it stays. An alarm has no such line. Without movement it only tells how rare a thing is. */
+[data-motion="on"] .notice:not(.bad)::after,
+.notice:has(.notice-thing):not(.bad)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--tone);
+}
+[data-motion="on"] .notice:not(.bad)::after {
+  transition: height 0.18s ease-out;
+  animation: stay var(--stay) linear forwards;
+}
+/* The pointer is on it, so the time stands: the line falls into squares, and two bars say "pause". */
+[data-motion="on"] .notice.is-paused::after {
+  height: 8px;
+  background: linear-gradient(90deg, var(--tone) 8px, transparent 0) 0 0 / 12px 8px;
+  animation-play-state: paused;
+}
+.notice:not(.bad)::before {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg, var(--tone) 4px, transparent 0 8px, var(--tone) 0);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.18s, translate 0.18s ease-out;
+}
+[data-motion="on"] .notice.is-paused::before {
+  opacity: 1;
+  translate: 0 0;
+}
+@keyframes stay {
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}

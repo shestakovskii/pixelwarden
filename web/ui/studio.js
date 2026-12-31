@@ -65,11 +65,6 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     forward = !forward;
     if (!("turn" in document.documentElement.dataset) && !still.matches && scrollY === before) go();
   }
-  /** The page this drawing stands on. */
-  const goTo = (id) => () => {
-    document.querySelector("dialog[open]")?.close();
-    $(id).scrollIntoView({ behavior: "instant" });
-  };
   const show = {
     turn,
     menu() {

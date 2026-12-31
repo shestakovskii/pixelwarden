@@ -6,7 +6,7 @@ import { XLM } from "./payer.js";
 
 const UNITS = 10_000_000n;
 const AMOUNT = 5n * UNITS;
-export const LIMITS = { perPayment: 5n * UNITS, perDay: 8n * UNITS };
+const LIMITS = { perPayment: 5n * UNITS, perDay: 8n * UNITS };
 /** The practice dollar of Circle on testnet: a token that the limits do not name. */
 const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5").contractId(TESTNET.passphrase);
 

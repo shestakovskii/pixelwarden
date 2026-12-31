@@ -7,8 +7,8 @@ through PixelWarden is refused with `CodeChanged`, and the money stays with you.
 
 ## 1. In the browser, about two minutes, nothing to install
 
-1. Open <https://shestakovskii.github.io/pixelwarden/> and press **See it live, free**, then **Run it live on testnet**.
-   Your browser makes throwaway accounts and plays the whole story in about a minute.
+1. Open <https://shestakovskii.github.io/pixelwarden/>, scroll down once and press **See it live, free**, then
+   **Run it live on testnet**. Your browser makes throwaway accounts and plays the whole story in about a minute.
 2. Look at the three tiles: the same 5 XLM after the swap. Signed before it: kept. Signed after it: kept. Sent without
    PixelWarden: gone. **Every step and its transaction** links the transactions to stellar.expert. One step has none: a
    new payment is refused before it is sent.

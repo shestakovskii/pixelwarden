@@ -1,0 +1,98 @@
+/* ---- Hero ---- */
+
+/* The first page is black, and he stands in the middle of it. Then he goes to his place on the right. */
+html[data-chapter="hero"]:not(.is-profile) #backdrop {
+  opacity: 0.22;
+}
+html[data-chapter="hero"]:not(.is-profile) #plate,
+html:is([data-loose], [data-away]) #plate {
+  opacity: 0;
+}
+@media (min-width: 861px) {
+  html[data-chapter="hero"]:not(.is-profile) #warden {
+    top: calc(var(--bar) + 12px);
+    translate: -23vw 0;
+  }
+}
+[data-motion="on"] #warden {
+  transition: translate 0.7s cubic-bezier(0.4, 0, 0.2, 1), top 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-motion="on"] :is(#backdrop, #plate) {
+  transition: opacity 0.6s;
+}
+.scroll-sign {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  align-self: center;
+  margin-top: auto;
+  padding: 10px 18px;
+  color: var(--soft);
+  font-size: 15px;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.scroll-sign:hover {
+  color: var(--ink);
+}
+.scroll-sign svg {
+  width: 18px;
+  height: 18px;
+  color: var(--say);
+  shape-rendering: crispEdges;
+}
+[data-motion="on"] .scroll-sign svg {
+  animation: hop-down 1.6s steps(5) infinite alternate;
+}
+@keyframes hop-down {
+  to {
+    translate: 0 8px;
+  }
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: calc(100svh - var(--bar));
+  padding: 16px 0 24px;
+}
+.hero-copy {
+  width: var(--column);
+}
+.hero-copy > * {
+  width: fit-content;
+}
+.badge {
+  color: var(--soft);
+  font-size: 15px;
+}
+h1 {
+  margin: 14px 0 22px;
+  font: 700 clamp(42px, 5.2vw, 92px) / 0.98 var(--pixel-font);
+}
+h1 > span {
+  display: block;
+}
+h1 > span + span {
+  color: var(--say-large);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 42%, transparent), 0 0 24px color-mix(in srgb, var(--blue) 25%, transparent);
+}
+[data-theme="light"] h1 > span + span {
+  text-shadow: none;
+}
+.lead {
+  max-width: 40em;
+  font-size: 17px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 30px;
+}
+.actions .quiet {
+  padding-inline: 0;
+}

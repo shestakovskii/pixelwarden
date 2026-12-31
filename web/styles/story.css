@@ -1,0 +1,533 @@
+/* ---- Neon: what is running now ---- */
+
+.shimmer {
+  width: fit-content;
+  color: transparent;
+  background: linear-gradient(100deg, var(--soft) 35%, var(--ink) 47%, var(--blue) 53%, var(--soft) 65%) 0 0 / 250% 100%;
+  background-clip: text;
+}
+[data-motion="on"] .shimmer {
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+.neon-line {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  opacity: 0;
+}
+.is-running .neon-line {
+  opacity: 1;
+  background: var(--line);
+}
+.neon-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: linear-gradient(90deg, transparent, var(--blue), var(--ink));
+  box-shadow: var(--neon);
+}
+[data-motion="on"] .is-running .neon-line::before {
+  animation: sweep 1.5s ease-in-out infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+.submit {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.dots {
+  display: none;
+  gap: 8px;
+}
+.is-busy .dots {
+  display: flex;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  background: var(--blue);
+  box-shadow: var(--neon);
+}
+[data-motion="on"] .dots i {
+  animation: hop 0.9s steps(4) infinite alternate;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.2s !important;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.4s !important;
+}
+@keyframes hop {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+/* The line of squares between payer and shop */
+.wire {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+/* With figures there are two rows: he, the line and the company; below them who they are. */
+.figure,
+.party-note {
+  display: none;
+}
+.party {
+  grid-row: 1;
+}
+.wire.has-figures {
+  gap: 12px 16px;
+}
+.has-figures .figure {
+  position: relative;
+  display: block;
+  grid-row: 1;
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--blue) 10%, var(--bg));
+}
+.figure canvas {
+  display: block;
+  width: 152px;
+  height: 184px;
+}
+/* A small house: this one is a company. */
+.house {
+  position: absolute;
+  z-index: 1;
+  right: -2px;
+  bottom: -2px;
+  width: 40px;
+  padding: 6px;
+  background: var(--metal);
+  color: var(--bg);
+  isolation: isolate;
+}
+.house svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  shape-rendering: crispEdges;
+}
+/* The metal covers the whole house, not only its edge. */
+.house > canvas.rim-line.rim-line {
+  clip-path: none;
+}
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) #figure-shop {
+  border-color: var(--danger);
+  border-image-source: none;
+}
+/* Red metal: the light of it over the red. */
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) .house {
+  background: var(--danger);
+}
+.wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) .house > canvas.rim-line {
+  filter: grayscale(1) contrast(1.3);
+  mix-blend-mode: hard-light;
+  opacity: 0.75;
+}
+.has-figures .party {
+  display: grid;
+  grid-row: 2;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  width: 0;
+  min-width: 100%;
+}
+.has-figures .post {
+  padding-inline: 12px;
+}
+.has-figures .party-note {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+/* Where there is room the names stand beside the figures, and the line runs above them. */
+@media (min-width: 861px) {
+  .has-figures .beam {
+    margin-bottom: 62px;
+  }
+  .has-figures .post {
+    padding-block: 6px;
+  }
+  .has-figures .party {
+    grid-area: 1 / 2;
+    align-self: end;
+    justify-items: start;
+    width: 46%;
+    min-width: 0;
+  }
+  .has-figures #figure-shop + .party {
+    grid-column: 2;
+    justify-items: end;
+    justify-self: end;
+  }
+  .has-figures .party-note {
+    text-align: start;
+  }
+  .has-figures #figure-shop + .party > .party-note {
+    text-align: end;
+  }
+}
+#figure-shop,
+#figure-shop + .party {
+  grid-column: 3;
+}
+.wire:not(.has-figures) #figure-shop + .party {
+  grid-row: 1;
+}
+.post {
+  padding: 12px 18px;
+  clip-path: var(--steps);
+  background: var(--ink);
+  color: var(--bg);
+  font: 700 20px/1.2 var(--pixel-font);
+}
+.beam {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+  align-items: center;
+  color: var(--soft);
+}
+.beam i {
+  height: 15px;
+  background: currentColor;
+  mask: var(--chevron) 0 50% / 24px 15px round;
+}
+.wire[data-state="idle"] .beam {
+  opacity: 0.55;
+}
+.wire[data-state="ok"] .beam {
+  color: var(--say);
+}
+/* The money on its way, see money.js. */
+.has-figures .beam {
+  position: relative;
+  align-self: stretch;
+}
+.beam > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.beam-word {
+  position: absolute;
+  inset: 8% 0 auto;
+  font: 700 clamp(15px, 1.7vw, 24px) / 1.1 var(--pixel-font);
+  text-align: center;
+  text-shadow: 0 0 12px currentColor;
+}
+/* The line is close under the heading here: the word stands between the names, and the coins may hop out of the row. */
+@media (min-width: 861px) {
+  .has-figures .beam-word {
+    top: calc(100% + 8px);
+  }
+  .has-figures .beam > canvas {
+    top: -36px;
+    height: calc(100% + 72px);
+  }
+}
+[data-motion="on"] .wire[data-state="ok"] .beam i,
+[data-motion="on"] .is-running .beam i {
+  animation: flow 0.7s linear infinite;
+}
+@keyframes flow {
+  to {
+    mask-position: 24px 50%;
+  }
+}
+.wire:is([data-state="tripped"], [data-state="open"]) .beam {
+  color: var(--warn);
+}
+.wire[data-state="held"] .beam {
+  color: var(--say);
+}
+/* The swap: a tile with a cross stands in the middle of the line. A payment that was refused: a shield. */
+.wire:is([data-state="tripped"], [data-state="held"]) .beam i:nth-child(2) {
+  position: relative;
+  height: 48px;
+  background: none;
+  mask: none;
+}
+.wire:is([data-state="tripped"], [data-state="held"]) .beam i:nth-child(2)::before {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--steps);
+  background: currentColor;
+  content: "";
+}
+.wire[data-state="tripped"] .beam i:nth-child(2)::after {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 6px;
+  height: 6px;
+  background: var(--bg);
+  box-shadow:
+    6px 6px var(--bg),
+    12px 12px var(--bg),
+    18px 18px var(--bg),
+    24px 24px var(--bg),
+    24px 0 var(--bg),
+    18px 6px var(--bg),
+    6px 18px var(--bg),
+    0 24px var(--bg);
+  content: "";
+}
+.wire[data-state="held"] .beam i:nth-child(2)::after {
+  position: absolute;
+  inset: 9px;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%);
+  background: var(--bg);
+  content: "";
+}
+/* As high as the plate of a refusal, so nothing jumps when it comes. */
+.wire-label {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  margin: var(--gap-text) 0;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+.wire[data-state="held"] ~ .wire-label {
+  padding: 4px 16px 6px;
+  clip-path: var(--steps);
+  background: var(--button);
+  color: #fff;
+  font: 700 clamp(16px, 1.4vw, 20px) / 1.3 var(--text-font); /* in the pixel font the 5 looks like an S */
+}
+[data-motion="on"] .wire[data-state="held"] ~ .wire-label {
+  animation: plate-in 0.35s steps(5);
+}
+@keyframes plate-in {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.wire:is([data-state="tripped"], [data-state="open"]) ~ .wire-label {
+  color: var(--warn);
+}
+.wire[data-state="ok"] ~ .wire-label {
+  color: var(--say);
+}
+
+/* The story goes on one page further. */
+.onward {
+  align-self: start;
+  margin-top: calc(var(--gap-block) - 9px); /* as much as it has over its words */
+  padding-inline: 0;
+}
+
+.onwards {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 32px;
+}
+.passport-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.passport-actions .quiet {
+  padding-inline: 0;
+}
+
+/* First the lever. What became of the money is told once somebody has pulled it, see wire.js. */
+#story:not(.is-told) .lanes li {
+  --tone: var(--line);
+  border-image: none;
+}
+#story:not(.is-told) .lanes b {
+  color: var(--soft);
+}
+#story:not(.is-told) .lanes b span {
+  visibility: hidden;
+}
+#rules:not(.is-running) > .statuses {
+  display: none;
+}
+
+/* One payment on three ways: what became of it. */
+.lanes-title {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 var(--gap-text);
+  padding: 0;
+  list-style: none;
+}
+.lanes li {
+  --tone: var(--line);
+  position: relative;
+  padding: 8px 14px 10px;
+  border: 2px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--bg));
+  font-size: 14px;
+  line-height: 1.35;
+}
+.lanes .kept {
+  --tone: var(--blue);
+  border-image: var(--metal) 1;
+}
+.lanes .gone {
+  --tone: var(--danger);
+  border-image: var(--metal-red) 1;
+}
+.lanes b {
+  display: block;
+  color: var(--soft);
+  font-size: 17px;
+}
+.lanes :is(.kept, .gone) b {
+  color: color-mix(in srgb, var(--tone) 65%, var(--ink));
+}
+.lanes span {
+  display: block;
+}
+.lanes b span {
+  display: inline;
+}
+.lanes small {
+  color: var(--soft);
+  font-size: inherit;
+}
+[data-motion="on"] .lanes li,
+[data-motion="on"] .lanes b {
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+/* The steps hang on one line of squares. */
+.run-steps {
+  margin: var(--gap-title) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.run-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 24px;
+  padding: 0 0 20px 34px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.run-steps li::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 6px); /* the middle of the first line, whatever its size */
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, var(--button), var(--rim) 55%, var(--button)); /* one gleam: more would flicker so small */
+  box-shadow: var(--neon);
+}
+.run-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh + 12px);
+  bottom: 0;
+  left: 4px;
+  width: 4px;
+  background: linear-gradient(var(--line) 50%, transparent 0) 0 0 / 4px 8px;
+}
+/* Not there yet: what comes is said, but nothing to press and nothing in colour. */
+.run-steps li.waiting {
+  color: var(--soft);
+  font-weight: 400;
+  opacity: 0.6;
+}
+.run-steps li.waiting::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+.run-steps li.waiting > :not(:first-child) {
+  visibility: hidden;
+}
+.run-steps li.next {
+  opacity: 1;
+}
+[data-motion="on"] .run-steps li.next::before {
+  animation: next-step 0.8s steps(2) infinite;
+}
+@keyframes next-step {
+  50% {
+    background: var(--blue);
+  }
+}
+.run-steps li.held {
+  color: var(--say);
+  font-weight: 700;
+}
+.run-steps li.harm {
+  color: var(--warn);
+  font-weight: 700;
+}
+.run-steps li.harm::before {
+  background: var(--danger);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 60%, transparent);
+}
+.run-steps a {
+  font-size: 15px;
+  font-weight: 400;
+}
+.run-steps code,
+.run-steps .statuses {
+  grid-column: 1 / -1;
+}
+.run-steps code {
+  font-size: 13px;
+}
+
+.run-steps.compact li {
+  padding-bottom: 9px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.run-steps.compact .statuses {
+  grid-column: 1;
+}

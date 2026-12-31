@@ -1,0 +1,63 @@
+/* ---- Statuses: a sign, what it is about, how it stands ---- */
+
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.status {
+  --tone: var(--soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 8px 1px 1px;
+  border: 2px solid;
+  border-image: var(--metal-quiet) 1;
+  color: var(--soft);
+  font: 500 14px/1.4 var(--text-font);
+}
+.status b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--tone);
+  color: var(--bg);
+}
+.sign svg {
+  width: 18px;
+  height: 18px;
+  shape-rendering: crispEdges;
+}
+.status.ok,
+.status.held,
+.status.live,
+.notice.ok {
+  --tone: var(--blue);
+}
+.status.bad,
+.notice.bad {
+  --tone: var(--danger);
+}
+.status.bad b {
+  color: var(--warn);
+}
+.status.held b {
+  color: var(--say);
+}
+[data-motion="on"] .status.live svg {
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes blink {
+  to {
+    opacity: 0.25;
+  }
+}
+#rules-status {
+  margin-bottom: 10px;
+}

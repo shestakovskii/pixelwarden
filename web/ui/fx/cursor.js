@@ -1,5 +1,5 @@
 // The cursor is a native CSS cursor with our picture, so it never lags behind the hand.
-// style.css decides who gets it: fine pointers and no forced colours.
+// styles/base.css decides who gets it: fine pointers and no forced colours.
 
 const ARROW = [
   "#.........",

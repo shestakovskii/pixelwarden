@@ -63,7 +63,7 @@ export function createFigures({ store, warden }) {
     return canvas;
   }
 
-  /** The squares on the line run: something is on its way. The same condition as for them in style.css. */
+  /** The squares on the line run: something is on its way. The same condition as for them in styles/story.css. */
   const sending = () => $("wire").dataset.state === "ok" || $("story").classList.contains("is-running");
   function goalOf(id) {
     if (sending()) return TOWARDS[id] * POSES;
@@ -74,7 +74,7 @@ export function createFigures({ store, warden }) {
   }
   /** Each head goes one picture at a time until it looks where it should. */
   let last = 0;
-  function look() {
+  function lookThere() {
     if (pace.waiting) return;
     const step = (time) => {
       const isDue = time - last >= TURN / POSES;
@@ -95,7 +95,7 @@ export function createFigures({ store, warden }) {
   addEventListener("pointermove", ({ clientX, pointerType }) => {
     if (pointerType === "touch" || document.documentElement.dataset.chapter !== "story") return;
     pointer = clientX;
-    look();
+    lookThere();
   }, { passive: true });
   // The profile changes often, his look seldom.
   let drawn = "";
@@ -119,8 +119,8 @@ export function createFigures({ store, warden }) {
   redraw();
   loadScenery().then(redraw);
   $("wire").classList.add("has-figures");
-  const watcher = new MutationObserver(look);
+  const watcher = new MutationObserver(lookThere);
   watcher.observe($("wire"), { attributeFilter: ["data-state"] });
   watcher.observe($("story"), { attributeFilter: ["class"] });
-  look();
+  lookThere();
 }

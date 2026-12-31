@@ -223,13 +223,13 @@ export function createMap(container) {
     canvas,
     /** From the visitor to the nearest nodes, in degrees; null when the time zone says nothing. */
     ways: you && { from: you, to: targets },
-    /** Where a point of the unit globe is on the map; height: above the ground, in radii of the Earth. */
-    spot([x, y, z], height) {
+    /** Where a point of the unit globe is on the map; rise: above the ground, in radii of the Earth. */
+    spot([x, y, z], rise) {
       const { north, south } = data.grid;
       const across = Math.atan2(x, z) / (2 * Math.PI) + 0.5;
       const down = (north - (Math.asin(y) * 180) / Math.PI) / (north - south);
       const { clientWidth, clientHeight } = canvas;
-      return { x: across * clientWidth, y: (down - height * 0.6) * clientHeight, front: true, facing: 1 };
+      return { x: across * clientWidth, y: (down - rise * 0.6) * clientHeight, front: true, facing: 1 };
     },
     /** From now on a press or an arrow key turns the big Earth. */
     setSteer(turnTo) {

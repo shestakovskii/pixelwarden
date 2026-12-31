@@ -1,0 +1,136 @@
+/* ---- The lever: whoever pulls it swaps the code ---- */
+
+#swap {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  margin-bottom: var(--gap-block);
+  padding: 8px 16px 10px 8px;
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: auto;
+}
+#lever {
+  padding: 0;
+  line-height: 0;
+}
+#lever svg {
+  width: 90px;
+  height: 90px;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+.lever-rim {
+  fill: color-mix(in srgb, var(--soft) 70%, var(--bg));
+}
+.lever-face {
+  fill: color-mix(in srgb, var(--soft) 26%, var(--bg));
+}
+.lever-slot {
+  fill: var(--bg);
+}
+.lever-red {
+  fill: var(--danger);
+}
+.lever-blue {
+  fill: var(--blue);
+}
+.lever-rod {
+  fill: var(--soft);
+}
+.lever-knob {
+  fill: var(--button);
+}
+.lever-light {
+  fill: var(--rim);
+}
+.lever-grip {
+  fill: color-mix(in srgb, #000 35%, var(--button));
+}
+/* Up or to the left it is the approved code; pulled, another one. The hand over it moves it a little. */
+.lever-stick {
+  transform: var(--up);
+}
+[data-lever-style="arm"] #lever {
+  --up: rotate(-40deg);
+  --near: rotate(-32deg);
+  --down: rotate(40deg);
+  --back: rotate(32deg);
+}
+:is([data-lever-style="slot"], [data-lever-style="knife"]) #lever {
+  --up: scaleY(1);
+  --near: scaleY(0.9);
+  --down: scaleY(-1);
+  --back: scaleY(-0.9);
+}
+[data-lever-style="wall"] #lever {
+  --up: translateY(0);
+  --near: translateY(1px);
+  --down: translateY(8px);
+  --back: translateY(7px);
+}
+[data-lever-style="arm"] .lever-stick {
+  transform-origin: 12px 18px;
+}
+:is([data-lever-style="slot"], [data-lever-style="knife"]) .lever-stick {
+  transform-origin: 12px 12px;
+}
+[data-motion="on"] .lever-stick {
+  transition: transform 0.24s steps(8);
+}
+#lever:hover .lever-stick {
+  transform: var(--near);
+}
+#lever[aria-checked="true"] .lever-stick {
+  transform: var(--down);
+}
+#lever[aria-checked="true"]:hover .lever-stick {
+  transform: var(--back);
+}
+/* Only one of the two lamps is on; the wall switch covers the other one. */
+:root:not([data-lever-style="wall"]) :is(#lever[aria-checked="false"] .lever-red, #lever[aria-checked="true"] .lever-blue) {
+  fill: none;
+}
+/* Where to pull, until somebody has done it. */
+.lever-hint {
+  fill: var(--blue);
+}
+#lever[aria-checked="true"] .lever-hint {
+  visibility: hidden;
+}
+[data-motion="on"] .lever-hint {
+  animation: pull-me 1.2s steps(2) infinite;
+}
+@keyframes pull-me {
+  50% {
+    opacity: 0.25;
+  }
+}
+#lever[aria-checked="true"] .lever-knob {
+  fill: var(--danger);
+}
+#lever[aria-checked="true"] .lever-grip {
+  fill: color-mix(in srgb, #000 35%, var(--danger));
+}
+.lever-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin: 0;
+}
+/* Three lines, however many the sentence needs: nothing jumps while it plays. */
+#lever-text {
+  min-height: calc(3 * 1.4em);
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#lever-text .optional {
+  color: var(--soft);
+}

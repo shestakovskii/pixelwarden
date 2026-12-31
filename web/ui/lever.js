@@ -6,7 +6,7 @@ import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { LEVERS } from "./levers.js";
-import { explorerLink, isHarm } from "./run-view.js";
+import { explorerLink } from "./run-view.js";
 import { status } from "./status.js";
 
 const BOUNCE = 1100; // ms from the swap to the payment that is refused

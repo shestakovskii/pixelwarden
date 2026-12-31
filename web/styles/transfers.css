@@ -1,0 +1,70 @@
+/* ---- Transfers and signs over the Earth ---- */
+/* Drawn on the Earth, which needs a moment to gather. On a narrow page the words are there. */
+.earth-ways {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.earth-ways.is-on {
+  opacity: 1;
+}
+[data-motion="on"] .earth-ways {
+  transition: opacity 0.15s;
+}
+[data-motion="on"] .earth-ways.is-on {
+  transition: opacity 0.7s 0.9s;
+}
+.flights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flyer {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  font: 700 22px/1 var(--pixel-font);
+  cursor: var(--cursor-hand, pointer);
+  user-select: none;
+}
+
+.flyer[data-kind="sign"] {
+  background: linear-gradient(var(--blue), var(--blue)) center / 28px 34px no-repeat, linear-gradient(var(--blue), var(--blue)) center / 34px 28px no-repeat;
+  color: var(--bg);
+}
+.flyer-box {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  border: 4px dotted var(--ink);
+  pointer-events: none;
+}
+.flyer-gift {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+
+/* Empty space of the page lets taps through to the warden; its contents do not. */
+main {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--edge);
+  pointer-events: none;
+}
+.chapter > *,
+.hero-copy > * {
+  pointer-events: auto;
+}

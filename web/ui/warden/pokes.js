@@ -65,7 +65,7 @@ const mix = (from, to, share) => from + (to - from) * share;
 function blend(from, to, share) {
   const names = new Set([...Object.keys(from.effects), ...Object.keys(to.effects)]);
   return {
-    ...Object.fromEntries(["head", "body"].map((part) => [part, to[part].map((value, i) => mix(from[part][i], value, share))])),
+    ...Object.fromEntries(["head", "body"].map((limb) => [limb, to[limb].map((value, i) => mix(from[limb][i], value, share))])),
     ...Object.fromEntries(["lift", "danger", "wave", "morph"].map((name) => [name, mix(from[name], to[name], share)])),
     effects: Object.fromEntries([...names].map((name) => [name, mix(from.effects[name] ?? 0, to.effects[name] ?? 0, share)])),
   };
@@ -74,7 +74,7 @@ function blend(from, to, share) {
 /** onPoke(signs, ms): something begins to happen to him. */
 export function createPokes(onPoke = () => {}, random = Math.random) {
   let now = null; // { name, start, from }: from is the pose it began in
-  let row = { count: 0, before: 0, way: "blast" }; // before: these presses belong to a story that is over
+  const row = { count: 0, before: 0, way: "blast" }; // before: these presses belong to a story that is over
   let stage = 0;
   const left = {}; // by the way: all of them come once before any comes again
   let last = null;

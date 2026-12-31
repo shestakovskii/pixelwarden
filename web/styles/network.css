@@ -1,0 +1,31 @@
+/* ---- The network ---- */
+
+#map {
+  width: 100%;
+  min-height: 80px;
+  margin-top: var(--gap-block);
+}
+#map-hint {
+  max-width: none;
+  margin: 8px 0 0;
+}
+/* What one can do with the map is grey and stands by it; what it shows is below a line of its own. */
+.world-foot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px 40px;
+  margin-top: var(--gap-block);
+}
+.world-foot > div {
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.world-foot h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.world-foot p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}

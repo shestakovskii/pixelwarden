@@ -1,0 +1,179 @@
+/* ---- The last two pages: he over a black strip with the links, then the garden ---- */
+
+footer {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+#contact {
+  width: 100%;
+  padding-bottom: 0;
+}
+.foot {
+  width: min(var(--column), 100% - 2 * var(--edge));
+  margin: 0 var(--edge) auto;
+}
+.foot .actions {
+  margin-top: 26px;
+}
+.chapter > .strip {
+  position: relative;
+  margin-top: 24px;
+  padding: 16px var(--edge) 0;
+  background: var(--bg);
+}
+/* It ends in loose squares, as the bar at the top does. */
+.strip::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 0 / 8px 4px;
+}
+/* Whoever goes on where the page ends sees something grow, see sprouts.js. */
+#sprouts {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#garden-page {
+  position: relative;
+  align-items: start;
+  width: 100%;
+  padding: calc(var(--bar) + var(--head)) var(--edge) var(--garden);
+  --garden: clamp(220px, 52svh, 620px);
+}
+#garden-page .mark {
+  width: var(--column);
+}
+#garden-page h2 {
+  max-width: var(--column);
+}
+#garden-page .quiet {
+  padding-inline: 0;
+}
+#garden-page .quiet svg {
+  width: 13px;
+  height: 13px;
+}
+.foot-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 28px;
+}
+.foot-links nav {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+.foot-links h3 {
+  margin: 0 0 4px;
+  color: var(--soft);
+  font: 500 15px/1.4 var(--text-font);
+}
+.foot-links a {
+  padding: 3px 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration-color: transparent;
+}
+.foot-links a:hover {
+  text-decoration-color: currentColor;
+}
+/* The last line: whose page it is and where to find us, then the rules and the year. */
+.foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  margin-top: 14px;
+  padding-block: 12px;
+  border-top: 2px solid var(--line);
+  color: var(--soft);
+  font-size: 15px;
+}
+.foot-end a {
+  color: inherit;
+  text-decoration-color: transparent;
+}
+.foot-end a:hover {
+  color: var(--ink);
+}
+.foot-end .logo {
+  color: var(--ink);
+  font-size: 21px;
+}
+.foot-end .logo svg {
+  width: 26px;
+  height: 26px;
+}
+.social {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--line);
+}
+.social:hover {
+  border-color: var(--blue);
+}
+.social svg {
+  width: 20px;
+  height: 22px;
+  shape-rendering: crispEdges;
+}
+.foot-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: auto;
+}
+/* Where all of this happens: green, it is a place to practise. */
+.foot-note::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: #5fe0a0;
+}
+[data-theme="light"] .foot-note::before {
+  background: #12805c;
+}
+/* On the page Wallet nothing stands above it that it had to be parted from. */
+/* The strip has only its last line: as much room above it as below. */
+.strip > .foot-end:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+
+#garden-page > #garden {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--garden);
+  pointer-events: none;
+}
+.legal h3 {
+  margin-top: 22px;
+}
+.legal p {
+  max-width: 68ch;
+  margin-top: 4px;
+}
+
+/* Texts whose letters move, see fx/press.js. */
+pw-text {
+  pointer-events: none; /* a click means what is around the letters, which are gone before long */
+}
+pw-word,
+pw-letter {
+  display: inline-block;
+  text-indent: 0;
+  white-space: pre;
+}

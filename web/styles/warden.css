@@ -1,0 +1,127 @@
+/* ---- The flowers and the warden ---- */
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  user-select: none;
+}
+/* He is not in the garden. */
+[data-motion="on"] #stage {
+  transition: opacity 0.24s;
+}
+html[data-away] #stage {
+  opacity: 0;
+  pointer-events: none;
+}
+#stage.is-near {
+  cursor: var(--cursor-grab, grab);
+}
+/* A finger moves the Earth sideways and still scrolls the page up and down. */
+#stage.is-earth {
+  touch-action: pan-y;
+}
+#warden,
+#plate,
+#plate-hint {
+  position: absolute;
+  right: 3vw;
+  width: 48vw;
+}
+/* The stage under him minds the pointer, and so does what flies behind him. */
+#warden {
+  top: calc(var(--bar) + 76px);
+  bottom: 0;
+  pointer-events: none;
+}
+#plate {
+  top: calc(var(--bar) + 34px); /* main.js lets it stand on him */
+  z-index: 1;
+  padding: 0 16px;
+  color: var(--ink);
+  font: 700 clamp(22px, 2.1vw, 32px) / 1.2 var(--pixel-font);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#plate i {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+}
+#plate-hint {
+  top: calc(var(--bar) + 12px);
+  z-index: 2; /* what drifts by goes behind the words */
+  padding: 0 16px;
+  color: var(--soft);
+  font-size: 15px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+html:not([data-chapter="prove"]) #plate-hint,
+[data-motion="off"] #plate-hint {
+  opacity: 0;
+}
+/* With a thing in the hand it says where that belongs, on every page. */
+#plate-hint span + span,
+.is-holding:not([data-locked]) #plate-hint span:first-child {
+  display: none;
+}
+html.is-holding:not([data-locked]) #plate-hint {
+  color: var(--ink);
+  opacity: 1;
+}
+.is-holding:not([data-locked], [data-holds="hat"], [data-holds="glasses"]) #plate-hint span:nth-child(2),
+.is-holding:not([data-locked]):is([data-holds="hat"], [data-holds="glasses"]) #plate-hint span:nth-child(3) {
+  display: inline;
+}
+[data-motion="on"] #plate i {
+  animation: bob 3.2s ease-in-out calc(var(--i) * 0.14s) infinite;
+}
+/* The glow is a second letter that comes and goes: transform and opacity cost the browser nothing, a colour is painted anew for every picture. */
+#plate i::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  color: var(--say);
+  text-shadow: var(--neon);
+  opacity: 0;
+}
+[data-motion="on"] #plate i::after {
+  animation: glow 3.2s ease-in-out calc(var(--i) * 0.14s) infinite;
+}
+html[data-away] #plate i,
+html[data-away] #plate i::after {
+  animation: none;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+@keyframes glow {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}

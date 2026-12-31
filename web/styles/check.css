@@ -1,0 +1,222 @@
+/* ---- Forms and the passport ---- */
+
+form {
+  display: grid;
+  gap: 18px;
+  margin-top: var(--gap-block);
+}
+label {
+  display: block;
+  font-weight: 700;
+}
+label .optional,
+label .note {
+  font-weight: 400;
+}
+input:not([type="checkbox"], [type="file"]) {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal-quiet) border-box;
+  color: var(--ink);
+  font: 16px var(--text-font);
+}
+input:not([type="checkbox"], [type="file"]):is(:hover, :focus) {
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--metal) border-box;
+}
+input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+form button {
+  justify-self: start;
+}
+/* What is wrong with a field stands next to it, where there is no room under it. */
+.field {
+  position: relative;
+}
+.field-error {
+  position: relative;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 2px solid var(--danger);
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.field-error:empty {
+  display: none;
+}
+.field-error::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+}
+input[aria-invalid="true"]:not([type="checkbox"], [type="file"]) {
+  border-color: var(--danger);
+}
+[data-motion="on"] .field-error:not(:empty) {
+  animation: arrive 0.2s steps(4);
+}
+@media (min-width: 1500px) {
+  .field-error {
+    position: absolute;
+    bottom: 0;
+    left: calc(100% + 18px);
+    width: 220px;
+    margin: 0;
+  }
+  .field-error::before {
+    top: auto;
+    bottom: 18px;
+    left: -10px;
+  }
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 14px;
+}
+button.example {
+  padding: 9px 0;
+  font-weight: 400;
+  text-align: start;
+}
+/* A scanner that takes the visitor's own .wasm: the sheet comes nearer with a file, the ray runs over it. */
+.own-file {
+  display: grid;
+  gap: 8px;
+  margin-top: 26px; /* the addresses are one thing, the file and the button another */
+}
+#own-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 16px;
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+}
+#own-file.is-over,
+#own-file.is-filled {
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+}
+#own-file:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#own-file .optional {
+  display: block;
+}
+#own-file svg {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+.scan-frame,
+.scan-ray {
+  fill: var(--blue);
+}
+.sheet-page {
+  fill: var(--ink);
+}
+.sheet-lines {
+  fill: var(--soft);
+}
+.scan-frame {
+  transform-origin: 50% 50%;
+  transition: scale 0.16s ease-out;
+}
+#own-file:is(:hover, .is-over) .scan-frame {
+  scale: 0.94;
+}
+[data-motion="on"] #own-file:is(:hover, .is-over, .is-filled) .scan-ray {
+  animation: scan 1.6s ease-in-out infinite;
+}
+@keyframes scan {
+  25% {
+    translate: 0 -10px;
+  }
+  75% {
+    translate: 0 10px;
+  }
+}
+#own-file-answer:empty {
+  display: none;
+}
+#own-file-answer code {
+  display: block;
+}
+#own-file-clear {
+  padding-inline: 0;
+}
+/* While the page runs live there is no room for another line. */
+#story-note {
+  max-width: none;
+}
+/* Without a width of its own: else the canvas keeps the form as wide as it once was. */
+#mound {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 44px;
+}
+#passport .statuses {
+  margin-top: 14px;
+}
+#passport:not(:empty) {
+  margin-top: 20px;
+  position: relative;
+  padding: 24px;
+  border: 2px solid var(--soft);
+  border-image: var(--metal) 1;
+  background: var(--bg);
+}
+#passport.tripped {
+  border-color: var(--danger);
+  border-image-source: none;
+}
+#passport.ok h3 {
+  color: var(--say);
+}
+#passport.tripped h3 {
+  color: var(--warn);
+}
+dl {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px 20px;
+  margin: 18px 0;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+dd p {
+  margin: 2px 0 0;
+}
+.changes {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}

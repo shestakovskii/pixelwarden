@@ -322,7 +322,7 @@ test("a card goes through a link", () => {
   assert.ok(!writeCard(card).includes("C1"));
   assert.deepEqual(readCard(writeCard(cardOf(new ProfileStore(memory()).data))).plate, "");
   assert.equal(readCard("#network"), null);
-  const odd = readCard("#card=1&name=%3Cb%3E" + "x".repeat(90) + "&since=2026-99-99&hat=__proto__&colour=constructor&watches=-5");
+  const odd = readCard(`#card=1&name=%3Cb%3E${"x".repeat(90)}&since=2026-99-99&hat=__proto__&colour=constructor&watches=-5`);
   assert.deepEqual([odd.plate.length, odd.since, odd.outfit.hat, odd.colour, odd.watches], [16, null, null, "blue", 0]);
 });
 
@@ -404,7 +404,7 @@ test("a moustache from before there was a place for the nose moves there, in pro
 });
 
 test("the page has the same colours as his light", () => {
-  const css = readFileSync(new URL("../web/style.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../web/styles/colours.css", import.meta.url), "utf8");
   for (const [name, [lamp, deep]] of Object.entries(COLOURS)) {
     const start = name === Object.keys(COLOURS)[0] ? ":root {" : `:root[data-colour="${name}"] {`;
     const block = css.slice(css.indexOf(start), css.indexOf("}", css.indexOf(start)));

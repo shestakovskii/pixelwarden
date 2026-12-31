@@ -1,5 +1,5 @@
 // What the lever of page 01 looks like, see choices.js. All of them have the same parts: a body, a lamp for the code that was
-// approved and one for another code, and the stick, which style.css moves. The arrows show where to pull it.
+// approved and one for another code, and the stick, which styles/lever.css moves. The arrows show where to pull it.
 export const LEVERS = {
   // On the floor, as in a signal box: a long arm with a ball falls over to the other side.
   arm: `

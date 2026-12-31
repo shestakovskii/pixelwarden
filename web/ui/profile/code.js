@@ -2,8 +2,8 @@
 // Light on dark is how it was wanted. Not every program looks for that: the link beside it says the same.
 // What phones need of it: a great contrast; everything they find their way by stays whole squares; no grain is thinner than MIN of its place; the empty rim is as wide as the standard asks;
 // and what the hole takes away is far less than the code can repair.
-export const RIM = 4; // modules of nothing around the code
-export const HOLE = 4.6; // modules from the middle: nothing is painted nearer than that
+const RIM = 4; // modules of nothing around the code
+const HOLE = 4.6; // modules from the middle: nothing is painted nearer than that
 const MIN = 0.86;
 const PLAIN = 41; // modules along a side: up to here there is no small eye under the hole
 const EYE = 7;
@@ -38,7 +38,7 @@ export function modulesOf(qrcode, text) {
 /** Is this module under the shield? */
 export const inHole = (x, y, size) => Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) < HOLE;
 /** Is this module one of those that carry no text, but tell where the others are and how to read them? */
-export function isGuide(x, y, size) {
+function isGuide(x, y, size) {
   const [far, middle] = [size - EYE, (size - 1) / 2];
   if (x === LINE || y === LINE) return true;
   // The eyes, and the marks along them.

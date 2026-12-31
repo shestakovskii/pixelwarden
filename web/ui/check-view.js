@@ -311,8 +311,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
       found = { answer: await compareCode(older, passport.wasm) };
     } catch (error) {
       // Nobody answered, or the ledger has let go of the old code.
-      const [key] = failure(isPublic ? "check.failed.public" : "check.failed", error);
-      found = { failed: key.startsWith("error.network") ? key : "passport.diff.unreadable" };
+      const [reason] = failure(isPublic ? "check.failed.public" : "check.failed", error);
+      found = { failed: reason.startsWith("error.network") ? reason : "passport.diff.unreadable" };
     }
     if (difference?.key !== key) return;
     difference = { ...difference, ...found };
@@ -320,7 +320,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
   }
 
   /** The letters and the warden answer once per result, not on every repaint. */
-  function answer() {
+  function announce() {
     compare();
     render();
     const { look } = verdict();
@@ -329,7 +329,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
   }
   const show = (result) => {
     shown = result;
-    answer();
+    announce();
   };
   /** The answer has a page of its own. Whoever has gone elsewhere meanwhile stays there. */
   let askedAt = 0; // null: he came for this answer, wherever the page stands
@@ -366,7 +366,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
 
   const file = createFileView({
     onChange: () => {
-      if (shown?.passport) answer();
+      if (shown?.passport) announce();
     },
   });
 
@@ -377,10 +377,10 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
       args.address(owner),
       args.address(contractId),
     );
-    const [status] = report.status;
+    const [state] = report.status;
     const approved = report.approved && toHex(report.approved);
     // The next version counts as approved from the moment the payer accepts it.
-    return { status, approved, accepted: status === "NextAccepted" ? toHex(report.current) : approved };
+    return { status: state, approved, accepted: state === "NextAccepted" ? toHex(report.current) : approved };
   }
 
   /** A slow answer does not hold the passport, and one that does not come says so in its own line. */

@@ -28,9 +28,6 @@
     var(--x) calc(-1px - var(--turn-y, 0) * 0.6px) 0 rgb(0 0 0 / 0.72),
     calc(var(--x) * -1) calc(1px - var(--turn-y, 0) * 0.6px) 0 rgb(255 255 255 / 0.3);
 }
-.face-chip {
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.25));
-}
 .face .face-tag.face-tag {
   align-self: center;
   font: 700 clamp(13px, 1vw, 16px) / 1.2 var(--font);
@@ -93,6 +90,7 @@
   margin-top: clamp(10px, 1.4vw, 22px);
   color: var(--card);
   shape-rendering: crispEdges;
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.25));
 }
 .face-balance {
   font-family: var(--font);

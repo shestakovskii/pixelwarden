@@ -5,13 +5,13 @@ const NOISE = "#%&@*+=<>/x01";
 /** Any sign that is no letter. */
 export const sign = () => NOISE[Math.floor(Math.random() * NOISE.length)];
 
-/** The same letter once more for its glow, see #plate in style.css. */
+/** The same letter once more for its glow, see #plate in styles/warden.css. */
 function show(part, letter) {
   part.textContent = letter;
   part.dataset.letter = letter;
 }
 
-/** Splits a text into letters that style.css can move one by one. Screen readers get the whole text. */
+/** Splits a text into letters that the styles can move one by one. Screen readers get the whole text. */
 export function setLetters(node, text) {
   if (node.dataset.text === text) return;
   node.dataset.text = text;

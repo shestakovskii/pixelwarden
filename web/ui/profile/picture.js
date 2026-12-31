@@ -158,9 +158,9 @@ export function createPicture(paintFigure, { whole = false } = {}) {
     context.lineWidth = EDGE;
     context.strokeRect(EDGE / 2, EDGE / 2, WIDTH - EDGE, HEIGHT - EDGE);
     // Corners with a step, like every frame of the page.
-    for (const [x, y0] of [[0, 0], [WIDTH - 12, 0], [0, HEIGHT - 12], [WIDTH - 12, HEIGHT - 12]]) context.clearRect(x, y0, 12, 12);
+    for (const [x0, y0] of [[0, 0], [WIDTH - 12, 0], [0, HEIGHT - 12], [WIDTH - 12, HEIGHT - 12]]) context.clearRect(x0, y0, 12, 12);
     context.fillStyle = lamp;
-    for (const [x, y0] of [[6, 6], [WIDTH - 12, 6], [6, HEIGHT - 12], [WIDTH - 12, HEIGHT - 12]]) context.fillRect(x, y0, 6, 6);
+    for (const [x0, y0] of [[6, 6], [WIDTH - 12, 6], [6, HEIGHT - 12], [WIDTH - 12, HEIGHT - 12]]) context.fillRect(x0, y0, 6, 6);
   }
 
   /** Paints the card once the letters are there. Of several calls in a row only the last one counts. */

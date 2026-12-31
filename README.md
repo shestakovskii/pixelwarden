@@ -20,11 +20,12 @@ Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 20
 hackathon opened on 14 December; there is no earlier version of it. Libraries and data of others are listed under
 [Credits](#credits).
 
-**[Open the page](https://shestakovskii.github.io/pixelwarden/)**, press "See it live, free", then "Run it live on testnet": about a minute, no wallet.
+**[Open the page](https://shestakovskii.github.io/pixelwarden/)**, scroll down once, press "See it live, free", then
+"Run it live on testnet": about a minute, no wallet.
 Then open **Wallet** in its header, register a practice wallet there and try to get at its money yourself.
 In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
 
-![The page: a dark figure made of dust next to the words "They swapped the code. Your money stayed put."](docs/page.png)
+![The page: a coin on its way from you through PixelWarden to a shop, under the words "They swapped the code. Your money stayed put."](docs/page.png)
 
 **The same 5 XLM after the swap: kept with PixelWarden, gone without it.**
 
@@ -96,8 +97,8 @@ The page can also
   not find is under [Limits](#limits);
 - **compare it with your own file**: drop the `.wasm` you built or reviewed. The browser computes its
   SHA-256 and compares it with the hash on the ledger. The file is not uploaded anywhere;
-- **watch contracts**: "Start free" sets up a warden in three steps (a name, clothes, a first contract).
-  He checks every 30 seconds while the page is open and raises an alarm when the code changes. The
+- **watch contracts**: the round picture in the header sets up a warden in three steps (a name, clothes, a first
+  contract). He checks every 30 seconds while the page is open and raises an alarm when the code changes. The
   profile keeps the last 35 days and the last 30 events. No e-mail, no password, no server: all of it
   stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
   inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
@@ -304,6 +305,7 @@ later payment is compared with it until you approve another. No code was taken f
 
 ```sh
 npm test                                   # watcher, passport and network helpers
+npm run lint                               # ESLint, no findings allowed
 cargo test -p tripwire                     # contract, against real Wasm swaps
 stellar contract build --out-dir wasm      # needs Rust, wasm32v1-none and Stellar CLI 30
 npm run deploy                             # puts a new contract on testnet, updates deployments.json

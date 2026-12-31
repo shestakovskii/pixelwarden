@@ -9,7 +9,7 @@ export default [
     rules: {
       eqeqeq: ["error", "smart"],
       "no-lonely-if": "error",
-      "no-shadow": "error",
+      "no-shadow": ["error", { allow: ["_"] }],
       "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" }],
       "no-var": "error",
       "object-shorthand": "error",

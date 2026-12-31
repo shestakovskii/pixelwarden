@@ -68,7 +68,7 @@ const MOODS = {
 const LOOSE = ["dust", "stream", "veil"];
 const GONE = ["earth", "none", ...LOOSE]; // nobody to dress or to touch
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
-const FADE = 240; // ms: as #stage in style.css
+const FADE = 240; // ms: as #stage in styles/warden.css
 const APART = ["idle", "asleep", "portrait"];
 const BARE = 27; // the top of the picture when he wears no hat
 const ROUND = 0.3; // so much of the Earth, and it is still seen as a globe
@@ -256,8 +256,8 @@ export async function createWarden(container, {
     if (old > 0) trail = trail.slice(old);
   }
   const towards = (x, y) => {
-    const head = headArea();
-    return [Math.tanh((x - head.x) / (innerWidth * 0.38)), Math.tanh((head.y - y) / (innerHeight * 0.45))];
+    const area = headArea();
+    return [Math.tanh((x - area.x) / (innerWidth * 0.38)), Math.tanh((area.y - y) / (innerHeight * 0.45))];
   };
   /** Mostly he looks around a little, sometimes after a thing that drifts by, sometimes at the visitor. */
   function lookAround(time) {
@@ -311,9 +311,9 @@ export async function createWarden(container, {
       const since = time - start - timeTo(gap, reach);
       if (since < 0) return true;
       // In step with the ring while that runs; then it goes on by itself.
-      const over = Math.max((reach * wayAfter(time - start) - gap) / size / BAND, since / BAND_MS);
-      if (over >= 1) return false;
-      if (over > 0) [now, waveAt] = [over, at];
+      const passed = Math.max((reach * wayAfter(time - start) - gap) / size / BAND, since / BAND_MS);
+      if (passed >= 1) return false;
+      if (passed > 0) [now, waveAt] = [passed, at];
       return true;
     });
     return now;
@@ -338,6 +338,61 @@ export async function createWarden(container, {
     }
   };
 
+  /** Brings a spring nearer to its goal, or puts it there at once. Is it still on its way? */
+  function follow(spring, goal, seconds, atOnce) {
+    if (atOnce) Object.assign(spring, { value: goal, speed: 0 });
+    spring.step(goal, seconds);
+    return spring.moving(goal);
+  }
+
+  /** What he is made of just now: how strong each effect is, 0 to 1, and whether any of it still changes. */
+  function becoming(mood, poke, seconds, sudden) {
+    const doing = {};
+    let changing = false;
+    for (const name of EFFECTS) {
+      // A hat would lie right under the band of light that runs over his head.
+      const wanted = name === "scan" && outfit.hat ? 0 : (mood[name] ?? 0);
+      if (follow(effects[name], wanted, seconds, sudden)) changing = true;
+      doing[name] = Math.max(clamp(effects[name].value, 0, 1), poke?.effects[name] ?? 0);
+    }
+    if (follow(whole, isWhole(outfit) ? 1 : 0, seconds, still.matches)) changing = true;
+    // The form and the veil change only while his grains are loose.
+    const isFirm = doing.dust < 0.02;
+    if (follow(form, mood.form ?? form.value, seconds, sudden || isFirm)) changing = true;
+    const wantedVeil = mood.dust ? (mood.veil ?? 0) : isFirm ? 0 : veil.value;
+    if (follow(veil, wantedVeil, seconds, sudden || isFirm)) changing = true;
+    return [doing, changing];
+  }
+
+  /** Where he looks. The light on him goes first, then the head turns, then the body. */
+  function looking(mix, time, seconds) {
+    const now = mix(trailAt(time));
+    const forHead = mix(trailAt(time - HEAD_DELAY));
+    const forBody = mix(trailAt(time - BODY_DELAY));
+    const turns = [[lamp.x, now.x], [lamp.y, now.y], [head.x, forHead.x], [head.y, forHead.y], [body.x, forBody.x]];
+    const [lampX, lampY, headX, headY, bodyX] = turns.map(([spring, goal]) => spring.step(goal, seconds));
+    const moving = trail.at(-1).time > time - BODY_DELAY || turns.some(([spring, goal]) => spring.moving(goal));
+    return { lampX, lampY, headX, headY, bodyX, moving };
+  }
+
+  /** What an answer makes him do. firm: 1 is straight ahead, whatever the pointer does. held: how far he is with holding something up. */
+  function reacting(time, quiet) {
+    const signs = { nod: 0, shake: 0, danger: 0, firm: 0, held: 0 };
+    if (!reaction) return signs;
+    const { kind, start } = reaction;
+    const share = (time - start) / REACTION[kind];
+    if (share >= 1) reaction = null;
+    if (share < 0 || share >= 1) return signs;
+    const fade = Math.sin(Math.PI * share);
+    if (["refused", "harm"].includes(kind)) signs.danger = fade;
+    if (quiet) return signs;
+    if (kind === "ok") signs.nod = Math.sin(share * Math.PI * 4) * fade * 0.2;
+    if (kind === "refused") signs.shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
+    // He looks straight ahead, and two bands of light run out of his chest.
+    if (kind === "held") Object.assign(signs, { firm: fade ** 0.5, held: share });
+    return signs;
+  }
+
   function tick(time) {
     if (document.hidden || flat || gone()) return;
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
@@ -355,71 +410,16 @@ export async function createWarden(container, {
     const earth = moodName() === "earth";
     if (quiet || GONE.includes(moodName())) pokes.stop();
     const poke = pokes.at(time);
-    let changing = false;
-    const doing = {};
-    for (const name of EFFECTS) {
-      // A hat would lie right under the band of light that runs over his head.
-      const wanted = name === "scan" && outfit.hat ? 0 : (mood[name] ?? 0);
-      if (sudden) Object.assign(effects[name], { value: wanted, speed: 0 });
-      doing[name] = clamp(effects[name].step(wanted, seconds), 0, 1);
-      changing ||= effects[name].moving(wanted);
-      doing[name] = Math.max(doing[name], poke?.effects[name] ?? 0);
-    }
-
-    const complete = isWhole(outfit) ? 1 : 0;
-    if (quiet) Object.assign(whole, { value: complete, speed: 0 });
-    whole.step(complete, seconds);
-    changing ||= whole.moving(complete);
-    const wantedForm = mood.form ?? form.value; // it changes only while they are loose
-    if (sudden || doing.dust < 0.02) Object.assign(form, { value: wantedForm, speed: 0 });
-    form.step(wantedForm, seconds);
-    changing ||= form.moving(wantedForm);
-    const wantedVeil = doing.dust < 0.02 && !mood.dust ? 0 : mood.dust ? (mood.veil ?? 0) : veil.value;
-    if (sudden || doing.dust < 0.02) Object.assign(veil, { value: wantedVeil, speed: 0 });
-    veil.step(wantedVeil, seconds);
-    changing ||= veil.moving(wantedVeil);
+    const [doing, changing] = becoming(mood, poke, seconds, sudden);
 
     if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
-    const now = mix(trailAt(time));
-    const forHead = mix(trailAt(time - HEAD_DELAY));
-    const forBody = mix(trailAt(time - BODY_DELAY));
-    const lampX = lamp.x.step(now.x, seconds);
-    const lampY = lamp.y.step(now.y, seconds);
-    const headX = head.x.step(forHead.x, seconds);
-    const headY = head.y.step(forHead.y, seconds);
-    const bodyX = body.x.step(forBody.x, seconds);
-
-    let nod = 0;
-    let shake = 0;
-    let danger = 0;
-    let wave = 0;
-    let firm = 0; // 1: he looks straight ahead, whatever the pointer does
-    if (reaction) {
-      const share = (time - reaction.start) / REACTION[reaction.kind];
-      if (share >= 1) reaction = null;
-      else if (share >= 0) {
-        const fade = Math.sin(Math.PI * share);
-        if (["refused", "harm"].includes(reaction.kind)) danger = fade;
-        if (!quiet) {
-          if (reaction.kind === "ok") nod = Math.sin(share * Math.PI * 4) * fade * 0.2;
-          if (reaction.kind === "refused") shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
-        }
-      }
-    }
+    const look = looking(mix, time, seconds);
+    const signs = reacting(time, quiet);
 
     if (quiet) bands = [];
-    wave = bandAt(time);
-    // He holds something up: he looks straight ahead, and two bands of light run out of his chest.
-    if (reaction?.kind === "held" && !quiet) {
-      const share = clamp((time - reaction.start) / REACTION.held, 0, 1);
-      firm = Math.sin(Math.PI * share) ** 0.5;
-      wave = Math.max((share * 2) % 1, 0.01);
-      waveAt = HEART;
-    }
-    if (poke) {
-      danger = Math.max(danger, poke.danger);
-      wave ||= poke.wave;
-    }
+    let wave = bandAt(time);
+    if (signs.held) [wave, waveAt] = [Math.max((signs.held * 2) % 1, 0.01), HEART];
+    if (poke) wave ||= poke.wave;
 
     const morphed = morph === null ? 1 : (time - morph) / MORPH;
     if (morphed >= 1) morph = null;
@@ -430,15 +430,16 @@ export async function createWarden(container, {
       onTurn(...planet.facing, quiet || planet.led);
     }
 
+    const free = 1 - signs.firm;
     const added = (turns, extra) => (extra ? turns.map((turn, i) => turn + extra[i]) : turns);
     const pose = {
       head: added([
-        clamp(headX * YAW * (1 - firm) + shake, -0.85, 0.85),
-        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) * (1 - firm) + nod + doing.sleep * 0.12, -0.42, 0.4),
-        -headX * LEAN * (1 - firm) + doing.sleep * 0.1,
+        clamp(look.headX * YAW * free + signs.shake, -0.85, 0.85),
+        clamp(-look.headY * (look.headY > 0 ? PITCH_UP : PITCH_DOWN) * free + signs.nod + doing.sleep * 0.12, -0.42, 0.4),
+        -look.headX * LEAN * free + doing.sleep * 0.1,
       ], poke?.head),
-      body: added([bodyX * 0.24, 0, 0], poke?.body),
-      lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
+      body: added([look.bodyX * 0.24, 0, 0], poke?.body),
+      lamp: [look.lampX * 1.1, look.lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
       breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45 + (poke?.lift ?? 0),
       time: clock,
       quiet,
@@ -447,7 +448,7 @@ export async function createWarden(container, {
       mark: planet.mark,
       seeThrough,
       effects: doing,
-      danger,
+      danger: Math.max(signs.danger, poke?.danger ?? 0),
       wave,
       waveAt,
       whole: clamp(whole.value, 0, 1),
@@ -465,10 +466,7 @@ export async function createWarden(container, {
     raise(); // after the step: without movement the frame in which the last thing lands is the last one
     view.draw(pose, clothes.ring);
 
-    const busy =
-      reaction || poke || bands.length || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
-      lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
-      head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
+    const busy = reaction || poke || bands.length || morph !== null || fading || changing || look.moving || (earth && planet.moving) || clothes.moving || crown.moving(room);
     // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
     const calm = !reaction && !poke && !bands.length && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
     if (!pace.waiting && (!quiet || busy)) pace.next(tick, calm ? CALM : QUICK, time);
@@ -530,9 +528,9 @@ export async function createWarden(container, {
 
   let taps = [];
   function tapAt(x, y) {
-    const head = headArea();
-    const dx = (x - head.x) / head.radius;
-    const dy = (head.y - y) / head.radius;
+    const area = headArea();
+    const dx = (x - area.x) / area.radius;
+    const dy = (area.y - y) / area.radius;
     if (Math.hypot(dx, dy / 1.25) > 1 || GONE.includes(moodName())) return;
     if (!hasSecret()) return;
     const time = performance.now();
@@ -784,9 +782,9 @@ export async function createWarden(container, {
       const context = target.getContext("2d");
       const width = Math.round(target.width);
       if (view && !flat) {
-        const { things, highest } = clothes.modelsOf(look);
+        const { things, highest: top } = clothes.modelsOf(look);
         const gaze = yaw === null ? {} : { head: [yaw, 0, 0], body: [yaw * 0.35, 0, 0] };
-        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest, ring: model.trimmed(look.suit, look.scarf) });
+        view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest: top, ring: model.trimmed(look.suit, look.scarf) });
         return;
       }
       const small = new OffscreenCanvas(100, Math.round((100 * target.height) / width));

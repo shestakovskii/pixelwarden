@@ -45,8 +45,8 @@ export function createFitting({ store, warden }) {
     ...kind(slot),
     all: values.length,
     turns: true,
-    draw: (canvas, value, turn) =>
-      value ? warden.drawIcon(canvas, slot, value, turn) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
+    draw: (canvas, value, angle) =>
+      value ? warden.drawIcon(canvas, slot, value, angle) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
   }));
   const colour = {
     key: "wardrobe.tab.colours",

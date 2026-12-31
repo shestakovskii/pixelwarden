@@ -73,8 +73,8 @@ export function createFace({ session, store, storage }) {
       place.textContent = t("wardrobe.parts", { done: names.indexOf(now) + 1, of: names.length });
       arrows.forEach((press, i) => press.setAttribute("aria-label", `${t(i ? "wardrobe.next" : "wardrobe.previous")}: ${t(key)}`));
       picture.replaceChildren(fill(now));
-      const canvas = picture.querySelector("canvas");
-      if (canvas) drawSign(canvas, now);
+      const drawing = picture.querySelector("canvas");
+      if (drawing) drawSign(drawing, now);
     };
   }
   const scenes = () => BACKDROPS.filter((name) => isOpen(store.data.deeds, "backdrop", name)); // more of them open with time
