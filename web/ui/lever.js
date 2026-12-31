@@ -37,8 +37,8 @@ export function createLever({ wire, onStep, onSwap }) {
   function render() {
     const down = isDown();
     const agreed = AGREED.includes(live?.id);
-    const word = agreed ? "status.approved" : down ? "status.changed" : "status.same";
-    $("lever-code").replaceChildren(status(down && !agreed ? "bad" : "ok", t("story.code", { hash: code(down ? "swapped" : "approved") }), t(word)));
+    const state = agreed ? "status.approved" : down ? "status.changed" : "status.same";
+    $("lever-code").replaceChildren(status(down && !agreed ? "bad" : "ok", t("story.code", { hash: code(down ? "swapped" : "approved") }), t(state)));
     const soft = (text) => element("span", text, { class: "optional" });
     // That the money stayed is said large over the lever, see wire.js; here is why.
     const sentence = ({ id, tx, reason }, mode) => [t(reason ? `refusal.${reason}` : `story.step.${id}`), " ", ...(tx ? [explorerLink(t("story.transaction"), `tx/${tx}`), " "] : []), soft(mode)];
@@ -56,6 +56,9 @@ export function createLever({ wire, onStep, onSwap }) {
     const caption = playing ? "hero.play.stop" : "hero.play";
     play.dataset.i18n = caption;
     play.textContent = t(caption);
+    const word = down ? "hero.lever.back" : "hero.lever";
+    $("lever-word").dataset.i18n = word;
+    $("lever-word").textContent = t(word);
     play.disabled = held;
     if (live === null) wire.show(shown ?? "approved");
   }

@@ -419,7 +419,7 @@ export async function createWarden(container, {
     crown.step(room, seconds);
     place();
     tellTop(doing.globe);
-    clothes.empty = innerWidth <= NARROW && !APART.includes(moodName());
+    clothes.empty = document.documentElement.dataset.chapter === "hero" || (innerWidth <= NARROW && !APART.includes(moodName()));
     clothes.step(seconds, time, pose);
     raise(); // after the step: without movement the frame in which the last thing lands is the last one
     view.draw(pose, clothes.ring);

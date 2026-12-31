@@ -811,7 +811,7 @@ html[data-away] #stage {
   pointer-events: none;
   transition: opacity 0.4s;
 }
-html:not([data-chapter="story"]) #plate-hint,
+html:not([data-chapter="prove"]) #plate-hint,
 [data-motion="off"] #plate-hint {
   opacity: 0;
 }
@@ -2294,11 +2294,6 @@ dd p {
   }
   #intro .g-intro-lane {
     min-height: clamp(120px, 19.5svh, 168px);
-  }
-}
-@media (min-width: 1241px) {
-  .g-limits {
-    zoom: 1.12;
   }
 }
 .record {

@@ -96,6 +96,10 @@
               <b aria-hidden="true">06</b>
               <span><span data-i18n="prove.title">Check it yourself in five minutes</span><small data-i18n="nav.prove.note">Two commands, no wallet and no keys</small></span>
             </a>
+            <a href="./#your-wallet">
+              <b aria-hidden="true">07</b>
+              <span><span data-i18n="nav.wallet">Wallet</span><small data-i18n="nav.wallet.long">Trick it yourself, with play money</small></span>
+            </a>
             <a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener">
               <b aria-hidden="true">↗</b>
               <span><span data-i18n="resources.source">Source code and instructions</span><small data-i18n="nav.source.note">The contract, this page and their tests on GitHub</small></span>
@@ -158,9 +162,15 @@
     <nav id="rail" data-i18n-attr="aria-label:nav.wallet" aria-label="Wallet"></nav>
 
     <main id="top">
-      <section class="chapter is-wide" data-mood="stream" id="wallet" aria-labelledby="wallet-title">
+      <section class="chapter is-wide" data-mood="none" id="wallet" aria-labelledby="wallet-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="wallet-title">Register a wallet</h2>
+        <p id="wallet-lead" data-i18n="wallet.lead"></p>
+        <ol id="wallet-stages">
+          <li data-i18n="wallet.stage.1">1. Your wallet</li>
+          <li data-i18n="wallet.stage.2">2. Your limits</li>
+          <li data-i18n="wallet.stage.3">3. Try it, pay, watch</li>
+        </ol>
         <div class="desk">
           <!-- face.js: the card changes with every word that is written beside it. -->
           <div class="face-side">
@@ -180,12 +190,6 @@
             </div>
           </div>
           <div class="desk-work">
-            <p id="wallet-lead" data-i18n="wallet.lead"></p>
-            <ol id="wallet-stages">
-              <li data-i18n="wallet.stage.1">1. Your wallet</li>
-              <li data-i18n="wallet.stage.2">2. Your limits</li>
-              <li data-i18n="wallet.stage.3">3. Try it, pay, watch</li>
-            </ol>
             <form id="register" class="choice" data-dither novalidate>
               <fieldset>
                 <legend data-i18n="wallet.which">Which wallet?</legend>

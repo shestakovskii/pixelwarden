@@ -133,11 +133,16 @@ decorate("The flowers", async () => {
   showBackdrop = await startBackdrop($("backdrop"), store.data.backdrop);
   showBackdrop?.(store.data.backdrop);
 });
+/** What he does on this page. "none": he is not here, and nor is his name. */
+function showMood(mood) {
+  document.documentElement.toggleAttribute("data-away", mood === "none");
+  warden?.setMood(mood);
+  warden?.setAway(mood === "none");
+}
 createChapters({
   onChapter: (chapter) => {
     document.documentElement.dataset.chapter = chapter.id;
-    document.documentElement.toggleAttribute("data-loose", ["dust", "stream"].includes(chapter.dataset.mood)); // no name over nobody
-    warden?.setMood(chapter.dataset.mood);
+    showMood(chapter.dataset.mood);
   },
 });
 await decorate("The warden", async () => {
@@ -161,7 +166,7 @@ await decorate("The warden", async () => {
   warden.setColour(store.data.colour);
   warden.setLocked(store.data.locked);
   warden.setOutlined(store.data.outline);
-  warden.setMood(document.querySelector(`#${document.documentElement.dataset.chapter}`)?.dataset.mood ?? "listening");
+  showMood(document.querySelector(`#${document.documentElement.dataset.chapter}`)?.dataset.mood ?? "listening");
   warden.setTask(session.busy ? "working" : null);
 });
 store.addEventListener("change", () => {

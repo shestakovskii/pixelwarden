@@ -198,7 +198,9 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
     const row = (key, ...values) => {
       const cell = element("dd");
       cell.append(...values);
-      list.append(element("dt", t(key)), cell);
+      const pair = element("div"); // so that a wide page can put them beside each other
+      pair.append(element("dt", t(key)), cell);
+      list.append(pair);
     };
     const network = networkOf(shown);
     const title = element("h3", t(verdict().title));

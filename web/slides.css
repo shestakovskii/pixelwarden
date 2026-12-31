@@ -2,14 +2,529 @@
 
 /* ---- 00: only he, and his name behind him ---- */
 
+/* The two halves stand close to his head, in the light of their side: white at the left, his colour at the right. */
 .hero-word {
   position: absolute;
-  inset: 0 3vw auto;
-  display: flex;
-  justify-content: space-between;
+  inset: calc(var(--bar) + 13svh) 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: min(25vw, 48svh);
   margin: 0;
   max-width: none;
-  color: var(--blue);
-  font: 700 clamp(64px, 9.6vw, 220px) / 1 var(--pixel-font);
+  color: var(--ink);
+  font: 700 clamp(56px, min(8.6vw, 17svh), 230px) / 1 var(--pixel-font);
   pointer-events: none;
+  --dot: clamp(4px, 0.42vw, 8px);
+  mask:
+    linear-gradient(90deg, #000 72%, transparent 0) 0 0 / var(--dot) 100%,
+    linear-gradient(#000 72%, transparent 0) 0 0 / 100% var(--dot);
+  mask-composite: intersect;
+}
+.hero-word span:first-child {
+  text-align: right;
+}
+.hero-word span:last-child {
+  color: var(--blue);
+}
+/* He goes where he stands: his place moves only once he is not seen any more. */
+@media (min-width: 861px) {
+  html[data-chapter="intro"]:not(.is-profile) #warden {
+    top: calc(var(--bar) + 12px);
+    translate: -23vw 0;
+  }
+}
+@media (max-width: 860px) {
+  .hero-word {
+    inset: calc(var(--bar) + 14px) 0 auto;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 0;
+    font-size: clamp(40px, 14vw, 96px);
+  }
+}
+
+/* ---- Intro ---- */
+
+/* The first button in the middle of the page, the second beside it. */
+.actions.is-split {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  width: 100%;
+}
+.actions.is-split > .metal {
+  grid-column: 2;
+}
+.actions.is-split > .quiet {
+  justify-self: start;
+}
+@media (max-width: 860px) {
+  .actions.is-split {
+    display: flex;
+  }
+}
+
+/* ---- 01: see it happen ---- */
+
+.wire > :is(.wire-label, #swap) {
+  grid-column: 1 / -1;
+}
+#swap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.lever-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 24px;
+}
+#lever {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 26px 8px 16px;
+  font: 700 clamp(18px, 1.6vw, 26px) / 1.15 var(--pixel-font);
+}
+#lever svg {
+  flex: none;
+  width: clamp(48px, 7.4svh, 76px);
+  height: clamp(48px, 7.4svh, 76px);
+}
+.lever-head {
+  justify-content: center;
+}
+#lever-text {
+  max-width: 62em;
+  min-height: calc(2 * 1.4em);
+  margin: 0;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.wire > .wire-label {
+  margin: 0;
+}
+.wire[data-state="held"] > .wire-label {
+  padding: 4px 16px 6px;
+  clip-path: var(--steps);
+  background: var(--button);
+  color: #fff;
+  font: 700 clamp(16px, 1.4vw, 22px) / 1.3 var(--font);
+}
+[data-motion="on"] .wire[data-state="held"] > .wire-label {
+  animation: plate-in 0.35s steps(5);
+}
+.wire:is([data-state="tripped"], [data-state="open"]) > .wire-label {
+  color: var(--danger);
+}
+.wire[data-state="ok"] > .wire-label {
+  color: var(--blue);
+}
+@media (min-width: 861px) {
+  /* Three equal parts: he, the way, the shop. The line runs through the middle of the pictures. */
+  .wire.has-figures {
+    --high: clamp(190px, 50svh - 116px, 620px);
+    --half: calc((var(--high) - 48px) / 2);
+    grid-template-columns: calc(var(--high) * 0.826) minmax(0, 1fr) calc(var(--high) * 0.826);
+    grid-template-rows: var(--half) 48px var(--half) auto;
+    gap: 0 clamp(16px, 2.4vw, 48px);
+    align-items: stretch;
+  }
+  .has-figures #figure-you {
+    grid-area: 1 / 1 / 4;
+  }
+  .has-figures #figure-shop {
+    grid-area: 1 / 3 / 4;
+  }
+  #story .figure canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .has-figures .house {
+    width: clamp(36px, 5.4svh, 64px);
+  }
+  .has-figures .beam {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+  .has-figures .party,
+  .has-figures #figure-shop + .party {
+    grid-area: 4 / 1;
+    justify-items: center;
+    align-self: start;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .has-figures #figure-shop + .party {
+    grid-column: 3;
+  }
+  .has-figures .party > .party-note,
+  .has-figures #figure-shop + .party > .party-note {
+    text-align: center;
+  }
+  .has-figures > .wire-label {
+    grid-area: 1 / 2;
+    place-self: end center;
+    margin-bottom: clamp(6px, 1.6svh, 20px);
+    font-size: clamp(16px, 1.3vw, 21px);
+  }
+  .has-figures > #swap {
+    grid-area: 3 / 2 / 5 / 3;
+    align-content: start;
+    padding-top: clamp(4px, 2svh, 28px);
+  }
+  .has-figures .beam-word {
+    top: auto;
+    bottom: calc(100% + var(--half) - 34px);
+  }
+}
+#story .lanes-title {
+  margin-top: var(--gap-block);
+}
+#story .onwards .onward {
+  margin-top: 0;
+}
+
+/* ---- 01, part 2: nine steps in four columns ---- */
+
+.path {
+  flex: 1;
+  display: grid;
+}
+.path > .phase {
+  display: none;
+}
+@media (min-width: 861px) {
+  .path {
+    grid-template-columns: 1fr 0.86fr 1.06fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: clamp(6px, 1.2svh, 14px) clamp(28px, 3vw, 60px);
+    max-height: 760px;
+  }
+  .path > .phase {
+    position: relative;
+    display: block;
+    max-width: none;
+    margin: 0;
+    color: var(--blue);
+    font: 700 clamp(19px, 1.7vw, 30px) / 1.2 var(--pixel-font);
+  }
+  .path > .phase.is-harm {
+    color: var(--danger);
+  }
+  /* An arrow of squares to the next column. */
+  .path > .phase:not(:nth-child(4))::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 10px);
+    left: calc(100% + (clamp(28px, 3vw, 60px) - 20px) / 2);
+    width: 20px;
+    height: 20px;
+    background: var(--ink);
+    clip-path: polygon(0 40%, 40% 40%, 40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 60%, 0 60%);
+  }
+  .chapter#story-steps .run-steps {
+    grid-area: 2 / 1 / 3 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 10px clamp(28px, 3vw, 60px);
+    margin: 0;
+    counter-reset: step;
+  }
+  #story-steps .run-steps li {
+    --tone: var(--blue);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 4px 14px;
+    min-height: 0;
+    padding: clamp(4px, 1svh, 12px) 12px clamp(4px, 1svh, 12px) clamp(46px, 3.6vw, 66px);
+    border-top: 4px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, var(--bg));
+    counter-increment: step;
+    font-size: clamp(14px, 1vw, 18px);
+    line-height: 1.4;
+  }
+  #story-steps .run-steps li > span:first-child {
+    flex: 0 0 100%;
+  }
+  #story-steps .run-steps li::before {
+    content: counter(step);
+    top: 50%;
+    left: 14px;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    color: var(--tone);
+    font: 800 clamp(32px, 2.6vw, 48px) / 1 var(--font); /* in the pixel font the 5 looks like an S */
+    translate: 0 -50%;
+  }
+  #story-steps .run-steps li::after {
+    content: none;
+  }
+  #story-steps .run-steps li.harm {
+    --tone: var(--danger);
+  }
+  #story-steps .run-steps li > a {
+    margin: 0;
+  }
+  #story-steps .run-steps li > .statuses {
+    margin: 0;
+  }
+  #story-steps .run-steps li:nth-child(-n + 3) {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  #story-steps .run-steps li:nth-child(4) {
+    grid-area: 1 / 2 / -1;
+    padding: 90px 18px 18px;
+    font-size: clamp(17px, 1.4vw, 25px);
+  }
+  #story-steps .run-steps li:nth-child(4)::before {
+    top: 20px;
+    left: 18px;
+    font-size: 60px;
+    translate: none;
+  }
+  #story-steps .run-steps li:nth-child(4) > span:first-child {
+    font-weight: 700;
+  }
+  #story-steps .run-steps li:nth-child(5) {
+    grid-area: 1 / 3 / 3;
+  }
+  #story-steps .run-steps li:nth-child(6) {
+    grid-area: 3 / 3 / 5;
+  }
+  #story-steps .run-steps li:nth-child(7) {
+    grid-area: 5 / 3 / 7;
+  }
+  #story-steps .run-steps li:nth-child(8) {
+    grid-area: 1 / 4 / 4;
+  }
+  #story-steps .run-steps li:nth-child(9) {
+    grid-area: 4 / 4 / 7;
+  }
+}
+
+dl > div {
+  display: contents;
+}
+
+/* ---- 02: check a contract ---- */
+
+@media (min-width: 1101px) {
+  .ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 84px);
+    align-items: start;
+    margin-top: var(--gap-block);
+  }
+  .ask > form {
+    margin-top: 0;
+  }
+}
+.ask-examples h3,
+#examples-title {
+  margin: 0;
+  font-size: 15px;
+}
+.ask-examples .examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 10px;
+  margin: 10px 0 clamp(14px, 3svh, 30px);
+}
+.ask-examples button.example {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-top: 4px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--bg));
+  font-weight: 600;
+  text-decoration: none;
+}
+.ask-examples button.example:hover {
+  background: color-mix(in srgb, var(--blue) 26%, var(--bg));
+}
+
+/* ---- 02, the answer ---- */
+
+#check-answer #passport {
+  max-width: 1600px;
+  margin-top: var(--gap-title);
+  padding: clamp(14px, 2.6svh, 28px) clamp(18px, 2vw, 34px);
+}
+#check-answer #passport p {
+  max-width: none;
+}
+/* Two facts beside each other: the whole answer is seen at once. */
+@media (min-width: 1101px) {
+  #check-answer #passport dl {
+    display: block;
+    columns: 2;
+    column-gap: clamp(28px, 3vw, 60px);
+    margin: clamp(8px, 1.8svh, 18px) 0;
+  }
+  #check-answer #passport dl > div {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: clamp(5px, 1.3svh, 14px);
+    break-inside: avoid;
+  }
+}
+
+/* ---- 03, the run ---- */
+
+/* A refusal stands beside its sentence and is as high as it is. */
+#rules-run .run-steps.compact li:not(:has(a)) .statuses {
+  grid-area: 1 / 2;
+  align-self: start;
+  height: auto;
+}
+#rules-run .run-steps.compact li {
+  padding-bottom: clamp(3px, 1.2svh, 14px);
+  font-size: clamp(13px, 1.9svh, 15px);
+}
+#rules-run > .run-steps {
+  margin-top: var(--gap-text);
+}
+#rules-run > .note {
+  max-width: none;
+}
+
+/* ---- 07: a wallet of one's own ---- */
+
+.offer {
+  flex: 1;
+  display: grid;
+  gap: 28px clamp(32px, 5vw, 110px);
+  align-items: center;
+}
+.offer h2 {
+  margin: 0 0 var(--gap-title);
+}
+.offer-points {
+  display: grid;
+  gap: clamp(8px, 1.6svh, 16px);
+  margin: var(--gap-block) 0;
+  padding: 0;
+  list-style: none;
+}
+.offer-points li {
+  position: relative;
+  padding-left: 28px;
+}
+.offer-points li::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 6px);
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--blue);
+}
+#sample {
+  width: min(100%, 78svh, 760px);
+  text-decoration: none;
+}
+@media (min-width: 861px) {
+  .offer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  #sample {
+    justify-self: end;
+  }
+}
+
+/* ---- The drawings: on a ground of their own, larger in a large window, lower in a low one ---- */
+
+@media (min-width: 1760px) and (min-height: 900px) {
+  .graphic:not([data-graphic="limits"], [data-graphic="past"]) > * {
+    zoom: 1.28;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1150px) {
+  .graphic:not([data-graphic="limits"], [data-graphic="past"]) > * {
+    zoom: 1.6;
+  }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  #intro .g-intro {
+    zoom: 0.8;
+  }
+  :is(#rules, #about) .graphic > * {
+    zoom: 0.92;
+  }
+  .foot-links a {
+    padding: 1px 0;
+    font-size: 14px;
+  }
+  .chapter > .strip {
+    margin-top: 12px;
+    padding-block: 10px 6px;
+  }
+  .foot-end {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  #wordmark {
+    margin-block: 6px 10px;
+  }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  #story-steps .run-steps li {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #check-answer #passport {
+    margin-top: 8px;
+    padding-block: 6px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #check-answer #passport .statuses {
+    margin-top: 6px;
+  }
+  #check-answer #passport .todo {
+    margin-block: 4px 6px;
+  }
+  #rules-run #rules-status {
+    margin-bottom: 4px;
+  }
+}
+/* The test on page 05: its buttons are the labels, not the fields in them. */
+.g-limits .g-limits-radio.g-limits-radio {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+}
+.graphic > :is(.g-limits, .g-past) {
+  justify-self: center;
+}
+.graphic :is(.g-limits, .g-past) p {
+  max-width: none;
+}
+@media (min-width: 2300px) and (min-height: 1150px) {
+  .graphic > :is(.g-limits, .g-past) {
+    zoom: 1.3;
+  }
+}
+/* Where he is not, he is not on a phone either. */
+html[data-away]:not(.is-profile, [data-chapter="hero"]) #stage {
+  opacity: 0;
 }

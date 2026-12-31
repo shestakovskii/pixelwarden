@@ -30,7 +30,7 @@ export function stepItem(texts, step, { codes = false, waits = false } = {}) {
   const item = element("li");
   item.append(element("span", t(`${texts}.${step.id}`, step)));
   if (step.tx) item.append(explorerLink(t("story.transaction"), `tx/${step.tx}`));
-  if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash })));
+  if (codes && step.wasmHash) item.append(element("code", t("story.code", { hash: step.wasmHash.slice(0, 8) }), { title: step.wasmHash }));
   if (step.reason) {
     if (!waits) item.className = "held";
     item.append(statusRow([status("held", t("story.refused"), step.reason)]));

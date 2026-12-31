@@ -86,17 +86,6 @@
   z-index: 2;
 }
 
-.g-intro-party-swapped::before {
-  content: "";
-  position: absolute;
-  top: -108px;
-  left: 50%;
-  width: 4px;
-  height: 92px;
-  transform: translateX(-50%);
-  background: var(--line);
-}
-
 .g-intro-ico {
   width: 64px;
   height: 64px;
@@ -395,10 +384,6 @@
   .g-intro-party-right {
     grid-column: 3;
     grid-row: 3;
-  }
-
-  .g-intro-party-swapped::before {
-    display: none;
   }
 
   .g-intro-ico {

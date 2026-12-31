@@ -1,170 +1,358 @@
 .g-limits {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr);
-  align-items: stretch;
-  gap: 28px;
-  width: 100%;
-  max-width: 1240px;
-  min-height: 460px;
-  padding: 12px 0 8px;
-}
-
-.g-limits-col {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 28px 0 44px;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: 100%;
+  max-width: 1600px;
+  padding: clamp(12px, 1.4vw, 20px);
+  background: var(--bg);
+  border: 2px solid var(--line);
 }
 
-.g-limits-left {
-  align-items: flex-end;
-  text-align: right;
+.g-limits-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.g-limits-right {
-  align-items: flex-start;
-  text-align: left;
+.g-limits-cases {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(6px, 0.8vw, 12px);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.g-limits-item {
+.g-limits-btn {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 18px;
-  max-width: 390px;
-  padding: 8px 0;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 -3px 0 var(--line);
+  color: var(--soft);
+  font-family: var(--font);
+  font-size: clamp(14px, 0.95vw, 15px);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
 }
 
-.g-limits-left .g-limits-item {
-  flex-direction: row-reverse;
-}
-
-.g-limits-ico {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  display: block;
-}
-
-.g-limits-copy {
-  min-width: 0;
-}
-
-.g-limits-label {
-  margin: 0;
-  font-family: var(--pixel-font);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.15;
+.g-limits-btn:hover {
+  border-color: var(--soft);
   color: var(--ink);
 }
 
-.g-limits-sub {
-  margin: 6px 0 0;
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--soft);
+.g-limits-radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
 }
 
-.g-limits-center {
+.g-limits-dot {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+  border: 2px solid var(--soft);
+}
+
+.g-limits-btn-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.g-limits-btn:has(.g-limits-radio:checked) {
+  background: color-mix(in srgb, var(--blue) 16%, var(--surface));
+  border-color: var(--blue);
+  box-shadow: inset 0 -3px 0 var(--blue);
+  color: var(--ink);
+}
+
+.g-limits-btn:has(.g-limits-radio:checked) .g-limits-dot {
+  background: var(--blue);
+  border-color: var(--ink);
+}
+
+.g-limits-btn:has(.g-limits-radio:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Stage */
+.g-limits-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 8px;
+  padding: clamp(10px, 1.4vw, 18px) clamp(12px, 1.8vw, 24px) clamp(10px, 1.2vw, 14px);
+  background: var(--surface);
+  border: 2px solid var(--line);
 }
 
-.g-limits-gate {
+.g-limits-scene {
   display: block;
-  width: 320px;
-  height: 380px;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-height: clamp(185px, 31vh, 330px);
 }
 
-.g-limits-gate-label {
+/* Faceted logo shield palette using only base.css variables */
+.g-limits-shield path {
+  fill: var(--lamp);
+}
+.g-limits-shield path:nth-child(1) {
+  fill: color-mix(in srgb, var(--rim) 65%, var(--ink));
+}
+.g-limits-shield path:nth-child(2) {
+  fill: var(--rim);
+}
+.g-limits-shield path:nth-child(4) {
+  fill: color-mix(in srgb, var(--lamp) 38%, var(--lamp-deep));
+}
+.g-limits-shield path:nth-child(5) {
+  fill: var(--lamp-deep);
+}
+
+[data-theme="light"] .g-limits .g-limits-shield path:nth-child(1) {
+  fill: var(--rim);
+}
+[data-theme="light"] .g-limits .g-limits-shield path:nth-child(2) {
+  fill: color-mix(in srgb, var(--lamp) 65%, var(--rim));
+}
+
+/* Case states toggled purely with CSS :has() */
+.g-limits-s {
+  display: none;
+}
+
+.g-limits:has(input[value="swap"]:checked) .g-limits-s-swap,
+.g-limits:has(input[value="direct"]:checked) .g-limits-s-direct,
+.g-limits:has(input[value="unsafe"]:checked) .g-limits-s-unsafe,
+.g-limits:has(input[value="before"]:checked) .g-limits-s-before,
+.g-limits:has(input[value="admin"]:checked) .g-limits-s-admin,
+.g-limits:has(input[value="real"]:checked) .g-limits-s-real {
+  display: inline;
+}
+
+/* Shop turns red only when code was swapped */
+.g-limits:has(input[value="swap"]:checked) .g-limits-shop-roof,
+.g-limits:has(input[value="swap"]:checked) .g-limits-shop-frame,
+.g-limits:has(input[value="swap"]:checked) .g-limits-shop-code,
+.g-limits:has(input[value="before"]:checked) .g-limits-shop-roof,
+.g-limits:has(input[value="before"]:checked) .g-limits-shop-frame,
+.g-limits:has(input[value="before"]:checked) .g-limits-shop-code {
+  fill: var(--danger);
+}
+
+/* Gate looks untouched/muted when bypassed or not usable */
+.g-limits:has(input[value="direct"]:checked) .g-limits-shield,
+.g-limits:has(input[value="real"]:checked) .g-limits-shield {
+  opacity: 0.45;
+}
+
+.g-limits:has(input[value="real"]:checked) .g-limits-wall,
+.g-limits:has(input[value="real"]:checked) .g-limits-shop {
+  opacity: 0.45;
+}
+
+/* Actor captions aligned under Payer, Gate, Shop */
+.g-limits-actors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 2px solid var(--line);
+}
+
+.g-limits-actor {
   margin: 0;
   font-family: var(--font);
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--blue);
-  text-align: center;
-  padding-top: 8px;
-  background-image: repeating-linear-gradient(90deg, var(--blue) 0 4px, transparent 4px 8px);
-  background-size: 100% 4px;
-  background-repeat: no-repeat;
-  background-position: top center;
+  color: var(--soft);
 }
 
-@keyframes g-limits-pulse {
+.g-limits-actor-left {
+  text-align: left;
+  padding-left: clamp(6px, 5vw, 96px);
+}
+
+.g-limits-actor-mid {
+  text-align: center;
+  color: var(--blue);
+}
+
+.g-limits-actor-right {
+  text-align: right;
+  padding-right: clamp(6px, 5vw, 96px);
+}
+
+/* Bottom result bar */
+.g-limits-result {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-left: 6px solid var(--soft);
+  padding: clamp(10px, 1.2vw, 14px) clamp(12px, 1.5vw, 18px);
+}
+
+.g-limits:has(input[value="swap"]:checked) .g-limits-result {
+  border-left-color: var(--blue);
+}
+
+.g-limits:has(input[value="real"]:checked) .g-limits-result {
+  border-left-color: var(--line);
+}
+
+.g-limits-ans {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 36px;
+}
+
+.g-limits:has(input[value="swap"]:checked) .g-limits-ans-swap,
+.g-limits:has(input[value="direct"]:checked) .g-limits-ans-direct,
+.g-limits:has(input[value="unsafe"]:checked) .g-limits-ans-unsafe,
+.g-limits:has(input[value="before"]:checked) .g-limits-ans-before,
+.g-limits:has(input[value="admin"]:checked) .g-limits-ans-admin,
+.g-limits:has(input[value="real"]:checked) .g-limits-ans-real {
+  display: flex;
+}
+
+.g-limits-verdict {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 5px 12px;
+  background: var(--bg);
+  border: 2px solid var(--soft);
+  color: var(--ink);
+  font-family: var(--pixel-font);
+  font-size: clamp(16px, 1.2vw, 19px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.g-limits-verdict-stop {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--bg);
+}
+
+.g-limits-verdict-none {
+  border-color: var(--line);
+  color: var(--soft);
+}
+
+.g-limits-text {
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* One quiet movement under data-motion="on": gentle stepped coin drift, no blinking */
+@keyframes g-limits-step {
   0%, 100% {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
   }
   50% {
-    opacity: 0.72;
-    transform: translateY(-2px);
+    transform: translateX(3px);
   }
 }
 
-[data-motion="on"] .g-limits .g-limits-shield {
-  animation: g-limits-pulse 3.6s steps(2, end) infinite;
+[data-motion="on"] .g-limits .g-limits-mover {
+  animation: g-limits-step 2.4s steps(2, end) infinite;
 }
 
-@media (max-width: 960px) {
+@media (max-height: 700px) and (min-width: 861px) {
   .g-limits {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    min-height: 0;
-    padding: 4px 0;
+    gap: 8px;
+    padding: 10px;
   }
 
-  .g-limits-center {
-    order: -1;
-    padding-bottom: 14px;
-    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-    background-size: 100% 4px;
-    background-repeat: no-repeat;
-    background-position: bottom center;
+  .g-limits-btn {
+    min-height: 44px;
+    padding: 6px 8px;
   }
 
-  .g-limits-gate {
-    width: 220px;
-    height: auto;
+  .g-limits-stage {
+    padding: 8px 14px 8px;
+    gap: 6px;
   }
 
-  .g-limits-col {
+  .g-limits-scene {
+    max-height: 196px;
+  }
+
+  .g-limits-result {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .g-limits-cases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .g-limits {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .g-limits-cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .g-limits-btn {
+    min-height: 46px;
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .g-limits-stage {
+    padding: 10px 8px 8px;
+  }
+
+  .g-limits-scene {
+    max-height: none;
+  }
+
+  .g-limits-actor {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+
+  .g-limits-actor-left,
+  .g-limits-actor-right {
     padding: 0;
-    gap: 16px;
   }
 
-  .g-limits-left,
-  .g-limits-right {
-    align-items: stretch;
-    text-align: left;
-  }
-
-  .g-limits-left .g-limits-item {
-    flex-direction: row;
-  }
-
-  .g-limits-item {
-    max-width: none;
-    padding: 0 0 16px;
-    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-    background-size: 100% 4px;
-    background-repeat: no-repeat;
-    background-position: bottom left;
-  }
-
-  .g-limits-right .g-limits-item:last-child {
-    padding-bottom: 0;
-    background-image: none;
-  }
-
-  .g-limits-label {
-    font-size: 21px;
+  .g-limits-ans {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }

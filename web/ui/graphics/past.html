@@ -1,84 +1,271 @@
 <div class="g-past">
-  <div class="g-past-stage">
-    <div class="g-past-zone g-past-coins">
-      <p class="g-past-zone-tag" data-i18n="g.past.coins">Coins</p>
-      <div class="g-past-entry g-past-paid">
-        <div class="g-past-vis">
-          <svg class="g-past-mint" viewBox="0 0 112 112" width="112" height="112" shape-rendering="crispEdges" aria-hidden="true">
-            <!-- Pixel coin stack + minted (+) marker, off the USD area scale -->
-            <rect x="8" y="88" width="56" height="10" fill="var(--line)" />
-            <rect x="8" y="88" width="56" height="2" fill="var(--soft)" />
-            <rect x="14" y="72" width="56" height="10" fill="var(--soft)" />
-            <rect x="8" y="56" width="56" height="10" fill="var(--line)" />
-            <rect x="8" y="56" width="56" height="2" fill="var(--soft)" />
-            <rect x="16" y="40" width="56" height="10" fill="var(--ink)" />
-            <!-- Plus made of squares: minted out of nothing -->
-            <rect x="78" y="20" width="24" height="6" fill="var(--danger)" />
-            <rect x="87" y="11" width="6" height="24" fill="var(--danger)" />
-            <rect x="64" y="10" width="6" height="6" fill="var(--danger)" />
-            <rect x="96" y="44" width="6" height="6" fill="var(--danger)" />
+  <!-- Shared USD scale across the full width: Ankr 1 square vs Bybit 292 squares (73 x 4) -->
+  <div class="g-past-scale-box">
+    <div class="g-past-scale-head">
+      <div class="g-past-legend">
+        <svg class="g-past-unit-ico" viewBox="0 0 12 12" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="0" width="12" height="12" fill="var(--danger)" />
+        </svg>
+        <p class="g-past-scale-label" data-i18n="g.past.scale">1 square ≈ $5 million</p>
+      </div>
+      <p class="g-past-scale-tag" data-i18n="g.past.usd">USD scale (292x)</p>
+    </div>
+
+    <div class="g-past-bars">
+      <div class="g-past-bar-row">
+        <p class="g-past-bar-name" data-i18n="g.past.ankrBar">Ankr · 1</p>
+        <div class="g-past-track">
+          <svg class="g-past-grid g-past-grid-ankr" viewBox="0 0 364 5" width="1092" height="15" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="4" height="4" fill="var(--danger)" />
           </svg>
         </div>
-        <div class="g-past-tick" aria-hidden="true"></div>
-        <div class="g-past-meta">
-          <p class="g-past-year" data-i18n="g.past.paidYear">2021</p>
-          <p class="g-past-name" data-i18n="g.past.paidName">PAID Network</p>
-          <p class="g-past-sum" data-i18n="g.past.paidSum">59,471,745 PAID</p>
-          <p class="g-past-fact">
-            <span data-i18n="g.past.paidFact">Made out of nothing</span>
-            <a class="g-past-src" href="https://www.certik.com/blog/paid-network-post-mortem" target="_blank" rel="noopener" data-i18n="g.past.paidSrc">CertiK</a>
-          </p>
+      </div>
+
+      <div class="g-past-bar-row">
+        <p class="g-past-bar-name" data-i18n="g.past.bybitBar">Bybit · 292</p>
+        <div class="g-past-track">
+          <!-- Exact 73 x 4 = 292 squares, each 4x4 on a 5x5 grid (364 x 19), no loose squares -->
+          <svg class="g-past-grid g-past-grid-bybit" viewBox="0 0 364 19" width="1092" height="57" shape-rendering="crispEdges" aria-hidden="true">
+            <defs>
+              <pattern id="g-past-sq" width="5" height="5" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="4" height="4" fill="var(--danger)" />
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="364" height="19" fill="url(#g-past-sq)" />
+          </svg>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="g-past-zone g-past-usd">
-      <p class="g-past-zone-tag" data-i18n="g.past.usd">USD scale (292x)</p>
-      <div class="g-past-usd-pair">
-        <div class="g-past-entry g-past-ankr">
-          <div class="g-past-vis">
-            <svg class="g-past-ankr-sq" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="0" width="12" height="12" fill="var(--danger)" />
-            </svg>
-          </div>
-          <div class="g-past-tick" aria-hidden="true"></div>
-          <div class="g-past-meta">
-            <p class="g-past-year" data-i18n="g.past.ankrYear">2022</p>
-            <p class="g-past-name" data-i18n="g.past.ankrName">Ankr</p>
-            <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.ankrSum">≈ $5 million</p>
-            <p class="g-past-fact">
-              <span data-i18n="g.past.ankrFact">Own estimate</span>
-              <a class="g-past-src" href="https://www.ankr.com/blog/the-abnbc-token-report/" target="_blank" rel="noopener" data-i18n="g.past.ankrSrc">Ankr</a>
-            </p>
-          </div>
-        </div>
-
-        <div class="g-past-entry g-past-bybit">
-          <div class="g-past-vis">
-            <!-- Exact 292 squares (17 x 17 + 3), each 12x12 matching Ankr's 1 square -->
-            <svg class="g-past-bybit-sq" viewBox="0 0 236 250" width="236" height="250" shape-rendering="crispEdges" aria-hidden="true">
-              <defs>
-                <pattern id="g-past-unit" width="14" height="14" patternUnits="userSpaceOnUse">
-                  <rect width="12" height="12" fill="var(--danger)" />
-                </pattern>
-              </defs>
-              <rect class="g-past-crest" x="0" y="0" width="40" height="12" fill="url(#g-past-unit)" />
-              <rect x="0" y="14" width="236" height="236" fill="url(#g-past-unit)" />
-            </svg>
-          </div>
-          <div class="g-past-tick" aria-hidden="true"></div>
-          <div class="g-past-meta">
-            <p class="g-past-year" data-i18n="g.past.bybitYear">2025</p>
-            <p class="g-past-name" data-i18n="g.past.bybitName">Bybit</p>
-            <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.bybitSum">≈ $1.46 billion</p>
-            <p class="g-past-fact">
-              <span data-i18n="g.past.bybitFact">Stolen</span>
-              <a class="g-past-src" href="https://www.certik.com/blog/bybit-incident-technical-analysis" target="_blank" rel="noopener" data-i18n="g.past.bybitSrc">CertiK</a>
-            </p>
-          </div>
-        </div>
+  <!-- Three cases: PAID (coins, stands apart) | Ankr (USD) | Bybit (USD) -->
+  <div class="g-past-cards">
+    <!-- PAID Network: Coins made from nothing -->
+    <article class="g-past-card g-past-card-paid">
+      <div class="g-past-card-top">
+        <p class="g-past-badge g-past-badge-coins" data-i18n="g.past.coins">Coins</p>
+        <p class="g-past-year" data-i18n="g.past.paidYear">2021</p>
+        <a class="g-past-src" href="https://www.certik.com/blog/paid-network-post-mortem" target="_blank" rel="noopener" data-i18n="g.past.paidSrc">CertiK</a>
       </div>
-    </div>
+
+      <div class="g-past-card-head">
+        <p class="g-past-name" data-i18n="g.past.paidName">PAID Network</p>
+        <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.paidSum">59,471,745 PAID</p>
+      </div>
+
+      <!-- Vertical pixel coin press stamping out a stream of P-coins from nothing -->
+      <svg class="g-past-mint" viewBox="0 0 112 26" width="224" height="52" shape-rendering="crispEdges" aria-hidden="true">
+        <!-- Press frame: top beam, two vertical pillars, base anvil -->
+        <rect x="2" y="1" width="26" height="3" fill="var(--soft)" />
+        <rect x="4" y="4" width="3" height="18" fill="var(--soft)" />
+        <rect x="23" y="4" width="3" height="18" fill="var(--soft)" />
+        <rect x="2" y="22" width="26" height="3" fill="var(--ink)" />
+        <!-- Moving stamp piston (one quiet movement under data-motion="on") -->
+        <g class="g-past-press">
+          <rect x="13" y="4" width="4" height="6" fill="var(--ink)" />
+          <rect x="9" y="10" width="12" height="4" fill="var(--blue)" />
+        </g>
+        <!-- Fresh coin under the stamp -->
+        <rect x="10" y="18" width="10" height="4" fill="var(--danger)" />
+        <!-- Minting sparks & output arrow -->
+        <rect x="30" y="7" width="2" height="2" fill="var(--danger)" />
+        <rect x="30" y="17" width="2" height="2" fill="var(--danger)" />
+        <rect x="30" y="12" width="6" height="2" fill="var(--ink)" />
+        <rect x="34" y="10" width="2" height="2" fill="var(--ink)" />
+        <rect x="34" y="14" width="2" height="2" fill="var(--ink)" />
+
+        <!-- Coin 1 with pixel P -->
+        <rect x="44" y="5" width="8" height="2" fill="var(--danger)" />
+        <rect x="42" y="7" width="12" height="2" fill="var(--danger)" />
+        <rect x="40" y="9" width="16" height="8" fill="var(--danger)" />
+        <rect x="42" y="17" width="12" height="2" fill="var(--danger)" />
+        <rect x="44" y="19" width="8" height="2" fill="var(--danger)" />
+        <rect x="44" y="7" width="8" height="12" fill="var(--bg)" />
+        <rect x="42" y="9" width="12" height="8" fill="var(--bg)" />
+        <rect x="45" y="9" width="2" height="8" fill="var(--ink)" />
+        <rect x="47" y="9" width="3" height="2" fill="var(--ink)" />
+        <rect x="49" y="10" width="2" height="3" fill="var(--ink)" />
+        <rect x="47" y="12" width="3" height="2" fill="var(--ink)" />
+
+        <!-- Coin 2 with pixel P -->
+        <rect x="63" y="5" width="8" height="2" fill="var(--danger)" />
+        <rect x="61" y="7" width="12" height="2" fill="var(--danger)" />
+        <rect x="59" y="9" width="16" height="8" fill="var(--danger)" />
+        <rect x="61" y="17" width="12" height="2" fill="var(--danger)" />
+        <rect x="63" y="19" width="8" height="2" fill="var(--danger)" />
+        <rect x="63" y="7" width="8" height="12" fill="var(--bg)" />
+        <rect x="61" y="9" width="12" height="8" fill="var(--bg)" />
+        <rect x="64" y="9" width="2" height="8" fill="var(--ink)" />
+        <rect x="66" y="9" width="3" height="2" fill="var(--ink)" />
+        <rect x="68" y="10" width="2" height="3" fill="var(--ink)" />
+        <rect x="66" y="12" width="3" height="2" fill="var(--ink)" />
+
+        <!-- Coin 3 with pixel P -->
+        <rect x="82" y="5" width="8" height="2" fill="var(--danger)" />
+        <rect x="80" y="7" width="12" height="2" fill="var(--danger)" />
+        <rect x="78" y="9" width="16" height="8" fill="var(--danger)" />
+        <rect x="80" y="17" width="12" height="2" fill="var(--danger)" />
+        <rect x="82" y="19" width="8" height="2" fill="var(--danger)" />
+        <rect x="82" y="7" width="8" height="12" fill="var(--bg)" />
+        <rect x="80" y="9" width="12" height="8" fill="var(--bg)" />
+        <rect x="83" y="9" width="2" height="8" fill="var(--ink)" />
+        <rect x="85" y="9" width="3" height="2" fill="var(--ink)" />
+        <rect x="87" y="10" width="2" height="3" fill="var(--ink)" />
+        <rect x="85" y="12" width="3" height="2" fill="var(--ink)" />
+
+        <!-- Trailing stack of extra coins pouring out -->
+        <rect x="97" y="7" width="2" height="12" fill="var(--danger)" />
+        <rect x="101" y="7" width="2" height="12" fill="var(--danger)" />
+        <rect x="105" y="9" width="2" height="8" fill="var(--soft)" />
+        <rect x="109" y="11" width="2" height="4" fill="var(--soft)" />
+      </svg>
+
+      <ol class="g-past-steps">
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Pixel key -->
+            <rect x="2" y="4" width="6" height="8" fill="var(--ink)" />
+            <rect x="4" y="6" width="2" height="4" fill="var(--bg)" />
+            <rect x="8" y="7" width="6" height="2" fill="var(--ink)" />
+            <rect x="10" y="9" width="2" height="3" fill="var(--ink)" />
+            <rect x="13" y="9" width="1" height="2" fill="var(--ink)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.paidS1">Owner's key</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Swapped code arrows -->
+            <rect x="2" y="4" width="10" height="2" fill="var(--danger)" />
+            <rect x="10" y="2" width="2" height="2" fill="var(--danger)" />
+            <rect x="12" y="4" width="2" height="2" fill="var(--danger)" />
+            <rect x="10" y="6" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="10" width="10" height="2" fill="var(--danger)" />
+            <rect x="4" y="8" width="2" height="2" fill="var(--danger)" />
+            <rect x="2" y="10" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="12" width="2" height="2" fill="var(--danger)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.paidS2">Code swapped</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Coin sold out (coin + outgoing arrow) -->
+            <rect x="1" y="4" width="6" height="8" fill="var(--danger)" />
+            <rect x="3" y="6" width="2" height="4" fill="var(--bg)" />
+            <rect x="8" y="7" width="7" height="2" fill="var(--danger)" />
+            <rect x="11" y="5" width="2" height="2" fill="var(--danger)" />
+            <rect x="13" y="6" width="1" height="1" fill="var(--danger)" />
+            <rect x="11" y="9" width="2" height="2" fill="var(--danger)" />
+            <rect x="13" y="9" width="1" height="1" fill="var(--danger)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.paidS3">New coins sold</span>
+        </li>
+      </ol>
+    </article>
+
+    <!-- Ankr: 1 square on USD scale -->
+    <article class="g-past-card g-past-card-usd">
+      <div class="g-past-card-top">
+        <p class="g-past-badge g-past-badge-usd" data-i18n="g.past.ankrSq">1 square</p>
+        <p class="g-past-year" data-i18n="g.past.ankrYear">2022</p>
+        <a class="g-past-src" href="https://www.ankr.com/blog/the-abnbc-token-report/" target="_blank" rel="noopener" data-i18n="g.past.ankrSrc">Ankr</a>
+      </div>
+
+      <div class="g-past-card-head">
+        <p class="g-past-name" data-i18n="g.past.ankrName">Ankr</p>
+        <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.ankrSum">≈ $5 million</p>
+        <p class="g-past-sub" data-i18n="g.past.ankrFact">Own estimate</p>
+      </div>
+
+      <ol class="g-past-steps">
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Stolen key -->
+            <rect x="2" y="4" width="6" height="8" fill="var(--ink)" />
+            <rect x="4" y="6" width="2" height="4" fill="var(--bg)" />
+            <rect x="8" y="7" width="6" height="2" fill="var(--ink)" />
+            <rect x="10" y="9" width="2" height="3" fill="var(--ink)" />
+            <rect x="13" y="9" width="1" height="2" fill="var(--ink)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.ankrS1">Stolen key</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- New code put in -->
+            <rect x="2" y="4" width="10" height="2" fill="var(--danger)" />
+            <rect x="10" y="2" width="2" height="2" fill="var(--danger)" />
+            <rect x="12" y="4" width="2" height="2" fill="var(--danger)" />
+            <rect x="10" y="6" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="10" width="10" height="2" fill="var(--danger)" />
+            <rect x="4" y="8" width="2" height="2" fill="var(--danger)" />
+            <rect x="2" y="10" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="12" width="2" height="2" fill="var(--danger)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.ankrS2">New code added</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Coins minted freely -->
+            <rect x="2" y="4" width="6" height="8" fill="var(--danger)" />
+            <rect x="4" y="6" width="2" height="4" fill="var(--bg)" />
+            <rect x="9" y="7" width="6" height="2" fill="var(--danger)" />
+            <rect x="11" y="5" width="2" height="6" fill="var(--danger)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.ankrS3">Coins minted</span>
+        </li>
+      </ol>
+    </article>
+
+    <!-- Bybit: 292 squares on USD scale -->
+    <article class="g-past-card g-past-card-usd">
+      <div class="g-past-card-top">
+        <p class="g-past-badge g-past-badge-usd" data-i18n="g.past.bybitSq">292 squares</p>
+        <p class="g-past-year" data-i18n="g.past.bybitYear">2025</p>
+        <a class="g-past-src" href="https://www.certik.com/blog/bybit-incident-technical-analysis" target="_blank" rel="noopener" data-i18n="g.past.bybitSrc">CertiK</a>
+      </div>
+
+      <div class="g-past-card-head">
+        <p class="g-past-name" data-i18n="g.past.bybitName">Bybit</p>
+        <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.bybitSum">≈ $1.46 billion</p>
+        <p class="g-past-sub" data-i18n="g.past.bybitFact">Stolen</p>
+      </div>
+
+      <ol class="g-past-steps">
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Exchange wallet -->
+            <rect x="2" y="3" width="12" height="10" fill="var(--ink)" />
+            <rect x="4" y="5" width="8" height="6" fill="var(--bg)" />
+            <rect x="9" y="7" width="5" height="2" fill="var(--ink)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.bybitS1">Exchange wallet</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Code replaced -->
+            <rect x="2" y="4" width="10" height="2" fill="var(--danger)" />
+            <rect x="10" y="2" width="2" height="2" fill="var(--danger)" />
+            <rect x="12" y="4" width="2" height="2" fill="var(--danger)" />
+            <rect x="10" y="6" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="10" width="10" height="2" fill="var(--danger)" />
+            <rect x="4" y="8" width="2" height="2" fill="var(--danger)" />
+            <rect x="2" y="10" width="2" height="2" fill="var(--danger)" />
+            <rect x="4" y="12" width="2" height="2" fill="var(--danger)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.bybitS2">Code replaced</span>
+        </li>
+        <li class="g-past-step">
+          <svg class="g-past-step-ico" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Sent everything away -->
+            <rect x="2" y="7" width="8" height="2" fill="var(--danger)" />
+            <rect x="8" y="5" width="2" height="2" fill="var(--danger)" />
+            <rect x="8" y="9" width="2" height="2" fill="var(--danger)" />
+            <rect x="10" y="7" width="2" height="2" fill="var(--danger)" />
+            <rect x="13" y="3" width="2" height="10" fill="var(--soft)" />
+          </svg>
+          <span class="g-past-step-label" data-i18n="g.past.bybitS3">All sent away</span>
+        </li>
+      </ol>
+    </article>
   </div>
 
   <p class="g-past-honest" data-i18n="g.past.honest">It cannot save money already inside a contract, and it did not exist yet then.</p>

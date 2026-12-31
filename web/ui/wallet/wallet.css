@@ -13,10 +13,20 @@
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 96px);
+  align-content: start;
+  gap: clamp(32px, 4vw, 80px);
+  margin-top: var(--gap-title);
 }
-.desk-work > :first-child {
+/* Both sides begin on one line and end on one line. */
+.face-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.desk-work .choice > canvas {
+  opacity: 0.3; /* the words stand on it */
+}
+.desk-work > :is(:first-child, .choice) {
   margin-top: 0;
 }
 .face-pick {
@@ -31,7 +41,7 @@
 .face-choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 5px;
+  gap: 6px 4px;
 }
 .face-choice button {
   display: grid;
@@ -58,6 +68,26 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     margin-top: var(--gap-title);
+  }
+}
+
+@media (min-width: 861px) {
+  .desk-work {
+    display: flex;
+    flex-direction: column;
+  }
+  .desk-work > .choice:not([hidden]) {
+    flex: 1;
+    align-content: space-between;
+  }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .desk .face {
+    aspect-ratio: 1.95;
+  }
+  .face-pick {
+    gap: 4px 14px;
+    margin-top: 10px;
   }
 }
 
