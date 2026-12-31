@@ -3911,7 +3911,8 @@ label.switch {
 /* Here the middle of the window is taken by the tools: the menus stand in the middle of what is free. */
 @media (min-width: 1101px) and (max-width: 1400px) {
   .menus {
-    position: static;
+    position: relative; /* the plate that glides under them is placed in here */
+    left: 0;
     margin-inline: auto;
     translate: none;
   }
