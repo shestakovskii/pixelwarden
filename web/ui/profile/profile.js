@@ -258,7 +258,7 @@ export function createProfile({ store, readCode, tools, onOpen }) {
   render();
   watchForever();
   return {
-    open, openAt, portrait, wardrobeTab: tabs.wardrobe,
+    open, portrait, wardrobeTab: tabs.wardrobe,
     get isFull() {
       return dialog.open && dialog.classList.contains("is-full");
     },

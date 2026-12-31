@@ -418,7 +418,6 @@ export async function createWarden(container, {
     if (quiet) bands = [];
     let wave = bandAt(time);
     if (signs.held) [wave, waveAt] = [Math.max((signs.held * 2) % 1, 0.01), HEART];
-    if (poke) wave ||= poke.wave;
 
     const morphed = morph === null ? 1 : (time - morph) / MORPH;
     if (morphed >= 1) morph = null;
@@ -453,7 +452,7 @@ export async function createWarden(container, {
       whole: clamp(whole.value, 0, 1),
       form: clamp(form.value, 0, 1),
       veil: clamp(veil.value, 0, 1),
-      morph: morph === null ? (poke?.morph ?? 0) : clamp(morphed, 0.001, 1),
+      morph: morph === null ? 0 : clamp(morphed, 0.001, 1),
     };
     // The Earth wears no hat, and it must not slide while it goes. Nor under something that is in the hand.
     const room = clothes.held ? crown.value : earth || doing.globe > ROUND ? BARE : Math.max(clothes.height + 4, BARE);

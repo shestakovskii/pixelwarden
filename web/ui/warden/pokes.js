@@ -19,7 +19,7 @@ const jump = (share, times, seed) => {
 /**
  * ms: how long it takes. signs: what the name plate says meanwhile, the same in every language.
  * act(share), share from 0 to 1: head and body, turns to add: to the side, down, tilted; lift: how far the head leaves
- * the shoulders; danger, wave, morph and effects as in the pose of warden.js.
+ * the shoulders; danger and effects as in the pose of warden.js.
  */
 export const POKES = {
   dizzy: { ms: 2800, signs: "@_@", act: (share) => {
@@ -51,14 +51,14 @@ export const FIRST = ["glitch", "angry", "laugh"];
 /** Whoever does not stop: his head begins to turn, and then he goes down. */
 export const STORY = ["dizzy", "faint"];
 
-const REST = { head: [0, 0, 0], body: [0, 0, 0], lift: 0, danger: 0, wave: 0, morph: 0, effects: {} };
+const REST = { head: [0, 0, 0], body: [0, 0, 0], lift: 0, danger: 0, effects: {} };
 const mix = (from, to, share) => from + (to - from) * share;
 /** Between two poses. */
 function blend(from, to, share) {
   const names = new Set([...Object.keys(from.effects), ...Object.keys(to.effects)]);
   return {
     ...Object.fromEntries(["head", "body"].map((limb) => [limb, to[limb].map((value, i) => mix(from[limb][i], value, share))])),
-    ...Object.fromEntries(["lift", "danger", "wave", "morph"].map((name) => [name, mix(from[name], to[name], share)])),
+    ...Object.fromEntries(["lift", "danger"].map((name) => [name, mix(from[name], to[name], share)])),
     effects: Object.fromEntries([...names].map((name) => [name, mix(from.effects[name] ?? 0, to.effects[name] ?? 0, share)])),
   };
 }

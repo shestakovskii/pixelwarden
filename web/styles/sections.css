@@ -78,7 +78,7 @@
 [data-theme="light"] .dither {
   opacity: 0.15;
 }
-[data-theme="light"] :is(.scroll-sign, #map-hint, .prove small, #about > .note, #rights .note) {
+[data-theme="light"] :is(.scroll-sign, #map-hint, .prove small, #about > .note, #rights .note:not(.error, .shimmer)) {
   color: var(--ink);
   text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
 }
