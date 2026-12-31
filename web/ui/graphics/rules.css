@@ -27,6 +27,9 @@
   font: 700 clamp(28px, 4.6svh, 44px) / 1 var(--font);
   letter-spacing: -0.03em;
 }
+.g-own header > strong {
+  white-space: nowrap;
+}
 .g-own p {
   max-width: none;
   margin: 0;
