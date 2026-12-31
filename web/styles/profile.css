@@ -155,6 +155,9 @@
   flex: 1;
   min-width: 0;
 }
+.sheet:focus-visible {
+  outline: none; /* it only holds the focus until the first key */
+}
 .sheet h2 {
   font-size: 36px;
 }

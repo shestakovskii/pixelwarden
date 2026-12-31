@@ -175,29 +175,11 @@
 }
 /* Where there is room the names stand beside the figures, and the line runs above them. */
 @media (min-width: 861px) {
-  .has-figures .beam {
-    margin-bottom: 62px;
-  }
   .has-figures .post {
     padding-block: 6px;
   }
   .has-figures .party {
-    grid-area: 1 / 2;
-    align-self: end;
-    justify-items: start;
-    width: 46%;
     min-width: 0;
-  }
-  .has-figures #figure-shop + .party {
-    grid-column: 2;
-    justify-items: end;
-    justify-self: end;
-  }
-  .has-figures .party-note {
-    text-align: start;
-  }
-  .has-figures #figure-shop + .party > .party-note {
-    text-align: end;
   }
 }
 #figure-shop,
@@ -326,16 +308,6 @@
   text-align: center;
   text-wrap: balance;
 }
-.wire[data-state="held"] ~ .wire-label {
-  padding: 4px 16px 6px;
-  clip-path: var(--steps);
-  background: var(--button);
-  color: #fff;
-  font: 700 clamp(16px, 1.4vw, 20px) / 1.3 var(--text-font); /* in the pixel font the 5 looks like an S */
-}
-[data-motion="on"] .wire[data-state="held"] ~ .wire-label {
-  animation: plate-in 0.35s steps(5);
-}
 @keyframes plate-in {
   from {
     clip-path: inset(0 50%);
@@ -343,12 +315,6 @@
   to {
     clip-path: inset(0);
   }
-}
-.wire:is([data-state="tripped"], [data-state="open"]) ~ .wire-label {
-  color: var(--warn);
-}
-.wire[data-state="ok"] ~ .wire-label {
-  color: var(--say);
 }
 
 /* The story goes on one page further. */

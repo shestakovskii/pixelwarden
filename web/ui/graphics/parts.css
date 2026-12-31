@@ -44,6 +44,13 @@
   height: 10px;
   background: var(--line);
 }
+@media (max-width: 480px) {
+  .g-pick > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
 .g-pick:hover {
   color: var(--ink);
 }

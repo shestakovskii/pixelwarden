@@ -8,8 +8,7 @@ export function createChapters({ onChapter }) {
   const rail = $("rail");
   // The secret page is on no list.
   const marks = chapters.filter((chapter) => !("secret" in chapter.dataset)).map((chapter) => {
-    const title = chapter.querySelector("h1, h2");
-    const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": title.id });
+    const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": chapter.getAttribute("aria-labelledby") });
     rail.append(link);
     return link;
   });

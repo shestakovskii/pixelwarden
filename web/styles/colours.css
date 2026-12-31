@@ -115,7 +115,7 @@
   --silver: linear-gradient(100deg, #5b616d, #c3c9d4 30%, #5b616d 55%, #c3c9d4 78%, #5b616d);
   --blue: var(--lamp-deep);
   --danger: #bd1230;
-  --say: var(--blue);
+  --say: color-mix(in srgb, var(--blue) 75%, var(--ink)); /* it is read on tinted plates too */
   --say-large: var(--blue);
   --warn: var(--danger);
   --flowers: 0.2;

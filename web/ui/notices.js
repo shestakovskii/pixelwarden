@@ -70,8 +70,8 @@ export function notify(kind, text, action = null, thing = null) {
   const words = element("p");
   const act = action && element("button", "", { type: "button", class: "quiet" });
   act?.addEventListener("click", () => {
+    action.run(); // first, so that a window it opens knows where the focus was
     leave();
-    action.run();
   });
   const close = element("button", "", { type: "button", class: "close" });
   close.append(pixels(CROSS));

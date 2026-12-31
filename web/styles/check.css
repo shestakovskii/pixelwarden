@@ -39,10 +39,7 @@ input::placeholder {
 form button {
   justify-self: start;
 }
-/* What is wrong with a field stands next to it, where there is no room under it. */
-.field {
-  position: relative;
-}
+/* What is wrong with a field stands under it. */
 .field-error {
   position: relative;
   margin-top: 10px;
@@ -69,20 +66,6 @@ input[aria-invalid="true"]:not([type="checkbox"], [type="file"]) {
 }
 [data-motion="on"] .field-error:not(:empty) {
   animation: arrive 0.2s steps(4);
-}
-@media (min-width: 1500px) {
-  .field-error {
-    position: absolute;
-    bottom: 0;
-    left: calc(100% + 18px);
-    width: 220px;
-    margin: 0;
-  }
-  .field-error::before {
-    top: auto;
-    bottom: 18px;
-    left: -10px;
-  }
 }
 .examples {
   display: flex;
@@ -140,6 +123,8 @@ button.example {
 }
 .scan-frame {
   transform-origin: 50% 50%;
+}
+[data-motion="on"] .scan-frame {
   transition: scale 0.16s ease-out;
 }
 #own-file:is(:hover, .is-over) .scan-frame {

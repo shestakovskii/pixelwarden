@@ -376,7 +376,7 @@ test("a right that was closed is gone from the list even if the ledger is silent
     await soon();
     assert.equal(net.allowances.get(at(1)), 0n);
     assert.equal(rows().length, 0);
-    assert.match(document.getElementById("rights-note").textContent, /did not answer/);
+    assert.match(document.getElementById("rights-note").words, /did not answer/);
   });
 });
 
@@ -399,7 +399,7 @@ test("approve with limits: when only the first signature is given, it is said an
     $("approve").click();
     await soon();
     assert.equal(net.limits.get(at(1)).per_payment, 50_000_000n);
-    assert.match($("pay-note").textContent, /You said no/);
+    assert.match($("pay-note").words, /You said no/);
     assert.match($("pay-outcome").words, /Your limits were set/);
     assert.match($("target-limits").textContent, /5/);
     assert.equal($("target-code").textContent, CODES.b);

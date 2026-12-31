@@ -58,16 +58,6 @@ html:is([data-loose], [data-away]) #plate {
   min-height: calc(100svh - var(--bar));
   padding: 16px 0 24px;
 }
-.hero-copy {
-  width: var(--column);
-}
-.hero-copy > * {
-  width: fit-content;
-}
-.badge {
-  color: var(--soft);
-  font-size: 15px;
-}
 h1 {
   margin: 14px 0 22px;
   font: 700 clamp(42px, 5.2vw, 92px) / 0.98 var(--pixel-font);

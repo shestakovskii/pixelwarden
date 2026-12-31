@@ -65,6 +65,8 @@ html[data-away] #stage {
   font-size: 15px;
   text-align: center;
   pointer-events: none;
+}
+[data-motion="on"] #plate-hint {
   transition: opacity 0.4s;
 }
 html:not([data-chapter="prove"]) #plate-hint,

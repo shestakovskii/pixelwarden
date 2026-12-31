@@ -68,16 +68,6 @@ function startBurst() {
   });
 }
 
-/** On narrow screens the warden starts where the hero text ends, whatever the language. */
-function followHeroText() {
-  const copy = document.querySelector(".hero-copy");
-  if (!copy) return;
-  new ResizeObserver(() => {
-    const end = Math.round(copy.getBoundingClientRect().bottom + scrollY);
-    document.documentElement.style.setProperty("--copy-end", `${end}px`);
-  }).observe(copy);
-}
-
 function closeMenuInTime() {
   const menu = document.getElementById("menu");
   menu?.addEventListener("click", (event) => {
@@ -94,7 +84,6 @@ let started = false;
 export function initFx() {
   if (started) return;
   started = true;
-  followHeroText();
   closeMenuInTime();
   startBurst();
   startCursor();

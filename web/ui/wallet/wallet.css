@@ -59,14 +59,26 @@
 }
 .face-fit-words {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
+  min-width: 0;
   color: var(--ink);
 }
 .face-fit-words small {
   color: var(--soft);
   font-size: 14px;
+}
+/* Beside its word a row would have no room for the name of a colour. */
+@media (max-width: 480px), (min-width: 861px) and (max-width: 1100px) {
+  .face-pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .face-fit + span {
+    margin-top: 6px;
+  }
 }
 @media (max-width: 860px) {
   .desk {
@@ -369,12 +381,14 @@ legend {
     justify-content: flex-start;
   }
   #history-list {
-    max-height: max(140px, 100svh - 440px);
+    max-height: max(152px, 100svh - 428px);
   }
   #dash-list {
-    max-height: max(92px, 100svh - 590px);
+    max-height: max(104px, 100svh - 578px);
   }
   :is(#history-list, #dash-list) {
+    margin: -6px;
+    padding: 6px; /* room for the ring around what has the focus */
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -557,20 +571,6 @@ details[open] > form {
 #history-list span {
   color: var(--soft);
 }
-/* On the main page a mistake stands beside its field; here it stays under it. */
-#trick .field-error,
-#pay .field-error {
-  position: relative;
-  bottom: auto;
-  left: auto;
-  width: auto;
-  margin: 10px 0 0;
-}
-:is(#trick, #pay) .field-error::before {
-  top: -10px;
-  bottom: auto;
-  left: 18px;
-}
 
 @media (min-width: 861px) and (max-height: 700px) {
   #target {
@@ -621,6 +621,16 @@ details[open] > form {
   pointer-events: auto;
 }
 
+/* Two columns, and under them what can be done: beside them the words in the middle would have no room. */
+@media (min-width: 481px) and (max-width: 600px), (min-width: 861px) and (max-width: 1100px) {
+  .rows li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
 @media (max-width: 480px) {
   #attack,
   #pay-form {

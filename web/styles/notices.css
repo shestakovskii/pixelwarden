@@ -12,7 +12,9 @@
   bottom: 24px;
   display: grid;
   gap: 10px;
-  width: min(420px, calc(100vw - 24px));
+  width: min(432px, calc(100vw - 12px));
+  margin: -6px;
+  padding: 6px; /* room for the ring around what has the focus */
   max-height: calc(100dvh - var(--bar) - 32px);
   overflow: auto;
   pointer-events: none;
@@ -130,6 +132,8 @@
   background: linear-gradient(90deg, var(--tone) 4px, transparent 0 8px, var(--tone) 0);
   opacity: 0;
   translate: 0 6px;
+}
+[data-motion="on"] .notice:not(.bad)::before {
   transition: opacity 0.18s, translate 0.18s ease-out;
 }
 [data-motion="on"] .notice.is-paused::before {

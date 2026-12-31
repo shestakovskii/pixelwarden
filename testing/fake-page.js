@@ -19,6 +19,12 @@ class Node extends EventTarget {
   get words() {
     return [this.textContent, ...this.children.map((one) => one.words ?? one)].filter(Boolean).join(" ");
   }
+  get innerHTML() {
+    return this.words;
+  }
+  get childNodes() {
+    return this.children;
+  }
   replaceChildren = (...nodes) => (this.children = nodes);
   contains = () => false;
   querySelector = () => null;

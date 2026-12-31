@@ -199,7 +199,12 @@ test("the page tells whoever got no answer to look first, and links the transact
   return onPage(() => {
     const note = document.createElement();
     tell(note, ["wallet.unsure"], HASH);
-    assert.equal(note.children.at(-1).getAttribute("href"), `https://stellar.expert/explorer/testnet/tx/${HASH}`);
+    const link = note.children.at(-1);
+    assert.equal(link.getAttribute("href"), `https://stellar.expert/explorer/testnet/tx/${HASH}`);
+    tell(note, ["wallet.unsure"], HASH);
+    assert.equal(note.children.at(-1), link); // the same words are not written, and not read aloud, a second time
+    tell(note, null);
+    assert.equal(note.words, "");
   });
 });
 

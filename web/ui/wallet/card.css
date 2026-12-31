@@ -1,5 +1,11 @@
 /* A wallet as a card: on the page "Wallet" and on the main page. */
 
+/* Its colours until face.js or sample.js has painted it. */
+:root {
+  --card: var(--lamp);
+  --card-deep: var(--lamp-deep);
+}
+
 /* It turns towards the pointer, see tilt.js: --turn-x and --turn-y go from -1 to 1. */
 .tilt {
   --turn-x: 0;

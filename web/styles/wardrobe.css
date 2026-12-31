@@ -91,6 +91,9 @@
 .fit-row .thing-line {
   color: color-mix(in srgb, var(--kind, var(--soft)) 75%, var(--ink));
 }
+[data-theme="light"] .fit-row .thing-line {
+  color: color-mix(in srgb, var(--kind, var(--soft)) 55%, var(--ink));
+}
 /* How rare a thing is, by colour as well as by word. */
 [data-rarity="uncommon"] {
   --kind: #6fbf73;
@@ -167,6 +170,9 @@
 .thing[data-rarity]:not([data-rarity="common"]) .thing-line {
   color: color-mix(in srgb, var(--kind) 65%, var(--ink));
 }
+[data-theme="light"] .thing[data-rarity]:not([data-rarity="common"]) .thing-line {
+  color: color-mix(in srgb, var(--kind) 55%, var(--ink));
+}
 .thing[data-rarity]:not([data-rarity="common"]):hover {
   border-color: var(--kind);
 }
@@ -177,6 +183,9 @@
   background: color-mix(in srgb, var(--blue) 28%, var(--bg));
   border-image: var(--metal) 1;
   box-shadow: var(--neon);
+}
+[data-theme="light"] .thing[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 24%, var(--bg));
 }
 /* Not his yet: only its shadow is seen. */
 .thing.is-missing {

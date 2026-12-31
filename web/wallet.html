@@ -143,10 +143,10 @@
           <svg class="pause" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M1 1h3v7H1zM5 1h3v7H5z" /></svg>
           <span class="tool-text" data-i18n="nav.motion">Animations on or off</span>
         </button>
-        <button id="theme-toggle" class="tool" type="button" title="Light or dark theme" data-i18n-attr="title:nav.theme">
+        <button id="theme-toggle" class="tool" type="button" title="Light theme" data-i18n-attr="title:nav.theme">
           <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H5v1H4v3h1v1h3v1H7v1H6v1H3V8H2V7H1V6H0V3h1V2h1V1h1z" /></svg>
           <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h3v3H3zM4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7z" /></svg>
-          <span class="tool-text" data-i18n="nav.theme">Light or dark theme</span>
+          <span class="tool-text" data-i18n="nav.theme">Light theme</span>
         </button>
         <div class="drop lang">
           <button id="lang-button" class="tool opener" type="button" title="Language" data-i18n-attr="title:nav.language" aria-controls="lang-menu" aria-expanded="false">English</button>
@@ -168,7 +168,7 @@
     <main id="top">
       <section class="chapter is-wide" data-mood="veil" id="wallet" aria-labelledby="wallet-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
-        <h2 id="wallet-title">Register a wallet</h2>
+        <h1 id="wallet-title">Register a wallet</h1>
         <p id="wallet-lead" data-i18n="wallet.lead"></p>
         <ol id="wallet-stages">
           <li data-i18n="wallet.stage.1">1. Your wallet</li>
@@ -383,12 +383,12 @@
         <h2 id="rights-title" data-i18n="rights.title">Who can still take?</h2>
         <p data-i18n="rights.lead">Some contracts may take coins later without asking again, even after a code swap. PixelWarden cannot stop that. Here you find these rights and close them.</p>
         <p class="need"><span data-i18n="wallet.needed"></span> <a class="metal" href="#wallet"><span data-i18n="wallet.title"></span></a></p>
-        <section class="choice" data-dither aria-labelledby="rights-title">
+        <div class="choice" data-dither>
           <p class="fact"><b id="rights-sum"></b></p>
           <ul class="rows" id="rights-list"></ul>
           <p id="rights-none" data-i18n="rights.none" hidden></p>
           <button id="rights-example" type="button" data-i18n="rights.example" hidden></button>
-        </section>
+        </div>
         <p id="rights-note" class="note" role="status"></p>
         <p id="rights-scope" class="note"></p>
         <p id="rights-foreign" class="note"></p>

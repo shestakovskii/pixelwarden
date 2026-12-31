@@ -1,4 +1,4 @@
-import { showBeside } from "../beside.js";
+import { leaveBeside, showBeside } from "../beside.js";
 import { $, button, element, labelled, short } from "../dom.js";
 import { applyI18n, getLocale, t } from "../i18n/i18n.js";
 import { notify } from "../notices.js";
@@ -154,7 +154,7 @@ export function createProfile({ store, readCode, tools, onOpen }) {
         [cards, plateLabel],
       ),
     ],
-    tools: [createTools({ ...tools, close: () => dialog.close() })],
+    tools: [createTools({ ...tools, close: () => leaveBeside(dialog) })],
     history: [sideBySide([labelled("history.title", {}, "h3"), calendar.node], [events])],
     wardrobe: [wardrobe],
     share: [share],

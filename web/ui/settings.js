@@ -26,10 +26,13 @@ function createSwitch(id, name, values, initial) {
   const root = document.documentElement;
   const saved = recall(name);
   root.dataset[name] = values.includes(saved) ? saved : initial;
+  const mark = () => $(id).setAttribute("aria-pressed", String(root.dataset[name] !== initial));
+  mark();
   $(id).addEventListener("click", () => {
     dawn($(id), () => {
       const next = values[(values.indexOf(root.dataset[name]) + 1) % values.length];
       root.dataset[name] = next;
+      mark();
       remember(name, next);
       window.dispatchEvent(new Event("pw:theme"));
     });

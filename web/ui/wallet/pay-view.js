@@ -7,7 +7,7 @@ import { t } from "../i18n/i18n.js";
 import { explorerLink } from "../run-view.js";
 import { status } from "../status.js";
 import { WalletError } from "./own-wallet.js";
-import { DECIMALS, plain, tell, trouble } from "./words.js";
+import { DECIMALS, plain, say, tell, trouble } from "./words.js";
 
 const STATUS = {
   NotApproved: { look: "", sign: "info", word: "status.notApproved" },
@@ -67,10 +67,8 @@ export function createPayView({ session, openShop, onOutcome }) {
     $("pay-note").classList.toggle("shimmer", Boolean(note?.running));
     $("pay-note").classList.toggle("error", Boolean(note?.failed));
     $("pay-outcome").hidden = !answer;
-    if (answer) {
-      $("pay-outcome").dataset.state = answer.ok ? "ok" : "held";
-      $("pay-outcome").replaceChildren(...answer.words.map((words, i) => element(i ? "span" : "b", t(...words))));
-    }
+    if (answer) $("pay-outcome").dataset.state = answer.ok ? "ok" : "held";
+    say($("pay-outcome"), ...(answer?.words ?? []).map((words, i) => element(i ? "span" : "b", t(...words))));
 
     $("target").hidden = !seen;
     $("pay-way").hidden = Boolean(seen || note || answer);

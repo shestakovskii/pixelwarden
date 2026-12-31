@@ -89,7 +89,7 @@ dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled::be
   background: var(--button);
 }
 .metal:hover::before {
-  background: color-mix(in srgb, var(--button) 82%, white);
+  background: color-mix(in srgb, var(--button) 84%, black);
 }
 .metal:active::before {
   inset: 7px;

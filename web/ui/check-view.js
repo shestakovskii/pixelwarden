@@ -178,6 +178,17 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
   /** The title and the colour of the passport. */
   const verdict = () => VERDICT[passportVerdict(shown.approval?.status, sameFile())];
 
+  /** What to do now. */
+  const advice = () => (shown.isPublic && verdict() !== VERDICT.otherFile ? "passport.todo.public" : verdict().title.replace("passport.", "passport.todo."));
+
+  /** The answer in a few words, for whoever hears the page. The same words again would be read again. */
+  function speak() {
+    const { reading, error, account } = shown;
+    const words = reading ? [["check.reading"]] : error ? [error] : account ? [[account.contracts.length ? "account.title" : "account.empty"]] : [[verdict().title], [advice()]];
+    const text = words.map((one) => t(...one)).join(" ");
+    if ($("check-says").textContent !== text) $("check-says").textContent = text;
+  }
+
   const netStatus = () => (shown.isPublic ? [status("info", t("status.network"), t("status.public"))] : []);
   function statuses({ passport, approval }) {
     const list = netStatus();
@@ -204,8 +215,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
     };
     const network = networkOf(shown);
     const title = element("h3", t(verdict().title));
-    const advice = shown.isPublic && verdict() !== VERDICT.otherFile ? "passport.todo.public" : verdict().title.replace("passport.", "passport.todo.");
-    const todo = element("p", t(advice), { class: "todo" });
+    const todo = element("p", t(advice()), { class: "todo" });
     row("passport.contract", explorerLink(passport.contractId, `contract/${passport.contractId}`, network));
     row("passport.type", t(`passport.kind.${passport.kind}`));
     const actions = element("div", "", { class: "passport-actions" });
@@ -263,6 +273,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
   function render() {
     if (!shown) return;
     form.classList.toggle("is-busy", Boolean(shown.reading));
+    speak();
     if (shown.reading) {
       $("passport").className = "is-reading";
       $("passport").replaceChildren(element("p", t("check.reading"), { class: "shimmer" }));
@@ -353,6 +364,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
     shown = null;
     $("passport").className = "";
     $("passport").replaceChildren();
+    $("check-says").textContent = "";
     onNothing();
     form.classList.remove("is-busy");
     mound.set("bad");

@@ -94,13 +94,14 @@ html {
   mask: linear-gradient(90deg, #000, transparent);
 }
 .chapter > :is(h2, .section-head) + *,
+#wallet-title + *,
 .foot > h2 + * {
   margin-top: var(--gap-title);
 }
 .chapter > p + p:not(.examples) {
   margin-top: var(--gap-text);
 }
-.chapter > p + :is(.ways, .prove) {
+.chapter > p + .prove {
   margin-top: var(--gap-title);
 }
 /* A chapter comes in piece by piece when it is reached. */
@@ -109,7 +110,7 @@ html {
     opacity 0.7s,
     translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-[data-motion="on"].has-chapters .chapter:not(.is-seen) > * {
+[data-motion="on"].has-chapters .chapter:not(.is-seen, :focus-within) > * {
   opacity: 0;
   translate: -36px 0;
 }

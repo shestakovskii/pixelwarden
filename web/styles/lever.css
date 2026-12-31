@@ -2,21 +2,11 @@
 
 #swap {
   position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 4px 16px;
   width: 100%;
-  margin-bottom: var(--gap-block);
-  padding: 8px 16px 10px 8px;
-  border: 2px solid var(--blue);
-  border-image: var(--metal) 1;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
   pointer-events: auto;
 }
 #lever svg {
-  width: 90px;
-  height: 90px;
   overflow: visible;
   shape-rendering: crispEdges;
 }
@@ -63,21 +53,21 @@
 #lever:hover .lever-stick {
   transform: var(--near);
 }
-#lever[aria-checked="true"] .lever-stick {
+#lever[data-down="true"] .lever-stick {
   transform: var(--down);
 }
-#lever[aria-checked="true"]:hover .lever-stick {
+#lever[data-down="true"]:hover .lever-stick {
   transform: var(--back);
 }
 /* Only one of the two lamps is on. */
-:is(#lever[aria-checked="false"] .lever-red, #lever[aria-checked="true"] .lever-blue) {
+:is(#lever[data-down="false"] .lever-red, #lever[data-down="true"] .lever-blue) {
   fill: none;
 }
 /* Where to pull, until somebody has done it. */
 .lever-hint {
   fill: var(--blue);
 }
-#lever[aria-checked="true"] .lever-hint {
+#lever[data-down="true"] .lever-hint {
   visibility: hidden;
 }
 [data-motion="on"] .lever-hint {
@@ -88,7 +78,7 @@
     opacity: 0.25;
   }
 }
-#lever[aria-checked="true"] .lever-knob {
+#lever[data-down="true"] .lever-knob {
   fill: var(--danger);
 }
 .lever-head {

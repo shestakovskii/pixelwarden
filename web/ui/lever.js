@@ -28,7 +28,7 @@ export function createLever({ wire, onStep, onSwap }) {
   let live = null; // the last step of a live run; "" before the first
   let held = false; // a live run is under way
 
-  const isDown = () => lever.getAttribute("aria-checked") === "true";
+  const isDown = () => lever.dataset.down === "true";
 
   function render() {
     const down = isDown();
@@ -61,7 +61,7 @@ export function createLever({ wire, onStep, onSwap }) {
 
   function pull(down) {
     if (down && !isDown()) onSwap(lever);
-    lever.setAttribute("aria-checked", String(down));
+    lever.dataset.down = String(down);
   }
 
   function show(id) {

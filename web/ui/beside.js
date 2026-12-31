@@ -10,10 +10,16 @@ const rest = (resting) => {
 };
 
 function prepare(dialog) {
+  dialog.tabIndex = -1;
   dialog.addEventListener("close", () => {
     if (openOne()) return; // another has taken its place
     rest(false);
-    openers.get(dialog)?.focus({ preventScroll: true });
+    const now = document.activeElement;
+    if (now && now !== document.body && !dialog.contains(now)) return; // he has gone on already
+    const opener = openers.get(dialog);
+    opener?.focus({ preventScroll: true });
+    // What has opened it may be gone, or shut away in a menu.
+    if (opener !== document.body && document.activeElement !== opener) $("profile-open").focus({ preventScroll: true });
   });
 }
 
@@ -23,9 +29,16 @@ export function showBeside(dialog) {
   const before = document.activeElement;
   openers.set(dialog, openers.get(before?.closest("dialog")) ?? before ?? document.body);
   dialog.show();
+  dialog.focus({ preventScroll: true }); // before the page rests, or the focus would be lost with it
   // One at a time, or the newer one could open behind the other.
   for (const other of document.querySelectorAll("dialog[open]")) if (other !== dialog) other.close();
   rest(true);
+}
+
+/** For whoever goes on to a page: that page is awake at once, not only when the window has told that it is closed. */
+export function leaveBeside(dialog) {
+  dialog.close();
+  if (!openOne()) rest(false);
 }
 
 document.addEventListener("keydown", (event) => {
@@ -38,7 +51,8 @@ document.addEventListener("keydown", (event) => {
 
 // Whoever goes to a page of the header leaves the window. Not when the link has opened one itself.
 document.addEventListener("click", (event) => {
-  if (!event.defaultPrevented && event.target.closest?.(".top a[href^='#']")) openOne()?.close();
+  const dialog = openOne();
+  if (dialog && !event.defaultPrevented && event.target.closest?.(".top a[href^='#']")) leaveBeside(dialog);
 });
 
 let press = null; // where the hand came down

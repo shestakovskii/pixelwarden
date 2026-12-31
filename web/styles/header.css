@@ -232,6 +232,12 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* A low window: the last entry stays in it. */
+@media (min-width: 1101px) and (max-height: 680px) {
+  .panel a {
+    padding-block: 5px;
+  }
+}
 /* A number of a page, or an arrow out of this one; the name, and what is there. */
 .panel a > b {
   flex: none;

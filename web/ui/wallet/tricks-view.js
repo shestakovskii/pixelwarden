@@ -5,7 +5,7 @@ import { $, button, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { still } from "../motion.js";
 import { stepItem } from "../run-view.js";
-import { DECIMALS, plain, tell, trouble, xlm } from "./words.js";
+import { DECIMALS, plain, say, tell, trouble, xlm } from "./words.js";
 
 /** openShop: see createShops in src/trial.js. onStep(step): the ledger has confirmed one more. */
 export function createTricksView({ session, openShop, onStep }) {
@@ -54,10 +54,8 @@ export function createTricksView({ session, openShop, onStep }) {
 
     const answer = outcome();
     $("outcome").hidden = !answer;
-    if (answer) {
-      $("outcome").dataset.state = answer.state;
-      $("outcome").replaceChildren(element("b", t(answer.title)), element("span", t(answer.text)));
-    }
+    if (answer) $("outcome").dataset.state = answer.state;
+    say($("outcome"), ...(answer ? [element("b", t(answer.title)), element("span", t(answer.text))] : []));
     $("trick-steps").replaceChildren(...(run?.steps ?? []).map((step) => stepItem("trick.step", { ...step, amount: plain(step.amount ?? 0n) })));
     tell($("trick-note"), run?.note ?? ["trick.idle"], run?.tx);
     $("trick-note").classList.toggle("shimmer", Boolean(run?.running));

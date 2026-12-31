@@ -27,6 +27,9 @@ html[data-chapter="hero"] #onward {
   height: 14px;
   shape-rendering: crispEdges;
 }
+#onward:focus-visible {
+  outline-offset: -3px; /* it stands on the edge of the window */
+}
 #onward:hover {
   color: var(--ink);
 }

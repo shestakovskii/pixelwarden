@@ -31,9 +31,13 @@ h3 {
   text-wrap: balance;
 }
 /* The pixel font closes its capital C almost into an O when bold or small: lighter here, and not used for small text. */
-h2 {
+h2,
+#wallet-title {
   font: 500 clamp(36px, 4vw, 60px) / 1.05 var(--pixel-font);
   font-variant-ligatures: none; /* its "fi" reads as an A */
+}
+#wallet-title {
+  margin: 0;
 }
 h3 {
   font: 700 18px/1.4 var(--text-font);

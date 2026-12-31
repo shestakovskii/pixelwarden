@@ -35,7 +35,7 @@
   "mark.part1": "part 1 of 2",
   "mark.part2": "part 2 of 2",
   "nav.language": "Language",
-  "nav.theme": "Light or dark theme",
+  "nav.theme": "Light theme",
   "nav.motion": "Animations on or off",
   "nav.story.note": "Watch a code swap get stopped on testnet",
   "nav.check.note": "See a contract's code and who may swap it",
