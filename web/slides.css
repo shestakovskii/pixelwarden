@@ -307,7 +307,7 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   margin: 0;
 }
 #story-steps .run-steps li > .statuses {
-  margin: 0;
+  margin: 5px 0 0;
 }
 @media (min-width: 861px) and (max-width: 1500px) {
   #story-steps .status {
