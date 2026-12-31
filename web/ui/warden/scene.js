@@ -21,7 +21,8 @@ const GRAINS_EACH = 10; // on every cube of his clothes: the same on all of them
 const FAINT = 0.62; // how much a thing in the air holds back, see clothes.js
 const FRAME_DOTS = 9; // along an edge of the box around it
 export const FALL = 230; // cubes per second squared
-const LUMP = 3; // cubes: what breaks falls into pieces of this size
+const LUMP = 2; // cubes: what breaks falls into pieces of this size...
+const SPREAD = 0.62; // ...that fly so far, 1 was all over the page
 const FINE = 760; // px: a picture of him is drawn at least this high and then made smaller, or the grains would run together
 
 /** The window without its scroll bar: what a canvas over the whole page really covers. */
@@ -78,8 +79,8 @@ const dustVertex = /* glsl */ `
 
     // A ring that runs from the touched point.
     if (uWave > 0.) {
-      float gap = (distance(position, uWaveAt) - uWave * 75.) / 4.;
-      float ring = exp(-gap * gap) * (1. - uWave);
+      float gap = (distance(position, uWaveAt) - uWave * 90.) / 4.;
+      float ring = exp(-gap * gap) * (1. - pow(uWave, 5.)); // bright until the end of him
       place += normal * ring * 2.4;
       extra += ring * 0.8;
       cold = max(cold, ring);
@@ -379,6 +380,7 @@ const clothShader = /* glsl */ `
     // It flies on as it flew, a little slower, and away from where it was hit.
     vec3 speed = uSpeed * (0.45 + 0.5 * luck.x) + (luck - 0.5) * (12. + hard * 0.3);
     speed += normalize(from - uHit + (luck - 0.5) * 6. + vec3(0., 0.01, 0.)) * (14. + hard * 0.34) * (0.3 + luck.y) * (1. + dusty * 0.6);
+    speed *= ${SPREAD};
     speed.z *= 0.35;
     vec3 at = from;
     at.xz += speed.xz * (1. - exp(-1.4 * t)) / 1.4;

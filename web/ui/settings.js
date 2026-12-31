@@ -47,8 +47,6 @@ function createMotionSwitch() {
   mark();
 }
 
-const SLIDE = 260; // ms, as in menu.js
-
 function createLanguageMenu() {
   const menu = $("lang-menu");
   const opener = $("lang-button");
@@ -62,8 +60,7 @@ function createLanguageMenu() {
         choice.append(flagOf(flag), element("span", name));
         choice.addEventListener("click", () => {
           opener.focus({ preventScroll: true }); // the bar is sticky: the browser would move the page to reach it
-          // The list is made again in the new language, so the plate gets there first.
-          setTimeout(() => setLocale(code), still.matches ? 0 : SLIDE);
+          setLocale(code);
         });
         const item = element("li");
         item.append(choice);

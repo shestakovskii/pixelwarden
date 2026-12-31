@@ -1,13 +1,16 @@
 // The name behind him on the first page, as wide as the page. Its letters are made of the background he stands before, so each
 // background has an ending of its own.
 import { LETTERS } from "./backdrop/glyphs.js";
+import { choices } from "./choices.js";
 import { inWindow } from "./dom.js";
 import { createPace, still } from "./motion.js";
 import { fieldOf, loadScenery } from "./profile/scenery.js";
 
 const WORD = "PixelWarden";
-const COLUMNS = 190; // squares along the name on a wide page
+const COLUMNS = 190; // squares along the name on a wide page...
+const LARGE = 130; // ...and when it is stretched over all of it
 const LEAST = 5; // px: a square on a narrow one
+const EDGE = 22; // px above and below the stretched name
 const FRAME = 70; // ms
 /** Squares a second in which each background moves through the name. */
 const WAYS = { rain: [0, 9], ledger: [0, 0.6], waves: [2.4, 0], flowers: [1.2, 0], stars: [0, 0], grid: [1.5, 0], orbit: [0, 0], plain: [0, 0] };
@@ -26,16 +29,24 @@ export async function createWordmark(canvas, store) {
   function measure() {
     const width = canvas.clientWidth;
     if (!width) return;
-    size = Math.max(width / COLUMNS, LEAST);
+    // As lines from edge to edge; stretched, they fill the height of the page as well.
+    const words = choices.name === "two" ? ["Pixel", "Warden"] : [WORD];
+    const isLarge = ["tall", "two"].includes(choices.name);
+    size = Math.max(width / (isLarge ? LARGE : COLUMNS), LEAST);
     columns = Math.floor(width / size);
-    const pen = new OffscreenCanvas(columns, columns).getContext("2d", { willReadFrequently: true });
+    const most = Math.floor((canvas.parentElement.clientHeight - 2 * EDGE) / size);
+    const pen = new OffscreenCanvas(columns, Math.max(columns, most)).getContext("2d", { willReadFrequently: true });
     pen.font = '700 100px "Pixelify Sans"';
-    const whole = pen.measureText(WORD);
-    const wide = whole.actualBoundingBoxLeft + whole.actualBoundingBoxRight;
-    const scale = columns / wide;
-    rows = Math.ceil((whole.actualBoundingBoxAscent + whole.actualBoundingBoxDescent) * scale);
-    pen.scale(scale, scale);
-    pen.fillText(WORD, whole.actualBoundingBoxLeft, whole.actualBoundingBoxAscent);
+    rows = 0;
+    for (const word of words) {
+      const whole = pen.measureText(word);
+      const scale = columns / (whole.actualBoundingBoxLeft + whole.actualBoundingBoxRight);
+      const high = whole.actualBoundingBoxAscent + whole.actualBoundingBoxDescent;
+      const own = isLarge ? Math.floor(most / words.length) - (words.length - 1) * 2 : Math.ceil(high * scale);
+      pen.setTransform(scale, 0, 0, own / high, 0, rows);
+      pen.fillText(word, whole.actualBoundingBoxLeft, whole.actualBoundingBoxAscent);
+      rows += own + (word === words.at(-1) ? 0 : 4);
+    }
     const { data } = pen.getImageData(0, 0, columns, rows);
     mask = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) if (data[(y * columns + x) * 4 + 3] > 110) mask.push([x, y]);
@@ -84,6 +95,7 @@ export async function createWordmark(canvas, store) {
   measure();
   update();
   store.addEventListener("change", choose);
+  choices.addEventListener("change", measure);
   addEventListener("pw:theme", choose);
   still.addEventListener("change", update);
   document.addEventListener("visibilitychange", update);

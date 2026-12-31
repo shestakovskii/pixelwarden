@@ -40,7 +40,7 @@
 }
 .g-product .g-product-window.is-swapped {
   border-color: var(--danger);
-  border-image: none;
+  border-image: var(--metal-red) 1;
 }
 .g-product-bar {
   display: flex;
@@ -142,73 +142,86 @@
 /* ---- The small scheme under it ---- */
 
 .g-product-node {
+  --tile: clamp(46px, 6.4svh, 62px);
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 64px;
-  margin: 22px -30px 14px 0;
+  gap: 12px;
+  height: var(--tile);
+  margin: 26px -30px 16px 0;
 }
 .g-product-stage:last-child .g-product-node {
   margin-right: 0;
 }
-.g-product-glyph {
-  display: block;
-  flex: none;
-  width: auto;
-  height: 60px;
-}
-.g-product-way {
+/* The mark of a code, in a frame of the same metal as everything that counts here. */
+.g-print {
   position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border: 2px solid var(--blue);
+  border-image: var(--metal) 1;
+  background: color-mix(in srgb, var(--blue) 12%, var(--bg));
+  color: var(--blue);
+}
+.g-print.is-other {
+  border-image-source: var(--metal-red);
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg));
+  color: var(--danger);
+}
+.g-print > svg {
+  width: 62%;
+  shape-rendering: crispEdges;
+}
+.g-product-between {
+  flex: none;
+  width: calc(var(--tile) * 0.46);
+  color: var(--ink);
+  shape-rendering: crispEdges;
+}
+.g-product-between.is-shield {
+  width: calc(var(--tile) * 0.7);
+  color: var(--blue);
+}
+/* The way to the next step, as on the page "Step by step". */
+.g-product-line {
+  display: flex;
   flex: 1;
+  align-items: center;
   min-width: 24px;
+  color: var(--blue);
 }
-.g-product-link {
-  display: block;
-  width: 100%;
-  height: 12px;
+.g-product-stage:nth-child(2) .g-product-line {
+  color: var(--danger);
 }
-.g-product-pulse {
-  position: absolute;
-  top: 2px;
-  left: 0;
-  width: 18px;
-  height: 8px;
-  background: var(--blue);
-  box-shadow: var(--neon);
-  opacity: 0;
+.g-product-line::before {
+  content: "";
+  flex: 1;
+  height: 6px;
+  background: linear-gradient(90deg, var(--blue), currentColor);
+  mask: linear-gradient(90deg, #000 50%, transparent 0) 0 0 / 12px 6px;
+}
+.g-product-line::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 28px;
+  background: currentColor;
+  clip-path: polygon(0 0, 25% 0, 25% 14.3%, 50% 14.3%, 50% 28.6%, 75% 28.6%, 75% 42.9%, 100% 42.9%, 100% 57.1%, 75% 57.1%, 75% 71.4%, 50% 71.4%, 50% 85.7%, 25% 85.7%, 25% 100%, 0 100%);
+}
+[data-motion="on"] .g-product-line::before {
+  animation: step-on 0.9s steps(4) infinite;
 }
 .g-product-title {
   margin: 0;
-  font: 500 24px/1.15 var(--pixel-font);
+  font: 700 clamp(22px, 1.7vw, 30px) / 1.15 "Pixelify Sans", var(--text-font);
 }
 .g-product-note {
   margin-top: 6px !important;
   color: var(--soft);
   font-size: 15px;
   line-height: 1.35;
-}
-
-/* The approval runs on to the payment, the payment to the swap, one after the other. */
-@keyframes g-product-travel {
-  0% {
-    left: 0;
-    opacity: 1;
-  }
-  42% {
-    left: calc(100% - 24px);
-    opacity: 1;
-  }
-  46%,
-  100% {
-    left: calc(100% - 24px);
-    opacity: 0;
-  }
-}
-[data-motion="on"] .g-product-pulse {
-  animation: g-product-travel 4.6s steps(24, end) infinite;
-}
-[data-motion="on"] .g-product-stage:nth-child(2) .g-product-pulse {
-  animation-delay: 2.3s;
 }
 
 /* A low window that is narrow as well: the longer languages need another line in each box. */
@@ -240,10 +253,6 @@
     min-height: 0;
   }
   .g-product-node {
-    height: 48px;
     margin: 14px 0 10px;
-  }
-  .g-product-glyph {
-    height: 44px;
   }
 }

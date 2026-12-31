@@ -874,7 +874,6 @@
   "g.product.s3.title": "Stopped on a swap",
   "g.product.s3.note": "Your tokens stay put",
   "g.rules.unit": "1 square = 1 XLM",
-  "g.rules.recorded": "Testnet run",
   "g.rules.onePay": "One payment",
   "g.rules.limit5": "5 XLM",
   "g.rules.deposit5": "Deposit of 5 passes",

@@ -11,6 +11,7 @@ const SPIN = 110; // ms: notches closer together than this are one spin of the w
 const PLACE = "pixelwarden.place"; // where he was when the page was closed or loaded anew
 const PUSHES = 3; // so many times down past the end open the secret page
 const SWIPE = 60; // px: a finger that wants to go on
+const SLACK = 30; // px: a page that is only this much taller than the window ends with empty room, nobody has to scroll for that
 const MOUSE = 100; // px: one notch of a mouse, less when the page is zoomed in
 
 /**
@@ -205,7 +206,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     if (now < busyUntil) return;
     const all = places();
     const here = all[indexAt(all, scrollY)];
-    const atEdge = dir > 0 ? scrollY >= here.end - 2 : scrollY <= here.start + 2;
+    const atEdge = dir > 0 ? scrollY >= here.end - SLACK : scrollY <= here.start + SLACK;
     if (fresh || (spent && again)) {
       spent = false;
       free = atEdge;
@@ -244,7 +245,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     const here = all[indexAt(all, scrollY)];
     event.preventDefault();
     if (performance.now() < busyUntil) return;
-    if (dir > 0 ? scrollY >= here.end - 2 : scrollY <= here.start + 2) turnBy(dir);
+    if (dir > 0 ? scrollY >= here.end - SLACK : scrollY <= here.start + SLACK) turnBy(dir);
     else scrollTo({ top: Math.min(Math.max(scrollY + dir * innerHeight * 0.85, here.start), here.end), behavior: "smooth" });
   });
 
@@ -280,7 +281,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     get atEnd() {
       const all = places();
       const at = indexAt(all, scrollY);
-      return Math.abs(scrollY - all[at].end) < 24 && at < chapters().filter((chapter) => chapter !== secret).length - 1;
+      return Math.abs(scrollY - all[at].end) <= SLACK && at < chapters().filter((chapter) => chapter !== secret).length - 1;
     },
     next() {
       if (performance.now() >= busyUntil) turnBy(1);

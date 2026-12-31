@@ -16,6 +16,8 @@ const CHOICES = {
   limits: ["guard", "shield", "wall"],
   past: ["shields", "wall"],
   picker: ["fitting", "chips", "rings"],
+  shield: ["metal", "lines", "letters", "squares", "none"],
+  name: ["line", "tall", "two", "none"],
 };
 export const inStudio = new URLSearchParams(location.search).has("studio");
 

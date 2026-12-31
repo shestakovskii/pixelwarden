@@ -1,6 +1,6 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
 import { TURN, createPace, still } from "../motion.js";
-import { ringOfNow, wayAfter } from "../presses.js";
+import { ringOfNow, timeTo, wayAfter } from "../presses.js";
 import { EFFECTS } from "./figure.js";
 import { createFlat, iconSize, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
@@ -23,11 +23,13 @@ const NOTICE = 1800; // ...and then takes up the pointer slowly
 const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reason to turn
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
-const REACTION = { ok: 950, held: 1100, refused: 1100, harm: 1100 };
+const REACTION = { ok: 950, held: 1500, refused: 1100, harm: 1100 };
 const ROW = 700; // ms from one press to the next that still belong together
 const STARTLE = [0, 0.35, 1]; // by the presses in a row: so strongly what drifts by flies away from there
-const BAND = 75; // so far a band of light runs over him, as in scene.js
+const BAND = 90; // so far a band of light runs over him, as in scene.js...
+const BAND_MS = 1150; // ...and it is over the end of him by then, although the ring outside slows down and stops
 const FACE = { y: 5, radius: 15 }; // his outline, roughly: a head...
+const HEART = [0, -34, 14]; // the middle of his chest
 const CHEST = { side: 27, top: -22, low: -60 }; // ...and shoulders
 const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #studio, #map";
 const WORD = "warden";
@@ -306,9 +308,11 @@ export async function createWarden(container, {
   function bandAt(time) {
     let now = 0;
     bands = bands.filter(({ at, gap, size, reach, start }) => {
-      const way = wayAfter(time - start);
-      const over = (reach * way - gap) / size / BAND;
-      if (way === 1 || over >= 1) return false;
+      const since = time - start - timeTo(gap, reach);
+      if (since < 0) return true;
+      // In step with the ring while that runs; then it goes on by itself.
+      const over = Math.max((reach * wayAfter(time - start) - gap) / size / BAND, since / BAND_MS);
+      if (over >= 1) return false;
       if (over > 0) [now, waveAt] = [over, at];
       return true;
     });
@@ -389,6 +393,7 @@ export async function createWarden(container, {
     let shake = 0;
     let danger = 0;
     let wave = 0;
+    let firm = 0; // 1: he looks straight ahead, whatever the pointer does
     if (reaction) {
       const share = (time - reaction.start) / REACTION[reaction.kind];
       if (share >= 1) reaction = null;
@@ -397,13 +402,20 @@ export async function createWarden(container, {
         if (["refused", "harm"].includes(reaction.kind)) danger = fade;
         if (!quiet) {
           if (reaction.kind === "ok") nod = Math.sin(share * Math.PI * 4) * fade * 0.2;
-          if (["refused", "held"].includes(reaction.kind)) shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
+          if (reaction.kind === "refused") shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
         }
       }
     }
 
     if (quiet) bands = [];
     wave = bandAt(time);
+    // He holds something up: he looks straight ahead, and two bands of light run out of his chest.
+    if (reaction?.kind === "held" && !quiet) {
+      const share = clamp((time - reaction.start) / REACTION.held, 0, 1);
+      firm = Math.sin(Math.PI * share) ** 0.5;
+      wave = Math.max((share * 2) % 1, 0.01);
+      waveAt = HEART;
+    }
     if (poke) {
       danger = Math.max(danger, poke.danger);
       wave ||= poke.wave;
@@ -421,9 +433,9 @@ export async function createWarden(container, {
     const added = (turns, extra) => (extra ? turns.map((turn, i) => turn + extra[i]) : turns);
     const pose = {
       head: added([
-        clamp(headX * YAW + shake, -0.85, 0.85),
-        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) + nod + doing.sleep * 0.12, -0.42, 0.4),
-        -headX * LEAN + doing.sleep * 0.1,
+        clamp(headX * YAW * (1 - firm) + shake, -0.85, 0.85),
+        clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) * (1 - firm) + nod + doing.sleep * 0.12, -0.42, 0.4),
+        -headX * LEAN * (1 - firm) + doing.sleep * 0.1,
       ], poke?.head),
       body: added([bodyX * 0.24, 0, 0], poke?.body),
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
@@ -501,8 +513,8 @@ export async function createWarden(container, {
   }, { passive: true });
   const press = ({ button, target, clientX, clientY }) => {
     if (button) return;
+    if (target.closest?.(CONTROLS)) return; // the backdrop answers, he does not
     ripple(clientX, clientY);
-    if (target.closest?.(CONTROLS)) return;
     const time = performance.now();
     row = { count: time - row.time < ROW ? row.count + 1 : 1, time };
     if (!clothes?.held) startle(clientX, clientY, row.count);

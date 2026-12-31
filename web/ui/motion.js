@@ -3,8 +3,8 @@
 const KEY = "pixelwarden.motion";
 
 /** A page turns in this time, and the warden changes together with it. In milliseconds. */
-export const LEAVE = 240;
-export const COME = 480;
+export const LEAVE = 170;
+export const COME = 340;
 export const TURN = LEAVE + COME;
 
 /**

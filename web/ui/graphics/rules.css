@@ -34,10 +34,6 @@
   box-shadow: var(--neon);
 }
 
-.g-rules-run {
-  font: 400 15px/1.2 var(--text-font);
-  color: var(--soft);
-}
 
 .g-rules-group {
   display: grid;

@@ -498,26 +498,6 @@ button.example:hover {
   align-items: center;
   gap: 4px;
 }
-/* Where all of this happens, beside the name. */
-.net {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 2px 100% no-repeat, linear-gradient(var(--line), var(--line)) 100% 0 / 2px 100% no-repeat;
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.4;
-}
-.net::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: #5fe0a0;
-}
-[data-theme="light"] .net::before {
-  background: #12805c;
-}
 .gap {
   flex: 1;
 }
@@ -2787,7 +2767,21 @@ footer {
   shape-rendering: crispEdges;
 }
 .foot-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-inline-end: auto;
+}
+/* Where all of this happens: green, it is a place to practise. */
+.foot-note::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: #5fe0a0;
+}
+[data-theme="light"] .foot-note::before {
+  background: #12805c;
 }
 /* On the page Wallet nothing stands above it that it had to be parted from. */
 /* The strip has only its last line: as much room above it as below. */
@@ -4207,7 +4201,7 @@ label.switch {
   .dialog-head h2 {
     font-size: 24px; /* PixelWarden in one line, in every language */
   }
-  .net {
+  .top > .logo {
     margin-inline-end: auto;
   }
   .menus {
@@ -4564,12 +4558,6 @@ label.switch {
   #wardrobe li button[aria-pressed="true"],
   .looks li:has([aria-pressed="true"]) {
     outline: 3px solid Highlight;
-  }
-}
-/* On a narrow phone the way to the profile and the menu needs the room of the word "Testnet". */
-@media (max-width: 389px) {
-  .net {
-    display: none;
   }
 }
 /* On the narrowest phones the names in the fitting room need the room more than the pictures do. */

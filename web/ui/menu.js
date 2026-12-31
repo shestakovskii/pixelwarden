@@ -3,10 +3,9 @@ import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { still } from "./motion.js";
 
-const SLIDE = 260; // ms
-const UNROLL = 240; // ms a panel takes to open...
-const ROLL = 280; // ms, ...and to close
-const INTENT = 90; // ms the pointer rests on an entry before its panel opens
+const UNROLL = 130; // ms a panel takes to open...
+const ROLL = 100; // ms, ...and to close
+const INTENT = 50; // ms the pointer rests on an entry before its panel opens
 const AWAY = 240; // ms the pointer may leave a panel, the gap above it included
 const wide = matchMedia("(min-width: 1101px)");
 
@@ -20,14 +19,6 @@ export function markEntry(entry) {
   onMark();
 }
 
-/** The blue plate moves from the entry that was chosen before to the new one. */
-function slidePlate(from, to) {
-  if (from === to || still.matches) return 0;
-  const start = from ? `translateY(${from.getBoundingClientRect().top - to.getBoundingClientRect().top}px)` : "scaleX(0)";
-  to.animate([{ transform: start }, { transform: "none" }], { duration: SLIDE, easing: "steps(8)", pseudoElement: "::before" });
-  return SLIDE + 120;
-}
-
 /** A panel comes out from under its entry row by row, and goes back there. */
 const ROLLED = { clipPath: "inset(0 0 100% 0)", translate: "0 -14px", opacity: 0.3 };
 const OPEN = { clipPath: "inset(0 0 0 0)", translate: "0 0", opacity: 1 };
@@ -38,7 +29,7 @@ function open(panel) {
   for (const running of panel.getAnimations()) running.cancel();
   panel.classList.remove("is-closing");
   panel.hidden = false;
-  if (!still.matches) panel.animate([halfway ? { clipPath, translate, opacity } : ROLLED, OPEN], { duration: UNROLL, easing: "steps(8)" });
+  if (!still.matches) panel.animate([halfway ? { clipPath, translate, opacity } : ROLLED, OPEN], { duration: UNROLL, easing: "steps(6)" });
 }
 function close(panel) {
   if (still.matches || !panel.checkVisibility()) {
@@ -46,7 +37,7 @@ function close(panel) {
     return;
   }
   panel.classList.add("is-closing");
-  panel.animate([OPEN, ROLLED], { duration: ROLL, easing: "steps(9)", fill: "forwards" }).onfinish = ({ target }) => {
+  panel.animate([OPEN, ROLLED], { duration: ROLL, easing: "steps(5)", fill: "forwards" }).onfinish = ({ target }) => {
     panel.hidden = true;
     panel.classList.remove("is-closing");
     target.cancel();
@@ -65,7 +56,6 @@ export function createMenu() {
   let pointed = null; // the entry under the pointer or with the focus
   let pinned = null; // opened by a press: it stays when the pointer leaves
   let timer = 0;
-  let leaving = 0; // an entry was chosen: its panel closes in a moment, unless something else is pressed before
 
   /** Under the entry that is open, or pointed at; else a line under the one that leads to this page. */
   function glide() {
@@ -81,7 +71,6 @@ export function createMenu() {
   onMark = glide;
 
   function toggle(opener, wanted) {
-    clearTimeout(leaving);
     if (wanted !== isOpen(opener)) (wanted ? open : close)(panelOf(opener));
     opener.setAttribute("aria-expanded", String(wanted));
     if (!wanted && pinned === opener) pinned = null;
@@ -104,12 +93,9 @@ export function createMenu() {
       const entry = event.target.closest("a, button");
       if (!entry) return;
       if (entry.target === "_blank") return toggle(opener, false);
-      const before = panelOf(opener).querySelector("[aria-current='true']");
       if (entry.matches("a")) markEntry(entry);
       else for (const other of panelOf(opener).querySelectorAll("button")) other.setAttribute("aria-current", String(other === entry));
-      // Long enough to see where the plate went.
-      clearTimeout(leaving);
-      leaving = setTimeout(() => toggle(opener, false), slidePlate(before, entry));
+      toggle(opener, false); // what was chosen is there at once, nobody waits for the menu
     });
   }
 

@@ -426,10 +426,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  color: var(--soft);
-  font-size: 17px;
 }
-.g-own header > strong {
+.g-own header > :is(span, strong) {
   color: var(--ink);
   font: 700 clamp(28px, 4.6svh, 44px) / 1 var(--font);
   letter-spacing: -0.03em;

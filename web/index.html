@@ -51,7 +51,7 @@
     <div id="hero-back" aria-hidden="true">
       <canvas id="hero-shield"></canvas>
     </div>
-    <div id="hero-name-large" aria-hidden="true"><canvas id="hero-word"></canvas></div>
+    <div id="hero-name-large" aria-hidden="true"><canvas id="hero-word" class="hero-word"></canvas></div>
     <div id="stage">
       <div id="warden" role="img" aria-label="A guard made of pixels who follows your pointer" data-i18n-attr="aria-label:warden.alt"></div>
       <p id="plate">PixelWarden</p>
@@ -75,7 +75,6 @@
         </svg>
         <span>PixelWarden</span>
       </a>
-      <span class="net" title="Stellar's test network: the money here is play money" data-i18n="nav.testnet" data-i18n-attr="title:nav.testnet.note">Testnet</span>
 
       <!-- One element: an inline row on wide screens, a native popover on narrow ones. -->
       <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
@@ -515,7 +514,7 @@ npm ci</pre>
         <div class="foot-end">
           <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#shield" /></svg> <span>PixelWarden</span></a>
           <a class="social" href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 12 13" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1h-1zM10 0h1v1h-1zM1 1h3v1h-3zM8 1h3v1h-3zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h10v1h-10zM2 8h8v1h-8zM0 9h1v1h-1zM4 9h4v1h-4zM1 10h2v1h-2zM4 10h4v1h-4zM2 11h6v1h-6zM4 12h4v1h-4z" /></svg></a>
-          <span class="foot-note" data-i18n="badge.testnet">Stellar testnet prototype, not audited</span>
+          <span class="foot-note" title="Stellar's test network: the money here is play money" data-i18n="badge.testnet" data-i18n-attr="title:nav.testnet.note">Stellar testnet prototype, not audited</span>
           <a href="#terms" data-i18n="footer.terms">Terms of use</a>
           <a href="#privacy" data-i18n="footer.privacy">Privacy</a>
           <a href="#brand" data-i18n="footer.brand">Brand policy</a>

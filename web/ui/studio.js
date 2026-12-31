@@ -10,6 +10,8 @@ import "./studio.css";
 
 const WALK = 1400; // ms for one thing
 const NAMES = {
+  shield: ["Щит за ним (первая страница)", { metal: "Рамка из металла", lines: "Три тонкие линии, по ним бежит свет", letters: "Из знаков, как надпись", squares: "Прежние квадраты", none: "Выключить" }],
+  name: ["Надпись PixelWarden (первая страница)", { line: "Одна строка внизу", tall: "Растянута на всю страницу", two: "Две строки на всю страницу", none: "Выключить" }],
   intro: ["Схема на странице «Intro»", { scene: "Один путь: он, щит, магазин", pair: "Он между двумя магазинами", lanes: "Прежняя, исправленная" }],
   rules: ["Лимиты (страница 04, часть 2)", { coins: "Монеты", meter: "Тонкая полоса", squares: "Прежние квадраты, меньше" }],
   limits: ["Чего он не делает (страница 06, часть 1)", { guard: "Он сам отвечает", shield: "Большой щит", wall: "Прежняя стена" }],
@@ -77,6 +79,8 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
   };
   const show = {
     turn,
+    shield: goTo("hero"),
+    name: goTo("hero"),
     intro: goTo("intro"),
     rules: goTo("rules"),
     limits: goTo("limits"),

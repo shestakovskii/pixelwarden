@@ -2,7 +2,7 @@
 // The pointer counts wherever it is in the window. Without movement, and for a finger, the card stays flat.
 import { still } from "./motion.js";
 
-const MOST = 12; // degrees
+const MOST = 8.4; // degrees
 const EASE = 0.14; // of the way that is left, in each picture
 
 /** card: its parent has the class .tilt, see card.css. */
