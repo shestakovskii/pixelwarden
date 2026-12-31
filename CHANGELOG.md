@@ -13,8 +13,10 @@ The page only, the contract is the same:
 - One turn of the wheel turns one page. A sign at the bottom says that there is another one.
 - The last line of the page has the terms, the privacy note and the brand policy.
 - The colours of words were measured against WCAG 2 AA and APCA, in the dark and in the light theme.
+- If your system asks for less movement, the page stands still from the start. The button in the header still decides.
 - For whoever reads the code: ESLint with no findings, also at every push, and the styles in a file for each part of the
-  page instead of one of 4,500 lines.
+  page instead of one of 4,500 lines. The panel for trying looks, the looks nobody chose and 53 texts that were never
+  shown are gone.
 
 ## 0.0.8 (31 December 2026)
 

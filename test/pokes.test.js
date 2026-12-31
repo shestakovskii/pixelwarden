@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EFFECTS } from "../web/ui/warden/figure.js";
-import { POKES, STORY, WAYS, createPokes } from "../web/ui/warden/pokes.js";
+import { POKES, STORY, FIRST, createPokes } from "../web/ui/warden/pokes.js";
 
 const near = (value, wanted, name) => assert.ok(Math.abs(value - wanted) < 1e-6, `${name}: ${value}`);
 
@@ -22,57 +22,57 @@ test("whatever happens to him leaves him as he was", () => {
   }
 });
 
-test("every way of pressing has its own part of what can happen, and nothing is left out", () => {
-  const all = [...new Set(Object.values(WAYS).flat()), ...STORY];
+test("nothing that can happen to him is left out", () => {
+  const all = [...FIRST, ...STORY];
   assert.deepEqual(all.sort(), Object.keys(POKES).sort());
 });
 
 /** Presses so far apart, ms, with a picture in between now and then. Gives back [press, name] of all that began. */
-function presses(count, apart, way, random) {
+function presses(count, apart, random) {
   const began = [];
   let press = 0;
   const pokes = createPokes((signs) => began.push([press, Object.keys(POKES).find((name) => POKES[name].signs === signs)]), random);
   for (press = 1; press <= count; press++) {
-    pokes.press(press, press * apart, way);
+    pokes.press(press, press * apart);
     for (let time = press * apart; time < (press + 1) * apart; time += 16) pokes.at(time);
   }
   return { began, pokes };
 }
 
 test("the sixth press sets something off, at the tenth his head turns, at the fifteenth he goes down", () => {
-  const { began } = presses(15, 400, "blast");
+  const { began } = presses(15, 400);
   assert.deepEqual(began.map(([press]) => press), [6, 10, 15]);
-  assert.ok(WAYS.blast.includes(began[0][1]));
+  assert.ok(FIRST.includes(began[0][1]));
   assert.deepEqual(began.slice(1).map(([, name]) => name), STORY);
 });
 
 test("however fast the presses come, every part is seen, in this order", () => {
-  const { began } = presses(40, 90, "glitch");
+  const { began } = presses(40, 90);
   assert.deepEqual(began.slice(1, 3).map(([, name]) => name), STORY);
   assert.ok((began[1][0] - began[0][0]) * 90 >= 600);
   assert.ok((began[2][0] - began[1][0]) * 90 >= 1400);
 });
 
 test("after the story it begins anew, and a new row of presses too", () => {
-  const { began, pokes } = presses(60, 400, "hop");
+  const { began, pokes } = presses(60, 400);
   assert.ok(began.length >= 6);
-  assert.ok(WAYS.hop.includes(began[3][1]));
+  assert.ok(FIRST.includes(began[3][1]));
   assert.deepEqual(began.slice(4, 6).map(([, name]) => name), STORY);
   pokes.stop();
-  for (let count = 1; count <= 5; count++) pokes.press(count, 1e6 + count, "hop");
+  for (let count = 1; count <= 5; count++) pokes.press(count, 1e6 + count);
   assert.equal(pokes.acting, false);
-  pokes.press(6, 1e6 + 6, "hop");
+  pokes.press(6, 1e6 + 6);
   assert.equal(pokes.acting, true);
 });
 
-test("he is not always angry: all of a way come once before any comes again", () => {
+test("he is not always angry: all of the first come once before any comes again", () => {
   const seen = [];
   const pokes = createPokes((signs) => seen.push(signs));
-  for (let round = 0; round < WAYS.glitch.length; round++) {
-    for (let count = 1; count <= 6; count++) pokes.press(count, round * 1e5 + count, "glitch");
+  for (let round = 0; round < FIRST.length; round++) {
+    for (let count = 1; count <= 6; count++) pokes.press(count, round * 1e5 + count);
     pokes.at(round * 1e5 + 9e4);
   }
-  assert.deepEqual(seen.sort(), WAYS.glitch.map((name) => POKES[name].signs).sort());
+  assert.deepEqual(seen.sort(), FIRST.map((name) => POKES[name].signs).sort());
 });
 
 test("from one into the next there is no jump", () => {

@@ -1,5 +1,4 @@
 // The menus of the header: what opens a panel, the plate that glides under them, and the mark of where the visitor is.
-import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { still } from "./motion.js";
 
@@ -146,6 +145,5 @@ export function createMenu() {
     opener.focus({ preventScroll: true });
   });
   for (const name of ["pw:locale", "resize"]) addEventListener(name, () => requestAnimationFrame(glide));
-  choices.addEventListener("change", glide);
   document.fonts.ready.then(glide);
 }

@@ -1,6 +1,7 @@
-// Whether the page may move. It does until the visitor presses the button in the header.
+// Whether the page may move. The system of the visitor says so, until the button in the header is pressed: then that counts.
 // Speaks like a matchMedia result: `matches` is true when movement is not wanted, "change" tells about a switch.
 const KEY = "pixelwarden.motion";
+const system = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 
 /** A page turns in this time, and the warden changes together with it. In milliseconds. */
 export const LEAVE = 170;
@@ -50,13 +51,14 @@ class Motion extends EventTarget {
     try {
       this.#choice = localStorage.getItem(KEY);
     } catch {
-      // No storage: it moves.
+      // No storage: the system decides.
     }
+    system?.addEventListener("change", () => this.#choice || this.#tell());
     this.#mark();
   }
 
   get matches() {
-    return this.#choice === "off";
+    return this.#choice ? this.#choice === "off" : Boolean(system?.matches);
   }
 
   toggle() {

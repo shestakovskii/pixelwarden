@@ -16,7 +16,6 @@ import { createOnward } from "./ui/onward.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
 import { burst, initFx } from "./ui/fx/fx.js";
-import { wayOfPress } from "./ui/fx/press.js";
 import { createFigures } from "./ui/figures.js";
 import { createHeadings } from "./ui/headings.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
@@ -32,15 +31,15 @@ import { still } from "./ui/motion.js";
 import { notify } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
 import { createLedgerLine } from "./ui/ledger-line.js";
-import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
+import { browserStorage, decorate } from "./ui/page.js";
 import { createChip, registeredHere } from "./ui/wallet/chip.js";
+import { createPlates } from "./ui/wallet/plates.js";
 import { createSample } from "./ui/wallet/sample.js";
 import { createPages } from "./ui/pages.js";
 import { createHis } from "./ui/profile/his.js";
 import { ProfileStore } from "./ui/profile/store.js";
 import { COLOURS, SLOTS, lookNamed, often, openThings, rarityOf } from "./ui/profile/things.js";
 import { startWaves } from "./ui/wave.js";
-import { choices, inStudio } from "./ui/choices.js";
 import { reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
 import { createProve } from "./ui/prove-view.js";
@@ -49,7 +48,7 @@ import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
 
 const testnet = new Testnet();
-const store = new ProfileStore(profileStorage());
+const store = new ProfileStore(browserStorage());
 let warden = null;
 let transfers = null;
 let ways = null;
@@ -213,6 +212,7 @@ decorate("The flowers", async () => {
 });
 decorate("The garden", () => startGarden($("garden")));
 decorate("The card", () => createSample($("sample"), store));
+decorate("The plates", () => createPlates($("steps"), store));
 startTilt($("sample"));
 createChapters({
   onChapter: (chapter) => {
@@ -263,9 +263,6 @@ tellWarden();
 his.share.openLink();
 legal.openLink();
 decode($("plate"));
-if (inStudio) {
-  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, tellWorn: his.tellWorn, openProfile: his.profile.openAt, copy: STUDIO_KEY }));
-}
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));
 }, 9000);
@@ -310,7 +307,6 @@ async function startWarden() {
     hasSecret: () => !store.data.deeds.secret,
     onTaps: countDown,
     onPoke: plateSigns,
-    wayOfPress,
     onTurn: (lon, lat, led) => {
       map?.setFacing(lon, lat, led);
       ways?.turned();

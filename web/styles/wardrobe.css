@@ -62,7 +62,7 @@
 .fit-words b {
   font-weight: 700;
 }
-/* What else there is in this row, see choices.js. */
+/* What the next presses bring. */
 .fit-more {
   display: flex;
   align-items: center;
@@ -87,38 +87,6 @@
 }
 .fit-more > span:hover canvas {
   opacity: 1;
-}
-.fit-dot {
-  width: 10px;
-  height: 10px;
-  background: color-mix(in srgb, var(--kind, var(--soft)) 45%, var(--bg));
-}
-.fit-more:has(.fit-dot) {
-  flex-wrap: wrap;
-  align-content: center;
-}
-.fit-dot:hover,
-.fit-dot.is-now {
-  background: var(--kind, var(--blue));
-  outline: 2px solid var(--ink);
-}
-.fit-more b {
-  color: var(--say);
-  font: 800 20px/1 var(--font);
-}
-.fit-more progress {
-  width: 120px;
-  height: 10px;
-  border: 0;
-  background: var(--line);
-  appearance: none;
-}
-.fit-more progress::-webkit-progress-bar {
-  background: var(--line);
-}
-.fit-more progress::-webkit-progress-value,
-.fit-more progress::-moz-progress-bar {
-  background: var(--blue);
 }
 .fit-row .thing-line {
   color: color-mix(in srgb, var(--kind, var(--soft)) 75%, var(--ink));
@@ -150,38 +118,6 @@
 }
 .all-things summary:hover {
   color: var(--ink);
-}
-:root:not([data-wardrobe-style="fitting"]) .all-things summary {
-  display: none;
-}
-.shelf-title {
-  display: none;
-}
-/* All kinds at once, each a shelf that is scrolled sideways. */
-[data-wardrobe-style="shelves"] .all-things .tabs {
-  display: none;
-}
-[data-wardrobe-style="shelves"] .all-things [role="tabpanel"][hidden] {
-  display: block !important;
-}
-[data-wardrobe-style="shelves"] .shelf-title {
-  display: block;
-  margin-top: 14px;
-  color: var(--soft);
-  font-size: 14px;
-}
-[data-wardrobe-style="shelves"] #wardrobe ul {
-  grid-auto-columns: 124px;
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  margin-top: 6px;
-  padding-bottom: 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-[data-wardrobe-style="shelves"] #wardrobe li {
-  scroll-snap-align: start;
 }
 #wardrobe ul {
   display: grid;

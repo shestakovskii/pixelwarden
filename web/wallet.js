@@ -7,16 +7,14 @@ import reviewedUrl from "../wasm/demo_till.wasm?url";
 import replacementUrl from "../wasm/demo_till_swapped.wasm?url";
 import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { createChapters } from "./ui/chapters.js";
-import { choices, inStudio } from "./ui/choices.js";
 import { startCopying } from "./ui/copy.js";
 import { startDither } from "./ui/dither.js";
 import { $, element } from "./ui/dom.js";
 import { burst, initFx } from "./ui/fx/fx.js";
-import { wayOfPress } from "./ui/fx/press.js";
 import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
-import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
+import { browserStorage, decorate } from "./ui/page.js";
 import { createOnward } from "./ui/onward.js";
 import { createPages } from "./ui/pages.js";
 import { createHis } from "./ui/profile/his.js";
@@ -41,7 +39,7 @@ import { createRightsView } from "./ui/wallet/rights-view.js";
 import { about } from "./ui/wallet/words.js";
 
 const storage = browserStorage();
-const store = new ProfileStore(profileStorage()); // he looks here as he does on the main page
+const store = new ProfileStore(storage); // he looks here as he does on the main page
 const testnet = new Testnet();
 const session = new Session({ testnet, tripwire, storage });
 let warden = null;
@@ -199,13 +197,9 @@ await decorate("The warden", async () => {
     onPop: burst,
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
     hasSecret: () => false,
-    wayOfPress,
   });
   his.setWarden(warden);
   tellWarden();
 });
 his.share.openLink();
 decode($("plate"));
-if (inStudio) {
-  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, copy: STUDIO_KEY }));
-}

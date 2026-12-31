@@ -62,31 +62,8 @@
 .notice:has(.notice-thing) .sign {
   display: none;
 }
-[data-notice-style="picture"] .notice-thing {
+.notice .notice-thing {
   grid-row: 1 / span 2;
-}
-[data-notice-style="big"] .notice-thing {
-  grid-column: 1 / span 2;
-  justify-self: center;
-  width: 120px;
-  height: 120px;
-}
-[data-notice-style="big"] .notice:has(.notice-thing) p {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  padding-inline-end: 8px;
-  text-align: center;
-}
-[data-notice-style="big"] .notice:has(.notice-thing) .quiet {
-  grid-row: 3;
-  grid-column: 1 / -1;
-  justify-self: center;
-}
-[data-notice-style="words"] .notice-thing {
-  display: none;
-}
-[data-notice-style="words"] .notice .sign {
-  display: grid;
 }
 [data-motion="on"] .notice-thing {
   animation: show-thing 0.7s cubic-bezier(0.18, 0.9, 0.3, 1) backwards;

@@ -3,8 +3,6 @@ import { readCode } from "../../../src/passport.js";
 import { $ } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { notify, settleNotices } from "../notices.js";
-import { STUDIO_KEY } from "../page.js";
-import { inStudio } from "../choices.js";
 import { tintPage } from "../tint.js";
 import { createProfile } from "./profile.js";
 import { drawSign } from "./scenery.js";
@@ -90,7 +88,7 @@ export function createHis({ store, server, tools, onDress, onDialog }) {
   }
   store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wardrobe.won", name)));
   window.addEventListener("storage", ({ key }) => {
-    if (key === (inStudio ? STUDIO_KEY : KEY) || key === null) store.reload();
+    if (key === KEY || key === null) store.reload();
   });
 
   return {

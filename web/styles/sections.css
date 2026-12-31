@@ -74,6 +74,14 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+/* On white, grey words that lie over a picture get lost: there they are dark, with a light edge, and the squares are paler. */
+[data-theme="light"] .dither {
+  opacity: 0.15;
+}
+[data-theme="light"] :is(.scroll-sign, #map-hint, .prove small, #about > .note, #rights .note) {
+  color: var(--ink);
+  text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
+}
 .fact b,
 .cards b {
   color: var(--say);

@@ -78,7 +78,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   /** The new page stands in its place, still covered. An IntersectionObserver would tell only when the turn is over. */
   const tell = () => dispatchEvent(new Event("pw:page"));
 
-  /** The old page leaves, `jump` scrolls while nothing is seen, then the new page comes, in the way that is its own. */
+  /** The old page leaves, `jump` scrolls while nothing is seen, then the new page comes. */
   function turn(dir, goal, jump) {
     clearTimeout(timer);
     turns.stop();
@@ -95,13 +95,12 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
       return;
     }
     busyUntil = performance.now() + REST;
-    const way = turns.way();
     root.dataset.turn = "leave";
-    turns.leave(way, chapters()[indexAt(places(), scrollY)], dir);
+    turns.leave(chapters()[indexAt(places(), scrollY)], dir);
     timer = setTimeout(() => {
       root.dataset.turn = "jump";
       jump();
-      turns.come(way, goal, dir);
+      turns.come(goal, dir);
       tell();
       timer = setTimeout(() => {
         turns.stop();
@@ -136,7 +135,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     const list = target.closest?.("[data-scrolls]");
     return list && list.scrollHeight > list.clientHeight + 1;
   };
-  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio") || inList(target);
+  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices") || inList(target);
 
   // Without movement the page scrolls as any page does. With it again, no chapter is left standing half in the window.
   still.addEventListener("change", () => {
@@ -184,7 +183,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   for (const chapter of every) heights.observe(chapter);
 
   addEventListener("wheel", (event) => {
-    if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #menu, #notices, #studio")) event.preventDefault();
+    if (document.querySelector("dialog[open]") && !event.ctrlKey && !event.target.closest?.("dialog, #menu, #notices")) event.preventDefault();
     if (still.matches && event.deltaY > 0 && atTheEnd() && !elsewhere(event.target)) {
       if (event.timeStamp - last.time > PAUSE) push();
       last.time = event.timeStamp;

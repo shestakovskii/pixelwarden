@@ -472,24 +472,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
     lane.way = { from, to, start: 0, pace: between(PACE), phase: Math.random() * 9 };
     lane.way.start = time - ((lane.known ? 0 : between(FIRST)) * a.distanceTo(b)) / lane.way.pace;
     lane.known = true;
-    box(lane, lane.wanted ? ready(lane.wanted) : choose());
-    lane.wanted = null;
-  }
-
-  /** The lane that is free, or the one whose thing has been there longest, free now. */
-  function emptyLane() {
-    const lane = lanes.find(({ item }) => !item) ?? lanes.toSorted((a, b) => a.way.start - b.way.start)[0];
-    if (lane.item) view.removeCloth(lane.item.mesh);
-    if (hovered === lane) hovered = null;
-    send(lane);
-    return lane;
-  }
-
-  /** This thing drifts by next, and at once: in place of the older one, from where its lane is in sight. */
-  function release(name) {
-    const lane = emptyLane();
-    lane.known = false;
-    lane.wanted = name;
+    box(lane, choose());
   }
 
   /** Where things drift: from the end of the words to the right end of the window. */
@@ -565,7 +548,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
       if (!lane.way) {
         lane.rest -= seconds;
         lane.radius = 0;
-        if (lane.known && lane.rest > 0 && !lane.wanted) continue;
+        if (lane.known && lane.rest > 0) continue;
         plan(lane, time);
       }
       const { item, way } = lane;
@@ -815,7 +798,7 @@ export function createClothes({ view, model, canHave, often, rarityOf, onWear, o
   }
 
   return {
-    setOutfit, grab, move, letGo, hit, release, push, fallThrough,
+    setOutfit, grab, move, letGo, hit, push, fallThrough,
     /** The middle of a thing that drifts by, as a point of the page, or null. */
     get inSight() {
       const seen = lanes.filter(({ item, grown }) => item && grown > 0.8).map(({ place }) => view.toPage(place));

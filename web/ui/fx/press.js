@@ -1,61 +1,20 @@
-// What a press on the page does. There are several ways, and each of them moves the squares under the hand, the letters
-// of the texts around it and the warden in its own manner.
+// Many quick presses on the page: the letters of the texts around the hand jump and show other signs for a moment.
 import { still } from "../motion.js";
-import { choices } from "../choices.js";
 import { sign } from "../letters.js";
-import { rowsBefore } from "../presses.js";
 
-const WAYS = ["hop", "blast", "pull", "glitch"];
 const MOST = 420; // letters that are loose at once, the nearest ones; farther away whole words move
 const AT_ONCE = 3; // movements of one part that may add up
 export const FLASH = 620; // ms a word keeps the colour
 const SPACE = /([^\S\u00a0\u202f]+)/; // where a line may break: all the spaces but the two that hold words together
 const JOINER = "\u2060"; // no line breaks here: next to a box of its own it could, next to a letter it could not
 
-/** The way of the presses that come now. */
-export const wayOfPress = () => (choices.press === "mix" ? WAYS[rowsBefore() % WAYS.length] : choices.press);
-
 const around = (size) => (Math.random() - 0.5) * 2 * size;
-/** How a letter moves: x and y lead from it to the hand, force is from 0 to 1. The frames begin and end where it was. */
-const MOVES = {
-  hop: (x, y, force) => {
-    const high = 8 + 26 * force * (0.6 + Math.random() * 0.4);
-    const tilt = around(24) * force;
-    return [
-      { transform: "none", easing: "cubic-bezier(0.1, 0.7, 0.4, 1)" },
-      { transform: `translate(${around(4)}px, ${-high}px) rotate(${tilt}deg)`, offset: 0.35, easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" },
-      { transform: "none", offset: 0.68, easing: "ease-out" },
-      { transform: `translateY(${-high * 0.2}px)`, offset: 0.84, easing: "ease-in" },
-      { transform: "none" },
-    ];
-  },
-  blast: (x, y, force) => {
-    const far = Math.hypot(x, y) || 1;
-    const reach = 14 + 80 * force;
-    return [
-      { transform: "none", easing: "cubic-bezier(0.05, 0.8, 0.3, 1)" },
-      { transform: `translate(${(-x / far) * reach + around(10)}px, ${(-y / far) * reach + around(10)}px) rotate(${around(90) * force}deg)`, offset: 0.3, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
-      { transform: `translate(${(x / far) * reach * 0.08}px, ${(y / far) * reach * 0.08}px)`, offset: 0.8 },
-      { transform: "none" },
-    ];
-  },
-  pull: (x, y, force) => {
-    const share = 0.12 + 0.5 * force;
-    // Not straight to the hand: it turns around it a little.
-    const [toX, toY] = [(x - y * 0.35) * share, (y + x * 0.35) * share];
-    return [
-      { transform: "none", easing: "cubic-bezier(0.5, 0, 0.6, 1)" },
-      { transform: `translate(${toX}px, ${toY}px) rotate(${50 * force}deg) scale(${1 - 0.4 * force})`, offset: 0.5, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
-      { transform: `translate(${-toX * 0.06}px, ${-toY * 0.06}px)`, offset: 0.85 },
-      { transform: "none" },
-    ];
-  },
-  glitch: (x, y, force) => {
-    const frame = () => ({ transform: `translate(${Math.round(around(3 + 9 * force))}px, ${Math.round(around(2 + 4 * force))}px)`, easing: "steps(1)" });
-    return [{ transform: "none", easing: "steps(1)" }, frame(), frame(), frame(), frame(), frame(), { transform: "none" }];
-  },
-};
-const LASTS = { hop: 760, blast: 900, pull: 880, glitch: 620 }; // ms
+/** How a letter moves; force is from 0 to 1. The frames begin and end where it was. */
+function shake(force) {
+  const frame = () => ({ transform: `translate(${Math.round(around(3 + 9 * force))}px, ${Math.round(around(2 + 4 * force))}px)`, easing: "steps(1)" });
+  return [{ transform: "none", easing: "steps(1)" }, frame(), frame(), frame(), frame(), frame(), { transform: "none" }];
+}
+const LASTS = 620; // ms
 
 const PLACES = ".top, [data-mood]"; // what a visitor can see at one time
 // Not to be taken apart: it has its letters already, or it is no text.
@@ -204,7 +163,6 @@ function disguise(part, width, delay) {
  * delayAt(x, y): ms until the ring is at a point, Infinity if it does not get there.
  */
 export function jolt({ x, y, strength, colour, delayAt }) {
-  const way = wayOfPress();
   // First every place is read, then the texts are taken apart, then everything is read once more and moves.
   const texts = textsInSight();
   const allWords = texts.flatMap((item) => item.words);
@@ -244,10 +202,10 @@ export function jolt({ x, y, strength, colour, delayAt }) {
     const [dx, dy] = [x - left, y - top];
     const force = (strength * share) / (1 + (Math.hypot(dx, dy) / 260) ** 2);
     moving.set(node, running + 1);
-    node.animate(MOVES[way](dx, dy, force), { duration: LASTS[way], delay, composite: "add" })
+    node.animate(shake(force), { duration: LASTS, delay, composite: "add" })
       .onfinish = () => moving.set(node, moving.get(node) - 1);
-    if (own && way === "glitch" && !disguised.has(node) && Math.random() < 0.3 + force) disguise(node, box.width, delay);
-    until = Math.max(until, performance.now() + delay + LASTS[way]);
+    if (own && !disguised.has(node) && Math.random() < 0.3 + force) disguise(node, box.width, delay);
+    until = Math.max(until, performance.now() + delay + LASTS);
   }
   for (const { node, box } of flashes) {
     const delay = delayAt(...middle(box));

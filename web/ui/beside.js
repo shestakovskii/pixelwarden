@@ -53,7 +53,7 @@ document.addEventListener("pointerdown", ({ target, clientX, clientY }) => {
 document.addEventListener("click", ({ target, clientX, clientY }) => {
   if (press && (press.spent || Math.hypot(clientX - press.x, clientY - press.y) > 6)) return;
   const dialog = openOne();
-  if (!dialog || !target.closest?.("#stage, #backdrop, html") || target.closest("dialog, .top, #notices, #studio, .metal, button, a")) return;
+  if (!dialog || !target.closest?.("#stage, #backdrop, html") || target.closest("dialog, .top, #notices, .metal, button, a")) return;
   const { left, right, top } = $("warden").getBoundingClientRect();
   if (clientX < left || clientX > right || clientY < top - 90) dialog.close();
 });

@@ -92,6 +92,20 @@
   shape-rendering: crispEdges;
   filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.25));
 }
+/* On a small card it would touch the sum, so it stands at the other side. */
+@media (max-width: 860px) {
+  .face {
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .face-chip {
+    position: absolute;
+    top: 50px;
+    right: 18px;
+    width: 44px;
+    height: 32px;
+    margin: 0;
+  }
+}
 .face-balance {
   font-family: var(--font);
   align-self: end;

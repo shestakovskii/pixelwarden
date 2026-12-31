@@ -1,6 +1,5 @@
 // His wardrobe in the profile: the fitting room, and below it everything there is with the way to get it.
-// Also the way to dress him without a mouse. The other two ways to show it are in choices.js.
-import { choices } from "../choices.js";
+// Also the way to dress him without a mouse.
 import { $, button as labelledButton, element, labelled, pixels } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { paintWhenSeen } from "../seen.js";
@@ -77,7 +76,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
       return item;
     }));
     const panel = element("div");
-    panel.append(labelled(`wardrobe.tab.${name}`, { class: "shelf-title", "aria-hidden": "true" }, "p"), all);
+    panel.append(all);
     return panel;
   };
   const panels = Object.entries(TABS).map(([name, slots]) => [name, { panel: panelOf(name, slots), key: `wardrobe.tab.${name}` }]);
@@ -88,13 +87,6 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
   const summary = element("summary");
   const everything = element("details", "", { class: "all-things" });
   everything.append(summary, list, ...panels.map(([, { panel }]) => panel));
-  const arrange = () => {
-    everything.open = choices.wardrobe !== "fitting";
-    fitting.node.hidden = everything.open;
-  };
-  choices.addEventListener("change", arrange);
-  arrange();
-
   // --- The lock and his usual look ---
   const locked = element("input", "", { type: "checkbox", name: "locked", "aria-describedby": "lock-note" });
   locked.addEventListener("change", () => store.update({ locked: locked.checked }));

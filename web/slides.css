@@ -242,6 +242,8 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 }
 #story-steps .run-steps li {
   --tone: var(--blue);
+  --plate-light: var(--lamp);
+  --plate-deep: var(--lamp-deep);
   --tile: clamp(42px, 3.2vw, 60px);
   display: flex;
   flex-wrap: wrap;
@@ -269,11 +271,13 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   place-items: center;
   width: var(--tile);
   height: auto;
-  /* Dark brushed metal with a little of the colour of the step: fine scratches from top to bottom, and no gleam. */
-  background: var(--brushed), linear-gradient(180deg, color-mix(in srgb, var(--tone) 34%, #1a1e29), color-mix(in srgb, var(--tone) 16%, #0c0e14));
-  background-blend-mode: overlay, normal;
-  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8);
-  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--tone) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  /* Made like the card of a wallet, see .face in card.css: its light, its pattern (plates.js) and its colour; the number is cut into it. */
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.26), transparent 70%),
+    var(--plate, linear-gradient(transparent)) center / 520px 480px,
+    linear-gradient(120deg, color-mix(in srgb, var(--plate-deep) 88%, black), color-mix(in srgb, var(--plate-deep) 34%, black));
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.72), 0 1px 0 rgb(255 255 255 / 0.3);
+  box-shadow: inset -2px 0 0 var(--plate-light);
   color: #fff;
   font: 800 clamp(26px, 2.2vw, 42px) / 1 var(--font); /* in the pixel font the 5 looks like an S */
 }
@@ -296,6 +300,9 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
 }
 #story-steps .run-steps li.harm {
   --tone: var(--danger);
+  --plate: var(--plate-red);
+  --plate-light: #ff6b6b;
+  --plate-deep: #b3203a;
   border-image-source: var(--metal-red);
 }
 #story-steps .run-steps li > a {

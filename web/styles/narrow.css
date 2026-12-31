@@ -1,45 +1,11 @@
 /* ---- Narrow screens ---- */
 
-/* The looks of the menu, see choices.js. Glide is the one above. */
 @media (min-width: 1101px) {
   #menu .panel {
     min-width: 350px;
   }
   #menu .lang .panel {
     min-width: 260px;
-  }
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel {
-    position: fixed;
-    top: var(--bar);
-    right: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px 18px;
-    padding: 24px var(--edge) 30px;
-    border-bottom: 2px solid var(--blue);
-    background: var(--bg);
-  }
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel[hidden],
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel::before,
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel::after,
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel > canvas,
-  [data-menu-style="list"] #menu .panel small {
-    display: none;
-  }
-  [data-menu-style="wide"] #menu .drop:not(.lang) .panel a {
-    align-items: start;
-    padding-block: 14px;
-    font-size: 16px;
-    white-space: normal;
-  }
-  [data-menu-style="wide"] .drop:not(.lang):has(> .panel:not([hidden], .is-closing))::after {
-    height: 20px;
-  }
-  [data-menu-style="list"] #menu .panel {
-    min-width: 220px;
-  }
-  [data-menu-style="list"] #menu .panel a {
-    padding-block: 6px;
   }
 }
 /* Every entry in one line, in the longest language too. */

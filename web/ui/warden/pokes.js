@@ -1,6 +1,6 @@
 // What happens to him when somebody presses again and again. Each of these is only a way to move what he has already:
 // his head, his shoulders and the effects of figure.js. At its first and at its last moment each one leaves him as he was.
-const STAGES = [6, 10, 15]; // the presses in a row that set something off: one of WAYS, then STORY
+const STAGES = [6, 10, 15]; // the presses in a row that set something off: one of FIRST, then STORY
 const STAY = [Infinity, 700, 1500]; // ms: so long at least the one before is seen, however fast the presses come
 const FADE = 320; // ms from the one into the next
 const ROUND = Math.PI * 2;
@@ -34,8 +34,6 @@ export const POKES = {
     const much = hold(share);
     return { head: [0, (Math.sin(share * ROUND * 8) * 0.12 - 0.16) * much, swing(share, 2) * 0.1 * much], lift: Math.abs(swing(share, 4)) * 2.6 * much };
   } },
-  burst: { ms: 1500, signs: "*.:*:.*", act: (share) => ({ morph: share }) },
-  crumble: { ms: 2600, signs: "###::..", act: (share) => ({ head: [-0.25 * hold(share, 0.3, 0.7), 0, 0], effects: { scatter: hold(share, 0.35, 0.6) } }) },
   glitch: { ms: 1500, signs: "0x?!#%", act: (share) => {
     const much = hold(share, 0.05, 0.9);
     const on = jump(share, 17, 3) > -0.2 ? 1 : 0;
@@ -46,16 +44,10 @@ export const POKES = {
     const down = part(share, 0, 0.12) * (1 - part(share, 0.78, 0.88));
     return { head: [swing(share, 9) * 0.14 * hold(Math.max(share * 5 - 4, 0), 0.2, 0.5), 0.3 * down, 0.2 * down], effects: { sleep: down } };
   } },
-  rings: { ms: 2100, signs: "((o))", act: (share) => ({ wave: share < 1 ? (share * 3) % 1 : 0, effects: { ripple: hold(share) } }) },
 };
 
-/** What the first presses set off, by the way of pressing, see fx/press.js. */
-export const WAYS = {
-  hop: ["laugh", "rings"],
-  blast: ["burst", "crumble"],
-  pull: ["rings", "laugh", "crumble"],
-  glitch: ["glitch", "angry", "laugh"],
-};
+/** One of these comes first. */
+export const FIRST = ["glitch", "angry", "laugh"];
 /** Whoever does not stop: his head begins to turn, and then he goes down. */
 export const STORY = ["dizzy", "faint"];
 
@@ -74,16 +66,16 @@ function blend(from, to, share) {
 /** onPoke(signs, ms): something begins to happen to him. */
 export function createPokes(onPoke = () => {}, random = Math.random) {
   let now = null; // { name, start, from }: from is the pose it began in
-  const row = { count: 0, before: 0, way: "blast" }; // before: these presses belong to a story that is over
+  const row = { count: 0, before: 0 }; // before: these presses belong to a story that is over
   let stage = 0;
-  const left = {}; // by the way: all of them come once before any comes again
+  let left = []; // all of FIRST come once before any comes again
   let last = null;
 
-  function next(way) {
-    if (!left[way]?.length) left[way] = WAYS[way];
-    const others = left[way].filter((name) => name !== last);
+  function next() {
+    if (!left.length) left = FIRST;
+    const others = left.filter((name) => name !== last);
     const name = others[Math.floor(random() * others.length)];
-    left[way] = left[way].filter((other) => other !== name);
+    left = left.filter((other) => other !== name);
     return name;
   }
   function poseAt(time) {
@@ -94,7 +86,7 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
   /** The next part of the story, if there were presses enough for it and the one before was seen. */
   function goOn(time) {
     if (stage === STAGES.length || row.count - row.before < STAGES[stage] || (now && time - now.start < STAY[stage])) return;
-    pokes.begin(stage ? STORY[stage - 1] : next(row.way), time);
+    pokes.begin(stage ? STORY[stage - 1] : next(), time);
     stage++;
   }
 
@@ -108,8 +100,8 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
       last = name;
       onPoke(POKES[name].signs, POKES[name].ms);
     },
-    /** count: this is so many presses in a row, way: one of WAYS. */
-    press(count, time, way) {
+    /** count: this is so many presses in a row. */
+    press(count, time) {
       if (count === 1) {
         row.before = 0;
         stage = 0;
@@ -119,7 +111,7 @@ export function createPokes(onPoke = () => {}, random = Math.random) {
         row.before = count - 1;
         stage = 0;
       }
-      Object.assign(row, { count, way });
+      row.count = count;
       goOn(time);
     },
     stop() {

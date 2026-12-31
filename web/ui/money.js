@@ -1,6 +1,4 @@
 // 5 XLM on their way from the payer to the shop, drawn in squares over the line between them.
-// What flies is a choice, see choices.js: tokens of the network, notes, signs of a dollar or plain coins.
-import { choices } from "./choices.js";
 import { $, element } from "./dom.js";
 import { t } from "./i18n/i18n.js";
 import { createPace, still } from "./motion.js";
@@ -11,16 +9,11 @@ const AFTER = 700; // ms for what follows: the coins come back, the sparks go ou
 const WORD = 2600; // ms the word stays
 const COUNT = 5; // one for each XLM
 // 1 is the tone of the payment, 2 the light of the metal, 3 the colour of the page, 4 the edge of what turns.
-const PICTURES = {
-  // A coin with the two strokes of the Stellar network.
-  xlm: [
-    "0000111110000", "0011222221100", "0122222222210", "0122222223310", "1222222332221", "1222233222331", "1223322233221",
-    "1332223322221", "1222332222221", "0133222222210", "0122222222210", "0011222221100", "0000111110000",
-  ],
-  notes: ["1111111111111", "1322223222231", "1222232322221", "1222322232221", "1222232322221", "1322223222231", "1111111111111"],
-  dollar: ["003333300", "033323330", "332222233", "322323223", "322323333", "332222233", "333323223", "322323223", "332222233", "033323330", "003333300"],
-  coins: ["01110", "12221", "12321", "12221", "01110"],
-};
+// A coin with the two strokes of the Stellar network.
+const COIN = [
+  "0000111110000", "0011222221100", "0122222222210", "0122222223310", "1222222332221", "1222233222331", "1223322233221",
+  "1332223322221", "1222332222221", "0133222222210", "0122222222210", "0011222221100", "0000111110000",
+];
 
 /** What becomes of a payment: the word, and whether the money passes. */
 const ENDS = {
@@ -176,7 +169,7 @@ export function createMoney() {
       timer = setTimeout(stop, (still.matches ? 0 : WAY) + WORD);
       if (still.matches) return say({ tone, ...rest });
       const place = board(tone);
-      const rows = PICTURES[choices.money];
+      const rows = COIN;
       const start = performance.now();
       const shop = $("figure-shop");
       let landed = 0;

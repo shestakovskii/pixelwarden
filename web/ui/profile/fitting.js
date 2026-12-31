@@ -1,6 +1,5 @@
 // The fitting room: one row for each kind of clothes, for his light and for whole looks. Arrows walk through what is his,
 // and he, standing next to the window, changes with every press.
-import { choices } from "../choices.js";
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { still } from "../motion.js";
@@ -43,7 +42,6 @@ export function createFitting({ store, warden }) {
     put: (value) => store.wear(slot, value),
     name: (value) => t(`wardrobe.${slot}.${value}`),
     ...kind(slot),
-    all: values.length,
     turns: true,
     draw: (canvas, value, angle) =>
       value ? warden.drawIcon(canvas, slot, value, angle) : drawEmpty(canvas, () => warden.drawIcon(canvas, slot, shapeOf[slot] ?? values[0])),
@@ -51,7 +49,6 @@ export function createFitting({ store, warden }) {
   const colour = {
     key: "wardrobe.tab.colours",
     values: () => Object.keys(COLOURS),
-    all: Object.keys(COLOURS).length,
     now: () => store.data.colour,
     put: (value) => store.dress(store.data.outfit, value),
     name: (value) => t(`wardrobe.colour.${value}`),
@@ -60,7 +57,6 @@ export function createFitting({ store, warden }) {
   const look = {
     key: "wardrobe.row.look",
     values: () => [null, ...Object.keys(LOOKS).filter((name) => Object.entries(LOOKS[name]).every((part) => his(...part)))],
-    all: Object.keys(LOOKS).length,
     // Something of his own making is none of them: undefined.
     now: () => (sameLook(store.data.outfit, {}) ? null : lookNamed(store.data.outfit)),
     put: (value) => store.dress(whole(LOOKS[value] ?? {})),
@@ -73,7 +69,6 @@ export function createFitting({ store, warden }) {
     key: "wardrobe.row.backdrop",
     free: true, // it is not on him, so the lock does not hold it
     values: () => BACKDROPS.filter((value) => his("backdrop", value)),
-    all: BACKDROPS.length,
     now: () => store.data.backdrop,
     put: (value) => store.update({ backdrop: value }),
     name: (value) => t(`wardrobe.backdrop.${value}`),
@@ -130,39 +125,28 @@ export function createFitting({ store, warden }) {
   const isHeld = (row) => store.data.locked && !row.free;
   const called = (row, value) => (value ? row.name(value) : t("wardrobe.nothing"));
   /** Something small that puts this value on him. */
-  function shortcut(row, value, attributes) {
-    const node = element("span", "", { title: called(row, value), ...attributes });
+  function shortcut(row, value) {
+    const node = element("span", "", { title: called(row, value) });
     node.addEventListener("click", () => isHeld(row) || row.put(value));
     return node;
   }
-  /** What stands at the right end of a row. */
-  const SIDES = {
-    /** The pictures of what the next presses bring. */
-    strip(row, values, at) {
-      const next = Array.from({ length: Math.min(NEXT, values.length - 1) }, (_, i) => values[(at + 1 + i) % values.length]);
-      return next.map((value) => {
-        const mark = `${value} ${store.data.colour}`;
-        if (!row.small.has(mark)) {
-          const canvas = element("canvas", "", { width: ICON, height: ICON });
-          const node = shortcut(row, value);
-          node.append(canvas);
-          paintWhenSeen(canvas, () => row.draw(canvas, value));
-          row.small.set(mark, node);
-        }
-        const node = row.small.get(mark);
-        node.title = called(row, value); // the language may be another one now
-        return node;
-      });
-    },
-    /** A square for each, in the colour of how rare it is. */
-    track: (row, values, at) => values.map((value, i) =>
-      shortcut(row, value, { class: i === at ? "fit-dot is-now" : "fit-dot", "data-rarity": (value && row.rarity?.(value)) || "common" })),
-    /** How many of all there are he has. */
-    count(row, values) {
-      const own = values.filter((value) => value !== null).length;
-      return [element("progress", "", { max: row.all, value: own }), element("b", `${own}/${row.all}`)];
-    },
-  };
+  /** At the right end of a row: the pictures of what the next presses bring. */
+  function nextOf(row, values, at) {
+    const next = Array.from({ length: Math.min(NEXT, values.length - 1) }, (_, i) => values[(at + 1 + i) % values.length]);
+    return next.map((value) => {
+      const mark = `${value} ${store.data.colour}`;
+      if (!row.small.has(mark)) {
+        const canvas = element("canvas", "", { width: ICON, height: ICON });
+        const node = shortcut(row, value);
+        node.append(canvas);
+        paintWhenSeen(canvas, () => row.draw(canvas, value));
+        row.small.set(mark, node);
+      }
+      const node = row.small.get(mark);
+      node.title = called(row, value); // the language may be another one now
+      return node;
+    });
+  }
 
   // The same words again would be read aloud again.
   const say = (node, text) => {
@@ -181,7 +165,7 @@ export function createFitting({ store, warden }) {
         arrow.setAttribute("aria-label", `${t(i ? "wardrobe.next" : "wardrobe.previous")}: ${t(key)}`);
         arrow.setAttribute("aria-disabled", String(isHeld(row) || values.length < 2));
       });
-      row.side.replaceChildren(...SIDES[choices.rows](row, values, values.indexOf(value)));
+      row.side.replaceChildren(...nextOf(row, values, values.indexOf(value)));
       const picture = `${value ?? (row.mixed && JSON.stringify(store.data.outfit))} ${store.data.colour}`;
       if (row.drawn === picture) continue;
       const isNew = row.drawn !== null;
@@ -195,7 +179,6 @@ export function createFitting({ store, warden }) {
     }
   }
 
-  choices.addEventListener("change", write);
   const root = element("div", "", { class: "fitting" });
   root.append(...rows.map(({ node }) => node));
   return {

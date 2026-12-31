@@ -17,13 +17,12 @@ export const timeTo = (far, reach) => (far < reach ? RING_LIFE * 1000 * lifeAt(f
 let last = 0;
 let row = 0;
 let large = 0; // when the last large ring began
-const now = { turn: -1, ring: null };
+const now = { ring: null };
 
 addEventListener("pointerdown", ({ clientX: x, clientY: y, button, pointerType, timeStamp }) => {
   if (button) return;
   row = timeStamp - last < ROW ? row + 1 : 1;
   last = timeStamp;
-  if (row === 1) now.turn++;
   now.ring = { x, y, reach: SMALL, strength: 0 };
   if (row < ENOUGH || pointerType === "touch") return;
   if (timeStamp - large < APART) {
@@ -38,5 +37,3 @@ addEventListener("pointerdown", ({ clientX: x, clientY: y, button, pointerType, 
 
 /** The ring of the press that is being handled: { x, y, reach, strength }, strength 0 for a small one. null: it sends none. */
 export const ringOfNow = () => now.ring;
-/** How many rows of presses there were before this one. */
-export const rowsBefore = () => Math.max(now.turn, 0);

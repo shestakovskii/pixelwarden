@@ -3,7 +3,6 @@ import { startCursor } from "./cursor.js";
 import { still as reduced } from "../motion.js";
 import { sign } from "../letters.js";
 import { startMetal } from "./metal.js";
-import { wayOfPress } from "./press.js";
 
 const FLIGHT = 420; // ms
 const CLEAR = 0.4; // how solid the squares are
@@ -24,28 +23,16 @@ function layerOfNow() {
 }
 
 const OUT = "cubic-bezier(0.1, 0.8, 0.3, 1)";
-/** The way of one square: x and y lead away from the point where it began. The names are those of press.js. */
-const FLIGHTS = {
-  blast: (x, y) => [
-    { transform: "translate(0, 0)", easing: OUT },
-    { transform: `translate(${x}px, ${y}px)`, offset: 0.7 },
-    { transform: `translate(${x}px, ${y}px) scale(0)` },
-  ],
-  hop: (x, y) => [
-    { transform: "translate(0, 0)", easing: OUT },
-    { transform: `translate(${x * 0.6}px, ${-Math.abs(y) - 16}px)`, offset: 0.45, easing: "cubic-bezier(0.6, 0, 0.9, 0.5)" },
-    { transform: `translate(${x}px, 34px) scale(0.4)` },
-  ],
-  pull: (x, y) => [
-    { transform: `translate(${x * 1.3}px, ${y * 1.3}px) scale(0)` },
-    { transform: `translate(${x - y * 0.4}px, ${y + x * 0.4}px)`, offset: 0.35, easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" },
-    { transform: "translate(0, 0) scale(0.3)" },
-  ],
-  glitch: (x, y) => [0.3, 1, 0.6, 1.2, 0.9].map((far) => ({ transform: `translate(${x * far}px, ${y * far * 0.4}px)`, easing: "steps(1)" })),
-};
+/** The way of one square and of one sign: x and y lead away from the point where it began. */
+const flyOut = (x, y) => [
+  { transform: "translate(0, 0)", easing: OUT },
+  { transform: `translate(${x}px, ${y}px)`, offset: 0.7 },
+  { transform: `translate(${x}px, ${y}px) scale(0)` },
+];
+const tremble = (x, y) => [0.3, 1, 0.6, 1.2, 0.9].map((far) => ({ transform: `translate(${x * far}px, ${y * far * 0.4}px)`, easing: "steps(1)" }));
 
-/** Throws a handful of squares out of a point. They are painted above the page and never move it. */
-export function burst(x, y, way = "blast") {
+/** Throws a handful of squares, or of signs, out of a point. They are painted above the page and never move it. */
+export function burst(x, y, signs = false) {
   if (reduced.matches || document.hidden) return;
   const layer = layerOfNow();
   const count = 10 + Math.floor(Math.random() * 7);
@@ -57,14 +44,14 @@ export function burst(x, y, way = "blast") {
     square.style.cssText =
       `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;` +
       `width:${size}px;height:${size}px;opacity:${CLEAR};background:var(${color})`;
-    if (way === "glitch") {
+    if (signs) {
       square.textContent = sign();
       square.style.cssText += `background:none;color:var(${color});font:700 ${size * 1.6}px/1 var(--font);opacity:0.8`;
     }
     const angle = ((i + Math.random() * 0.7) / count) * Math.PI * 2;
     const reach = 26 + Math.random() * 44;
     layer.append(square);
-    square.animate(FLIGHTS[way](Math.cos(angle) * reach, Math.sin(angle) * reach), {
+    square.animate((signs ? tremble : flyOut)(Math.cos(angle) * reach, Math.sin(angle) * reach), {
       duration: FLIGHT - Math.random() * 120,
       fill: "forwards",
     }).onfinish = () => square.remove();
@@ -74,10 +61,10 @@ export function burst(x, y, way = "blast") {
 function startBurst() {
   // A finger that lands to scroll is not a press, so touch waits for the click.
   document.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" && event.button === 0) burst(event.clientX, event.clientY, wayOfPress());
+    if (event.pointerType !== "touch" && event.button === 0) burst(event.clientX, event.clientY, true);
   });
   document.addEventListener("click", (event) => {
-    if (event.pointerType === "touch") burst(event.clientX, event.clientY, wayOfPress());
+    if (event.pointerType === "touch") burst(event.clientX, event.clientY, true);
   });
 }
 

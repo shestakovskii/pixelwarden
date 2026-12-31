@@ -31,7 +31,7 @@ const BAND_MS = 1150; // ...and it is over the end of him by then, although the 
 const FACE = { y: 5, radius: 15 }; // his outline, roughly: a head...
 const HEART = [0, -34, 14]; // the middle of his chest
 const CHEST = { side: 27, top: -22, low: -60 }; // ...and shoulders
-const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #studio, #map";
+const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #map";
 const WORD = "warden";
 const TAPS = 5;
 const QUICK = 10; // ms between two pictures of him at least: more than 60 to 80 a second nobody sees...
@@ -117,13 +117,12 @@ const STILL = {
  * hasSecret(): is there still a secret behind quick touches? It is found only once.
  * onTaps(left): he was touched; that many touches are left until the secret.
  * onPoke(signs, ms): he was pressed so often that something happens to him; signs: what the name plate says to it.
- * wayOfPress(): how the page answers quick presses now, see WAYS in pokes.js.
  * onTurn(longitude, latitude, led): the Earth shows this side now; led: because somebody has turned it, not by itself.
  * isWhole(outfit): are these clothes a whole set? It changes him a little.
  */
 export async function createWarden(container, {
   stage, world, longitude = 0, seeThrough = false, outfit: first = {}, colours = {}, canHave = () => true, often = () => 1, rarityOf = () => "common",
-  onWear = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onPoke = () => {}, wayOfPress = () => "blast", onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
+  onWear = () => {}, onDrop = () => false, seek = () => null, onPop = () => {}, hasSecret = () => true, onTaps = () => {}, onPoke = () => {}, onTurn = () => {}, onTop = () => {}, floor = () => innerHeight, isWhole = () => false,
 }) {
   const model = await loadModel();
   const outfit = Object.fromEntries(SLOTS.map((slot) => [slot, first[slot] || null]));
@@ -499,9 +498,8 @@ export async function createWarden(container, {
   function startle(x, y, count) {
     const strength = STARTLE[Math.min(count, STARTLE.length) - 1];
     if (!strength || still.matches || flat || !view || GONE.includes(moodName())) return;
-    const way = wayOfPress();
-    clothes.push(x, y, way === "pull" ? -strength : strength);
-    pokes.press(count, performance.now(), way);
+    clothes.push(x, y, strength);
+    pokes.press(count, performance.now());
     wake();
   }
 
@@ -702,12 +700,6 @@ export async function createWarden(container, {
       if (clothes) clothes.outlined = outlined;
     },
     react,
-    /** One of POKES happens to him now. */
-    poke(name) {
-      if (still.matches || flat || !view || GONE.includes(moodName())) return;
-      pokes.begin(name, performance.now());
-      wake();
-    },
     /** The page has no room for him: he is drawn no more until he comes back. */
     setAway(next) {
       if (next === away) return;
@@ -754,12 +746,6 @@ export async function createWarden(container, {
     /** The page turned down: what is falling just now goes on falling there. */
     fallThrough() {
       if (!flat && !still.matches) clothes?.fallThrough();
-    },
-    /** This thing, "slot.value", drifts by now. */
-    release(name) {
-      if (flat) return;
-      clothes?.release(name);
-      wake();
     },
     /** All his things fall from the sky. */
     rain() {
