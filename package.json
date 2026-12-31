@@ -18,22 +18,26 @@
     "watch": "node scripts/watch.js",
     "deploy": "node scripts/deploy.js",
     "test": "node --test",
+    "lint": "eslint .",
     "web": "vite web",
     "build": "vite build web"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@stellar/stellar-sdk": "17.5.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@albedo-link/intent": "0.13.0",
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource/pixelify-sans": "^6.0.0",
     "@paper-design/shaders": "^0.0.84",
     "@stellar/varial-sdk": "7.0.0",
+    "eslint": "^10.17.0",
     "flag-icons": "^7.10.0",
+    "globals": "^17.15.1",
     "qrcode-generator": "2.0.4",
     "three": "^0.188.0",
     "vite": "^8.4.6"
