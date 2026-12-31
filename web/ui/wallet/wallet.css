@@ -608,7 +608,7 @@ details[open] > form {
 
 .strip {
   position: relative;
-  padding: 4px var(--edge) 16px;
+  padding: 0 var(--edge);
   background: var(--bg);
   pointer-events: auto;
 }

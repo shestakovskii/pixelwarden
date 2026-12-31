@@ -165,10 +165,15 @@ export function createProfile({ store, readCode, tools, onOpen }) {
     return [page, { panel, key: `profile.tab.${page}` }];
   });
   let sawClothes = false;
+  let tabNow = 0;
   const { list, show, tabs } = createTabs(Object.fromEntries(panels), {
     label: "profile.title",
     onShow: (page) => {
       sawClothes ||= page === "wardrobe";
+      const at = Object.keys(pages).indexOf(page);
+      dialog.style.setProperty("--side", Math.sign(at - tabNow));
+      dialog.classList.toggle("is-turning", dialog.open && at !== tabNow);
+      tabNow = at;
       dialog.classList.toggle("is-full", !WITH_HIM.includes(page));
       if (dialog.open) onOpen(true);
     },

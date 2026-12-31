@@ -47,10 +47,11 @@
   <body>
     <!-- The flowers, then the warden's layer. #warden is only his place on the page: he is drawn over the whole layer. -->
     <canvas id="backdrop" aria-hidden="true"></canvas>
-    <!-- On the first page: the shield of the logo behind him (hero.js), and his name over the whole width, which shines through him (wordmark.js). -->
+    <!-- On the first page: the shield of the logo behind him (hero.js), before it his name over the whole width (wordmark.js). -->
     <div id="hero-back" aria-hidden="true">
-      <svg id="hero-shield" viewBox="0 0 32 32"></svg>
+      <canvas id="hero-shield"></canvas>
     </div>
+    <div id="hero-name-large" aria-hidden="true"><canvas id="hero-word"></canvas></div>
     <div id="stage">
       <div id="warden" role="img" aria-label="A guard made of pixels who follows your pointer" data-i18n-attr="aria-label:warden.alt"></div>
       <p id="plate">PixelWarden</p>
@@ -60,8 +61,6 @@
         <span data-i18n="wardrobe.onBoth">Bring it to the box on him, or to a lit letter of a heading.</span>
       </p>
     </div>
-
-    <div id="hero-name-large" aria-hidden="true"><canvas id="hero-word"></canvas></div>
 
     <header class="top">
       <a class="logo" href="#top">

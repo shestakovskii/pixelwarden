@@ -104,9 +104,9 @@
 
 .g-about-missing-title {
   margin: 0;
-  font-family: var(--pixel-font);
-  font-size: 28px;
-  font-weight: 500;
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
 }
@@ -126,12 +126,12 @@
   gap: 18px;
 }
 
-.g-about-box {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  margin-top: 2px;
-  display: block;
+.g-about-wait {
+  flex: none;
+  width: 18px;
+  height: 22px;
+  margin-top: 3px;
+  color: var(--blue);
 }
 
 .g-about-check-copy {

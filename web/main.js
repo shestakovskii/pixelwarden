@@ -11,6 +11,7 @@ import { drawShield } from "./ui/hero.js";
 import { startTilt } from "./ui/tilt.js";
 import { startDither } from "./ui/dither.js";
 import { startCopying } from "./ui/copy.js";
+import { createOnward } from "./ui/onward.js";
 import { $ } from "./ui/dom.js";
 import { overGlobe } from "./ui/flights.js";
 import { burst, initFx } from "./ui/fx/fx.js";
@@ -132,7 +133,7 @@ startCopying();
 createChip($("wallet-chip"), () => registeredHere(browserStorage()));
 createLedgerLine($("ledger"), testnet.server);
 decorate("The name behind him", () => createWordmark($("hero-word"), store));
-decorate("The shield behind him", drawShield);
+decorate("The shield behind him", () => drawShield(store));
 
 const his = createHis({
   store,
@@ -232,6 +233,7 @@ pages = createPages({
   },
   onPush: createSprouts($("sprouts")),
 });
+createOnward(pages);
 if (sent.has("contract")) pages.open($("check-answer"));
 
 await decorate("The warden", startWarden);

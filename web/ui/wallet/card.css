@@ -12,7 +12,7 @@
 .tilt > .face {
   transform: rotateX(calc(var(--turn-y) * -1 * var(--most))) rotateY(calc(var(--turn-x) * var(--most)));
 }
-/* The light on it, and the parts that lie higher. */
+/* The light on it. */
 .tilt > .face::before {
   content: "";
   position: absolute;
@@ -20,21 +20,22 @@
   z-index: -1;
   background: radial-gradient(circle at calc(50% + var(--turn-x) * 50%) calc(40% + var(--turn-y) * 50%), rgb(255 255 255 / 0.26), transparent 55%);
 }
-.tilt :is(.face-chip, .face-balance) {
-  translate: calc(var(--turn-x) * 9px) calc(var(--turn-y) * 9px);
+/* All that is written on it is cut into it: a dark edge above, a light one below; they go with the light. */
+.face :is(.face-top, .face-balance, .face-address, .face-foot) {
+  --x: calc(var(--turn-x, 0) * -1px);
+  color: color-mix(in srgb, var(--card) 14%, white);
+  text-shadow:
+    var(--x) calc(-1px - var(--turn-y, 0) * 0.6px) 0 rgb(0 0 0 / 0.72),
+    calc(var(--x) * -1) calc(1px - var(--turn-y, 0) * 0.6px) 0 rgb(255 255 255 / 0.3);
 }
-.tilt :is(.face-top, .face-address, .face-foot) {
-  translate: calc(var(--turn-x) * 5px) calc(var(--turn-y) * 5px);
+.face-chip {
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.25));
 }
-/* What it is, on a label that can be read on any pattern. */
 .face .face-tag.face-tag {
   align-self: center;
-  padding: 3px 12px 4px;
-  --px: 2px;
-  clip-path: var(--steps);
-  background: #fff;
-  color: var(--card-deep);
-  font-weight: 700;
+  font: 700 clamp(13px, 1vw, 16px) / 1.2 var(--font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .face {

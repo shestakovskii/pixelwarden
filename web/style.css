@@ -1264,7 +1264,7 @@ h1 > span + span {
   flex-direction: column;
   width: var(--column);
   min-height: 100svh;
-  padding: calc(var(--bar) + var(--head)) 0 clamp(14px, 6svh - 32px, 48px);
+  padding: calc(var(--bar) + var(--head)) 0 clamp(30px, 6svh - 24px, 48px); /* the sign of onward.js stands in it */
   scroll-margin-top: calc(-1 * var(--bar));
 }
 html {
@@ -1272,15 +1272,20 @@ html {
   scroll-padding-top: var(--bar);
 }
 /* "01 Product": where in the page this is. */
+/* The number, the words and the line stand on one axis: each is as high as its large letters. */
 .mark {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
+  min-height: 32px;
   margin-bottom: var(--gap-mark);
   color: var(--ink);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.2;
+}
+.mark > * {
+  text-box: trim-both cap alphabetic;
 }
 .mark b {
   color: var(--blue);
@@ -1343,7 +1348,6 @@ html {
   content: "";
   flex: 1;
   height: 4px;
-  margin-bottom: calc(0.36em - 2px); /* it stands on the line of the letters: the middle of the large ones */
   background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
   mask: linear-gradient(90deg, #000, transparent);
 }
@@ -2674,7 +2678,7 @@ footer {
 .chapter > .strip {
   position: relative;
   margin-top: 24px;
-  padding: 16px var(--edge) 12px;
+  padding: 16px var(--edge) 0;
   background: var(--bg);
 }
 /* It ends in loose squares, as the bar at the top does. */
@@ -2747,7 +2751,7 @@ footer {
   align-items: center;
   gap: 4px 22px;
   margin-top: 14px;
-  padding-top: 12px;
+  padding-block: 12px;
   border-top: 2px solid var(--line);
   color: var(--soft);
   font-size: 15px;
@@ -2786,9 +2790,9 @@ footer {
   margin-inline-end: auto;
 }
 /* On the page Wallet nothing stands above it that it had to be parted from. */
+/* The strip has only its last line: as much room above it as below. */
 .strip > .foot-end:first-child {
   margin-top: 0;
-  padding-top: 0;
   border-top: 0;
 }
 
@@ -2834,12 +2838,25 @@ pw-letter {
   max-height: none;
   margin: 0;
   padding: var(--pad);
-  overflow: auto;
+  overflow: hidden auto;
   border: 2px solid var(--blue);
   border-image: var(--metal) 1;
   background: color-mix(in srgb, var(--bg) 88%, transparent) padding-box;
   color: var(--ink);
   overscroll-behavior: contain;
+}
+/* From one tab to another it gets wider or narrower, and what is on the new one comes from the side of its tab. */
+[data-motion="on"] .sheet[open] {
+  transition: width 0.42s cubic-bezier(0.3, 0.1, 0.15, 1), height 0.42s cubic-bezier(0.3, 0.1, 0.15, 1);
+}
+[data-motion="on"] .sheet.is-turning > [role="tabpanel"] {
+  animation: tab-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--side, 1) * 72px) 0;
+  }
 }
 .sheet::backdrop {
   background: none;
@@ -4354,7 +4371,7 @@ label.switch {
     padding-inline-start: 8px;
   }
   .chapter {
-    padding-bottom: 24px;
+    padding-bottom: 30px;
   }
   dl {
     grid-template-columns: 1fr;

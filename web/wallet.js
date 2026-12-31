@@ -17,6 +17,7 @@ import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
+import { createOnward } from "./ui/onward.js";
 import { createPages } from "./ui/pages.js";
 import { createHis } from "./ui/profile/his.js";
 import { ProfileStore } from "./ui/profile/store.js";
@@ -179,6 +180,7 @@ pages = createPages({
     if (dir > 0) warden?.fallThrough();
   },
 });
+createOnward(pages);
 await decorate("The warden", async () => {
   const { createWarden } = await import("./ui/warden/warden.js");
   warden = await createWarden($("warden"), {

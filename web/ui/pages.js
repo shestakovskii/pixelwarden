@@ -276,6 +276,15 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     dispatchEvent(new Event("pw:pages"));
   }
   return {
+    /** Is this the end of a page, with one more after it? The secret one does not count. */
+    get atEnd() {
+      const all = places();
+      const at = indexAt(all, scrollY);
+      return Math.abs(scrollY - all[at].end) < 24 && at < chapters().filter((chapter) => chapter !== secret).length - 1;
+    },
+    next() {
+      if (performance.now() >= busyUntil) turnBy(1);
+    },
     /** Something is on this page now: it turns to it. */
     open(page) {
       put(page, false);
