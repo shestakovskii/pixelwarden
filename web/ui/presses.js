@@ -1,8 +1,8 @@
 // Presses that come quickly one after another belong together. The first ones send a small ring through the backdrop;
 // who goes on sends rings over the whole window, and everything moves when the ring gets there, see wave.js.
-const ROW = 900; // ms from one press to the next that still belong together
-const ENOUGH = 4; // from this press on
-const WILD = 10; // and at this one it shakes as strongly as it can
+const ROW = 600; // ms from one press to the next that still belong together
+const ENOUGH = 5; // from this press on
+const WILD = 12; // and at this one it shakes as strongly as it can
 const SMALL = 640; // px that the ring of a single press runs
 const APART = 230; // ms between two large rings: each one can be told from the next
 

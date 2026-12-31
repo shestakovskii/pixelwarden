@@ -1,6 +1,7 @@
 @import "@fontsource/pixelify-sans/500.css";
 @import "@fontsource/pixelify-sans/700.css";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/archivo/wght.css";
 
 /* ---- Black by default, white on request, one blue ---- */
 
@@ -9,7 +10,7 @@
   --bg: #000000;
   --surface: #0b0b0d;
   --ink: #f2f3f5;
-  --soft: #a0a4ad;
+  --soft: #bcc0ca;
   --line: #24262c;
   /* The colour of his light, on black and on white: the same pairs as COLOURS in ui/profile/things.js. */
   --lamp: #4c82ff;
@@ -21,11 +22,15 @@
   /* Frames: the metal of the buttons, standing still. metal.js lays the moving one over it where it can. */
   --metal: linear-gradient(100deg, var(--button), var(--rim) 30%, var(--button) 55%, var(--rim) 78%, var(--button));
   --silver: linear-gradient(100deg, #757b88, #f1f4f9 30%, #757b88 55%, #f1f4f9 78%, #757b88);
+  --metal-red: linear-gradient(100deg, color-mix(in srgb, var(--danger) 55%, black), color-mix(in srgb, var(--danger) 60%, white) 30%, color-mix(in srgb, var(--danger) 55%, black) 55%, color-mix(in srgb, var(--danger) 60%, white) 78%, color-mix(in srgb, var(--danger) 55%, black));
+  /* An arrow of squares, one of a row that points the way. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1v1h1v1h-1v1h-1v1h-2v-1h1v-1h1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
   --metal-quiet: linear-gradient(100deg, var(--line), var(--soft) 30%, var(--line) 55%, var(--soft) 78%, var(--line));
-  --flowers: 0.32; /* how clear the flowers behind the page are */
+  --flowers: 0.24; /* how clear the flowers behind the page are */
   --flowers-quiet: #6b7a99; /* and their colour behind the words */
-  --neon: 0 0 6px color-mix(in srgb, var(--blue) 52%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 32%, transparent);
+  --neon: 0 0 6px color-mix(in srgb, var(--blue) 33%, transparent), 0 0 26px color-mix(in srgb, var(--blue) 20%, transparent);
   --font: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-font: "Archivo Variable", system-ui, "Segoe UI", sans-serif; /* sentences; --font is for addresses, code and numbers */
   --pixel-font: "Pixelify Sans", system-ui, sans-serif;
 
   --bar: 68px;
@@ -111,7 +116,7 @@
   --silver: linear-gradient(100deg, #5b616d, #c3c9d4 30%, #5b616d 55%, #c3c9d4 78%, #5b616d);
   --blue: var(--lamp-deep);
   --danger: #bd1230;
-  --flowers: 0.267;
+  --flowers: 0.2;
   --flowers-quiet: #6d7a93;
   --neon: 0 0 transparent;
 }
@@ -134,7 +139,7 @@ body {
   margin: 0;
   padding-top: var(--bar);
   color: var(--ink);
-  font: 16px/1.7 var(--font);
+  font: 16px/1.7 var(--text-font);
   overflow-wrap: break-word;
 }
 h1,
@@ -154,7 +159,7 @@ h2 {
   font-variant-ligatures: none; /* its "fi" reads as an A */
 }
 h3 {
-  font: 700 18px/1.4 var(--font);
+  font: 700 18px/1.4 var(--text-font);
 }
 a {
   color: inherit;
@@ -179,7 +184,7 @@ a:hover {
 .note,
 .optional {
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 .note {
   max-width: 68ch;
@@ -254,7 +259,7 @@ button,
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 15px/1.3 var(--font);
+  font: 600 15px/1.3 var(--text-font);
   text-align: center;
 }
 /* The shape is painted behind the text, so the focus outline is not clipped. */
@@ -307,7 +312,7 @@ dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"]):disabled::be
 }
 .metal.small {
   padding: 11px 18px;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
 }
 /* The rim: a gradient that metal.js covers with a canvas of moving metal. */
@@ -372,13 +377,16 @@ canvas.rim-line[hidden],
 .tripped > canvas.rim-line,
 .wire:is([data-state="tripped"], [data-state="held"], [data-state="open"]) #figure-shop > canvas.rim-line,
 .notice.bad > canvas.rim-line,
-.thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line {
+.thing[data-rarity]:not([data-rarity="common"]) > canvas.rim-line,
+[data-metal]:is(.harm, .gone) > canvas.rim-line,
+#story:not(.is-told) .lanes canvas.rim-line {
   display: none !important; /* red and the colours of rare things say something, the metal does not */
 }
 .figure > canvas.rim-line.rim-line,
 #own-file > canvas.rim-line.rim-line,
 #passport > canvas.rim-line.rim-line,
 .notice > canvas.rim-line.rim-line,
+[data-metal] > canvas.rim-line.rim-line,
 :is(.thing, .looks li, .tabs button, .fit-row) > canvas.rim-line.rim-line {
   --out: 2px;
 }
@@ -398,16 +406,6 @@ canvas.rim-line[hidden],
 }
 [data-theme="light"] :is(main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])) > canvas.rim-line.rim-line {
   filter: grayscale(1) brightness(0.78);
-}
-/* A sheet scrolls and its frame stays. */
-.sheet > canvas.rim-line.rim-line {
-  position: sticky;
-  inset: auto;
-  top: calc(-1 * var(--pad));
-  z-index: 2;
-  width: calc(100% + 2 * var(--pad));
-  height: var(--high);
-  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(var(--pad) - var(--high));
 }
 
 .quiet:disabled {
@@ -507,7 +505,7 @@ button.example:hover {
   padding: 4px 10px;
   background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 2px 100% no-repeat, linear-gradient(var(--line), var(--line)) 100% 0 / 2px 100% no-repeat;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .net::before {
@@ -532,7 +530,7 @@ button.example:hover {
   min-width: 44px;
   min-height: 44px;
   padding: 9px 13px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
 }
 /* Under the pointer, and while its panel is open, a button gets the same stepped shape as everything else. */
@@ -671,7 +669,7 @@ button.example:hover {
   width: 100%;
   min-height: 44px;
   padding: 9px 14px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.35;
   text-align: start;
@@ -698,7 +696,7 @@ button.example:hover {
 .panel small {
   margin-top: 1px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
 }
 .panel [aria-current="true"],
@@ -806,7 +804,7 @@ html[data-away] #stage {
   z-index: 2; /* what drifts by goes behind the words */
   padding: 0 16px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
   text-align: center;
   pointer-events: none;
   transition: opacity 0.4s;
@@ -1014,7 +1012,7 @@ html[data-chapter="hero"]:not(.is-profile) #backdrop {
   opacity: 0.22;
 }
 html[data-chapter="hero"]:not(.is-profile) #plate,
-html[data-loose] #plate {
+html:is([data-loose], [data-away]) #plate {
   opacity: 0;
 }
 @media (min-width: 861px) {
@@ -1037,7 +1035,7 @@ html[data-loose] #plate {
   margin-top: auto;
   padding: 10px 18px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
   pointer-events: auto;
 }
@@ -1075,7 +1073,7 @@ html[data-loose] #plate {
 }
 .badge {
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 h1 {
   margin: 14px 0 22px;
@@ -1102,7 +1100,7 @@ h1 > span + span {
   margin-top: 14px;
   padding-left: 12px;
   border-left: 4px solid var(--danger);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   text-decoration: none;
 }
@@ -1248,13 +1246,13 @@ h1 > span + span {
 }
 #lever-play {
   padding: 4px 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 /* Three lines, however many the sentence needs: nothing jumps while it plays. */
 #lever-text {
   min-height: calc(3 * 1.4em);
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
 }
 #lever-text .optional {
@@ -1329,7 +1327,7 @@ html {
   min-height: 20px;
   margin: 12px 0 0;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .ledger:not(:empty)::before {
@@ -1347,8 +1345,8 @@ html {
 .mark::after {
   content: "";
   flex: 1;
-  align-self: center;
   height: 4px;
+  margin-bottom: calc(0.5ex - 2px); /* it stands on the line of the letters: the middle of the small ones */
   background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
   mask: linear-gradient(90deg, #000, transparent);
 }
@@ -1599,7 +1597,7 @@ html {
 .has-figures .party-note {
   display: block;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.3;
   overflow-wrap: anywhere;
   text-align: center;
@@ -1655,20 +1653,15 @@ html {
   color: var(--soft);
 }
 .beam i {
-  height: 8px;
-  background: linear-gradient(90deg, currentColor 50%, transparent 0) 0 0 / 16px 8px round;
-}
-.wire[data-state="ok"] .beam i {
-  background-image: linear-gradient(90deg, var(--button), var(--rim) 4px, var(--button) 8px, transparent 0);
+  height: 15px;
+  background: currentColor;
+  mask: var(--chevron) 0 50% / 24px 15px round;
 }
 .wire[data-state="idle"] .beam {
   opacity: 0.55;
 }
 .wire[data-state="ok"] .beam {
   color: var(--blue);
-}
-.beam i {
-  filter: drop-shadow(0 0 5px currentColor);
 }
 /* The money on its way, see money.js. */
 .has-figures .beam {
@@ -1706,7 +1699,7 @@ html {
 }
 @keyframes flow {
   to {
-    background-position-x: 16px;
+    mask-position: 24px 50%;
   }
 }
 .wire:is([data-state="tripped"], [data-state="open"]) .beam {
@@ -1720,6 +1713,7 @@ html {
   position: relative;
   height: 48px;
   background: none;
+  mask: none;
 }
 .wire:is([data-state="tripped"], [data-state="held"]) .beam i:nth-child(2)::before {
   position: absolute;
@@ -1768,7 +1762,7 @@ html {
   clip-path: var(--steps);
   background: var(--button);
   color: #fff;
-  font: 700 clamp(16px, 1.4vw, 20px) / 1.3 var(--font); /* in the pixel font the 5 looks like an S */
+  font: 700 clamp(16px, 1.4vw, 20px) / 1.3 var(--text-font); /* in the pixel font the 5 looks like an S */
 }
 [data-motion="on"] .wire[data-state="held"] ~ .wire-label {
   animation: plate-in 0.35s steps(5);
@@ -1840,19 +1834,20 @@ html {
 }
 .lanes li {
   --tone: var(--line);
-  padding: 8px 12px 10px;
-  border-top: 4px solid var(--tone);
+  position: relative;
+  padding: 8px 14px 10px;
+  border: 2px solid var(--tone);
   background: color-mix(in srgb, var(--tone) 12%, var(--bg));
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .lanes .kept {
   --tone: var(--blue);
   border-image: var(--metal) 1;
-  border-image-width: 4px 0 0;
 }
 .lanes .gone {
   --tone: var(--danger);
+  border-image: var(--metal-red) 1;
 }
 .lanes b {
   display: block;
@@ -1948,7 +1943,7 @@ html {
   box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 60%, transparent);
 }
 .run-steps a {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
 }
 .run-steps code,
@@ -1956,12 +1951,12 @@ html {
   grid-column: 1 / -1;
 }
 .run-steps code {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .run-steps.compact li {
   padding-bottom: 9px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .run-steps.compact .statuses {
@@ -1983,7 +1978,7 @@ html {
   padding: 1px 8px 1px 1px;
   border: 2px solid; border-image: var(--metal-quiet) 1;
   color: var(--soft);
-  font: 500 13px/1.4 var(--font);
+  font: 500 14px/1.4 var(--text-font);
 }
 .status b {
   color: var(--ink);
@@ -2058,7 +2053,7 @@ input:not([type="checkbox"], [type="file"]) {
     linear-gradient(var(--bg), var(--bg)) padding-box,
     var(--metal-quiet) border-box;
   color: var(--ink);
-  font: 16px var(--font);
+  font: 16px var(--text-font);
 }
 input:not([type="checkbox"], [type="file"]):is(:hover, :focus) {
   background:
@@ -2082,7 +2077,7 @@ form button {
   padding: 9px 12px;
   border: 2px solid var(--danger);
   background: var(--bg);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .field-error:empty {
@@ -2302,7 +2297,7 @@ dd p {
 .record summary {
   width: fit-content;
   padding-block: 8px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--blue);
@@ -2400,7 +2395,7 @@ dd p {
 }
 .world-foot p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -2460,7 +2455,7 @@ dd p {
   align-items: baseline;
   gap: 14px;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
 }
 /* A card over a gradient made of squares. dither.js draws it. */
@@ -2629,7 +2624,7 @@ dd p {
 .prove small {
   grid-column: 1 / -1;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .numbers {
@@ -2643,7 +2638,7 @@ dd p {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
 }
 #about .limits {
@@ -2742,7 +2737,7 @@ footer {
 .foot-links h3 {
   margin: 0 0 4px;
   color: var(--soft);
-  font: 500 14px/1.4 var(--font);
+  font: 500 15px/1.4 var(--text-font);
 }
 .foot-links a {
   padding: 3px 0;
@@ -2763,7 +2758,7 @@ footer {
   padding-top: 10px;
   border-top: 2px solid var(--line);
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 #garden-page > #garden {
@@ -2814,10 +2809,6 @@ pw-letter {
   background: color-mix(in srgb, var(--bg) 88%, transparent) padding-box;
   color: var(--ink);
   overscroll-behavior: contain;
-}
-.sheet:has(> .rim-line:not([hidden])) {
-  border-color: transparent;
-  border-image-source: none;
 }
 .sheet::backdrop {
   background: none;
@@ -2912,7 +2903,7 @@ pw-letter {
   gap: 6px;
   min-width: 0;
   padding: 16px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.35;
 }
 .cards .bad b {
@@ -2926,7 +2917,7 @@ pw-letter {
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
   max-width: 420px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.2;
   text-align: center;
 }
@@ -2981,7 +2972,7 @@ pw-letter {
   width: 100%;
   margin-top: 18px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 .events th {
   color: var(--soft);
@@ -3102,7 +3093,7 @@ label .note {
 }
 .watched .quiet {
   padding-inline: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
 }
 label.switch {
@@ -3156,7 +3147,7 @@ label.switch {
   border: 2px solid; border-image: var(--metal-quiet) 1;
   background: transparent;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 .tabs button:hover {
   color: var(--ink);
@@ -3193,7 +3184,7 @@ label.switch {
 }
 .fit-label {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.25;
 }
 .fit-arrow {
@@ -3319,7 +3310,7 @@ label.switch {
 .all-things summary {
   padding: 10px 0;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
 }
 .all-things summary:hover {
@@ -3342,7 +3333,7 @@ label.switch {
   display: block;
   margin-top: 14px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 [data-wardrobe-style="shelves"] #wardrobe ul {
   grid-auto-columns: 124px;
@@ -3389,12 +3380,12 @@ label.switch {
   filter: drop-shadow(0 0 1px var(--soft)) drop-shadow(0 0 1px var(--soft));
 }
 .thing-name {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.3;
 }
 .thing-line {
   color: var(--soft);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
 }
 .thing[data-rarity]:not([data-rarity="common"]) {
@@ -3815,12 +3806,12 @@ label.switch {
   }
   .run-steps li {
     padding-bottom: 14px;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
   }
   .run-steps.compact li {
     padding-bottom: 5px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .ways {
     gap: 12px;
@@ -3871,7 +3862,7 @@ label.switch {
     place-self: start end;
     min-height: 0;
     margin-top: -5px; /* clear of the frame of the address */
-    font-size: 13px;
+    font-size: 14px;
   }
   #check .own-file {
     margin-top: 12px;
@@ -3929,7 +3920,7 @@ label.switch {
   .prove small,
   .chapter > .note,
   #map-hint {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.45;
   }
   .prove {
@@ -3963,7 +3954,7 @@ label.switch {
 }
 @media (min-width: 1601px) and (max-height: 900px) {
   #check-contract > .note {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
   }
   .own-file {
@@ -3990,7 +3981,7 @@ label.switch {
   }
   .section-head .metal {
     padding: 9px 16px;
-    font-size: 14px;
+    font-size: 15px;
   }
   form {
     gap: 6px;
@@ -4002,13 +3993,13 @@ label.switch {
     padding-block: 5px;
   }
   #own-file .optional {
-    font-size: 13px;
+    font-size: 14px;
   }
   .lanes li {
     padding: 5px 10px 6px;
   }
   .chapter {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
   }
   .figure canvas {
@@ -4021,11 +4012,11 @@ label.switch {
   }
   #lever-text,
   .lanes li {
-    font-size: 12px;
+    font-size: 13px;
   }
   .run-steps.compact li {
     padding-bottom: 1px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .ways.past li {
     padding-block: 6px;
@@ -4128,7 +4119,7 @@ label.switch {
     padding: 12px 0 24px;
   }
   .badge {
-    font-size: 13px;
+    font-size: 14px;
   }
   h1 {
     margin: 8px 0 14px;
@@ -4260,7 +4251,7 @@ label.switch {
   }
   .metal.small {
     padding: 10px 11px;
-    font-size: 13px;
+    font-size: 14px;
   }
   #profile-open {
     width: 44px;
@@ -4283,7 +4274,7 @@ label.switch {
   .mark {
     flex-wrap: wrap;
     gap: 4px 8px;
-    font-size: 14px;
+    font-size: 15px;
   }
   .mark :is(b, i) {
     font-size: 22px;
@@ -4302,11 +4293,11 @@ label.switch {
     gap: 10px;
   }
   .beam-word {
-    font-size: 13px;
+    font-size: 14px;
   }
   .has-figures .post {
     padding-inline: 4px;
-    font-size: 14px;
+    font-size: 15px;
   }
   .figure canvas {
     width: 76px;
@@ -4376,8 +4367,7 @@ label.switch {
   .panel {
     border: 2px solid;
   }
-  *,
-  .sheet:has(> .rim-line) {
+  * {
     border-image-source: none !important;
   }
   .sheet,
@@ -4413,5 +4403,5 @@ label.switch {
 
 /* In the pixel font a 5 reads as an S or an 8, so the drawings with numbers have the plain one. */
 .graphic:not([data-graphic="faq"]) {
-  --pixel-font: var(--font);
+  --pixel-font: var(--text-font);
 }

@@ -67,24 +67,28 @@
               <b aria-hidden="true">02</b>
               <span><span data-i18n="check.title">Check a contract</span><small data-i18n="nav.check.note">See a contract's code and who may swap it</small></span>
             </a>
+            <a href="./#your-wallet">
+              <b aria-hidden="true">03</b>
+              <span><span data-i18n="nav.wallet">Wallet</span><small data-i18n="nav.wallet.long">Trick it yourself, with play money</small></span>
+            </a>
             <a href="./#product">
-              <b aria-hidden="true">03<i>1/2</i></b>
+              <b aria-hidden="true">04<i>1/2</i></b>
               <span><span data-i18n="product.title">How the check works</span><small data-i18n="nav.product.note">One approval, then every transfer is compared</small></span>
             </a>
             <a href="./#rules">
-              <b aria-hidden="true">03<i>2/2</i></b>
+              <b aria-hidden="true">04<i>2/2</i></b>
               <span><span data-i18n="rules.title">Your own rules</span><small data-i18n="nav.rules.note">Spending limits, guarded calls, the next version</small></span>
             </a>
             <a href="./#network">
-              <b aria-hidden="true">04</b>
+              <b aria-hidden="true">05</b>
               <span><span data-i18n="nav.network">The network</span><small data-i18n="nav.network.note">The computers that compare the code</small></span>
             </a>
             <a href="./#limits">
-              <b aria-hidden="true">05<i>1/2</i></b>
+              <b aria-hidden="true">06<i>1/2</i></b>
               <span><span data-i18n="limits.title">What it does not do</span><small data-i18n="nav.limits.note">What stays your own decision</small></span>
             </a>
             <a href="./#past">
-              <b aria-hidden="true">05<i>2/2</i></b>
+              <b aria-hidden="true">06<i>2/2</i></b>
               <span><span data-i18n="past.title">It has happened before</span><small data-i18n="nav.past.note">Three thefts by swapped code</small></span>
             </a>
           </div>
@@ -93,12 +97,8 @@
           <button class="tool opener" type="button" aria-controls="resources-menu" aria-expanded="false" data-i18n="nav.resources">Resources</button>
           <div class="panel" id="resources-menu" hidden>
             <a href="./#prove">
-              <b aria-hidden="true">06</b>
-              <span><span data-i18n="prove.title">Check it yourself in five minutes</span><small data-i18n="nav.prove.note">Two commands, no wallet and no keys</small></span>
-            </a>
-            <a href="./#your-wallet">
               <b aria-hidden="true">07</b>
-              <span><span data-i18n="nav.wallet">Wallet</span><small data-i18n="nav.wallet.long">Trick it yourself, with play money</small></span>
+              <span><span data-i18n="prove.title">Check it yourself in five minutes</span><small data-i18n="nav.prove.note">Two commands, no wallet and no keys</small></span>
             </a>
             <a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener">
               <b aria-hidden="true">↗</b>
@@ -174,13 +174,15 @@
         <div class="desk">
           <!-- face.js: the card changes with every word that is written beside it. -->
           <div class="face-side">
+            <div class="tilt">
             <div class="face" id="face">
               <canvas aria-hidden="true"></canvas>
-              <p class="face-top"><b>PixelWarden</b> <span data-i18n="nav.testnet">Testnet</span></p>
+              <p class="face-top"><b>PixelWarden</b> <span class="face-tag" data-i18n="nav.testnet">Testnet</span></p>
               <svg class="face-chip" viewBox="0 0 11 8" aria-hidden="true"><path fill="currentColor" d="M1 0h9v1H1zM0 1h1v6H0zM10 1h1v6h-1zM1 7h9v1H1zM4 1h1v2H4zM6 1h1v2H6zM1 3h3v1H1zM7 3h3v1H7zM4 5h1v2H4zM6 5h1v2H6zM1 4h1v1H1zM9 4h1v1H9z" /></svg>
               <p class="face-balance" id="face-balance"></p>
               <p class="face-address" id="face-address"></p>
               <p class="face-foot"><b id="face-name"></b> <span id="face-limits"></span></p>
+            </div>
             </div>
             <div class="face-pick">
               <span id="face-colour-title" data-i18n="face.colour">Colour</span>
@@ -206,7 +208,7 @@
               <button class="metal" type="submit"><span data-i18n="wallet.register">Register</span></button>
             </form>
             <form id="register-limits" class="choice" data-dither novalidate hidden>
-              <p data-i18n="wallet.limits.text"></p>
+              <p data-i18n="wallet.limits.text">How much may a contract get from you? The network keeps to these limits. You can change them for each contract.</p>
               <div class="pair">
                 <label><span data-i18n="pay.perPayment">Most per payment, XLM</span> <input name="perPayment" inputmode="decimal" autocomplete="off" value="5" aria-describedby="register-error" /></label>
                 <label><span data-i18n="pay.perDay">Most per day, XLM</span> <input name="perDay" inputmode="decimal" autocomplete="off" value="20" aria-describedby="register-error" /></label>
@@ -250,7 +252,7 @@
       <section class="chapter" data-mood="guarding" id="trick" data-needs-wallet aria-labelledby="trick-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
-        <p data-i18n="trick.lead">Pick an attack. We open a shop on testnet, and your wallet really tries to pay it. The first trick takes about a minute.</p>
+        <p data-i18n="trick.lead">Pick an attack. We open a shop on testnet, and your wallet really tries to pay it. The first takes about a minute.</p>
         <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
         <div id="tricks"></div>
         <span class="neon-line" aria-hidden="true"></span>
@@ -277,7 +279,7 @@
       <section class="chapter" data-mood="scanning" id="decide" aria-labelledby="decide-title">
         <p class="mark" aria-hidden="true"><b>03</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="decide-title" data-i18n="decide.title">How it decides</h2>
-        <p data-i18n="decide.lead">PixelWarden asks these questions in this order. The first no refuses the payment, and the money stays with you. Questions 4 to 7 are asked only if you have set limits.</p>
+        <p data-i18n="decide.lead">Asked in this order. The first no refuses the payment, and the money stays with you. Questions 4 to 7 need limits.</p>
         <p class="note" id="decide-note"></p>
         <ol class="run-steps" id="decide-list"></ol>
         <p data-i18n="decide.end">Seven yes, or three without limits: the money goes straight from you to the contract. PixelWarden never holds it.</p>
@@ -359,7 +361,7 @@
         <p class="mark" aria-hidden="true"><b>05</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="rights-title" data-i18n="rights.title">Who can still take?</h2>
         <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
-        <p data-i18n="rights.lead"></p>
+        <p data-i18n="rights.lead">Some contracts may take coins later without asking again, even after a code swap. PixelWarden cannot stop that. Here you find these rights and close them.</p>
         <section class="choice" data-dither aria-labelledby="rights-title">
           <p class="fact"><b id="rights-sum"></b></p>
           <ul class="rows" id="rights-list"></ul>

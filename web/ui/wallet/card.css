@@ -1,5 +1,42 @@
 /* A wallet as a card: on the page "Wallet" and on the main page. */
 
+/* It turns towards the pointer, see tilt.js: --turn-x and --turn-y go from -1 to 1. */
+.tilt {
+  --turn-x: 0;
+  --turn-y: 0;
+  --most: 0deg;
+  perspective: 1100px;
+  /* The thickness of the card, on the side that is seen. */
+  filter: drop-shadow(calc(var(--turn-x) * -5px) calc(var(--turn-y) * -5px) 0 color-mix(in srgb, var(--card-deep, var(--button)) 60%, black));
+}
+.tilt > .face {
+  transform: rotateX(calc(var(--turn-y) * -1 * var(--most))) rotateY(calc(var(--turn-x) * var(--most)));
+}
+/* The light on it, and the parts that lie higher. */
+.tilt > .face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at calc(50% + var(--turn-x) * 50%) calc(40% + var(--turn-y) * 50%), rgb(255 255 255 / 0.26), transparent 55%);
+}
+.tilt :is(.face-chip, .face-balance) {
+  translate: calc(var(--turn-x) * 9px) calc(var(--turn-y) * 9px);
+}
+.tilt :is(.face-top, .face-address, .face-foot) {
+  translate: calc(var(--turn-x) * 5px) calc(var(--turn-y) * 5px);
+}
+/* What it is, on a label that can be read on any pattern. */
+.face .face-tag.face-tag {
+  align-self: center;
+  padding: 3px 12px 4px;
+  --px: 2px;
+  clip-path: var(--steps);
+  background: #fff;
+  color: var(--card-deep);
+  font-weight: 700;
+}
+
 .face {
   position: relative;
   display: grid;
@@ -43,7 +80,7 @@
   font: 700 clamp(18px, 1.7vw, 26px) / 1.2 var(--pixel-font);
 }
 .face :is(.face-top, .face-foot) span {
-  font-size: 14px;
+  font-size: 15px;
 }
 .face-foot b {
   min-width: 0;
@@ -57,12 +94,14 @@
   shape-rendering: crispEdges;
 }
 .face-balance {
+  font-family: var(--font);
   align-self: end;
   font-size: clamp(26px, 2.9vw, 44px);
   font-weight: 700;
   line-height: 1.1;
 }
 .face-address {
+  font-family: var(--font);
   padding-block: 8px clamp(8px, 1vw, 16px);
   font-size: clamp(14px, 1.2vw, 18px);
   letter-spacing: 0.08em;

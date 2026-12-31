@@ -8,6 +8,8 @@ import { startGarden } from "./ui/backdrop/garden.js";
 import { createSprouts } from "./ui/sprouts.js";
 import { createChapters } from "./ui/chapters.js";
 import { placeGraphics } from "./ui/graphics/graphics.js";
+import { drawShield } from "./ui/hero.js";
+import { startTilt } from "./ui/tilt.js";
 import { createWordmark } from "./ui/wordmark.js";
 import { startDither } from "./ui/dither.js";
 import { startCopying } from "./ui/copy.js";
@@ -146,6 +148,8 @@ startCopying();
 createChip($("wallet-chip"), () => registeredHere(browserStorage()));
 createLedgerLine($("ledger"), testnet.server);
 decorate("The name at the end", () => createWordmark($("wordmark"), store));
+decorate("The name behind him", () => createWordmark($("hero-word"), store));
+decorate("The shield behind him", drawShield);
 
 // First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
 store.addEventListener("change", dressWarden);
@@ -257,6 +261,7 @@ decorate("The flowers", async () => {
 });
 decorate("The garden", () => startGarden($("garden")));
 decorate("The card", () => createSample($("sample"), store));
+startTilt($("sample"));
 createChapters({
   onChapter: (chapter) => {
     mood = chapter.dataset.mood;

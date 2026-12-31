@@ -22,6 +22,7 @@
     "build": "vite build web"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@stellar/stellar-sdk": "17.5.0",
     "zod": "4.6.7"

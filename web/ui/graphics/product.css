@@ -5,7 +5,7 @@
   position: relative;
   padding-top: 28px;
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--text-font);
 }
 
 .g-product-pulse {
@@ -85,7 +85,7 @@
 
 .g-product-note {
   margin: 0;
-  font: 400 15px/1.35 var(--font);
+  font: 400 15px/1.35 var(--text-font);
   color: var(--soft);
   min-height: 42px;
 }
@@ -109,7 +109,7 @@
 }
 
 .g-product-cap {
-  font: 400 15px/1.35 var(--font);
+  font: 400 15px/1.35 var(--text-font);
   color: var(--soft);
   max-width: 24ch;
 }
@@ -199,7 +199,7 @@
 
   .g-product-note {
     min-height: 0;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .g-product-stat {
@@ -215,6 +215,6 @@
   }
 
   .g-product-cap {
-    font-size: 14px;
+    font-size: 15px;
   }
 }

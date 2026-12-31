@@ -21,7 +21,7 @@ export const fetchShownWasm = () => fetchBytes(reviewedUrl);
 /** The same payment on one of three ways: what stands in its way is known, what became of it comes with that step. */
 function laneItem(lane, step) {
   const outcome = step && (step.reason ? "kept" : "gone");
-  const item = element("li", "", { class: outcome ?? "" });
+  const item = element("li", "", { class: outcome ?? "", "data-metal": "" });
   const answer = element("b", "5 XLM");
   if (step) answer.append(" ", element("span", t(`story.lane.${outcome}`)));
   item.append(answer, element("span", t(`story.lane.${lane}`)), element("small", t(`story.how.${lane}`)));

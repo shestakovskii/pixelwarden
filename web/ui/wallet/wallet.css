@@ -36,7 +36,7 @@
   gap: 10px 20px;
   margin-top: 20px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 .face-choice {
   display: flex;
@@ -121,7 +121,7 @@
   padding-top: 10px;
   border-top: 4px solid var(--line);
   color: var(--soft);
-  font-size: 14px;
+  font-size: 15px;
 }
 #wallet-stages :is(.done, [aria-current]) {
   border-color: var(--blue);
@@ -228,7 +228,7 @@ legend {
   font-size: 22px;
 }
 #dash-tiles small {
-  font-size: 12px;
+  font-size: 13px;
 }
 .bar {
   display: block;
@@ -261,7 +261,7 @@ legend {
 }
 .who,
 .state small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .who b,
 .state b {
@@ -285,7 +285,7 @@ legend {
 }
 .acts .quiet {
   padding-inline: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 #wallet-details {
   margin-top: var(--gap-text);
@@ -366,7 +366,7 @@ main #tricks button[aria-pressed="true"] {
   text-align: center;
 }
 .outcome b {
-  font: 700 clamp(20px, 1.9vw, 28px) / 1.25 var(--font);
+  font: 700 clamp(20px, 1.9vw, 28px) / 1.25 var(--text-font);
 }
 .outcome[data-state="open"] {
   background: color-mix(in srgb, var(--danger) 45%, black);
@@ -411,7 +411,7 @@ main #tricks button[aria-pressed="true"] {
 #decide details p {
   margin: 8px 0 0;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
 }
 #decide details p code {
@@ -471,7 +471,7 @@ details[open] > form {
 #history-list li {
   padding: 6px 0;
   border-bottom: 2px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
 }
 #history-list span {
   color: var(--soft);

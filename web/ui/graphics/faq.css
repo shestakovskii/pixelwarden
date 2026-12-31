@@ -26,8 +26,8 @@
 
 .g-faq-sub {
   margin: 0;
-  font-family: var(--font);
-  font-size: 14px;
+  font-family: var(--text-font);
+  font-size: 15px;
   line-height: 1.45;
   color: var(--soft);
 }
@@ -98,7 +98,7 @@
 .g-faq-a {
   margin: 0;
   padding: 0 44px 22px 0;
-  font-family: var(--font);
+  font-family: var(--text-font);
   font-size: 15px;
   line-height: 1.55;
   color: var(--soft);
@@ -132,6 +132,6 @@
 
   .g-faq-a {
     padding: 0 0 18px;
-    font-size: 14px;
+    font-size: 15px;
   }
 }

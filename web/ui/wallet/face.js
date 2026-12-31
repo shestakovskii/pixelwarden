@@ -1,5 +1,6 @@
 // The wallet as a card: it is there while the visitor registers one and changes with every word that is written.
 // Its colour and its pattern are only a look and stay in this browser; the ledger knows nothing of them.
+import { startTilt } from "../tilt.js";
 import { parseAmount } from "../../../src/terms.js";
 import { $, element } from "../dom.js";
 import { t } from "../i18n/i18n.js";
@@ -23,6 +24,7 @@ function saved(storage) {
 /** store: whose light and background the card has until another one is chosen. */
 export function createFace({ session, store, storage }) {
   const card = $("face");
+  startTilt(card);
   const canvas = card.querySelector(":scope > canvas");
   const who = $("register");
   const limits = $("register-limits");

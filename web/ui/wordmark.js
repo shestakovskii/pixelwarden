@@ -72,7 +72,7 @@ export async function createWordmark(canvas, store) {
     }
   }
   function tick(time) {
-    if (inWindow(canvas)) draw();
+    if (inWindow(canvas) && canvas.checkVisibility({ visibilityProperty: true })) draw();
     pace.next(tick, FRAME, time);
   }
   function update() {

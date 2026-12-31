@@ -108,8 +108,9 @@
   --soft: #a3b1bd;
   --line: #2c3945;
   --neon: 0 0 transparent;
-  --font: system-ui, "Segoe UI", Roboto, sans-serif;
-  --pixel-font: var(--font);
+  --text-font: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font: var(--text-font);
+  --pixel-font: var(--text-font);
   --steps: inset(0 round 8px);
 }
 :root[data-look-style="bank"][data-theme="light"] {

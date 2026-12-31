@@ -2,29 +2,56 @@
 
 /* ---- 00: only he, and his name behind him ---- */
 
-/* The two halves stand close to his head, in the light of their side: white at the left, his colour at the right. */
-.hero-word {
-  position: absolute;
-  inset: calc(var(--bar) + 13svh) 0 auto;
+/* Behind him, on his axis: the shield of the logo, and his name from edge to edge. */
+#hero-back,
+#hero-name-large {
+  position: fixed;
+  inset: var(--bar) 0 0;
+  z-index: -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: min(25vw, 48svh);
-  margin: 0;
-  max-width: none;
-  color: var(--ink);
-  font: 700 clamp(56px, min(8.6vw, 17svh), 230px) / 1 var(--pixel-font);
+  justify-items: center;
   pointer-events: none;
-  --dot: clamp(4px, 0.42vw, 8px);
-  mask:
-    linear-gradient(90deg, #000 72%, transparent 0) 0 0 / var(--dot) 100%,
-    linear-gradient(#000 72%, transparent 0) 0 0 / 100% var(--dot);
-  mask-composite: intersect;
+  visibility: hidden;
+  opacity: 0;
 }
-.hero-word span:first-child {
-  text-align: right;
+[data-motion="on"] :is(#hero-back, #hero-name-large) {
+  transition: opacity 0.4s, visibility 0.4s;
 }
-.hero-word span:last-child {
-  color: var(--blue);
+html[data-chapter="hero"]:not(.is-profile) :is(#hero-back, #hero-name-large) {
+  visibility: visible;
+  opacity: 1;
+}
+#hero-shield {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: auto;
+  height: 78svh;
+  margin-top: 1svh;
+  shape-rendering: crispEdges;
+}
+#hero-shield .left {
+  fill: var(--ink);
+}
+#hero-shield .right {
+  fill: var(--blue);
+}
+#hero-shield path {
+  opacity: 0.34;
+}
+/* Over his layer: he is black inside, and behind him the letters in the middle could not be read. There they are faint. */
+#hero-name-large {
+  z-index: 0;
+  mix-blend-mode: screen;
+  mask: linear-gradient(90deg, #000 32%, rgb(0 0 0 / 0.75) 40% 60%, #000 68%);
+}
+[data-theme="light"] #hero-name-large {
+  mix-blend-mode: multiply;
+}
+#hero-word {
+  align-self: end;
+  width: 94vw;
+  margin-bottom: clamp(56px, 10svh, 110px);
+  opacity: 0.8;
 }
 /* He goes where he stands: his place moves only once he is not seen any more. */
 @media (min-width: 861px) {
@@ -34,33 +61,20 @@
   }
 }
 @media (max-width: 860px) {
-  .hero-word {
-    inset: calc(var(--bar) + 14px) 0 auto;
-    grid-template-columns: auto auto;
-    justify-content: center;
-    gap: 0;
-    font-size: clamp(40px, 14vw, 96px);
+  #hero-shield {
+    height: auto;
+    width: min(92vw, 60svh);
   }
 }
 
 /* ---- Intro ---- */
 
-/* The first button in the middle of the page, the second beside it. */
-.actions.is-split {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+/* The first button in the middle of the page, the second under it. */
+.actions.is-column {
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
-}
-.actions.is-split > .metal {
-  grid-column: 2;
-}
-.actions.is-split > .quiet {
-  justify-self: start;
-}
-@media (max-width: 860px) {
-  .actions.is-split {
-    display: flex;
-  }
+  margin-top: var(--gap-block);
 }
 
 /* ---- 01: see it happen ---- */
@@ -80,11 +94,9 @@
   text-align: center;
 }
 .lever-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 0;
 }
 #lever {
   display: flex;
@@ -105,7 +117,7 @@
   max-width: 62em;
   min-height: calc(2 * 1.4em);
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   text-wrap: balance;
 }
 .wire > .wire-label {
@@ -116,7 +128,7 @@
   clip-path: var(--steps);
   background: var(--button);
   color: #fff;
-  font: 700 clamp(16px, 1.4vw, 22px) / 1.3 var(--font);
+  font: 700 clamp(16px, 1.4vw, 22px) / 1.3 var(--text-font);
 }
 [data-motion="on"] .wire[data-state="held"] > .wire-label {
   animation: plate-in 0.35s steps(5);
@@ -130,7 +142,7 @@
 @media (min-width: 861px) {
   /* Three equal parts: he, the way, the shop. The line runs through the middle of the pictures. */
   .wire.has-figures {
-    --high: clamp(190px, 50svh - 116px, 620px);
+    --high: clamp(170px, 50svh - 134px, 620px);
     --half: calc((var(--high) - 48px) / 2);
     grid-template-columns: calc(var(--high) * 0.826) minmax(0, 1fr) calc(var(--high) * 0.826);
     grid-template-rows: var(--half) 48px var(--half) auto;
@@ -150,9 +162,28 @@
   .has-figures .house {
     width: clamp(36px, 5.4svh, 64px);
   }
+  /* From the edge of one picture to the edge of the other, and a socket at both ends: here the money comes out and goes in. */
   .has-figures .beam {
     grid-area: 2 / 2;
-    margin: 0;
+    margin: 0 calc(-1 * clamp(16px, 2.4vw, 48px));
+    padding-inline: 22px;
+  }
+  .has-figures .beam::before,
+  .has-figures .beam::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 16px;
+    height: 48px;
+    background: currentColor;
+    clip-path: polygon(0 0, 50% 0, 50% 16.7%, 100% 16.7%, 100% 33.3%, 50% 33.3%, 50% 66.7%, 100% 66.7%, 100% 83.3%, 50% 83.3%, 50% 100%, 0 100%);
+    translate: 0 -50%;
+  }
+  .has-figures .beam::after {
+    left: auto;
+    right: 0;
+    scale: -1 1;
   }
   .has-figures .party,
   .has-figures #figure-shop + .party {
@@ -178,7 +209,7 @@
   .has-figures > #swap {
     grid-area: 3 / 2 / 5 / 3;
     align-content: start;
-    padding-top: clamp(4px, 2svh, 28px);
+    padding-top: clamp(2px, 2.4svh - 12px, 24px);
   }
   .has-figures .beam-word {
     top: auto;
@@ -249,7 +280,8 @@
     gap: 4px 14px;
     min-height: 0;
     padding: clamp(4px, 1svh, 12px) 12px clamp(4px, 1svh, 12px) clamp(46px, 3.6vw, 66px);
-    border-top: 4px solid var(--tone);
+    border: 2px solid var(--tone);
+    border-image: var(--metal) 1;
     background: color-mix(in srgb, var(--tone) 9%, var(--bg));
     counter-increment: step;
     font-size: clamp(14px, 1vw, 18px);
@@ -275,6 +307,7 @@
   }
   #story-steps .run-steps li.harm {
     --tone: var(--danger);
+    border-image-source: var(--metal-red);
   }
   #story-steps .run-steps li > a {
     margin: 0;
@@ -436,15 +469,11 @@ dl > div {
   background: var(--blue);
 }
 #sample {
-  width: min(100%, 78svh, 760px);
   text-decoration: none;
 }
 @media (min-width: 861px) {
   .offer {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  }
-  #sample {
-    justify-self: end;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); /* as .desk on the page "Wallet": the same card at the same place */
   }
 }
 
@@ -461,15 +490,25 @@ dl > div {
   }
 }
 @media (min-width: 861px) and (max-height: 760px) {
+  #intro h1 {
+    margin-block: 4px 10px;
+    font-size: min(4.2vw, 9svh);
+  }
   #intro .g-intro {
-    zoom: 0.8;
+    zoom: 0.84;
+  }
+  #past .g-past {
+    zoom: 0.94;
+  }
+  #intro .actions {
+    margin-top: 8px;
   }
   :is(#rules, #about) .graphic > * {
     zoom: 0.92;
   }
   .foot-links a {
     padding: 1px 0;
-    font-size: 14px;
+    font-size: 15px;
   }
   .chapter > .strip {
     margin-top: 12px;
@@ -485,13 +524,13 @@ dl > div {
 }
 @media (min-width: 861px) and (max-height: 760px) {
   #story-steps .run-steps li {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.35;
   }
   #check-answer #passport {
     margin-top: 8px;
     padding-block: 6px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.35;
   }
   #check-answer #passport .statuses {
@@ -513,6 +552,10 @@ dl > div {
   margin: 0;
   padding: 0;
 }
+.graphic [data-metal] {
+  position: relative;
+  border-image: var(--metal) 1;
+}
 .graphic > :is(.g-limits, .g-past) {
   justify-self: center;
 }
@@ -527,4 +570,22 @@ dl > div {
 /* Where he is not, he is not on a phone either. */
 html[data-away]:not(.is-profile, [data-chapter="hero"]) #stage {
   opacity: 0;
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  #story .lanes-title {
+    margin-top: 8px;
+  }
+  #lever-text {
+    min-height: 1.4em;
+    font-size: 14px;
+  }
+  #lever-play {
+    min-height: 34px;
+    padding-block: 4px;
+  }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  #intro .g-intro {
+    zoom: 0.8;
+  }
 }

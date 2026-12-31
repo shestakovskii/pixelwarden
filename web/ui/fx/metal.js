@@ -24,7 +24,9 @@ const HOUSE = 0.3; // so much of a new picture is laid over the last one: the sm
 
 // What always has a moving frame, and what gets one while it is pointed at.
 const SILVER = 'main button:not(.metal, .quiet, .example), dialog button:not(.quiet, .close, .thing, .fit-arrow, [role="tab"])'; // as in style.css
-const FRAMED = `#profile-open, .figure, .house, [data-dither], #own-file, #passport:not(:empty), .sheet, .notice, .panel, .glide, ${SILVER}`;
+const FRAMED = `#profile-open, .figure, .house, [data-dither], [data-metal], #own-file, #passport:not(:empty), .notice, .panel, .glide, ${SILVER}`;
+const WHOLE = `.house, .panel, .glide, #profile-open, ${SILVER}`; // the metal lies under all of these, of the others only the edge is painted
+const EDGE = 2; // canvas pixels: whatever happens to the clip-path in style.css, no words are ever covered
 const TOUCHED = ".thing:not(.is-missing), .looks li, .tabs:not(.pages) button, .fit-row";
 
 const rims = new Map(); // button -> { canvas, context }
@@ -144,6 +146,7 @@ export async function startMetal(reduced) {
     for (const element of [...lively, ...others.slice(0, count)]) {
       const { canvas, context } = frames.get(element);
       if (canvas.width && canvas.height) context.drawImage(sheen, 0, 0, canvas.width, canvas.height);
+      if (!element.matches(WHOLE)) context.clearRect(EDGE, EDGE, canvas.width - 2 * EDGE, canvas.height - 2 * EDGE);
       const house = element.querySelector(":scope > .house");
       if (house && frames.has(house)) paintHouse(house, element);
       framesSeen.delete(element);
@@ -205,8 +208,6 @@ export async function startMetal(reduced) {
       canvas.width = Math.min(Math.ceil(width / fine), MOST);
       canvas.height = Math.min(Math.ceil(height / fine), MOST);
       delete canvas.dataset.painted;
-      // A sheet scrolls, its frame does not: style.css needs to know how high the window of it is.
-      canvas.style.setProperty("--high", `${height}px`);
     }
     paintAll();
   });
@@ -236,8 +237,7 @@ export async function startMetal(reduced) {
       }
       if (frame.canvas.parentNode === element) continue;
       // New content throws the canvas out; put it back.
-      if (element.matches(".sheet")) element.prepend(frame.canvas);
-      else element.append(frame.canvas);
+      element.append(frame.canvas);
     }
   }
 

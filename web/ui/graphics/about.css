@@ -27,8 +27,8 @@
 }
 
 .g-about-legend-text {
-  font-family: var(--font);
-  font-size: 14px;
+  font-family: var(--text-font);
+  font-size: 15px;
   color: var(--soft);
 }
 
@@ -56,7 +56,7 @@
 }
 
 .g-about-lbl {
-  font-family: var(--font);
+  font-family: var(--text-font);
   font-size: 15px;
   line-height: 1.35;
   color: var(--soft);
@@ -149,8 +149,8 @@
 
 .g-about-check-sub {
   margin: 5px 0 0;
-  font-family: var(--font);
-  font-size: 14px;
+  font-family: var(--text-font);
+  font-size: 15px;
   line-height: 1.4;
   color: var(--soft);
 }

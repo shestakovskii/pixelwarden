@@ -335,7 +335,8 @@ npm run deploy                             # puts a new contract on testnet, upd
 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), the squares of the QR code on a card | MIT |
 | [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), the pixel font | OFL-1.1 |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), the text font | OFL-1.1 |
+| [Archivo](https://github.com/Omnibus-Type/Archivo), the text font | OFL-1.1 |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), the font of code, addresses and numbers | OFL-1.1 |
 | [Vite](https://github.com/vitejs/vite) | MIT |
 | Land shapes: [Natural Earth](https://www.naturalearthdata.com) through [world-atlas](https://github.com/topojson/world-atlas) | public domain, ISC |
 | Places of nodes: [Radar](https://radar.withobsrvr.com) by OBSRVR. Only rounded coordinates and counts are kept | public API |

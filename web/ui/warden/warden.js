@@ -60,6 +60,7 @@ const MOODS = {
 const LOOSE = ["dust", "stream"];
 const GONE = ["earth", "none", ...LOOSE]; // nobody to dress or to touch
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
+const FADE = 240; // ms: as #stage in style.css
 const APART = ["idle", "asleep", "portrait"];
 const BARE = 27; // the top of the picture when he wears no hat
 const ROUND = 0.3; // so much of the Earth, and it is still seen as a globe
@@ -232,6 +233,8 @@ export async function createWarden(container, {
   let shiver = 0; // 0 to 1: somebody presses again and again
   const pokes = createPokes(onPoke); // and what comes of it
   let away = false; // he is not on this page
+  let lately = MOODS.idle; // what he did when he was last seen: he fades out as he was
+  let appears = false; // he comes back on a page where he was not: there he is at once what he is there
   let awaySince = 0;
   let highest = 0; // see onTop
   let nextGlance = 0;
@@ -317,9 +320,12 @@ export async function createWarden(container, {
     const seconds = before ? clamp((time - before) / 1000, 0.001, 0.05) : 1 / 60;
     before = time;
     const quiet = still.matches;
+    const sudden = quiet || appears;
+    appears = false;
     if (!quiet) clock += seconds;
     else clock = CALM_CLOCK;
-    const mood = MOODS[moodName()];
+    if (!away) lately = MOODS[moodName()];
+    const mood = lately;
     const since = noticed === null ? 0 : clamp((time - noticed) / NOTICE, 0, 1);
     const minds = quiet ? 0 : since * since * (3 - 2 * since); // without movement he looks straight ahead
     const mix = ({ x, y }) => (mood.look ? { x: mood.look[0], y: mood.look[1] } : { x: x * minds, y: y * minds });
@@ -331,7 +337,7 @@ export async function createWarden(container, {
     for (const name of EFFECTS) {
       // A hat would lie right under the band of light that runs over his head.
       const wanted = name === "scan" && outfit.hat ? 0 : (mood[name] ?? 0);
-      if (quiet) Object.assign(effects[name], { value: wanted, speed: 0 });
+      if (sudden) Object.assign(effects[name], { value: wanted, speed: 0 });
       doing[name] = clamp(effects[name].step(wanted, seconds), 0, 1);
       changing ||= effects[name].moving(wanted);
       doing[name] = Math.max(doing[name], poke?.effects[name] ?? 0);
@@ -342,7 +348,7 @@ export async function createWarden(container, {
     whole.step(complete, seconds);
     changing ||= whole.moving(complete);
     const wantedForm = mood.form ?? form.value; // it changes only while they are loose
-    if (quiet || doing.dust < 0.02) Object.assign(form, { value: wantedForm, speed: 0 });
+    if (sudden || doing.dust < 0.02) Object.assign(form, { value: wantedForm, speed: 0 });
     form.step(wantedForm, seconds);
     changing ||= form.moving(wantedForm);
 
@@ -659,6 +665,7 @@ export async function createWarden(container, {
     /** The page has no room for him: he is drawn no more until he comes back. */
     setAway(next) {
       if (next === away) return;
+      if (away) appears = performance.now() - awaySince > FADE;
       away = next;
       awaySince = performance.now();
       wake();
