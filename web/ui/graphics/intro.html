@@ -9,15 +9,25 @@
   </div>
 
   <div class="g-intro-stage">
-    <!-- Lane 1: Approved code -->
+    <!-- Lane 1: Approved code -> 5 XLM arrives -->
     <div class="g-intro-lane g-intro-lane-ok">
+      <div class="g-intro-flight" aria-hidden="true">
+        <span class="g-intro-coin g-intro-coin-ok">
+          <svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="0" width="5" height="9" fill="var(--blue)" />
+            <rect x="0" y="2" width="9" height="5" fill="var(--blue)" />
+            <rect x="1" y="1" width="7" height="7" fill="var(--blue)" />
+            <rect x="3" y="3" width="3" height="3" fill="var(--ink)" />
+          </svg>
+        </span>
+      </div>
+
       <div class="g-intro-party g-intro-party-left">
         <svg class="g-intro-ico" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
           <rect x="4" y="1" width="4" height="4" fill="var(--ink)" />
           <rect x="3" y="6" width="6" height="1" fill="var(--ink)" />
           <rect x="2" y="7" width="8" height="4" fill="var(--ink)" />
         </svg>
-        <span class="g-intro-party-tag" data-i18n="g.intro.youShort">You</span>
       </div>
 
       <div class="g-intro-track g-intro-track-in">
@@ -37,7 +47,7 @@
             <rect x="102" y="5" width="4" height="2" fill="var(--blue)" />
             <rect x="112" y="5" width="4" height="2" fill="var(--blue)" />
           </svg>
-          <span class="g-intro-coin g-intro-coin-ok" aria-hidden="true">
+          <span class="g-intro-coin g-intro-coin-ok-m" aria-hidden="true">
             <svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
               <rect x="2" y="0" width="5" height="9" fill="var(--blue)" />
               <rect x="0" y="2" width="9" height="5" fill="var(--blue)" />
@@ -46,40 +56,39 @@
             </svg>
           </span>
         </div>
-        <span class="g-intro-amt" data-i18n="g.intro.amountOk">5 XLM</span>
+        <span class="g-intro-spacer" aria-hidden="true"></span>
       </div>
 
       <div class="g-intro-shield g-intro-shield-top">
-        <svg class="g-intro-shield-svg" viewBox="0 0 64 36" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Upper half of stepped pixel shield frame -->
+        <svg class="g-intro-shield-svg" viewBox="0 0 64 38" shape-rendering="crispEdges" aria-hidden="true">
           <rect x="6" y="0" width="52" height="2" fill="var(--blue)" />
           <rect x="4" y="2" width="2" height="2" fill="var(--blue)" />
           <rect x="58" y="2" width="2" height="2" fill="var(--blue)" />
-          <rect x="2" y="4" width="2" height="32" fill="var(--blue)" />
-          <rect x="60" y="4" width="2" height="32" fill="var(--blue)" />
-          <rect x="4" y="4" width="56" height="32" fill="var(--surface)" />
+          <rect x="2" y="4" width="2" height="34" fill="var(--blue)" />
+          <rect x="60" y="4" width="2" height="34" fill="var(--blue)" />
+          <rect x="4" y="4" width="56" height="34" fill="var(--surface)" />
           <rect x="6" y="2" width="52" height="2" fill="var(--surface)" />
-          <!-- Left fingerprint: Pattern A (approved) -->
+          <!-- Pattern A (approved) -->
           <rect x="10" y="10" width="14" height="14" fill="var(--line)" />
           <rect x="11" y="11" width="4" height="4" fill="var(--blue)" />
           <rect x="19" y="11" width="4" height="4" fill="var(--blue)" />
           <rect x="15" y="15" width="4" height="4" fill="var(--blue)" />
           <rect x="11" y="19" width="4" height="4" fill="var(--blue)" />
           <rect x="19" y="19" width="4" height="4" fill="var(--blue)" />
-          <!-- Equals sign -->
+          <!-- Equals -->
           <rect x="29" y="14" width="6" height="2" fill="var(--ink)" />
           <rect x="29" y="18" width="6" height="2" fill="var(--ink)" />
-          <!-- Right fingerprint: Pattern A (match) -->
+          <!-- Pattern A (match) -->
           <rect x="40" y="10" width="14" height="14" fill="var(--line)" />
           <rect x="41" y="11" width="4" height="4" fill="var(--blue)" />
           <rect x="49" y="11" width="4" height="4" fill="var(--blue)" />
           <rect x="45" y="15" width="4" height="4" fill="var(--blue)" />
           <rect x="41" y="19" width="4" height="4" fill="var(--blue)" />
           <rect x="49" y="19" width="4" height="4" fill="var(--blue)" />
-          <!-- Horizontal divider at bottom of top shield half -->
-          <rect x="6" y="34" width="52" height="2" fill="var(--line)" />
+          <!-- Divider -->
+          <rect x="6" y="36" width="52" height="2" fill="var(--line)" />
         </svg>
-        <span class="g-intro-verdict g-intro-verdict-ok" data-i18n="g.intro.match">Same code</span>
+        <span class="g-intro-verdict g-intro-verdict-ok" data-i18n="g.intro.match">Match</span>
       </div>
 
       <div class="g-intro-track g-intro-track-out">
@@ -97,7 +106,6 @@
             <rect x="82" y="5" width="4" height="2" fill="var(--blue)" />
             <rect x="92" y="5" width="4" height="2" fill="var(--blue)" />
             <rect x="102" y="5" width="4" height="2" fill="var(--blue)" />
-            <!-- Pixel arrow -->
             <rect x="110" y="3" width="2" height="6" fill="var(--blue)" />
             <rect x="112" y="4" width="2" height="4" fill="var(--blue)" />
             <rect x="114" y="5" width="3" height="2" fill="var(--blue)" />
@@ -114,16 +122,14 @@
           <rect x="2" y="5" width="1" height="8" fill="var(--ink)" />
           <rect x="13" y="5" width="1" height="8" fill="var(--ink)" />
           <rect x="2" y="12" width="12" height="1" fill="var(--ink)" />
-          <!-- Pattern A mini inside shop -->
           <rect x="5" y="7" width="2" height="2" fill="var(--blue)" />
           <rect x="9" y="7" width="2" height="2" fill="var(--blue)" />
           <rect x="7" y="9" width="2" height="2" fill="var(--blue)" />
         </svg>
-        <span class="g-intro-party-tag" data-i18n="g.intro.shopOk">Shop</span>
       </div>
     </div>
 
-    <!-- Lane 2: Swapped code -->
+    <!-- Lane 2: Swapped code -> 5 XLM stops at shield -->
     <div class="g-intro-lane g-intro-lane-stop">
       <div class="g-intro-party g-intro-party-left">
         <svg class="g-intro-ico" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
@@ -131,7 +137,6 @@
           <rect x="3" y="6" width="6" height="1" fill="var(--ink)" />
           <rect x="2" y="7" width="8" height="4" fill="var(--ink)" />
         </svg>
-        <span class="g-intro-party-tag" data-i18n="g.intro.youKept">5 XLM stays</span>
       </div>
 
       <div class="g-intro-track g-intro-track-in">
@@ -148,7 +153,7 @@
             <rect x="72" y="5" width="4" height="2" fill="var(--soft)" />
             <rect x="82" y="5" width="4" height="2" fill="var(--soft)" />
             <rect x="92" y="5" width="4" height="2" fill="var(--soft)" />
-            <!-- Stop barrier at shield edge -->
+            <!-- Stop barrier right before shield -->
             <rect x="114" y="0" width="4" height="12" fill="var(--ink)" />
           </svg>
           <span class="g-intro-coin g-intro-coin-stop" aria-hidden="true">
@@ -160,61 +165,59 @@
             </svg>
           </span>
         </div>
-        <span class="g-intro-outcome g-intro-outcome-kept" data-i18n="g.intro.stays">Stays with you</span>
+        <span class="g-intro-outcome g-intro-outcome-kept" data-i18n="g.intro.stays">5 XLM stays</span>
       </div>
 
       <div class="g-intro-shield g-intro-shield-bot">
-        <svg class="g-intro-shield-svg" viewBox="0 0 64 42" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Lower half of stepped pixel shield tapering to point -->
-          <rect x="4" y="0" width="56" height="22" fill="var(--surface)" />
-          <rect x="8" y="22" width="48" height="6" fill="var(--surface)" />
-          <rect x="14" y="28" width="36" height="4" fill="var(--surface)" />
-          <rect x="20" y="32" width="24" height="4" fill="var(--surface)" />
-          <rect x="26" y="36" width="12" height="4" fill="var(--surface)" />
-          <!-- Stepped outline -->
-          <rect x="2" y="0" width="2" height="22" fill="var(--blue)" />
-          <rect x="60" y="0" width="2" height="22" fill="var(--blue)" />
-          <rect x="4" y="22" width="4" height="2" fill="var(--blue)" />
-          <rect x="56" y="22" width="4" height="2" fill="var(--blue)" />
-          <rect x="8" y="24" width="2" height="4" fill="var(--blue)" />
-          <rect x="54" y="24" width="2" height="4" fill="var(--blue)" />
-          <rect x="10" y="28" width="4" height="2" fill="var(--blue)" />
-          <rect x="50" y="28" width="4" height="2" fill="var(--blue)" />
-          <rect x="14" y="30" width="2" height="2" fill="var(--blue)" />
-          <rect x="48" y="30" width="2" height="2" fill="var(--blue)" />
-          <rect x="16" y="32" width="4" height="2" fill="var(--blue)" />
-          <rect x="44" y="32" width="4" height="2" fill="var(--blue)" />
-          <rect x="20" y="34" width="4" height="2" fill="var(--blue)" />
-          <rect x="40" y="34" width="4" height="2" fill="var(--blue)" />
-          <rect x="24" y="36" width="4" height="2" fill="var(--blue)" />
-          <rect x="36" y="36" width="4" height="2" fill="var(--blue)" />
-          <rect x="28" y="38" width="8" height="2" fill="var(--blue)" />
-          <rect x="30" y="40" width="4" height="2" fill="var(--blue)" />
-          <!-- Left fingerprint: Pattern A (approved) -->
+        <svg class="g-intro-shield-svg" viewBox="0 0 64 44" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="4" y="0" width="56" height="24" fill="var(--surface)" />
+          <rect x="8" y="24" width="48" height="6" fill="var(--surface)" />
+          <rect x="14" y="30" width="36" height="4" fill="var(--surface)" />
+          <rect x="20" y="34" width="24" height="4" fill="var(--surface)" />
+          <rect x="26" y="38" width="12" height="4" fill="var(--surface)" />
+          <rect x="2" y="0" width="2" height="24" fill="var(--blue)" />
+          <rect x="60" y="0" width="2" height="24" fill="var(--blue)" />
+          <rect x="4" y="24" width="4" height="2" fill="var(--blue)" />
+          <rect x="56" y="24" width="4" height="2" fill="var(--blue)" />
+          <rect x="8" y="26" width="2" height="4" fill="var(--blue)" />
+          <rect x="54" y="26" width="2" height="4" fill="var(--blue)" />
+          <rect x="10" y="30" width="4" height="2" fill="var(--blue)" />
+          <rect x="50" y="30" width="4" height="2" fill="var(--blue)" />
+          <rect x="14" y="32" width="2" height="2" fill="var(--blue)" />
+          <rect x="48" y="32" width="2" height="2" fill="var(--blue)" />
+          <rect x="16" y="34" width="4" height="2" fill="var(--blue)" />
+          <rect x="44" y="34" width="4" height="2" fill="var(--blue)" />
+          <rect x="20" y="36" width="4" height="2" fill="var(--blue)" />
+          <rect x="40" y="36" width="4" height="2" fill="var(--blue)" />
+          <rect x="24" y="38" width="4" height="2" fill="var(--blue)" />
+          <rect x="36" y="38" width="4" height="2" fill="var(--blue)" />
+          <rect x="28" y="40" width="8" height="2" fill="var(--blue)" />
+          <rect x="30" y="42" width="4" height="2" fill="var(--blue)" />
+          <!-- Pattern A (approved) -->
           <rect x="10" y="6" width="14" height="14" fill="var(--line)" />
           <rect x="11" y="7" width="4" height="4" fill="var(--blue)" />
           <rect x="19" y="7" width="4" height="4" fill="var(--blue)" />
           <rect x="15" y="11" width="4" height="4" fill="var(--blue)" />
           <rect x="11" y="15" width="4" height="4" fill="var(--blue)" />
           <rect x="19" y="15" width="4" height="4" fill="var(--blue)" />
-          <!-- Not-equals pixel sign -->
+          <!-- Not-equals -->
           <rect x="29" y="10" width="6" height="2" fill="var(--danger)" />
           <rect x="29" y="14" width="6" height="2" fill="var(--danger)" />
           <rect x="33" y="8" width="2" height="2" fill="var(--danger)" />
           <rect x="31" y="12" width="2" height="2" fill="var(--danger)" />
           <rect x="29" y="16" width="2" height="2" fill="var(--danger)" />
-          <!-- Right fingerprint: Pattern B (swapped, red, different layout) -->
+          <!-- Pattern B (swapped, red) -->
           <rect x="40" y="6" width="14" height="14" fill="var(--line)" />
           <rect x="41" y="7" width="8" height="3" fill="var(--danger)" />
           <rect x="49" y="10" width="4" height="4" fill="var(--danger)" />
           <rect x="41" y="12" width="5" height="3" fill="var(--danger)" />
           <rect x="45" y="16" width="8" height="3" fill="var(--danger)" />
         </svg>
-        <span class="g-intro-verdict g-intro-verdict-stop" data-i18n="g.intro.stopped">Refused</span>
+        <span class="g-intro-verdict g-intro-verdict-stop" data-i18n="g.intro.stopped">Stopped</span>
       </div>
 
-      <div class="g-intro-track g-intro-track-out g-intro-track-blocked">
-        <span class="g-intro-outcome g-intro-outcome-none" data-i18n="g.intro.noTransfer">0 XLM sent</span>
+      <div class="g-intro-track g-intro-track-out">
+        <span class="g-intro-outcome g-intro-outcome-none" data-i18n="g.intro.noTransfer">Nothing sent</span>
         <div class="g-intro-rail">
           <svg class="g-intro-dots" viewBox="0 0 120 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
             <rect x="8" y="5" width="3" height="2" fill="var(--line)" />
@@ -237,15 +240,13 @@
           <rect x="2" y="5" width="1" height="8" fill="var(--ink)" />
           <rect x="13" y="5" width="1" height="8" fill="var(--ink)" />
           <rect x="2" y="12" width="12" height="1" fill="var(--ink)" />
-          <!-- Pattern B mini inside shop -->
           <rect x="4" y="7" width="5" height="2" fill="var(--danger)" />
           <rect x="9" y="9" width="3" height="2" fill="var(--danger)" />
           <rect x="4" y="10" width="4" height="1" fill="var(--danger)" />
         </svg>
-        <span class="g-intro-party-tag g-intro-party-tag-addr" data-i18n="g.intro.sameAddrShort">Same address</span>
       </div>
     </div>
   </div>
 
-  <p class="g-intro-foot" data-i18n="g.intro.testnet">Stellar testnet prototype, not audited</p>
+  <p class="g-intro-foot" data-i18n="g.intro.testnet">Stellar testnet, not audited</p>
 </div>

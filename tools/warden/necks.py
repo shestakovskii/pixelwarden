@@ -184,6 +184,9 @@ def tie(base):
         wide_ = np.minimum(wide_, 9.5 - (-30 - y) * 0.42)
     cloth = under.shell(0, 3) & front & (y <= -33) & (y > -53) & (ax <= wide_)
     band = grow(neck, 2) & ~neck & (y >= -30) & (y <= -27)
+    if not base.suit:  # without a collar it is seen: it lies on him all around and goes down to the knot
+        own = neck | figure
+        band = grow(own, 2.3) & ~own & (np.abs(y + 21 + 0.55 * np.clip(z + 2, 0, 13)) <= 1.5)
     return base.cut(knot | cloth | band, painted("scarf", (cloth & ((x + y) % 6 < 2), "scarfStripe")))
 
 

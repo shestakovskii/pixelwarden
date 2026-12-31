@@ -3,34 +3,21 @@
   max-width: 1240px;
   margin: 0 auto;
   position: relative;
-  padding-top: 12px;
+  padding-top: 28px;
   color: var(--ink);
   font-family: var(--font);
 }
 
-.g-product-path {
-  position: relative;
-  width: 100%;
-  height: 20px;
-  margin-bottom: -86px;
-  top: 72px;
-  pointer-events: none;
-}
-
-.g-product-rail-h {
-  width: 100%;
-  height: 12px;
-  display: block;
-}
-
 .g-product-pulse {
   position: absolute;
-  top: 2px;
-  left: 11%;
+  top: 84px;
+  left: 140px;
   width: 24px;
   height: 8px;
   background: var(--blue);
   box-shadow: var(--neon);
+  pointer-events: none;
+  z-index: 2;
   opacity: 0;
 }
 
@@ -40,52 +27,60 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px;
+  gap: 0;
   position: relative;
 }
 
 .g-product-stage {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   min-width: 0;
 }
 
-.g-product-glyph {
-  height: 124px;
+.g-product-node {
+  height: 120px;
   display: flex;
   align-items: center;
-  padding-right: 20px;
-  background: transparent;
+  gap: 18px;
+  padding-right: 28px;
 }
 
-.g-product-glyph svg {
-  height: 108px;
+.g-product-stage:last-child .g-product-node {
+  padding-right: 0;
+}
+
+.g-product-glyph {
+  height: 100px;
   width: auto;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.g-product-link {
+  flex: 1 1 auto;
+  min-width: 32px;
+  height: 14px;
   display: block;
 }
 
 .g-product-body {
-  width: 100%;
-  padding-top: 24px;
+  margin-top: 28px;
+  padding: 24px 32px 0 0;
   border-top: 2px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.g-product-stage-stop .g-product-body {
-  border-top-color: var(--danger);
+.g-product-stage:last-child .g-product-body {
+  padding-right: 0;
 }
 
 .g-product-title {
   margin: 0;
-  font: 700 24px/1.15 var(--pixel-font);
+  font: 500 26px/1.15 var(--pixel-font);
   color: var(--ink);
-}
-
-.g-product-stage-stop .g-product-title {
-  color: var(--danger);
 }
 
 .g-product-note {
@@ -96,17 +91,16 @@
 }
 
 .g-product-stat {
-  margin-top: 28px;
+  margin-top: 32px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .g-product-num {
-  font: 700 clamp(68px, 6.2vw, 92px)/0.92 var(--pixel-font);
+  font: 500 clamp(72px, 6.8vw, 96px)/0.92 var(--pixel-font);
   color: var(--blue);
   text-shadow: var(--neon);
-  letter-spacing: -0.02em;
 }
 
 .g-product-stage-stop .g-product-num {
@@ -120,7 +114,7 @@
   max-width: 24ch;
 }
 
-/* Quiet continuous signal gliding along the path up to the swap gate */
+/* Quiet CSS-only pulse moving along the continuous path up to the swap gate */
 @keyframes g-product-travel {
   0% {
     transform: translateX(0);
@@ -129,37 +123,37 @@
   8% {
     opacity: 1;
   }
-  82% {
-    transform: translateX(820px);
+  80% {
+    transform: translateX(730px);
     opacity: 1;
   }
   92% {
-    transform: translateX(820px);
+    transform: translateX(730px);
     opacity: 0;
   }
   100% {
-    transform: translateX(820px);
+    transform: translateX(730px);
     opacity: 0;
   }
 }
 
 [data-motion="on"] .g-product-pulse {
-  animation: g-product-travel 4.6s steps(28, end) infinite;
+  animation: g-product-travel 4.6s steps(26, end) infinite;
 }
 
 @media (max-width: 860px) {
   .g-product {
-    padding-top: 0;
+    padding-top: 4px;
   }
 
-  .g-product-path {
+  .g-product-pulse {
     display: none;
   }
 
   .g-product-stages {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding-left: 20px;
+    gap: 18px;
+    padding-left: 18px;
     border-left: 4px solid var(--blue);
   }
 
@@ -170,8 +164,8 @@
   .g-product-stage::before {
     content: "";
     position: absolute;
-    left: -26px;
-    top: 28px;
+    left: -24px;
+    top: 22px;
     width: 12px;
     height: 12px;
     background: var(--blue);
@@ -181,32 +175,46 @@
     background: var(--danger);
   }
 
-  .g-product-glyph {
-    height: 76px;
+  .g-product-node {
+    height: 62px;
     padding-right: 0;
   }
 
-  .g-product-glyph svg {
-    height: 68px;
+  .g-product-glyph {
+    height: 56px;
+  }
+
+  .g-product-link {
+    display: none;
   }
 
   .g-product-body {
-    padding-top: 12px;
+    margin-top: 6px;
+    padding: 8px 0 0;
+  }
+
+  .g-product-title {
+    font-size: 20px;
   }
 
   .g-product-note {
     min-height: 0;
+    font-size: 14px;
   }
 
   .g-product-stat {
-    margin-top: 12px;
+    margin-top: 6px;
     flex-direction: row;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
   }
 
   .g-product-num {
-    font-size: 56px;
+    font-size: 46px;
+  }
+
+  .g-product-cap {
+    font-size: 14px;
   }
 }

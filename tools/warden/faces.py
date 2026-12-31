@@ -94,8 +94,13 @@ clown = blob(0, -3.6, 19.4, 4, 4, 4)
 clown_tone = painted("badge", (blob(-1.5, -1.9, 22.3, 1.3, 1.3, 1.6), "light"))
 carrot = rod((0, -3.4, 16), (0.8, -4.8, 31), 2.9, 0.8)
 carrot_tone = painted("badge", ((np.round(z) % 4 == 0) & (np.sin(z * 2.3) * 3 > x), "hatBand"))
-plaster = grow(head, 1) & ~head & (z > 6) & (np.abs(y + 3 + x * 0.16) <= 2.1) & (ax <= 7.4)
-plaster_tone = painted("shirt", ((ax <= 2.4), "scarfStripe"), ((ax > 3.4) & (np.round(ax) % 2 == 0) & (np.round(y) % 2 == 0), "metal"))
+# The plaster is a straight strip with round ends and a raised pad in its middle; it bends only a little round his nose.
+plaster_front = front_at(head, 0, -3) + 2 - 0.018 * x ** 2
+plaster_strip = (np.abs(y + 3) <= 3) & (ax <= 10) & (ax + np.abs(y + 3) <= 11.5) & (z <= plaster_front) & (z > plaster_front - 2)
+plaster_pad = (np.abs(y + 3) <= 2) & (ax <= 3) & (z <= plaster_front + 1) & (z > plaster_front - 2)
+plaster_dots = plaster_strip & ((ax == 5) | (ax == 7)) & ((y == -2) | (y == -4)) & (z > plaster_front - 1)
+plaster = plaster_strip | plaster_pad
+plaster_tone = painted("badge", (plaster_dots, "hatBand"), (plaster_pad, "shirt"))
 
 # More earrings: cubes, drops, moons.
 hook = (np.abs(ax - 15.5) <= 0.6) & (y >= -6) & (y <= -1) & (np.abs(z) <= 0.6)
@@ -183,7 +188,7 @@ NOSES = {
     "moustache": {"worn": (moustache, moustache_tone), "packed": moved((moustache, moustache_tone), (0, -5, 16.5), 1.1, roll=14)},
     "clown": {"worn": (clown, clown_tone), "packed": moved((clown, clown_tone), (0, -3.6, 19.4), 1.8)},
     "carrot": {"worn": (carrot, carrot_tone), "packed": moved((carrot, carrot_tone), (0.4, -4, 23), 1.5, roll=-24, turn=78)},
-    "plaster": {"worn": (plaster, plaster_tone), "packed": moved((plaster, plaster_tone), (0, -3, 17), 1.4, roll=20)},
+    "plaster": {"worn": (plaster, plaster_tone), "packed": moved((plaster, plaster_tone), (0, -3, 17), 1.4)},
 }
 EARRINGS = {
     "studs": {"worn": (studs, metal_tone), "packed": on_card(np.roll(studs, -3, 1), metal_tone)},

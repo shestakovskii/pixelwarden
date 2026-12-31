@@ -35,7 +35,7 @@ def written(rows):
     return {"count": len(rows), "data": base64.b64encode(rows.T.tobytes()).decode()}
 
 
-def pack(solid, tone, around=person, inside=head, thin=False):
+def pack(solid, tone, around=person, inside=head, thin=False, turns=False):
     filled = solid | inside
     buried = np.ones_like(solid)
     for step in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
@@ -44,8 +44,8 @@ def pack(solid, tone, around=person, inside=head, thin=False):
     slope = -np.stack(np.gradient(soften(solid if thin else filled, 2)))
     slope /= np.maximum(np.linalg.norm(slope, axis=0), 1e-6)
     keep = solid & ~buried & (y > LOWEST + 1)
-    if not thin:
-        keep &= slope[2] > -0.7  # the back is never turned to the viewer
+    if not (thin or turns):
+        keep &= slope[2] > -0.7  # on him the back is never turned to the viewer; in the wardrobe a thing turns
     n = slope[:, keep]
     n = n / np.maximum(np.abs(n).sum(axis=0), 1e-6)
     u, v = n[0], n[1]
@@ -80,11 +80,11 @@ def middle(piece):
 def worn_rows(slot, thing):
     solid, tone = thing["worn"]
     if slot == "hat":
-        rows = pack(solid & ~head, tone, inside=nothing if thing.get("open") else head)
+        rows = pack(solid & ~head, tone, inside=nothing if thing.get("open") else head, turns=True)
         return rows if thing.get("open") else np.concatenate([rows, floor_rows()])
     if slot in ("glasses", "nose", "earrings"):
         return pack(solid & ~head, tone, thin=True)
-    return pack(solid & ~neck & ~head, tone, inside=neck)
+    return pack(solid & ~neck & ~head, tone, inside=neck, turns=True)
 
 
 def build(slot):
@@ -98,7 +98,7 @@ def build(slot):
     if slot == "suit":
         for name, trim in module.TRIMS.items():
             solid, tone = trim["worn"]
-            parts[f"trim.{name}"] = written(pack(solid & ~neck, tone, inside=neck | module.SUITS[name]["worn"][0]))
+            parts[f"trim.{name}"] = written(pack(solid & ~neck, tone, inside=neck | module.SUITS[name]["worn"][0], turns=True))
     return parts, packed, over
 
 
@@ -110,7 +110,7 @@ def around_neck(suit):
         base = module.Base(suit, name)
         solid, tone = cut(base)
         beneath = base.solid | base.over
-        rows = pack(solid & ~head, tone, around=person | beneath, inside=beneath, thin=name not in ("knit", "bandana"))
+        rows = pack(solid & ~head, tone, around=person | beneath, inside=beneath, thin=name not in ("knit", "bandana"), turns=not suit)
         parts[f"scarf.{name}"] = written(rows)
         if not suit:
             folded, folded_tone = middle(module.PACKED[name])

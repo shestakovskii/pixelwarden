@@ -1,43 +1,11 @@
 <div class="g-product">
-  <div class="g-product-path" aria-hidden="true">
-    <svg class="g-product-rail-h" viewBox="0 0 1200 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-      <rect x="0" y="5" width="960" height="2" fill="var(--line)" />
-      <!-- Dotted blue signal path up to the swap gate -->
-      <rect x="140" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="172" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="204" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="236" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="268" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="300" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="332" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="364" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="396" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="428" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="460" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="660" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="692" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="724" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="756" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="788" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="820" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="852" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="884" y="4" width="12" height="4" fill="var(--blue)" />
-      <rect x="916" y="4" width="12" height="4" fill="var(--blue)" />
-      <!-- Hard stop gate at stage 3 -->
-      <rect x="960" y="0" width="8" height="12" fill="var(--ink)" />
-      <!-- Severed red trace beyond swap -->
-      <rect x="996" y="5" width="12" height="2" fill="var(--danger)" />
-      <rect x="1028" y="5" width="12" height="2" fill="var(--danger)" />
-      <rect x="1060" y="5" width="12" height="2" fill="var(--danger)" />
-    </svg>
-    <span class="g-product-pulse" aria-hidden="true"></span>
-  </div>
+  <span class="g-product-pulse" aria-hidden="true"></span>
 
   <ol class="g-product-stages">
     <li class="g-product-stage">
-      <div class="g-product-glyph">
-        <svg viewBox="0 0 44 36" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Open corner brackets around saved fingerprint -->
+      <div class="g-product-node">
+        <svg class="g-product-glyph" viewBox="0 0 44 36" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Open pixel brackets around saved fingerprint -->
           <rect x="2" y="2" width="6" height="2" fill="var(--blue)" />
           <rect x="2" y="2" width="2" height="6" fill="var(--blue)" />
           <rect x="24" y="2" width="6" height="2" fill="var(--blue)" />
@@ -53,12 +21,25 @@
           <rect x="14" y="14" width="4" height="4" fill="var(--blue)" />
           <rect x="9" y="19" width="4" height="4" fill="var(--blue)" />
           <rect x="19" y="19" width="4" height="4" fill="var(--blue)" />
-          <!-- Pixel check mark -->
+          <!-- Crisp pixel check -->
           <rect x="34" y="16" width="2" height="2" fill="var(--ink)" />
           <rect x="36" y="18" width="2" height="2" fill="var(--ink)" />
           <rect x="38" y="16" width="2" height="2" fill="var(--ink)" />
           <rect x="40" y="14" width="2" height="2" fill="var(--ink)" />
           <rect x="42" y="12" width="2" height="2" fill="var(--ink)" />
+        </svg>
+        <svg class="g-product-link" viewBox="0 0 120 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="14" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="28" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="42" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="56" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="70" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="84" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="98" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="110" y="3" width="2" height="6" fill="var(--blue)" />
+          <rect x="112" y="4" width="2" height="4" fill="var(--blue)" />
+          <rect x="114" y="5" width="4" height="2" fill="var(--blue)" />
         </svg>
       </div>
       <div class="g-product-body">
@@ -72,34 +53,47 @@
     </li>
 
     <li class="g-product-stage">
-      <div class="g-product-glyph">
-        <svg viewBox="0 0 56 36" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Saved pattern -->
-          <rect x="2" y="8" width="16" height="16" fill="var(--surface)" />
-          <rect x="2" y="8" width="16" height="1" fill="var(--line)" />
-          <rect x="2" y="23" width="16" height="1" fill="var(--line)" />
-          <rect x="3" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="13" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="8" y="14" width="4" height="4" fill="var(--blue)" />
-          <rect x="3" y="19" width="4" height="4" fill="var(--blue)" />
-          <rect x="13" y="19" width="4" height="4" fill="var(--blue)" />
-          <!-- Equals comparison -->
-          <rect x="23" y="13" width="10" height="2" fill="var(--ink)" />
-          <rect x="23" y="18" width="10" height="2" fill="var(--ink)" />
-          <!-- Live contract pattern (identical) -->
-          <rect x="38" y="8" width="16" height="16" fill="var(--surface)" />
-          <rect x="38" y="8" width="16" height="1" fill="var(--line)" />
-          <rect x="38" y="23" width="16" height="1" fill="var(--line)" />
-          <rect x="39" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="49" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="44" y="14" width="4" height="4" fill="var(--blue)" />
-          <rect x="39" y="19" width="4" height="4" fill="var(--blue)" />
-          <rect x="49" y="19" width="4" height="4" fill="var(--blue)" />
-          <!-- Straight pass-through line above (never held) -->
+      <div class="g-product-node">
+        <svg class="g-product-glyph" viewBox="0 0 56 36" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Straight pass-through transfer arrow above (never held) -->
           <rect x="2" y="2" width="46" height="2" fill="var(--blue)" />
           <rect x="48" y="0" width="2" height="6" fill="var(--blue)" />
           <rect x="50" y="1" width="2" height="4" fill="var(--blue)" />
           <rect x="52" y="2" width="2" height="2" fill="var(--blue)" />
+          <!-- Saved pattern -->
+          <rect x="2" y="10" width="16" height="16" fill="var(--surface)" />
+          <rect x="2" y="10" width="16" height="1" fill="var(--line)" />
+          <rect x="2" y="25" width="16" height="1" fill="var(--line)" />
+          <rect x="3" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="13" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="8" y="16" width="4" height="4" fill="var(--blue)" />
+          <rect x="3" y="21" width="4" height="4" fill="var(--blue)" />
+          <rect x="13" y="21" width="4" height="4" fill="var(--blue)" />
+          <!-- Equals -->
+          <rect x="23" y="15" width="10" height="2" fill="var(--ink)" />
+          <rect x="23" y="20" width="10" height="2" fill="var(--ink)" />
+          <!-- Live pattern (identical) -->
+          <rect x="38" y="10" width="16" height="16" fill="var(--surface)" />
+          <rect x="38" y="10" width="16" height="1" fill="var(--line)" />
+          <rect x="38" y="25" width="16" height="1" fill="var(--line)" />
+          <rect x="39" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="49" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="44" y="16" width="4" height="4" fill="var(--blue)" />
+          <rect x="39" y="21" width="4" height="4" fill="var(--blue)" />
+          <rect x="49" y="21" width="4" height="4" fill="var(--blue)" />
+        </svg>
+        <svg class="g-product-link" viewBox="0 0 120 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="14" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="28" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="42" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="56" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="70" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="84" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="98" y="5" width="8" height="2" fill="var(--blue)" />
+          <rect x="110" y="3" width="2" height="6" fill="var(--blue)" />
+          <rect x="112" y="4" width="2" height="4" fill="var(--blue)" />
+          <rect x="114" y="5" width="4" height="2" fill="var(--blue)" />
         </svg>
       </div>
       <div class="g-product-body">
@@ -113,25 +107,31 @@
     </li>
 
     <li class="g-product-stage g-product-stage-stop">
-      <div class="g-product-glyph">
-        <svg viewBox="0 0 56 36" shape-rendering="crispEdges" aria-hidden="true">
+      <div class="g-product-node">
+        <svg class="g-product-glyph" viewBox="0 0 56 36" shape-rendering="crispEdges" aria-hidden="true">
           <!-- Approved pattern kept safe behind barrier -->
-          <rect x="2" y="8" width="16" height="16" fill="var(--surface)" />
-          <rect x="3" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="13" y="9" width="4" height="4" fill="var(--blue)" />
-          <rect x="8" y="14" width="4" height="4" fill="var(--blue)" />
-          <rect x="3" y="19" width="4" height="4" fill="var(--blue)" />
-          <rect x="13" y="19" width="4" height="4" fill="var(--blue)" />
+          <rect x="2" y="10" width="16" height="16" fill="var(--surface)" />
+          <rect x="3" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="13" y="11" width="4" height="4" fill="var(--blue)" />
+          <rect x="8" y="16" width="4" height="4" fill="var(--blue)" />
+          <rect x="3" y="21" width="4" height="4" fill="var(--blue)" />
+          <rect x="13" y="21" width="4" height="4" fill="var(--blue)" />
           <!-- Solid vertical stop gate -->
-          <rect x="26" y="4" width="4" height="26" fill="var(--ink)" />
+          <rect x="26" y="4" width="4" height="28" fill="var(--ink)" />
           <!-- Swapped code pattern (red, mismatched) -->
-          <rect x="38" y="8" width="16" height="16" fill="var(--surface)" />
-          <rect x="38" y="8" width="16" height="1" fill="var(--danger)" />
-          <rect x="38" y="23" width="16" height="1" fill="var(--danger)" />
-          <rect x="39" y="9" width="9" height="3" fill="var(--danger)" />
-          <rect x="49" y="12" width="4" height="5" fill="var(--danger)" />
-          <rect x="39" y="15" width="6" height="3" fill="var(--danger)" />
-          <rect x="44" y="19" width="9" height="4" fill="var(--danger)" />
+          <rect x="38" y="10" width="16" height="16" fill="var(--surface)" />
+          <rect x="38" y="10" width="16" height="1" fill="var(--danger)" />
+          <rect x="38" y="25" width="16" height="1" fill="var(--danger)" />
+          <rect x="39" y="11" width="9" height="3" fill="var(--danger)" />
+          <rect x="49" y="14" width="4" height="5" fill="var(--danger)" />
+          <rect x="39" y="17" width="6" height="3" fill="var(--danger)" />
+          <rect x="44" y="21" width="9" height="4" fill="var(--danger)" />
+        </svg>
+        <svg class="g-product-link g-product-link-end" viewBox="0 0 90 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="5" width="8" height="2" fill="var(--danger)" />
+          <rect x="16" y="5" width="8" height="2" fill="var(--danger)" />
+          <rect x="32" y="5" width="8" height="2" fill="var(--line)" />
+          <rect x="48" y="5" width="8" height="2" fill="var(--line)" />
         </svg>
       </div>
       <div class="g-product-body">

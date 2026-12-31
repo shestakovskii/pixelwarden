@@ -43,8 +43,12 @@
 .g-past-usd-pair {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
-  gap: 32px;
+  gap: 0;
   align-items: end;
+}
+
+.g-past-ankr {
+  padding-right: 32px;
 }
 
 .g-past-entry {
@@ -69,7 +73,7 @@
 
 .g-past-tick {
   position: relative;
-  height: 12px;
+  height: 8px;
   margin-bottom: 14px;
   background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
   background-size: 100% 4px;
@@ -82,13 +86,9 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   background: var(--ink);
-}
-
-.g-past-usd .g-past-tick::before {
-  background: var(--danger);
 }
 
 .g-past-meta {
@@ -109,18 +109,19 @@
 .g-past-name {
   margin: 0;
   font-family: var(--pixel-font);
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 500;
   line-height: 1.15;
   color: var(--ink);
 }
 
 .g-past-sum {
   margin: 2px 0 0;
-  font-family: var(--pixel-font);
-  font-size: 28px;
+  font-family: var(--font);
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -189,6 +190,10 @@
   .g-past-usd-pair {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .g-past-ankr {
+    padding-right: 0;
   }
 
   .g-past-vis {

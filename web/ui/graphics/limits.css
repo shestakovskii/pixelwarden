@@ -1,20 +1,20 @@
 .g-limits {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr);
   align-items: stretch;
-  gap: 32px;
+  gap: 28px;
   width: 100%;
   max-width: 1240px;
   min-height: 460px;
-  padding: 20px 0 8px;
+  padding: 12px 0 8px;
 }
 
 .g-limits-col {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
-  padding: 16px 0;
+  gap: 24px;
+  padding: 28px 0 44px;
 }
 
 .g-limits-left {
@@ -32,8 +32,7 @@
   align-items: center;
   gap: 18px;
   max-width: 390px;
-  padding: 10px 0;
-  position: relative;
+  padding: 8px 0;
 }
 
 .g-limits-left .g-limits-item {
@@ -54,8 +53,8 @@
 .g-limits-label {
   margin: 0;
   font-family: var(--pixel-font);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 500;
   line-height: 1.15;
   color: var(--ink);
 }
@@ -73,13 +72,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .g-limits-gate {
   display: block;
-  width: 220px;
-  height: 340px;
+  width: 320px;
+  height: 380px;
   max-width: 100%;
 }
 
@@ -88,7 +87,7 @@
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--blue);
   text-align: center;
@@ -114,17 +113,17 @@
   animation: g-limits-pulse 3.6s steps(2, end) infinite;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .g-limits {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
     min-height: 0;
     padding: 4px 0;
   }
 
   .g-limits-center {
     order: -1;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
     background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
     background-size: 100% 4px;
     background-repeat: no-repeat;
@@ -132,13 +131,13 @@
   }
 
   .g-limits-gate {
-    width: 180px;
+    width: 220px;
     height: auto;
   }
 
   .g-limits-col {
     padding: 0;
-    gap: 18px;
+    gap: 16px;
   }
 
   .g-limits-left,
@@ -153,7 +152,7 @@
 
   .g-limits-item {
     max-width: none;
-    padding: 0 0 18px;
+    padding: 0 0 16px;
     background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
     background-size: 100% 4px;
     background-repeat: no-repeat;
@@ -166,6 +165,6 @@
   }
 
   .g-limits-label {
-    font-size: 20px;
+    font-size: 21px;
   }
 }

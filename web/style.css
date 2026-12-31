@@ -803,7 +803,7 @@ html[data-away] #stage {
 }
 #plate-hint {
   top: calc(var(--bar) + 12px);
-  z-index: 1;
+  z-index: 2; /* what drifts by goes behind the words */
   padding: 0 16px;
   color: var(--soft);
   font-size: 14px;
@@ -2284,6 +2284,23 @@ dd p {
 .graphic > * {
   width: 100%;
 }
+#about > .note {
+  max-width: none;
+}
+/* A low window: the first drawing gives way, so the title and the buttons fit with it. */
+@media (min-width: 861px) and (max-height: 860px) {
+  #intro .g-intro {
+    gap: 8px;
+  }
+  #intro .g-intro-lane {
+    min-height: clamp(120px, 19.5svh, 168px);
+  }
+}
+@media (min-width: 1241px) {
+  .g-limits {
+    zoom: 1.12;
+  }
+}
 .record {
   margin-top: var(--gap-text);
 }
@@ -2341,7 +2358,7 @@ dd p {
   }
   #story-steps .run-steps li > a {
     width: fit-content;
-    margin-top: 4px;
+    margin-block: 8px 6px;
   }
   #resources .links {
     flex: 1;

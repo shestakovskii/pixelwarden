@@ -2,17 +2,18 @@
   <div class="g-limits-col g-limits-left">
     <div class="g-limits-item g-limits-direct">
       <svg class="g-limits-ico" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="7" y="7" width="2" height="9" fill="var(--line)" />
-        <rect x="7" y="9" width="2" height="3" fill="var(--blue)" />
-        <rect x="1" y="10" width="2" height="2" fill="var(--ink)" />
-        <rect x="1" y="6" width="2" height="2" fill="var(--ink)" />
-        <rect x="3" y="3" width="2" height="2" fill="var(--ink)" />
+        <!-- Wall in the center + bold stepped arc jumping over it -->
+        <rect x="7" y="7" width="2" height="9" fill="var(--soft)" />
+        <rect x="7" y="10" width="2" height="3" fill="var(--blue)" />
+        <rect x="1" y="11" width="2" height="2" fill="var(--ink)" />
+        <rect x="1" y="7" width="2" height="2" fill="var(--ink)" />
+        <rect x="3" y="4" width="2" height="2" fill="var(--ink)" />
         <rect x="7" y="2" width="2" height="2" fill="var(--ink)" />
-        <rect x="11" y="3" width="2" height="2" fill="var(--ink)" />
-        <rect x="13" y="6" width="2" height="2" fill="var(--ink)" />
-        <rect x="13" y="10" width="2" height="2" fill="var(--ink)" />
-        <rect x="11" y="8" width="2" height="2" fill="var(--ink)" />
-        <rect x="15" y="8" width="1" height="2" fill="var(--ink)" />
+        <rect x="11" y="4" width="2" height="2" fill="var(--ink)" />
+        <rect x="13" y="7" width="2" height="2" fill="var(--ink)" />
+        <rect x="13" y="11" width="2" height="2" fill="var(--ink)" />
+        <rect x="11" y="9" width="2" height="2" fill="var(--ink)" />
+        <rect x="15" y="9" width="1" height="2" fill="var(--ink)" />
       </svg>
       <div class="g-limits-copy">
         <p class="g-limits-label" data-i18n="g.limits.direct">Direct transfer</p>
@@ -22,19 +23,25 @@
 
     <div class="g-limits-item g-limits-real">
       <svg class="g-limits-ico" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="4" y="2" width="8" height="2" fill="var(--soft)" />
-        <rect x="2" y="4" width="2" height="8" fill="var(--soft)" />
-        <rect x="12" y="4" width="2" height="8" fill="var(--soft)" />
-        <rect x="4" y="12" width="8" height="2" fill="var(--soft)" />
-        <rect x="7" y="4" width="2" height="8" fill="var(--line)" />
-        <rect x="5" y="6" width="6" height="1" fill="var(--line)" />
-        <rect x="5" y="9" width="6" height="1" fill="var(--line)" />
-        <rect x="2" y="2" width="2" height="2" fill="var(--ink)" />
-        <rect x="4" y="4" width="2" height="2" fill="var(--ink)" />
-        <rect x="6" y="6" width="2" height="2" fill="var(--ink)" />
-        <rect x="8" y="8" width="2" height="2" fill="var(--ink)" />
-        <rect x="10" y="10" width="2" height="2" fill="var(--ink)" />
-        <rect x="12" y="12" width="2" height="2" fill="var(--ink)" />
+        <!-- Pixel coin crossed out: not real money -->
+        <rect x="4" y="1" width="8" height="2" fill="var(--soft)" />
+        <rect x="2" y="3" width="2" height="2" fill="var(--soft)" />
+        <rect x="12" y="3" width="2" height="2" fill="var(--soft)" />
+        <rect x="1" y="5" width="2" height="6" fill="var(--soft)" />
+        <rect x="13" y="5" width="2" height="6" fill="var(--soft)" />
+        <rect x="2" y="11" width="2" height="2" fill="var(--soft)" />
+        <rect x="12" y="11" width="2" height="2" fill="var(--soft)" />
+        <rect x="4" y="13" width="8" height="2" fill="var(--soft)" />
+        <!-- Inner coin bar -->
+        <rect x="7" y="4" width="2" height="8" fill="var(--soft)" />
+        <!-- Bold pixel diagonal slash -->
+        <rect x="1" y="1" width="2" height="2" fill="var(--ink)" />
+        <rect x="3" y="3" width="2" height="2" fill="var(--ink)" />
+        <rect x="5" y="5" width="2" height="2" fill="var(--ink)" />
+        <rect x="7" y="7" width="2" height="2" fill="var(--ink)" />
+        <rect x="9" y="9" width="2" height="2" fill="var(--ink)" />
+        <rect x="11" y="11" width="2" height="2" fill="var(--ink)" />
+        <rect x="13" y="13" width="2" height="2" fill="var(--ink)" />
       </svg>
       <div class="g-limits-copy">
         <p class="g-limits-label" data-i18n="g.limits.real">Real money</p>
@@ -44,91 +51,107 @@
   </div>
 
   <div class="g-limits-center">
-    <svg class="g-limits-gate" viewBox="0 0 220 340" width="220" height="340" shape-rendering="crispEdges" aria-hidden="true">
-      <!-- Top bypass arc (direct transfer jumping over the wall) -->
-      <rect x="12" y="48" width="8" height="8" fill="var(--soft)" />
-      <rect x="28" y="32" width="8" height="8" fill="var(--soft)" />
-      <rect x="44" y="20" width="8" height="8" fill="var(--soft)" />
-      <rect x="64" y="12" width="8" height="8" fill="var(--soft)" />
-      <rect x="88" y="8" width="8" height="8" fill="var(--soft)" />
-      <rect x="112" y="8" width="8" height="8" fill="var(--soft)" />
-      <rect x="136" y="12" width="8" height="8" fill="var(--soft)" />
-      <rect x="156" y="20" width="8" height="8" fill="var(--soft)" />
-      <rect x="172" y="32" width="8" height="8" fill="var(--soft)" />
-      <rect x="188" y="48" width="8" height="8" fill="var(--soft)" />
-      <rect x="196" y="40" width="8" height="8" fill="var(--ink)" />
-      <rect x="196" y="48" width="8" height="8" fill="var(--ink)" />
-      <rect x="188" y="56" width="8" height="8" fill="var(--ink)" />
+    <svg class="g-limits-gate" viewBox="0 0 320 380" width="320" height="380" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- 1. Top bypass arc: Direct transfer jumping completely over the wall -->
+      <rect x="8" y="64" width="8" height="8" fill="var(--ink)" />
+      <rect x="24" y="48" width="8" height="8" fill="var(--soft)" />
+      <rect x="44" y="32" width="8" height="8" fill="var(--soft)" />
+      <rect x="68" y="20" width="8" height="8" fill="var(--soft)" />
+      <rect x="96" y="12" width="8" height="8" fill="var(--soft)" />
+      <rect x="128" y="8" width="8" height="8" fill="var(--soft)" />
+      <rect x="160" y="8" width="8" height="8" fill="var(--soft)" />
+      <rect x="192" y="12" width="8" height="8" fill="var(--soft)" />
+      <rect x="220" y="20" width="8" height="8" fill="var(--soft)" />
+      <rect x="244" y="32" width="8" height="8" fill="var(--soft)" />
+      <rect x="264" y="48" width="8" height="8" fill="var(--soft)" />
+      <rect x="280" y="64" width="8" height="8" fill="var(--ink)" />
+      <rect x="288" y="56" width="8" height="8" fill="var(--ink)" />
+      <rect x="288" y="64" width="8" height="8" fill="var(--ink)" />
+      <rect x="280" y="72" width="8" height="8" fill="var(--ink)" />
 
-      <!-- Vertical wall of squares (upper pillar) -->
-      <rect x="92" y="44" width="12" height="12" fill="var(--line)" />
-      <rect x="108" y="44" width="12" height="12" fill="var(--line)" />
-      <rect x="92" y="60" width="12" height="12" fill="var(--line)" />
-      <rect x="108" y="60" width="12" height="12" fill="var(--soft)" />
-      <rect x="92" y="76" width="12" height="12" fill="var(--soft)" />
-      <rect x="108" y="76" width="12" height="12" fill="var(--line)" />
-      <rect x="92" y="92" width="12" height="12" fill="var(--line)" />
-      <rect x="108" y="92" width="12" height="12" fill="var(--line)" />
+      <!-- Upper wall of pixel squares -->
+      <rect x="136" y="44" width="12" height="12" fill="var(--line)" />
+      <rect x="152" y="44" width="12" height="12" fill="var(--soft)" />
+      <rect x="168" y="44" width="12" height="12" fill="var(--line)" />
+      <rect x="136" y="60" width="12" height="12" fill="var(--soft)" />
+      <rect x="152" y="60" width="12" height="12" fill="var(--line)" />
+      <rect x="168" y="60" width="12" height="12" fill="var(--soft)" />
+      <rect x="136" y="76" width="12" height="12" fill="var(--line)" />
+      <rect x="152" y="76" width="12" height="12" fill="var(--soft)" />
+      <rect x="168" y="76" width="12" height="12" fill="var(--line)" />
+      <rect x="136" y="92" width="12" height="12" fill="var(--line)" />
+      <rect x="152" y="92" width="12" height="12" fill="var(--line)" />
+      <rect x="168" y="92" width="12" height="12" fill="var(--line)" />
 
-      <!-- Guarded gate frame around shield -->
-      <rect x="76" y="108" width="60" height="8" fill="var(--blue)" />
-      <rect x="76" y="220" width="60" height="8" fill="var(--blue)" />
-      <rect x="76" y="116" width="8" height="104" fill="var(--line)" />
-      <rect x="128" y="116" width="8" height="104" fill="var(--line)" />
+      <!-- Guarded gate frame around the shield -->
+      <rect x="108" y="112" width="100" height="8" fill="var(--blue)" />
+      <rect x="108" y="252" width="100" height="8" fill="var(--blue)" />
+      <rect x="108" y="120" width="8" height="132" fill="var(--line)" />
+      <rect x="200" y="120" width="8" height="132" fill="var(--line)" />
+      <!-- Corner accents on gate -->
+      <rect x="108" y="120" width="8" height="16" fill="var(--blue)" />
+      <rect x="200" y="120" width="8" height="16" fill="var(--blue)" />
+      <rect x="108" y="236" width="8" height="16" fill="var(--blue)" />
+      <rect x="200" y="236" width="8" height="16" fill="var(--blue)" />
 
-      <!-- Shield made of pixel squares -->
+      <!-- Bold heraldic pixel shield -->
       <g class="g-limits-shield">
-        <rect x="92" y="132" width="28" height="8" fill="var(--blue)" />
-        <rect x="88" y="140" width="36" height="8" fill="var(--blue)" />
-        <rect x="88" y="148" width="36" height="24" fill="var(--blue)" />
-        <rect x="92" y="172" width="28" height="12" fill="var(--blue)" />
-        <rect x="96" y="184" width="20" height="8" fill="var(--blue)" />
-        <rect x="100" y="192" width="12" height="8" fill="var(--blue)" />
-        <rect x="104" y="200" width="4" height="8" fill="var(--blue)" />
-        <!-- Inner pixel checkmark inside shield -->
-        <rect x="96" y="160" width="4" height="4" fill="var(--surface)" />
-        <rect x="100" y="164" width="4" height="4" fill="var(--surface)" />
-        <rect x="104" y="160" width="4" height="4" fill="var(--surface)" />
-        <rect x="108" y="156" width="4" height="4" fill="var(--surface)" />
-        <rect x="112" y="152" width="4" height="4" fill="var(--surface)" />
+        <rect x="132" y="140" width="52" height="8" fill="var(--blue)" />
+        <rect x="124" y="148" width="68" height="44" fill="var(--blue)" />
+        <rect x="132" y="192" width="52" height="16" fill="var(--blue)" />
+        <rect x="140" y="208" width="36" height="12" fill="var(--blue)" />
+        <rect x="148" y="220" width="20" height="8" fill="var(--blue)" />
+        <rect x="154" y="228" width="8" height="8" fill="var(--blue)" />
+        <!-- Inner pixel checkmark -->
+        <rect x="140" y="180" width="8" height="8" fill="var(--surface)" />
+        <rect x="148" y="188" width="8" height="8" fill="var(--surface)" />
+        <rect x="156" y="180" width="8" height="8" fill="var(--surface)" />
+        <rect x="164" y="172" width="8" height="8" fill="var(--surface)" />
+        <rect x="172" y="164" width="8" height="8" fill="var(--surface)" />
       </g>
 
-      <!-- Guarded beam passing right through the shield (unchanged code) -->
-      <rect x="148" y="116" width="8" height="8" fill="var(--soft)" />
-      <rect x="164" y="100" width="8" height="8" fill="var(--soft)" />
-      <rect x="180" y="88" width="8" height="8" fill="var(--soft)" />
-      <rect x="196" y="80" width="8" height="8" fill="var(--ink)" />
+      <!-- 2. Upper-right: Unsafe from start (unchanged code passes out of gate) -->
+      <rect x="220" y="128" width="8" height="8" fill="var(--soft)" />
+      <rect x="240" y="116" width="8" height="8" fill="var(--soft)" />
+      <rect x="260" y="104" width="8" height="8" fill="var(--soft)" />
+      <rect x="280" y="96" width="8" height="8" fill="var(--ink)" />
+      <rect x="296" y="96" width="8" height="8" fill="var(--ink)" />
 
-      <!-- Already past the wall (sent before swap) -->
-      <rect x="156" y="168" width="8" height="8" fill="var(--soft)" />
-      <rect x="172" y="168" width="8" height="8" fill="var(--soft)" />
-      <rect x="188" y="168" width="8" height="8" fill="var(--ink)" />
-      <rect x="200" y="160" width="8" height="24" fill="var(--line)" />
+      <!-- 3. Mid-right: Sent before swap (already past the wall, cannot return) -->
+      <rect x="224" y="184" width="8" height="8" fill="var(--soft)" />
+      <rect x="244" y="184" width="8" height="8" fill="var(--soft)" />
+      <rect x="264" y="184" width="8" height="8" fill="var(--soft)" />
+      <rect x="284" y="184" width="8" height="8" fill="var(--ink)" />
+      <rect x="300" y="172" width="8" height="32" fill="var(--line)" />
 
-      <!-- Lower wall pillar -->
-      <rect x="92" y="232" width="12" height="12" fill="var(--line)" />
-      <rect x="108" y="232" width="12" height="12" fill="var(--line)" />
-      <rect x="92" y="248" width="12" height="12" fill="var(--soft)" />
-      <rect x="108" y="248" width="12" height="12" fill="var(--line)" />
-      <rect x="92" y="264" width="12" height="12" fill="var(--line)" />
-      <rect x="108" y="264" width="12" height="12" fill="var(--soft)" />
+      <!-- Lower wall of pixel squares -->
+      <rect x="136" y="268" width="12" height="12" fill="var(--line)" />
+      <rect x="152" y="268" width="12" height="12" fill="var(--soft)" />
+      <rect x="168" y="268" width="12" height="12" fill="var(--line)" />
+      <rect x="136" y="284" width="12" height="12" fill="var(--soft)" />
+      <rect x="152" y="284" width="12" height="12" fill="var(--line)" />
+      <rect x="168" y="284" width="12" height="12" fill="var(--soft)" />
+      <rect x="136" y="300" width="12" height="12" fill="var(--line)" />
+      <rect x="152" y="300" width="12" height="12" fill="var(--soft)" />
+      <rect x="168" y="300" width="12" height="12" fill="var(--line)" />
 
-      <!-- Under-wall tunnel (admin settings unseen by code check) -->
-      <rect x="88" y="292" width="8" height="8" fill="var(--soft)" />
-      <rect x="104" y="304" width="8" height="8" fill="var(--soft)" />
-      <rect x="124" y="312" width="8" height="8" fill="var(--soft)" />
-      <rect x="144" y="312" width="8" height="8" fill="var(--soft)" />
-      <rect x="164" y="304" width="8" height="8" fill="var(--soft)" />
-      <rect x="184" y="292" width="8" height="8" fill="var(--ink)" />
-      <rect x="196" y="284" width="8" height="8" fill="var(--ink)" />
+      <!-- 4. Bottom-right: Admin settings tunneling underneath the wall -->
+      <rect x="128" y="328" width="8" height="8" fill="var(--soft)" />
+      <rect x="148" y="340" width="8" height="8" fill="var(--soft)" />
+      <rect x="172" y="348" width="8" height="8" fill="var(--soft)" />
+      <rect x="196" y="348" width="8" height="8" fill="var(--soft)" />
+      <rect x="220" y="344" width="8" height="8" fill="var(--soft)" />
+      <rect x="244" y="336" width="8" height="8" fill="var(--soft)" />
+      <rect x="268" y="324" width="8" height="8" fill="var(--ink)" />
+      <rect x="288" y="316" width="8" height="8" fill="var(--ink)" />
+      <rect x="296" y="316" width="8" height="8" fill="var(--ink)" />
 
-      <!-- Detached outside boundary (bottom-left: real money stopped outside) -->
-      <rect x="12" y="284" width="8" height="8" fill="var(--line)" />
-      <rect x="28" y="284" width="8" height="8" fill="var(--line)" />
-      <rect x="44" y="284" width="8" height="8" fill="var(--line)" />
-      <rect x="60" y="268" width="8" height="8" fill="var(--soft)" />
-      <rect x="60" y="284" width="8" height="8" fill="var(--soft)" />
-      <rect x="60" y="300" width="8" height="8" fill="var(--soft)" />
+      <!-- 5. Bottom-left: Real money stopped outside (testnet only) -->
+      <rect x="12" y="316" width="8" height="8" fill="var(--line)" />
+      <rect x="32" y="316" width="8" height="8" fill="var(--line)" />
+      <rect x="52" y="316" width="8" height="8" fill="var(--soft)" />
+      <rect x="72" y="316" width="8" height="8" fill="var(--soft)" />
+      <rect x="88" y="296" width="8" height="48" fill="var(--ink)" />
     </svg>
     <p class="g-limits-gate-label" data-i18n="g.limits.gate">Code check only</p>
   </div>
@@ -136,6 +159,7 @@
   <div class="g-limits-col g-limits-right">
     <div class="g-limits-item g-limits-unsafe">
       <svg class="g-limits-ico" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true">
+        <!-- Intact code brackets around an unsafe X core -->
         <rect x="1" y="2" width="4" height="2" fill="var(--ink)" />
         <rect x="1" y="4" width="2" height="8" fill="var(--ink)" />
         <rect x="1" y="12" width="4" height="2" fill="var(--ink)" />
@@ -144,7 +168,7 @@
         <rect x="11" y="12" width="4" height="2" fill="var(--ink)" />
         <rect x="5" y="5" width="2" height="2" fill="var(--soft)" />
         <rect x="9" y="5" width="2" height="2" fill="var(--soft)" />
-        <rect x="7" y="7" width="2" height="2" fill="var(--soft)" />
+        <rect x="7" y="7" width="2" height="2" fill="var(--ink)" />
         <rect x="5" y="9" width="2" height="2" fill="var(--soft)" />
         <rect x="9" y="9" width="2" height="2" fill="var(--soft)" />
       </svg>
@@ -156,12 +180,16 @@
 
     <div class="g-limits-item g-limits-before">
       <svg class="g-limits-ico" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="2" y="2" width="2" height="12" fill="var(--line)" />
-        <rect x="10" y="3" width="4" height="4" fill="var(--ink)" />
-        <rect x="6" y="10" width="8" height="2" fill="var(--soft)" />
-        <rect x="6" y="8" width="2" height="2" fill="var(--soft)" />
-        <rect x="6" y="12" width="2" height="2" fill="var(--soft)" />
-        <rect x="3" y="8" width="2" height="6" fill="var(--ink)" />
+        <!-- Coin already past the wall, blocked return arrow -->
+        <rect x="1" y="1" width="2" height="14" fill="var(--ink)" />
+        <!-- Pixel coin on far right -->
+        <rect x="10" y="2" width="4" height="2" fill="var(--ink)" />
+        <rect x="9" y="4" width="6" height="2" fill="var(--ink)" />
+        <rect x="10" y="6" width="4" height="2" fill="var(--ink)" />
+        <!-- Blocked return arrow -->
+        <rect x="5" y="11" width="9" height="2" fill="var(--soft)" />
+        <rect x="6" y="9" width="2" height="2" fill="var(--soft)" />
+        <rect x="6" y="13" width="2" height="2" fill="var(--soft)" />
       </svg>
       <div class="g-limits-copy">
         <p class="g-limits-label" data-i18n="g.limits.before">Sent before swap</p>
@@ -171,11 +199,12 @@
 
     <div class="g-limits-item g-limits-settings">
       <svg class="g-limits-ico" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="1" y="3" width="14" height="2" fill="var(--line)" />
+        <!-- Three pixel slider tracks with knobs -->
+        <rect x="1" y="3" width="14" height="2" fill="var(--soft)" />
         <rect x="10" y="2" width="3" height="4" fill="var(--ink)" />
-        <rect x="1" y="8" width="14" height="2" fill="var(--line)" />
-        <rect x="4" y="7" width="3" height="4" fill="var(--ink)" />
-        <rect x="1" y="13" width="14" height="2" fill="var(--line)" />
+        <rect x="1" y="8" width="14" height="2" fill="var(--soft)" />
+        <rect x="3" y="7" width="3" height="4" fill="var(--ink)" />
+        <rect x="1" y="13" width="14" height="2" fill="var(--soft)" />
         <rect x="9" y="12" width="3" height="4" fill="var(--ink)" />
       </svg>
       <div class="g-limits-copy">

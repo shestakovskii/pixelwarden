@@ -3,6 +3,7 @@
 import { choices } from "../choices.js";
 import { element, labelled, pixels } from "../dom.js";
 import { t } from "../i18n/i18n.js";
+import { still } from "../motion.js";
 import { paintWhenSeen } from "../seen.js";
 import { spin } from "../spin.js";
 import { drawSign } from "./scenery.js";
@@ -112,15 +113,18 @@ export function createFitting({ store, warden }) {
     const made = { ...row, node, canvas, nameNode: name, moreNode: more, arrows, side, small: new Map(), drawn: null, turning: null };
     if (row.turns) {
       node.addEventListener("pointerenter", () => turn(made));
-      node.addEventListener("pointerleave", () => made.turning?.finish());
+      node.addEventListener("pointerleave", () => made.turning?.stop()); // it waits as it is and goes on from there
     }
     return made;
   });
+  /** How far a row has turned, 0 to 1: the same for all that is put on in it. */
+  const sideOf = (row) => (still.matches ? 0 : row.turning?.at() ?? 0);
   /** What he has on in this row turns: as long as the pointer is there, or once. */
   function turn(row, once = false) {
     const value = row.now();
+    const from = sideOf(row);
     row.turning?.stop();
-    row.turning = value ? spin((by) => row.draw(row.canvas, value, by), { seconds: once ? 1.4 : 4, once, wanted: () => row.canvas.getClientRects().length > 0 }) : null;
+    row.turning = value ? spin((by) => row.draw(row.canvas, value, by), { seconds: once ? 1.4 : 4, once, from, wanted: () => row.canvas.getClientRects().length > 0 }) : null;
   }
 
   const isHeld = (row) => store.data.locked && !row.free;
@@ -186,7 +190,7 @@ export function createFitting({ store, warden }) {
       paintWhenSeen(canvas, () => {
         canvas.width = canvas.height = ICON; // that also clears it
         if (row.turns && value && isNew) turn(row, !node.matches(":hover"));
-        else row.draw(canvas, value, row.turns ? 0 : undefined);
+        else row.draw(canvas, value, row.turns ? sideOf(row) * 2 * Math.PI : undefined);
       });
     }
   }

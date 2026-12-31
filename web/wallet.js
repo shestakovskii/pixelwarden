@@ -1,5 +1,5 @@
 // The page "Wallet": registering one, what the ledger knows of it, seven tricks against it, and payments to any contract of testnet.
-import { Testnet } from "../src/network.js";
+import { TESTNET, Testnet } from "../src/network.js";
 import { createShops } from "../src/trial.js";
 import { tripwire } from "../deployments.json";
 import { version } from "../package.json";
@@ -28,6 +28,7 @@ import { createQuestionsView, verdictOf } from "./ui/wallet/questions-view.js";
 import { Session } from "./ui/wallet/session.js";
 import { createSigning } from "./ui/wallet/signing.js";
 import { createTricksView } from "./ui/wallet/tricks-view.js";
+import { createFace } from "./ui/wallet/face.js";
 import { createWalletView } from "./ui/wallet/wallet-view.js";
 import { startWaves } from "./ui/wave.js";
 import { createChip } from "./ui/wallet/chip.js";
@@ -75,7 +76,9 @@ startCopying();
 setLetters($("plate"), store.data.plate || "PixelWarden");
 tintPage(store.data.colour);
 
+for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 createWalletView({ session, press: createSigning() });
+createFace({ session, store, storage });
 const questions = createQuestionsView();
 createTricksView({
   session,
@@ -133,6 +136,7 @@ decorate("The flowers", async () => {
 createChapters({
   onChapter: (chapter) => {
     document.documentElement.dataset.chapter = chapter.id;
+    document.documentElement.toggleAttribute("data-loose", ["dust", "stream"].includes(chapter.dataset.mood)); // no name over nobody
     warden?.setMood(chapter.dataset.mood);
   },
 });

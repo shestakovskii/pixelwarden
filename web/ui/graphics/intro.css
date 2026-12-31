@@ -4,14 +4,14 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   color: var(--ink);
   font-family: var(--font);
 }
 
 .g-intro-head {
   display: grid;
-  grid-template-columns: 112px 1fr 240px 1fr 136px;
+  grid-template-columns: 100px 1fr 252px 1fr 128px;
   align-items: end;
   gap: 16px;
   padding-bottom: 12px;
@@ -20,26 +20,27 @@
 
 .g-intro-col-payer {
   grid-column: 1;
-  font: 700 18px/1.2 var(--pixel-font);
+  text-align: center;
+  font: 500 20px/1.2 var(--pixel-font);
   color: var(--ink);
 }
 
 .g-intro-col-shield {
   grid-column: 3;
   text-align: center;
-  font: 700 22px/1.15 var(--pixel-font);
+  font: 500 24px/1.15 var(--pixel-font);
   color: var(--blue);
   text-shadow: var(--neon);
 }
 
 .g-intro-col-shop {
   grid-column: 5;
-  text-align: right;
+  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 2px;
-  font: 700 18px/1.2 var(--pixel-font);
+  font: 500 20px/1.2 var(--pixel-font);
   color: var(--ink);
 }
 
@@ -55,56 +56,57 @@
 }
 
 .g-intro-lane {
+  position: relative;
   display: grid;
-  grid-template-columns: 112px 1fr 240px 1fr 136px;
+  grid-template-columns: 100px 1fr 252px 1fr 128px;
   align-items: center;
   gap: 16px;
   min-height: 186px;
+}
+
+/* Full-width coin track for Lane 1 (passes behind shield from payer to shop) */
+.g-intro-flight {
+  position: absolute;
+  left: 116px;
+  right: 144px;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .g-intro-party {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   min-width: 0;
-}
-
-.g-intro-party-right {
   position: relative;
+  z-index: 2;
 }
 
 .g-intro-party-swapped::before {
   content: "";
   position: absolute;
-  top: -52px;
+  top: -108px;
   left: 50%;
-  width: 2px;
-  height: 44px;
+  width: 4px;
+  height: 92px;
   transform: translateX(-50%);
   background: var(--line);
 }
 
 .g-intro-ico {
-  width: 60px;
-  height: 60px;
-  display: block;
-}
-
-.g-intro-shop-ico {
-  width: 72px;
+  width: 64px;
   height: 64px;
   display: block;
 }
 
-.g-intro-party-tag {
-  font: 500 14px/1.25 var(--font);
-  color: var(--soft);
-  text-align: center;
-}
-
-.g-intro-party-tag-addr {
-  color: var(--danger);
+.g-intro-shop-ico {
+  width: 76px;
+  height: 68px;
+  display: block;
 }
 
 .g-intro-track {
@@ -113,11 +115,12 @@
   justify-content: center;
   gap: 10px;
   min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .g-intro-label {
-  font: 700 18px/1.2 var(--pixel-font);
-  letter-spacing: 0.01em;
+  font: 500 20px/1.2 var(--pixel-font);
 }
 
 .g-intro-label-ok {
@@ -143,7 +146,6 @@
 
 .g-intro-coin {
   position: absolute;
-  left: 0;
   top: 50%;
   width: 24px;
   height: 24px;
@@ -157,27 +159,25 @@
   display: block;
 }
 
-/* Final static state when motion is off */
+.g-intro-coin-ok-m {
+  display: none;
+}
+
+/* Complete final static state when [data-motion="on"] is absent */
 .g-intro-coin-ok {
-  transform: translateX(calc(100% * 6));
-  left: calc(100% - 28px);
-  transform: none;
+  right: 28px;
   box-shadow: var(--neon);
 }
 
 .g-intro-coin-stop {
-  left: calc(100% - 34px);
-  transform: none;
+  right: 16px;
 }
 
-.g-intro-amt,
 .g-intro-outcome {
-  font: 500 15px/1.25 var(--font);
-  color: var(--ink);
+  font: 700 17px/1.25 var(--font);
 }
 
 .g-intro-outcome-ok {
-  font: 700 18px/1.2 var(--pixel-font);
   color: var(--blue);
 }
 
@@ -186,22 +186,24 @@
 }
 
 .g-intro-outcome-none {
-  font: 500 15px/1.25 var(--font);
+  font-weight: 400;
+  font-size: 15px;
   color: var(--soft);
 }
 
 .g-intro-spacer {
-  height: 19px;
+  height: 22px;
   display: block;
 }
 
 .g-intro-shield {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 240px;
+  width: 252px;
   margin: 0 auto;
 }
 
@@ -214,7 +216,7 @@
 }
 
 .g-intro-shield-svg {
-  width: 240px;
+  width: 252px;
   height: auto;
   display: block;
 }
@@ -223,40 +225,39 @@
   position: absolute;
   font: 700 14px/1.2 var(--font);
   text-align: center;
-  padding: 2px 6px;
 }
 
 .g-intro-verdict-ok {
-  bottom: 12px;
+  bottom: 14px;
   color: var(--blue);
 }
 
 .g-intro-verdict-stop {
-  bottom: 42px;
-  color: var(--danger);
+  bottom: 44px;
+  color: var(--ink);
 }
 
 .g-intro-foot {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font: 400 14px/1.3 var(--font);
   color: var(--soft);
   text-align: right;
 }
 
-/* Quiet CSS-only movement under [data-motion="on"] */
-@keyframes g-intro-pass {
+/* Lane 1: coin travels full lane through shield to shop */
+@keyframes g-intro-through {
   0% {
-    transform: translateX(-180px);
+    transform: translateX(-860px);
     opacity: 0;
   }
-  12% {
+  8% {
     opacity: 1;
   }
-  72% {
+  82% {
     transform: translateX(0);
     opacity: 1;
   }
-  92% {
+  94% {
     transform: translateX(0);
     opacity: 1;
   }
@@ -266,58 +267,79 @@
   }
 }
 
+/* Lane 2: coin travels left lane and halts at shield barrier */
 @keyframes g-intro-halt {
   0% {
-    transform: translateX(-170px);
+    transform: translateX(-240px);
     opacity: 0;
   }
-  12% {
+  10% {
     opacity: 1;
   }
-  52% {
+  48% {
     transform: translateX(0);
     opacity: 1;
   }
-  62% {
-    transform: translateX(-12px);
+  58% {
+    transform: translateX(-14px);
     opacity: 1;
   }
   88% {
-    transform: translateX(-12px);
+    transform: translateX(-14px);
     opacity: 1;
   }
   100% {
-    transform: translateX(-12px);
+    transform: translateX(-14px);
     opacity: 0;
   }
 }
 
 [data-motion="on"] .g-intro-coin-ok {
-  animation: g-intro-pass 4.2s steps(18, end) infinite;
+  animation: g-intro-through 4.8s steps(24, end) infinite;
 }
 
 [data-motion="on"] .g-intro-coin-stop {
-  animation: g-intro-halt 4.2s steps(18, end) infinite;
+  animation: g-intro-halt 4.8s steps(18, end) infinite;
 }
 
 @media (max-width: 860px) {
   .g-intro {
-    gap: 20px;
+    gap: 14px;
   }
 
   .g-intro-head {
-    display: none;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .g-intro-col-payer {
+    grid-column: 1;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .g-intro-col-shield {
+    grid-column: 2;
+    font-size: 18px;
+  }
+
+  .g-intro-col-shop {
+    grid-column: 3;
+    font-size: 16px;
+    align-items: flex-end;
+    text-align: right;
   }
 
   .g-intro-stage {
-    gap: 28px;
+    gap: 16px;
   }
 
   .g-intro-lane {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: 44px 1fr 48px;
+    gap: 8px 10px;
     min-height: 0;
-    padding-bottom: 24px;
+    padding-bottom: 14px;
     border-bottom: 2px solid var(--line);
   }
 
@@ -326,10 +348,53 @@
     padding-bottom: 0;
   }
 
-  .g-intro-party {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 12px;
+  .g-intro-flight {
+    display: none;
+  }
+
+  .g-intro-coin-ok-m {
+    display: block;
+    right: 6px;
+    box-shadow: var(--neon);
+  }
+
+  .g-intro-party-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .g-intro-track-in {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+
+  .g-intro-shield {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 196px;
+    margin: 0 auto;
+  }
+
+  .g-intro-shield-top {
+    border-bottom: 4px solid var(--blue);
+  }
+
+  .g-intro-shield-bot {
+    border-top: 4px solid var(--blue);
+  }
+
+  .g-intro-shield-svg {
+    width: 196px;
+  }
+
+  .g-intro-track-out {
+    grid-column: 1 / 3;
+    grid-row: 3;
+  }
+
+  .g-intro-party-right {
+    grid-column: 3;
+    grid-row: 3;
   }
 
   .g-intro-party-swapped::before {
@@ -337,26 +402,29 @@
   }
 
   .g-intro-ico {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
   }
 
   .g-intro-shop-ico {
-    width: 48px;
-    height: 42px;
+    width: 44px;
+    height: 38px;
   }
 
-  .g-intro-shield {
-    width: 220px;
-    margin: 4px auto;
+  .g-intro-label {
+    font-size: 16px;
   }
 
-  .g-intro-shield-svg {
-    width: 220px;
+  .g-intro-outcome {
+    font-size: 15px;
+  }
+
+  .g-intro-verdict-ok {
+    bottom: 10px;
   }
 
   .g-intro-verdict-stop {
-    bottom: 36px;
+    bottom: 30px;
   }
 
   .g-intro-spacer {
@@ -364,14 +432,63 @@
   }
 
   .g-intro-foot {
+    margin-top: 2px;
     text-align: left;
   }
 
-  [data-motion="on"] .g-intro-coin-ok {
-    animation-name: g-intro-pass;
+  @keyframes g-intro-pass-m {
+    0% {
+      transform: translateX(-180px);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    76% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    92% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes g-intro-halt-m {
+    0% {
+      transform: translateX(-170px);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    50% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    62% {
+      transform: translateX(-10px);
+      opacity: 1;
+    }
+    88% {
+      transform: translateX(-10px);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-10px);
+      opacity: 0;
+    }
+  }
+
+  [data-motion="on"] .g-intro-coin-ok-m {
+    animation: g-intro-pass-m 4.4s steps(16, end) infinite;
   }
 
   [data-motion="on"] .g-intro-coin-stop {
-    animation-name: g-intro-halt;
+    animation: g-intro-halt-m 4.4s steps(16, end) infinite;
   }
 }
