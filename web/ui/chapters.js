@@ -14,6 +14,9 @@ export function createChapters({ onChapter }) {
     return link;
   });
 
+  /** A page that has nothing on it yet has no mark. */
+  const marksOf = chapters.filter((chapter) => !("secret" in chapter.dataset));
+  const update = () => marks.forEach((mark, i) => (mark.hidden = marksOf[i].hidden));
   let current = null;
   function choose(chapter) {
     if (!chapter || chapter === current) return;
@@ -32,6 +35,7 @@ export function createChapters({ onChapter }) {
   let layout = "";
   function measure() {
     waiting = 0;
+    update();
     // Another window or other texts: pages.js first puts the visitor back where he was, one frame later it is true again.
     const now = `${innerWidth}:${innerHeight}:${document.documentElement.scrollHeight}`;
     if (layout && layout !== now) {
@@ -50,6 +54,7 @@ export function createChapters({ onChapter }) {
   const later = () => (waiting ||= requestAnimationFrame(measure));
   addEventListener("scroll", later, { passive: true });
   addEventListener("resize", later);
+  addEventListener("pw:pages", later);
   still.addEventListener("change", later);
   document.documentElement.classList.add("has-chapters");
   measure();

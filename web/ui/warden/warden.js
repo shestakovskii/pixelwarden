@@ -54,9 +54,11 @@ const MOODS = {
   // He is not on this page: his grains are strewn over all of it, in one of two shapes.
   dust: { dust: 1, form: 0 },
   stream: { dust: 1, form: 1 },
+  // Not here at all: the page lets him fade out where he stands, see setAway.
+  none: {},
 };
 const LOOSE = ["dust", "stream"];
-const GONE = ["earth", ...LOOSE]; // nobody to dress or to touch
+const GONE = ["earth", "none", ...LOOSE]; // nobody to dress or to touch
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
 const APART = ["idle", "asleep", "portrait"];
 const BARE = 27; // the top of the picture when he wears no hat

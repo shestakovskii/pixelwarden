@@ -215,7 +215,7 @@ const dustVertex = /* glsl */ `
       float lift = sin(loose * 3.14159);
       vec3 swing = vec3(cos(aSeed.y * 6.28), sin(aSeed.z * 6.28), 0.) * lift * 12.;
       world = mix(world, spread, loose) + swing;
-      float soft = (0.1 + 0.62 * pow(aSeed.x, 3.)) * (0.72 + 0.28 * sin(at * 5. - uTime * 0.6 + layer)) * twinkle;
+      float soft = 0.5 * (0.1 + 0.62 * pow(aSeed.x, 3.)) * (0.72 + 0.28 * sin(at * 5. - uTime * 0.6 + layer)) * twinkle;
       // Under the words in the middle it is quieter.
       soft *= mix(1., 0.6, uForm) * mix(1., 0.55, stray);
       glow = mix(glow, soft + uLight * 0.1, loose);

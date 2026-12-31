@@ -53,7 +53,7 @@ export function createStory({ testnet, tripwire, wire, onStep, onDone, onRun }) 
 
 export function createRules({ testnet, tripwire, onStep, onDone, onRun }) {
   createRun({
-    nodes: { section: $("rules"), button: $("rules-play"), list: $("rules-steps"), status: $("rules-status"), note: $("rules-note") },
+    nodes: { section: $("rules-run"), button: $("rules-play"), list: $("rules-steps"), status: $("rules-status"), note: $("rules-note") },
     texts: "rules.step",
     recorded: recordedRules,
     async *play() {

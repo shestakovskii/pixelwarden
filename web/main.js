@@ -32,6 +32,7 @@ import { keepAbove } from "./ui/strip.js";
 import { createLedgerLine } from "./ui/ledger-line.js";
 import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
 import { createChip, registeredHere } from "./ui/wallet/chip.js";
+import { createSample } from "./ui/wallet/sample.js";
 import { createPages } from "./ui/pages.js";
 import { createProfile } from "./ui/profile/profile.js";
 import { KEY, ProfileStore } from "./ui/profile/store.js";
@@ -57,12 +58,14 @@ let transfers = null;
 let ways = null;
 let headings = null;
 let showBackdrop = null;
+let pages = null;
 let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
 let guest = null; // the card of another warden that is open now: ours shows how that one looks
 
-/** What he does because of something that matters more than the place on the page. The map keeps its Earth meanwhile. */
-const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && mood !== "earth" ? "working" : null);
+const ELSEWHERE = ["earth", "none", "dust", "stream"]; // pages without him
+/** What he does because of something that matters more than the place on the page. */
+const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && !ELSEWHERE.includes(mood) ? "working" : null);
 const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : (guest ?? store.data).plate || "PixelWarden");
 
 function dressWarden() {
@@ -105,8 +108,8 @@ function tellWarden() {
   document.documentElement.toggleAttribute("data-loose", loose);
   warden?.setMood(mood);
   warden?.setTask(task());
-  // In the garden there are only flowers, unless he is being dressed there.
-  const away = mood === "garden" && !task();
+  // Unless he is being dressed there.
+  const away = ["none", "garden"].includes(mood) && !task();
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setAway(away);
   const earth = !task() && mood === "earth";
@@ -208,7 +211,6 @@ for (const create of [createStory, createRules]) {
     onRun: (now) => {
       running += now ? 1 : -1;
       if (own) lever.hold(now);
-      else if (now) $("rules-record").open = true;
       tellWarden();
     },
   });
@@ -227,7 +229,16 @@ const check = createCheck({
   store,
   onVerdict: (good) => warden?.react(good ? "ok" : "refused"),
   onRead: () => store.deed("checked"),
+  onAnswer: () => pages?.open($("check-answer")),
+  onNothing: () => pages?.close($("check-answer")),
   onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: profile.open }),
+});
+// The run of the rules has a page of its own. Whoever asks for the live one gets it at once.
+const showRun = () => pages.open($("rules-run"));
+$("rules-record").addEventListener("click", showRun);
+$("rules-open").addEventListener("click", () => {
+  if (!$("rules-play").disabled) $("rules-play").click();
+  showRun();
 });
 const sent = new URLSearchParams(location.search);
 if (sent.has("contract")) check.open(sent.get("contract").slice(0, 80), sent.get("net") === "public");
@@ -245,6 +256,7 @@ decorate("The flowers", async () => {
   showBackdrop?.(store.data.backdrop);
 });
 decorate("The garden", () => startGarden($("garden")));
+decorate("The card", () => createSample($("sample"), store));
 createChapters({
   onChapter: (chapter) => {
     mood = chapter.dataset.mood;
@@ -253,7 +265,7 @@ createChapters({
   },
 });
 const legal = createLegal({ onOpen: onDialog });
-createPages({
+pages = createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
     mood = chapter.dataset.mood;
@@ -264,6 +276,7 @@ createPages({
   },
   onPush: createSprouts($("sprouts")),
 });
+if (sent.has("contract")) pages.open($("check-answer"));
 
 await decorate("The warden", startWarden);
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.

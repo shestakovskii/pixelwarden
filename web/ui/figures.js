@@ -9,17 +9,19 @@ import { COLOURS } from "./profile/things.js";
 
 const COMPANY = { outfit: { hat: "tophat", nose: "moustache", scarf: "tie" }, colour: "amber", backdrop: "grid" };
 
-// While a payment is under way the two look at each other, else straight ahead: how far the head turns, about 25 degrees.
-const GAZE = { "figure-you": 0.44, "figure-shop": -0.44 };
-const POSES = 7; // between ahead and turned; each is painted once and kept
+// While a payment is under way the two look at each other, else after the pointer.
+const ASIDE = 0.44; // how far a head turns, about 25 degrees
+const TOWARDS = { "figure-you": 1, "figure-shop": -1 }; // where the other one is
+const POSES = 7; // to each side between ahead and turned; each is painted once and kept
 const TURN = 420; // ms
 const QUIET = 700; // ms after the last change of a look
 
 export function createFigures({ store, warden }) {
-  const poses = { "figure-you": [], "figure-shop": [] }; // id: pictures by pose
+  const poses = { "figure-you": {}, "figure-shop": {} }; // id: pictures by pose, from -POSES to POSES
   const cards = {};
   const pace = createPace();
-  let pose = 0;
+  const pose = { "figure-you": 0, "figure-shop": 0 };
+  let pointer = null; // where it is along the window
   let waiting = 0;
   const later = (work) => warden.ready.then(() => (window.requestIdleCallback ?? ((idle) => setTimeout(idle, 60)))(work));
   function write() {
@@ -27,16 +29,16 @@ export function createFigures({ store, warden }) {
   }
   function paint(id, card) {
     cards[id] = card;
-    poses[id] = [];
+    poses[id] = {};
     show(id);
     clearTimeout(waiting);
     waiting = setTimeout(() => later(fill), QUIET);
   }
-  const picture = (id, number) => (poses[id][number] ??= paintPose($(id).querySelector("canvas"), cards[id], (GAZE[id] * number) / POSES));
+  const picture = (id, number) => (poses[id][number] ??= paintPose($(id).querySelector("canvas"), cards[id], (ASIDE * number) / POSES));
   /** The pictures nobody has seen yet, one at a time while the page has nothing else to do. */
   function fill() {
     for (const id of Object.keys(cards)) {
-      for (let number = 0; number <= POSES; number++) {
+      for (let number = -POSES; number <= POSES; number++) {
         if (poses[id][number]) continue;
         picture(id, number);
         later(fill);
@@ -49,7 +51,7 @@ export function createFigures({ store, warden }) {
     paintWhenSeen(canvas, () => {
       const context = canvas.getContext("2d");
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(picture(id, pose), 0, 0);
+      context.drawImage(picture(id, pose[id]), 0, 0);
     });
   }
   function paintPose({ width, height }, { outfit, colour, backdrop }, yaw) {
@@ -63,22 +65,38 @@ export function createFigures({ store, warden }) {
 
   /** The squares on the line run: something is on its way. The same condition as for them in style.css. */
   const sending = () => $("wire").dataset.state === "ok" || $("story").classList.contains("is-running");
+  function goalOf(id) {
+    if (sending()) return TOWARDS[id] * POSES;
+    if (still.matches || pointer === null) return 0;
+    const { left, width } = $(id).getBoundingClientRect();
+    const share = (pointer - left - width / 2) / (innerWidth * 0.45);
+    return Math.round(Math.min(Math.max(share, -1), 1) * POSES);
+  }
+  /** Each head goes one picture at a time until it looks where it should. */
+  let last = 0;
   function look() {
-    const goal = sending() ? POSES : 0;
-    if (goal === pose && !pace.waiting) return;
-    const from = pose;
-    const start = performance.now();
+    if (pace.waiting) return;
     const step = (time) => {
-      const share = still.matches ? 1 : Math.min(Math.max(time - start, 0) / TURN, 1);
-      const next = Math.round(from + (goal - from) * share * share * (3 - 2 * share));
-      if (next !== pose) {
-        pose = next;
-        Object.keys(GAZE).forEach(show);
+      const isDue = time - last >= TURN / POSES;
+      let isThere = true;
+      for (const id of Object.keys(pose)) {
+        const goal = goalOf(id);
+        if (goal === pose[id]) continue;
+        if (still.matches) pose[id] = goal;
+        else if (isDue) pose[id] += Math.sign(goal - pose[id]);
+        isThere &&= pose[id] === goal;
+        show(id);
       }
-      if (share < 1) pace.next(step);
+      if (isDue) last = time;
+      if (!isThere) pace.next(step);
     };
     pace.next(step);
   }
+  addEventListener("pointermove", ({ clientX, pointerType }) => {
+    if (pointerType === "touch" || document.documentElement.dataset.chapter !== "story") return;
+    pointer = clientX;
+    look();
+  }, { passive: true });
   // The profile changes often, his look seldom.
   let drawn = "";
   function draw() {

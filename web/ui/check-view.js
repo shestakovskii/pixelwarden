@@ -12,7 +12,6 @@ import { failure } from "./failure.js";
 import { createFileView } from "./file-view.js";
 import { t } from "./i18n/i18n.js";
 import { createMound } from "./mound.js";
-import { still } from "./motion.js";
 import { explorerLink } from "./run-view.js";
 import { status, statusRow } from "./status.js";
 import { fetchShownWasm } from "./story-view.js";
@@ -161,8 +160,8 @@ function accountNodes({ contracts, more, changeable }, onOpen) {
   return [...nodes, element("p", t("account.hint"), { class: "note" })];
 }
 
-/** The form that reads one contract and shows its passport. onRead(): a contract was read. onVerdict(good): there is something to compare, and the answer. */
-export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWatch }) {
+/** The form that reads one contract and shows its passport. onRead(): a contract was read. onAnswer(), onNothing(): there is something to see, or no longer. onVerdict(good): there is something to compare, and the answer. */
+export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () => {}, onNothing = () => {}, onVerdict, onWatch }) {
   const form = $("check");
   const submit = form.querySelector("button[type=submit]");
   const mound = createMound($("mound"));
@@ -330,16 +329,11 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     shown = result;
     answer();
   };
-  /** In a low window the answer is below whatever asked for it. Whoever has gone elsewhere stays there. */
+  /** The answer has a page of its own. Whoever has gone elsewhere meanwhile stays there. */
   let askedAt = 0; // null: he came for this answer, wherever the page stands
   function reveal() {
-    const chapter = form.closest("section").getBoundingClientRect();
-    const away = chapter.bottom < 0 || chapter.top > innerHeight || Math.abs(scrollY - askedAt) > innerHeight / 2;
-    if ((away && askedAt !== null) || document.querySelector("dialog[open]")) return;
-    const { top, bottom } = $("passport").getBoundingClientRect();
-    const free = document.querySelector(".top").offsetHeight + 24;
-    const down = Math.min(bottom + 24 - innerHeight, top - free);
-    if (down > 0) scrollBy({ top: down, behavior: still.matches ? "instant" : "smooth" });
+    const away = askedAt !== null && Math.abs(scrollY - askedAt) > innerHeight / 2;
+    if (!away && !document.querySelector("dialog[open]")) onAnswer();
   }
 
   const wrong = {}; // field -> what is wrong with it
@@ -357,6 +351,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onVerdict, onWat
     shown = null;
     $("passport").className = "";
     $("passport").replaceChildren();
+    onNothing();
     form.classList.remove("is-busy");
     mound.set("bad");
     form.elements[name].focus();

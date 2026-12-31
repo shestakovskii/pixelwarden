@@ -1,0 +1,15 @@
+/* The slides of the main page, on top of style.css. */
+
+/* ---- 00: only he, and his name behind him ---- */
+
+.hero-word {
+  position: absolute;
+  inset: 0 3vw auto;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  max-width: none;
+  color: var(--blue);
+  font: 700 clamp(64px, 9.6vw, 220px) / 1 var(--pixel-font);
+  pointer-events: none;
+}

@@ -21,6 +21,8 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   const root = document.documentElement;
   const every = [...document.querySelectorAll("[data-mood]")];
   const chapters = () => every.filter(({ hidden }) => !hidden);
+  /** The one page nobody is told of. Others that are hidden have nothing on them yet. */
+  const secret = every.find(({ dataset }) => "secret" in dataset);
   const turns = createTurns();
   let busyUntil = 0;
   let aim = 0; // where the scrolling inside a chapter is going
@@ -118,8 +120,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
 
   /** Once more down where the page ends. The last time there is one more page after all. */
   function push() {
-    const secret = every.find(({ hidden }) => hidden);
-    if (!secret) return false;
+    if (!secret?.hidden) return false;
     pushes++;
     busyUntil = performance.now() + PAUSE;
     onPush(pushes / PUSHES);
@@ -148,7 +149,7 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     if (!stand) return;
     history.scrollRestoration = "manual";
     try {
-      sessionStorage.setItem(PLACE, JSON.stringify([stand.index, stand.offset]));
+      sessionStorage.setItem(PLACE, JSON.stringify([chapters()[stand.index].id, stand.offset]));
     } catch {
       // No storage: it begins at the top.
     }
@@ -157,11 +158,13 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     if (persisted) history.scrollRestoration = "auto"; // it was only asleep, nothing has moved
   });
   try {
-    const [index, offset] = JSON.parse(sessionStorage.getItem(PLACE)) ?? [];
+    const [id, offset] = JSON.parse(sessionStorage.getItem(PLACE)) ?? [];
+    let place = every.find((chapter) => chapter.id === id);
+    if (place && "made" in place.dataset) place = every.find((chapter) => chapter.id === place.dataset.partOf); // what was on it is gone
     const { type } = performance.getEntriesByType("navigation")[0] ?? {};
-    if (every[index] && ["reload", "back_forward"].includes(type)) {
-      every[index].hidden = false; // the secret page is the last one: whoever was there had opened it
-      stand = { index, offset, layout: "" };
+    if (place && ["reload", "back_forward"].includes(type)) {
+      place.hidden = false; // whoever was on the secret page had opened it
+      stand = { index: chapters().indexOf(place), offset, layout: "" };
       keepPlace();
     }
   } catch {
@@ -256,4 +259,32 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
       if (goal !== page && page.offsetHeight <= innerHeight + 2) page.scrollIntoView({ behavior: "instant" });
     });
   });
+
+  /** The visitor stays on the page he is on, although one before it comes or goes. */
+  function put(page, hidden) {
+    if (page.hidden === hidden) return;
+    const here = chapters()[indexAt(places(), scrollY)];
+    page.hidden = hidden;
+    stand = null;
+    if (here !== page) scrollBy({ top: here.getBoundingClientRect().top, behavior: "instant" });
+    remember();
+    dispatchEvent(new Event("pw:pages"));
+  }
+  return {
+    /** Something is on this page now: it turns to it. */
+    open(page) {
+      put(page, false);
+      const top = page.getBoundingClientRect().top;
+      if (Math.abs(top) < innerHeight / 2) return; // he is there already
+      turn(Math.sign(top), page, () => page.scrollIntoView({ behavior: "instant" }));
+    },
+    /** Nothing is on it any more. */
+    close(page) {
+      const isHere = chapters()[indexAt(places(), scrollY)] === page;
+      if (!isHere) return put(page, true);
+      const before = document.getElementById(page.dataset.partOf);
+      put(page, true);
+      before.scrollIntoView({ behavior: "instant" });
+    },
+  };
 }

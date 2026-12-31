@@ -41,6 +41,8 @@
       }
     </script>
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./ui/wallet/card.css" />
+    <link rel="stylesheet" href="./slides.css" />
   </head>
   <body>
     <!-- The flowers, then the warden's layer. #warden is only his place on the page: he is drawn over the whole layer. -->
@@ -66,7 +68,7 @@
         </svg>
         <span>PixelWarden</span>
       </a>
-      <span class="net" data-i18n="nav.testnet">Testnet</span>
+      <span class="net" title="Stellar's test network: the money here is play money" data-i18n="nav.testnet" data-i18n-attr="title:nav.testnet.note">Testnet</span>
 
       <!-- One element: an inline row on wide screens, a native popover on narrow ones. -->
       <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
@@ -114,6 +116,10 @@
             <a href="#prove">
               <b aria-hidden="true">06</b>
               <span><span data-i18n="prove.title">Check it yourself in five minutes</span><small data-i18n="nav.prove.note">Two commands, no wallet and no keys</small></span>
+            </a>
+            <a href="#your-wallet">
+              <b aria-hidden="true">07</b>
+              <span><span data-i18n="nav.wallet">Wallet</span><small data-i18n="nav.wallet.long">Trick it yourself, with play money</small></span>
             </a>
             <a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener">
               <b aria-hidden="true">↗</b>
@@ -183,24 +189,26 @@
       <!-- Only he. -->
       <section class="hero" id="hero" data-mood="idle" aria-labelledby="hero-name">
         <h2 class="sr-only" id="hero-name">PixelWarden</h2>
+        <!-- The same name in large letters: his head stands between the two halves. -->
+        <p class="hero-word" aria-hidden="true"><span>Pixel</span><span>Warden</span></p>
         <a class="scroll-sign" href="#intro"><span data-i18n="hero.scroll">Scroll</span><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z" /></svg></a>
       </section>
 
       <!-- data-mood "dust" and "stream": he is not on this page, his grains are all over it, see warden.js. -->
-      <section class="chapter is-wide is-middle" data-mood="dust" id="intro" aria-labelledby="hero-title">
+      <section class="chapter is-wide is-middle" data-mood="none" id="intro" aria-labelledby="hero-title">
         <h1 id="hero-title">
           <span data-i18n="hero.title1">They swapped the code.</span>
           <span data-i18n="hero.title2">Your money stayed put.</span>
         </h1>
         <p class="lead" data-i18n="intro.lead">PixelWarden is a guard for payments on Stellar: it refuses to pay a contract whose code was swapped.</p>
         <div class="graphic" data-graphic="intro"></div>
-        <div class="actions">
+        <div class="actions is-split">
           <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
           <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
         </div>
       </section>
 
-      <section class="chapter" data-mood="listening" id="story" aria-labelledby="story-title">
+      <section class="chapter is-wide" data-mood="none" id="story" aria-labelledby="story-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <div class="section-head">
           <h2 id="story-title" data-i18n="story.title">See it happen</h2>
@@ -208,31 +216,32 @@
         </div>
         <div class="wire" id="wire" data-state="idle">
           <!-- figures.js draws them once there is a warden; without him the names stand at the ends of the line. -->
-          <span class="figure" id="figure-you" aria-hidden="true"><canvas width="304" height="368"></canvas></span>
+          <span class="figure" id="figure-you" aria-hidden="true"><canvas width="456" height="552"></canvas></span>
           <span class="party">
             <span class="post" data-i18n="story.you">You</span>
             <span class="party-note" id="figure-you-name"></span>
           </span>
           <span class="beam" id="beam" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="figure" id="figure-shop" aria-hidden="true">
-            <canvas width="304" height="368"></canvas>
+            <canvas width="456" height="552"></canvas>
             <span class="house"><svg viewBox="0 0 9 9"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H8v4H6V6H3v3H1V5H0V4h1V3h1V2h1V1h1z" /></svg></span>
           </span>
           <span class="party">
             <span class="post" data-i18n="story.shop">Shop</span>
             <span class="party-note" data-i18n="story.company">Example company</span>
           </span>
-        </div>
-        <span class="neon-line" aria-hidden="true"></span>
-        <p class="wire-label" id="wire-label" role="status"></p>
-        <!-- lever.js: recorded transactions, played back by the visitor's hand. -->
-        <div id="swap">
-          <button id="lever" class="quiet" type="button" role="switch" aria-checked="false" aria-label="Swap the shop's code" data-i18n-attr="aria-label:hero.lever">
-            <!-- levers.js paints it. -->
-            <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-          </button>
-          <div>
-            <p class="lever-head"><span id="lever-code"></span> <button id="lever-play" class="quiet" type="button" data-i18n="hero.play">Play it all</button></p>
+          <p class="wire-label" id="wire-label" role="status"></p>
+          <!-- lever.js: recorded transactions, played back by the visitor's hand. -->
+          <div id="swap">
+            <div class="lever-row">
+              <button id="lever" type="button" role="switch" aria-checked="false">
+                <!-- levers.js paints it. -->
+                <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+                <span id="lever-word" data-i18n="hero.lever">Swap the shop's code</span>
+              </button>
+              <button id="lever-play" class="quiet" type="button" data-i18n="hero.play">Play it all</button>
+            </div>
+            <p class="lever-head"><span id="lever-code"></span></p>
             <p id="lever-text" role="status"></p>
           </div>
         </div>
@@ -246,16 +255,23 @@
       </section>
 
       <!-- The second half of the story: the same number, one turn of the page further. -->
-      <section class="chapter is-wide" data-mood="stream" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
+      <section class="chapter is-wide" data-mood="none" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="story.title">See it happen</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
-        <ol class="run-steps" id="steps"></ol>
+        <div class="path">
+          <p class="phase"><b data-i18n="steps.phase.1">The start</b></p>
+          <p class="phase is-harm"><b data-i18n="steps.phase.2">The problem</b></p>
+          <p class="phase"><b data-i18n="steps.phase.3">The money</b></p>
+          <p class="phase"><b data-i18n="steps.phase.4">The solution</b></p>
+          <ol class="run-steps" id="steps"></ol>
+        </div>
       </section>
 
-      <section class="chapter" data-mood="scanning" id="check-contract" aria-labelledby="check-title">
+      <section class="chapter is-wide" data-mood="none" id="check-contract" aria-labelledby="check-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 10</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
         <p class="note" data-i18n="check.note">Paste a contract on testnet or the public network to see its code, who seems able to swap it and recent swaps. Paste an account to see which contracts it called. Nothing is paid.</p>
+        <div class="ask">
         <form id="check" novalidate>
           <div class="field">
             <label>
@@ -296,34 +312,51 @@
             <canvas id="mound" aria-hidden="true"></canvas>
           </div>
         </form>
-        <p class="note" id="examples-title" data-i18n="check.examples">No address at hand? Try one of these:</p>
+        <div class="ask-examples">
+        <h3 id="examples-title" data-i18n="check.examples">No address at hand? Try one of these:</h3>
         <p class="examples" id="examples"></p>
-        <p class="note" data-i18n="check.examples.public">Or look at a real one on the public network:</p>
+        <h3 data-i18n="check.examples.public">Or look at a real one on the public network:</h3>
         <p class="examples" id="examples-public"></p>
+        </div>
+        </div>
+      </section>
+
+      <!-- data-made: this page exists only once there is something on it, see pages.js. -->
+      <section class="chapter is-wide" data-mood="none" data-part-of="check-contract" data-made id="check-answer" aria-labelledby="answer-title" hidden>
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 10</i> <span data-i18n="check.title">Check a contract</span> <em class="part" data-part="2" data-i18n="mark.answer">the answer</em></p>
+        <div class="section-head">
+          <h2 id="answer-title" data-i18n="check.answer">The answer</h2>
+          <a class="quiet" href="#check-contract" data-i18n="check.again">Check another one</a>
+        </div>
         <div id="passport" aria-live="polite"></div>
       </section>
 
-      <section class="chapter is-wide" data-mood="dust" id="product" aria-labelledby="product-title">
+      <section class="chapter is-wide" data-mood="none" id="product" aria-labelledby="product-title">
         <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="product-title" data-i18n="product.title">How the check works</h2>
         <div class="graphic" data-graphic="product"></div>
       </section>
 
       <!-- The second half of "How the check works": the same number, one turn of the page further. -->
-      <section class="chapter is-wide" data-mood="stream" data-part-of="product" id="rules" aria-labelledby="rules-title">
+      <section class="chapter is-wide" data-mood="none" data-part-of="product" id="rules" aria-labelledby="rules-title">
         <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="product.title">How the check works</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <div class="section-head">
           <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
-          <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
+          <button id="rules-open" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
         <div class="graphic" data-graphic="rules"></div>
-        <span class="neon-line" aria-hidden="true"></span>
-        <details class="record" id="rules-record">
-          <summary data-i18n="rules.record">The recorded run, step by step</summary>
-          <ol class="run-steps compact" id="rules-steps"></ol>
-          <p class="note" id="rules-note"></p>
-        </details>
+        <button id="rules-record" class="quiet onward" type="button" data-i18n="rules.record">The recorded run, step by step</button>
+      </section>
+
+      <section class="chapter" data-mood="listening" data-part-of="product" data-made id="rules-run" aria-labelledby="run-title" hidden>
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="rules.title">Your own rules</span> <em class="part" data-part="2" data-i18n="mark.run">the run</em></p>
+        <div class="section-head">
+          <h2 id="run-title" data-i18n="rules.run">The rules at work</h2>
+          <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
+        </div>
         <p class="statuses" id="rules-status"></p>
+        <p class="note" id="rules-note"></p>
+        <ol class="run-steps compact" id="rules-steps"></ol>
       </section>
 
       <section class="chapter" data-mood="earth" id="network" aria-labelledby="map-title">
@@ -344,14 +377,14 @@
         </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="dust" id="limits" aria-labelledby="limits-title">
+      <section class="chapter is-wide" data-mood="none" id="limits" aria-labelledby="limits-title">
         <p class="mark" aria-hidden="true"><b>05</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <div class="graphic" data-graphic="limits"></div>
       </section>
 
       <!-- The second half of page 05: why anyone should care. Each number is from the source it links. -->
-      <section class="chapter is-wide" data-mood="stream" data-part-of="limits" id="past" aria-labelledby="past-title">
+      <section class="chapter is-wide" data-mood="none" data-part-of="limits" id="past" aria-labelledby="past-title">
         <p class="mark" aria-hidden="true"><b>05</b><i>/ 10</i> <span data-i18n="limits.title">What it does not do</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="past-title" data-i18n="past.title">It has happened before</h2>
         <div class="graphic" data-graphic="past"></div>
@@ -393,18 +426,32 @@ npm ci</pre>
         <a class="quiet onward" href="https://github.com/shestakovskii/pixelwarden/blob/main/JUDGES.md" target="_blank" rel="noopener" data-i18n="prove.more">Where to check each claim, for judges</a>
       </section>
 
-      <section class="chapter is-wide" data-mood="dust" id="resources" aria-labelledby="resources-title">
+      <section class="chapter is-wide" data-mood="none" id="your-wallet" aria-labelledby="ad-title">
         <p class="mark" aria-hidden="true"><b>07</b><i>/ 10</i> <span data-i18n="nav.resources">Resources</span></p>
-        <h2 id="resources-title" data-i18n="resources.title">Resources</h2>
-        <ul class="ways links">
-          <li data-dither><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a><small data-i18n="nav.source.note">The contract, this page and their tests on GitHub</small></li>
-          <li data-dither><a data-contract href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener" data-i18n="resources.contract">Our contract on testnet</a><small data-i18n="nav.contract.note">Its address and its calls on Stellar Expert</small></li>
-          <li data-dither><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md" target="_blank" rel="noopener" data-i18n="resources.cap">How Stellar reports a contract's code (CAP-68)</a><small data-i18n="nav.cap.note">The rule of the network we rely on</small></li>
-          <li data-dither><a href="https://developers.stellar.org" target="_blank" rel="noopener" data-i18n="resources.docs">Stellar developer docs</a><small data-i18n="nav.docs.note">How contracts work on Stellar</small></li>
-        </ul>
+        <div class="offer">
+          <div>
+            <h2 id="ad-title" data-i18n="ad.title">Your own guarded wallet</h2>
+            <p class="lead" data-i18n="ad.lead">Make a practice wallet in a few seconds, set your limits, and try to rob it.</p>
+            <ul class="offer-points">
+              <li data-i18n="ad.1">No e-mail, no password, nothing to install</li>
+              <li data-i18n="ad.2">10,000 XLM of play money</li>
+              <li data-i18n="ad.3">Seven attacks to try on it</li>
+            </ul>
+            <a class="metal" href="./wallet.html"><span data-i18n="ad.go">Make my wallet</span></a>
+          </div>
+          <!-- ui/wallet/sample.js paints its pattern. -->
+          <a class="face" id="sample" href="./wallet.html" tabindex="-1" aria-hidden="true">
+            <canvas></canvas>
+            <span class="face-top"><b>PixelWarden</b> <span data-i18n="nav.testnet">Testnet</span></span>
+            <svg class="face-chip" viewBox="0 0 11 8"><path fill="currentColor" d="M1 0h9v1H1zM0 1h1v6H0zM10 1h1v6h-1zM1 7h9v1H1zM4 1h1v2H4zM6 1h1v2H6zM1 3h3v1H1zM7 3h3v1H7zM4 5h1v2H4zM6 5h1v2H6zM1 4h1v1H1zM9 4h1v1H9z" /></svg>
+            <span class="face-balance">10,000 XLM</span>
+            <span class="face-address">G··· ···· ···· ····</span>
+            <span class="face-foot"><b data-i18n="wallet.name.usual">My wallet</b> <span data-i18n="dash.play">play money</span></span>
+          </a>
+        </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="stream" id="about" aria-labelledby="about-title">
+      <section class="chapter is-wide" data-mood="dust" id="about" aria-labelledby="about-title">
         <p class="mark" aria-hidden="true"><b>08</b><i>/ 10</i> <span data-i18n="nav.about">About</span></p>
         <h2 id="about-title" data-i18n="numbers.title">In numbers</h2>
         <div class="graphic" data-graphic="about"></div>
