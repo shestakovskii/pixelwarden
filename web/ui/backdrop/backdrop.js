@@ -16,7 +16,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uPicture, uLetters;
 uniform vec2 uSize, uCell, uPointer;
-uniform float uTime, uScale, uWide, uCount, uStrength, uCalm;
+uniform float uTime, uScale, uWide, uCount, uStrength, uCalm, uEven; // uEven: the words take the whole width
 uniform vec4 uKind, uMore; // how much of each background, in the order of BACKDROPS; together 1
 uniform vec3 uInk, uBlue, uQuiet;
 uniform vec4 uRings[${RINGS}]; // a press: where, how many seconds ago, and how many px its ring runs
@@ -109,6 +109,7 @@ void main() {
 
   // Quiet under the words on the left, clearer around him.
   float open = smoothstep(.36, .62, at.x);
+  open = mix(open, .16 + .3 * abs(at.x - .5), uEven);
   float place = mix(uCalm, 1., open) * smoothstep(0., .07, at.y);
   place = max(place, ring * .5) * (1. + ring * .65);
   vec3 tint = mix(uBlue, uInk, smoothstep(.45, .95, tide * .6 + glow * .55));
@@ -154,12 +155,15 @@ export async function startBackdrop(canvas, first) {
   let rings = []; // { x, y, reach, start } newest last
   let time = CALM; // the first frame is already in the middle of the movement
   let before = 0;
+  let even = 0;
+  const isWide = () => (document.documentElement.hasAttribute("data-loose") ? 1 : 0);
   const pace = createPace();
   function draw() {
     if (gl.isContextLost()) return;
     gl.uniform4f(at.uKind, ...shares.slice(0, 4));
     gl.uniform4f(at.uMore, ...shares.slice(4));
     gl.uniform1f(at.uTime, time);
+    gl.uniform1f(at.uEven, even);
     gl.uniform2f(at.uPointer, pointer.x * ratio, pointer.y * ratio);
     rings = rings.filter(({ start }) => time - start < RING_LIFE);
     const values = new Float32Array(RINGS * 4).fill(-1);
@@ -172,6 +176,7 @@ export async function startBackdrop(canvas, first) {
     const seconds = Math.min((now - before) / 1000, 0.1);
     time += seconds;
     before = now;
+    even += (isWide() - even) * Math.min(seconds * 5, 1);
     shares.forEach((share, i) => (shares[i] += ((i === kind ? 1 : 0) - share) * Math.min(seconds * 5, 1)));
     pointer.x += (pointer.wantX - pointer.x) * 0.14;
     pointer.y += (pointer.wantY - pointer.y) * 0.14;
@@ -182,6 +187,7 @@ export async function startBackdrop(canvas, first) {
     if (still.matches) {
       // The calm look: always the same picture, with no light around the pointer and no ring on its way.
       rings = [];
+      even = isWide();
       time = CALM;
       Object.assign(pointer, { x: -9999, y: -9999 });
       shares.forEach((_, i) => (shares[i] = i === kind ? 1 : 0));

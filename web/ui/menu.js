@@ -60,7 +60,8 @@ export function createMenu() {
   const isOpen = (opener) => !panelOf(opener).matches("[hidden], .is-closing");
   const inRow = openers.filter((opener) => !opener.closest(".lang")); // the entries the plate glides under
   const plate = element("span", "", { class: "glide", "aria-hidden": "true" });
-  menu.prepend(plate);
+  const row = menu.querySelector(".menus") ?? menu;
+  row.prepend(plate);
   let pointed = null; // the entry under the pointer or with the focus
   let pinned = null; // opened by a press: it stays when the pointer leaves
   let timer = 0;
@@ -74,7 +75,7 @@ export function createMenu() {
     plate.dataset.state = !goal ? "" : !active ? "here" : isOpen(goal) ? "open" : "near";
     if (!goal || !wide.matches) return;
     const box = goal.getBoundingClientRect();
-    plate.style.translate = `${box.left - menu.getBoundingClientRect().left}px 0`;
+    plate.style.translate = `${box.left - row.getBoundingClientRect().left}px 0`;
     plate.style.width = `${box.width}px`;
   }
   onMark = glide;

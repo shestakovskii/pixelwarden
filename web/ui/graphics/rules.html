@@ -1,0 +1,172 @@
+<div class="g-rules">
+  <div class="g-rules-legend">
+    <div class="g-rules-key">
+      <svg class="g-rules-key-sq" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="0" width="10" height="10" fill="var(--blue)" />
+      </svg>
+      <span data-i18n="g.rules.unit">1 square = 1 XLM</span>
+    </div>
+    <span class="g-rules-run" data-i18n="g.rules.recorded">Recorded testnet run</span>
+  </div>
+
+  <!-- Bar 1: One payment (limit 5 XLM) -->
+  <div class="g-rules-group">
+    <div class="g-rules-meta">
+      <span class="g-rules-name" data-i18n="g.rules.onePay">One payment</span>
+      <span class="g-rules-limit" data-i18n="g.rules.limit5">5 XLM</span>
+    </div>
+
+    <div class="g-rules-rows">
+      <!-- 5 XLM deposit passes -->
+      <div class="g-rules-row">
+        <div class="g-rules-bar">
+          <svg class="g-rules-meter" viewBox="0 0 216 24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- 5 passed squares -->
+            <rect x="0" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="22" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="44" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="66" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="88" y="2" width="18" height="20" fill="var(--blue)" />
+            <!-- Limit gate at 5 -->
+            <rect x="110" y="0" width="4" height="24" fill="var(--ink)" />
+          </svg>
+        </div>
+        <span class="g-rules-status g-rules-status-pass" data-i18n="g.rules.deposit5">5 XLM passes</span>
+      </div>
+
+      <!-- 6 XLM at once refused (1 square over 5) -->
+      <div class="g-rules-row">
+        <div class="g-rules-bar">
+          <svg class="g-rules-meter" viewBox="0 0 216 24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- 5 squares up to the wall (attempted, not sent) -->
+            <rect x="0" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="0" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="0" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="0" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="16" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="22" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="22" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="22" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="22" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="38" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="44" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="44" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="44" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="44" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="60" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="66" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="66" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="66" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="66" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="82" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="88" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="88" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="88" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="88" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="104" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <!-- Limit gate at 5 -->
+            <rect x="110" y="0" width="4" height="24" fill="var(--ink)" />
+
+            <!-- 6th square beyond limit: refused (pixel X) -->
+            <g class="g-rules-over">
+              <rect x="118" y="2" width="18" height="20" fill="var(--surface)" />
+              <rect x="118" y="2" width="18" height="2" fill="var(--ink)" />
+              <rect x="118" y="20" width="18" height="2" fill="var(--ink)" />
+              <rect x="118" y="2" width="2" height="20" fill="var(--ink)" />
+              <rect x="134" y="2" width="2" height="20" fill="var(--ink)" />
+              <!-- Crisp pixel X -->
+              <rect x="122" y="6" width="2" height="2" fill="var(--ink)" />
+              <rect x="130" y="6" width="2" height="2" fill="var(--ink)" />
+              <rect x="124" y="8" width="2" height="2" fill="var(--ink)" />
+              <rect x="128" y="8" width="2" height="2" fill="var(--ink)" />
+              <rect x="126" y="10" width="2" height="4" fill="var(--ink)" />
+              <rect x="124" y="14" width="2" height="2" fill="var(--ink)" />
+              <rect x="128" y="14" width="2" height="2" fill="var(--ink)" />
+              <rect x="122" y="16" width="2" height="2" fill="var(--ink)" />
+              <rect x="130" y="16" width="2" height="2" fill="var(--ink)" />
+            </g>
+          </svg>
+        </div>
+        <span class="g-rules-status g-rules-status-refused" data-i18n="g.rules.overPay">6 at once refused</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bar 2: One day (limit 8 XLM) -->
+  <div class="g-rules-group">
+    <div class="g-rules-meta">
+      <span class="g-rules-name" data-i18n="g.rules.oneDay">One day</span>
+      <span class="g-rules-limit" data-i18n="g.rules.limit8">8 XLM</span>
+    </div>
+
+    <div class="g-rules-rows">
+      <div class="g-rules-row">
+        <div class="g-rules-bar">
+          <svg class="g-rules-meter" viewBox="0 0 216 24" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- 5 already paid -->
+            <rect x="0" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="22" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="44" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="66" y="2" width="18" height="20" fill="var(--blue)" />
+            <rect x="88" y="2" width="18" height="20" fill="var(--blue)" />
+
+            <!-- +4 attempted: 3 squares fit before gate (6, 7, 8) -->
+            <rect x="110" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="110" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="110" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="110" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="126" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="132" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="132" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="132" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="132" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="148" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <rect x="154" y="2" width="18" height="20" fill="var(--surface)" />
+            <rect x="154" y="2" width="18" height="2" fill="var(--soft)" />
+            <rect x="154" y="20" width="18" height="2" fill="var(--soft)" />
+            <rect x="154" y="2" width="2" height="20" fill="var(--soft)" />
+            <rect x="170" y="2" width="2" height="20" fill="var(--soft)" />
+
+            <!-- Limit gate at 8 -->
+            <rect x="176" y="0" width="4" height="24" fill="var(--ink)" />
+
+            <!-- 9th square beyond daily limit: refused (pixel X) -->
+            <g class="g-rules-over">
+              <rect x="184" y="2" width="18" height="20" fill="var(--surface)" />
+              <rect x="184" y="2" width="18" height="2" fill="var(--ink)" />
+              <rect x="184" y="20" width="18" height="2" fill="var(--ink)" />
+              <rect x="184" y="2" width="2" height="20" fill="var(--ink)" />
+              <rect x="200" y="2" width="2" height="20" fill="var(--ink)" />
+              <!-- Crisp pixel X -->
+              <rect x="188" y="6" width="2" height="2" fill="var(--ink)" />
+              <rect x="196" y="6" width="2" height="2" fill="var(--ink)" />
+              <rect x="190" y="8" width="2" height="2" fill="var(--ink)" />
+              <rect x="194" y="8" width="2" height="2" fill="var(--ink)" />
+              <rect x="192" y="10" width="2" height="4" fill="var(--ink)" />
+              <rect x="190" y="14" width="2" height="2" fill="var(--ink)" />
+              <rect x="194" y="14" width="2" height="2" fill="var(--ink)" />
+              <rect x="188" y="16" width="2" height="2" fill="var(--ink)" />
+              <rect x="196" y="16" width="2" height="2" fill="var(--ink)" />
+            </g>
+          </svg>
+        </div>
+        <div class="g-rules-status-stack">
+          <span class="g-rules-status g-rules-status-refused" data-i18n="g.rules.overDay">4 more refused</span>
+          <span class="g-rules-sub" data-i18n="g.rules.overDayWhy">9 over 8</span>
+        </div>
+      </div>
+
+      <div class="g-rules-day-notes">
+        <span class="g-rules-span-5" data-i18n="g.rules.paid5">5 already paid</span>
+        <span class="g-rules-span-4" data-i18n="g.rules.plus4">4 more tried</span>
+      </div>
+    </div>
+  </div>
+</div>

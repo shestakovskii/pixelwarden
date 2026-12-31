@@ -494,21 +494,30 @@ button.example:hover {
   background: none;
   color: inherit;
 }
-/* The wallet has a rim of its own: it is a place to go in, not a list to open. */
-.chip {
-  white-space: nowrap;
+.menus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-#menu .chip::before {
-  clip-path: none;
-  border: 2px solid var(--blue);
-  background: var(--bg);
+/* Where all of this happens, beside the name. */
+.net {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 2px 100% no-repeat, linear-gradient(var(--line), var(--line)) 100% 0 / 2px 100% no-repeat;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
 }
-.chip.is-mine::after {
+.net::before {
   content: "";
-  order: -1;
   width: 8px;
   height: 8px;
   background: #5fe0a0;
+}
+[data-theme="light"] .net::before {
+  background: #12805c;
 }
 .gap {
   flex: 1;
@@ -802,7 +811,7 @@ html[data-away] #stage {
   pointer-events: none;
   transition: opacity 0.4s;
 }
-html:not([data-chapter="hero"]) #plate-hint,
+html:not([data-chapter="story"]) #plate-hint,
 [data-motion="off"] #plate-hint {
   opacity: 0;
 }
@@ -999,6 +1008,56 @@ main {
 }
 
 /* ---- Hero ---- */
+
+/* The first page is black, and he stands in the middle of it. Then he goes to his place on the right. */
+html[data-chapter="hero"]:not(.is-profile) #backdrop {
+  opacity: 0.22;
+}
+html[data-chapter="hero"]:not(.is-profile) #plate,
+html[data-loose] #plate {
+  opacity: 0;
+}
+@media (min-width: 861px) {
+  html[data-chapter="hero"]:not(.is-profile) #warden {
+    top: calc(var(--bar) + 12px);
+    translate: -23vw 0;
+  }
+}
+[data-motion="on"] #warden {
+  transition: translate 0.7s cubic-bezier(0.4, 0, 0.2, 1), top 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-motion="on"] :is(#backdrop, #plate) {
+  transition: opacity 0.6s;
+}
+.scroll-sign {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  align-self: center;
+  margin-top: auto;
+  padding: 10px 18px;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.scroll-sign:hover {
+  color: var(--ink);
+}
+.scroll-sign svg {
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  shape-rendering: crispEdges;
+}
+[data-motion="on"] .scroll-sign svg {
+  animation: hop-down 1.6s steps(5) infinite alternate;
+}
+@keyframes hop-down {
+  to {
+    translate: 0 8px;
+  }
+}
 
 .hero {
   display: flex;
@@ -1282,7 +1341,7 @@ html {
 .ledger[data-state="live"]::before {
   background: #5fe0a0;
 }
-[data-theme="light"] :is(.ledger[data-state="live"]::before, .chip.is-mine::after) {
+[data-theme="light"] .ledger[data-state="live"]::before {
   background: #12805c;
 }
 .mark::after {
@@ -1359,10 +1418,6 @@ html {
   width: 8px;
   height: 8px;
   background: var(--soft);
-}
-#rail .is-part::before {
-  width: 4px;
-  height: 4px;
 }
 #rail a:hover::before {
   background: var(--ink);
@@ -2199,6 +2254,112 @@ dd p {
   list-style: none;
 }
 
+/* ---- Pages without him: the words and a drawing have the whole width ---- */
+
+.chapter.is-wide {
+  width: 100%;
+}
+.is-middle {
+  align-items: center;
+  text-align: center;
+}
+.is-middle h1 {
+  margin: 0 0 14px;
+  font-size: clamp(36px, min(4.5vw, 7.6svh), 78px);
+}
+.is-middle .lead {
+  max-width: 46em;
+  text-wrap: balance;
+}
+.is-middle .actions {
+  justify-content: center;
+  margin-top: 0;
+}
+.graphic {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  width: 100%;
+}
+.graphic > * {
+  width: 100%;
+}
+.record {
+  margin-top: var(--gap-text);
+}
+.record summary {
+  width: fit-content;
+  padding-block: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+/* The steps of the story as a path: three rows, each on a line of squares. */
+@media (min-width: 861px) {
+  #story-steps .run-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: space-evenly;
+    gap: 0 36px;
+    counter-reset: step;
+  }
+  #story-steps .run-steps li {
+    display: block;
+    padding: 34px 12px 0 0;
+    counter-increment: step;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  #story-steps .run-steps li::before {
+    top: 0;
+    width: 20px;
+    height: 20px;
+  }
+  #story-steps .run-steps li::after {
+    top: 8px;
+    right: -30px;
+    bottom: auto;
+    left: 30px;
+    width: auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
+    opacity: 0.55;
+  }
+  #story-steps .run-steps li:nth-child(3n)::after {
+    right: 0;
+    mask: linear-gradient(90deg, #000, transparent);
+  }
+  #story-steps .run-steps li > * {
+    display: block;
+  }
+  #story-steps .run-steps li > .statuses {
+    display: flex;
+    height: auto;
+    margin-top: 6px;
+  }
+  #story-steps .run-steps li > a {
+    width: fit-content;
+    margin-top: 4px;
+  }
+  #resources .links {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #resources .links li {
+    align-content: end;
+    padding: 28px 90px 28px 32px;
+  }
+  #resources .links a::before {
+    top: 24px;
+    right: 28px;
+    font-size: 44px;
+    line-height: 1;
+  }
+}
+
 /* ---- The network ---- */
 
 #map {
@@ -2486,6 +2647,12 @@ dd p {
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
+}
+
+#wordmark {
+  display: block;
+  width: calc(100% - 2 * var(--edge));
+  margin: 10px var(--edge) 18px;
 }
 
 /* ---- The last two pages: he over a black strip with the links, then the garden ---- */
@@ -3581,11 +3748,17 @@ label.switch {
     padding-inline: 8px;
     white-space: nowrap;
   }
-  #menu .chip.is-mine::after {
-    display: none;
-  }
 }
 @media (min-width: 1101px) {
+  /* In the middle of the window, whatever stands left and right of them. */
+  #menu {
+    position: static;
+  }
+  .menus {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
   .tool-text {
     position: absolute;
     width: 1px;
@@ -3869,8 +4042,12 @@ label.switch {
   .dialog-head h2 {
     font-size: 24px; /* PixelWarden in one line, in every language */
   }
-  .top .logo {
+  .net {
     margin-inline-end: auto;
+  }
+  .menus {
+    flex-direction: column;
+    align-items: stretch;
   }
   #menu-button {
     display: inline-flex;
@@ -3976,6 +4153,10 @@ label.switch {
   #plate {
     top: calc(var(--copy-end, 62svh) + 2px);
     font-size: 24px;
+  }
+  html[data-chapter="hero"]:not(.is-profile) #warden {
+    top: calc(var(--bar) + 20px);
+    bottom: 70px;
   }
   /* Below the hero he stands behind the words, so he is only a shadow there. */
   html:not([data-chapter="hero"], .is-profile) #warden {
@@ -4216,4 +4397,9 @@ label.switch {
     grid-template-columns: 54px 30px 32px 1fr 30px;
     gap: 0 4px;
   }
+}
+
+/* In the pixel font a 5 reads as an S or an 8, so the drawings with numbers have the plain one. */
+.graphic:not([data-graphic="faq"]) {
+  --pixel-font: var(--font);
 }

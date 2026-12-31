@@ -7,8 +7,9 @@ export function createChip(node, wallet) {
   function render() {
     const { address, balance } = wallet() ?? {};
     node.classList.toggle("is-mine", Boolean(address));
-    node.textContent = address ? [`${short(address).slice(0, 4)}…${address.slice(-4)}`, balance].filter(Boolean).join(" · ") : t("nav.wallet");
-    if (address) node.setAttribute("aria-label", `${t("nav.wallet")} ${node.textContent}`);
+    const words = node.querySelector("span") ?? node; // beside it lies the metal
+    words.textContent = address ? [`${short(address).slice(0, 4)}…${address.slice(-4)}`, balance].filter(Boolean).join(" · ") : t("nav.wallet");
+    if (address) node.setAttribute("aria-label", `${t("nav.wallet")} ${words.textContent}`);
     else node.removeAttribute("aria-label");
   }
   window.addEventListener("pw:locale", render);

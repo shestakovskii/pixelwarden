@@ -1,0 +1,171 @@
+.g-limits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 32px;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 460px;
+  padding: 20px 0 8px;
+}
+
+.g-limits-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 16px 0;
+}
+
+.g-limits-left {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.g-limits-right {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.g-limits-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 390px;
+  padding: 10px 0;
+  position: relative;
+}
+
+.g-limits-left .g-limits-item {
+  flex-direction: row-reverse;
+}
+
+.g-limits-ico {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.g-limits-copy {
+  min-width: 0;
+}
+
+.g-limits-label {
+  margin: 0;
+  font-family: var(--pixel-font);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.g-limits-sub {
+  margin: 6px 0 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.g-limits-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.g-limits-gate {
+  display: block;
+  width: 220px;
+  height: 340px;
+  max-width: 100%;
+}
+
+.g-limits-gate-label {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue);
+  text-align: center;
+  padding-top: 8px;
+  background-image: repeating-linear-gradient(90deg, var(--blue) 0 4px, transparent 4px 8px);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: top center;
+}
+
+@keyframes g-limits-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translateY(-2px);
+  }
+}
+
+[data-motion="on"] .g-limits .g-limits-shield {
+  animation: g-limits-pulse 3.6s steps(2, end) infinite;
+}
+
+@media (max-width: 860px) {
+  .g-limits {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    min-height: 0;
+    padding: 4px 0;
+  }
+
+  .g-limits-center {
+    order: -1;
+    padding-bottom: 12px;
+    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: bottom center;
+  }
+
+  .g-limits-gate {
+    width: 180px;
+    height: auto;
+  }
+
+  .g-limits-col {
+    padding: 0;
+    gap: 18px;
+  }
+
+  .g-limits-left,
+  .g-limits-right {
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .g-limits-left .g-limits-item {
+    flex-direction: row;
+  }
+
+  .g-limits-item {
+    max-width: none;
+    padding: 0 0 18px;
+    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: bottom left;
+  }
+
+  .g-limits-right .g-limits-item:last-child {
+    padding-bottom: 0;
+    background-image: none;
+  }
+
+  .g-limits-label {
+    font-size: 20px;
+  }
+}

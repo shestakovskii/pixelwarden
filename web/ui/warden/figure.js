@@ -11,7 +11,7 @@ const PROFILE = [
 ];
 
 /** Everything a mood can switch on, each from 0 to 1. warden.js says which mood uses what. */
-export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep"];
+export const EFFECTS = ["globe", "orbit", "scan", "scatter", "stream", "ripple", "read", "halo", "sleep", "dust"];
 
 const TOP = PROFILE[0][0];
 const END = PROFILE.at(-1)[0];

@@ -1,0 +1,198 @@
+.g-past {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  width: 100%;
+  max-width: 1240px;
+  padding-top: 4px;
+}
+
+.g-past-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
+  gap: 40px;
+  align-items: end;
+}
+
+.g-past-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.g-past-usd {
+  padding-left: 36px;
+  background-image: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 10px);
+  background-size: 4px 100%;
+  background-repeat: no-repeat;
+  background-position: left top;
+}
+
+.g-past-zone-tag {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.g-past-usd-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: 32px;
+  align-items: end;
+}
+
+.g-past-entry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.g-past-vis {
+  display: flex;
+  align-items: flex-end;
+  min-height: 254px;
+  padding-bottom: 18px;
+}
+
+.g-past-mint,
+.g-past-ankr-sq,
+.g-past-bybit-sq {
+  display: block;
+  flex-shrink: 0;
+}
+
+.g-past-tick {
+  position: relative;
+  height: 12px;
+  margin-bottom: 14px;
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: left center;
+}
+
+.g-past-tick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+}
+
+.g-past-usd .g-past-tick::before {
+  background: var(--danger);
+}
+
+.g-past-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.g-past-year {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.g-past-name {
+  margin: 0;
+  font-family: var(--pixel-font);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.g-past-sum {
+  margin: 2px 0 0;
+  font-family: var(--pixel-font);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.g-past-sum-danger {
+  color: var(--danger);
+}
+
+.g-past-fact {
+  margin: 4px 0 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+
+.g-past-src {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.g-past-honest {
+  margin: 0;
+  padding-top: 18px;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+@keyframes g-past-crest-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+[data-motion="on"] .g-past .g-past-crest {
+  animation: g-past-crest-blink 3.2s steps(2, end) infinite;
+}
+
+@media (max-width: 960px) {
+  .g-past-stage {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .g-past-usd {
+    padding-left: 0;
+    padding-top: 24px;
+    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+    background-size: 100% 4px;
+    background-position: top left;
+  }
+
+  .g-past-usd-pair {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .g-past-vis {
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+}

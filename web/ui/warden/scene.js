@@ -59,7 +59,8 @@ const poseShader = /* glsl */ `
 const dustVertex = /* glsl */ `
   attribute vec3 aSeed;
   attribute vec4 aSpot; // the same grain on the globe, and what it is there
-  uniform float uWave, uSpin, uTilt, uMorph, uClear, uWhole;
+  uniform float uWave, uSpin, uTilt, uMorph, uClear, uWhole, uForm;
+  uniform vec2 uAir, uTall; // the ends of the window in his world: left and right, low and high
   uniform vec4 uMark; // the chosen place on the globe, and how bright it is
   uniform vec3 uWaveAt, uLamp;
   varying vec4 vColor;
@@ -195,6 +196,34 @@ const dustVertex = /* glsl */ `
       behind *= 1. - flight;
     }
 
+    // A page without him: his grains lie over the whole window, most of them in long slow waves, and gather again later.
+    float loose = smoothstep(0., 1., clamp(dust * 1.7 - aSeed.x * 0.7, 0., 1.));
+    if (loose > 0.) {
+      float wide = uAir.y - uAir.x, high = uTall.y - uTall.x;
+      float own = fract(aSeed.x * 91.7 + aSeed.z * 13.3); // where along the window
+      float layer = floor(fract(aSeed.y * 47.1) * 4.);    // which wave
+      float drift = fract(own + uTime * (0.0016 + 0.0011 * layer));
+      float at = drift * 6.28318;
+      // Two shapes, so that they regroup from one such page to the next: a sea along the bottom, or a stream across.
+      float sea = 0.05 + 0.055 * layer + 0.035 * sin(at * (1. + layer) + uTime * 0.21 + layer * 1.9) + 0.022 * sin(at * 3. - uTime * 0.17 + layer);
+      float river = 1.02 - 0.92 * drift + 0.09 * sin(at * 1.5 + layer * 0.7 + uTime * 0.13) + 0.035 * (layer - 1.5);
+      float thick = aSeed.z - 0.5;
+      float line = mix(sea + thick * abs(thick) * 0.2, river + thick * abs(thick) * 0.42, uForm);
+      float stray = step(0.86, fract(aSeed.z * 31.7)); // the others are anywhere
+      line = mix(line, fract(aSeed.y * 17.9 + sin(uTime * 0.05 + aSeed.x * 40.) * 0.012), stray);
+      vec3 spread = vec3(uAir.x + wide * (drift * 1.04 - 0.02), uTall.x + high * line, -20.);
+      float lift = sin(loose * 3.14159);
+      vec3 swing = vec3(cos(aSeed.y * 6.28), sin(aSeed.z * 6.28), 0.) * lift * 12.;
+      world = mix(world, spread, loose) + swing;
+      float soft = (0.1 + 0.62 * pow(aSeed.x, 3.)) * (0.72 + 0.28 * sin(at * 5. - uTime * 0.6 + layer)) * twinkle;
+      // Under the words in the middle it is quieter.
+      soft *= mix(1., 0.6, uForm) * mix(1., 0.55, stray);
+      glow = mix(glow, soft + uLight * 0.1, loose);
+      blue = mix(blue, 0.35 + 0.65 * step(1.5, layer), loose);
+      fade = mix(fade, 1., loose);
+      behind *= 1. - loose;
+    }
+
     vec3 color = mix(uInk, uBlue, clamp(blue, 0., 1.));
     color = mix(color, uDangerColor, uDanger);
     vec4 seen = viewMatrix * vec4(world, 1.);
@@ -217,7 +246,7 @@ const solidVertex = /* glsl */ `
   ${poseShader}
   void main() {
     float share = follow(position.y);
-    vAlpha = 1. - smoothstep(0., 0.35, globe);
+    vAlpha = 1. - smoothstep(0., 0.35, max(globe, dust));
     vAlpha *= 1. - scatter * smoothstep(0., 18., position.x);
     gl_Position = projectionMatrix * viewMatrix * vec4(pose(position, share, poseTurn(share)), 1.);
   }
@@ -386,7 +415,7 @@ const clothShader = /* glsl */ `
   // How much of a grain or cube is there at all.
   float present(vec4 look) {
     float size = look.z > 1.5 ? 1. - uRing : look.z > 0.5 ? uRing : 1.;
-    return size * (1. - smoothstep(0., 0.4, globe));
+    return size * (1. - smoothstep(0., 0.4, max(globe, dust)));
   }
   vec3 facingOf(mat4 m, vec3 way) {
     return mat3(normalize(m[0].xyz), normalize(m[1].xyz), normalize(m[2].xyz)) * way;
@@ -520,7 +549,7 @@ const frameVertex = /* glsl */ `
     float along = dot(position, vec3(1., 1.4, 0.8));
     color = mix(color, 0.55 + 0.45 * cos(6.283 * (uTime * 0.12 + along * 0.3 + vec3(0., 0.33, 0.67))), uRainbow);
     float beat = 1. - uPulse.y * (0.5 + 0.5 * cos(6.28318 * uPulse.x * uTime));
-    vColor = vec4(color, (0.5 + 0.5 * corner) * uKind.a * beat * (1. - uFaint * 0.4) * (1. - smoothstep(0., 0.4, globe)) * smoothstep(0., 3., scale));
+    vColor = vec4(color, (0.5 + 0.5 * corner) * uKind.a * beat * (1. - uFaint * 0.4) * (1. - smoothstep(0., 0.4, max(globe, dust))) * smoothstep(0., 3., scale));
     gl_Position = projectionMatrix * seen;
     gl_PointSize = max((0.34 + 0.3 * corner) * uPixels / -seen.z, 1.);
   }
@@ -572,6 +601,8 @@ export function createScene(canvas, tones, world) {
     uFolded: { value: 0 },
     uOn: { value: 0 },
     uAir: { value: new Vector2(-75, 75) },
+    uTall: { value: new Vector2(-52, 40) },
+    uForm: { value: 0 },
     uKind: { value: new Vector4(1, 1, 1, 1) },
     uPulse: { value: new Vector2() },
     uRainbow: { value: 0 },
@@ -808,6 +839,7 @@ export function createScene(canvas, tones, world) {
     uniforms.uWave.value = pose.wave;
     uniforms.uMorph.value = pose.morph;
     uniforms.uWhole.value = pose.whole;
+    uniforms.uForm.value = pose.form;
     uniforms.uWaveAt.value.set(...pose.waveAt);
     uniforms.uLamp.value.set(...pose.lamp).normalize();
     uniforms.uRing.value = ring ? 1 : 0;
@@ -974,6 +1006,7 @@ export function createScene(canvas, tones, world) {
       frameCamera();
       const [width, height] = windowSize();
       uniforms.uAir.value.set(this.toWorld(0, 0, -20).x, this.toWorld(width, 0, -20).x);
+      uniforms.uTall.value.set(this.toWorld(0, height, -20).y, this.toWorld(0, 0, -20).y);
       const ratio = Math.min(devicePixelRatio || 1, 2);
       uniforms.uPixels.value = (box.height * ratio) / (2 * TAN);
       const size = `${width}:${height}:${ratio}`;

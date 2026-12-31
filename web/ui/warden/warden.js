@@ -51,7 +51,12 @@ const MOODS = {
   portrait: { halo: 1 },
   working: { stream: 1 },
   asleep: { sleep: 1, look: [0.12, -0.5] },
+  // He is not on this page: his grains are strewn over all of it, in one of two shapes.
+  dust: { dust: 1, form: 0 },
+  stream: { dust: 1, form: 1 },
 };
+const LOOSE = ["dust", "stream"];
+const GONE = ["earth", ...LOOSE]; // nobody to dress or to touch
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
 const APART = ["idle", "asleep", "portrait"];
 const BARE = 27; // the top of the picture when he wears no hat
@@ -84,7 +89,7 @@ function addCanvas(parent, style) {
 /** How he stands in a picture. */
 const STILL = {
   head: [-0.3, -0.04, 0.03], body: [-0.12, 0, 0], lamp: [-0.5, 0.35, 0.7], breath: 0, time: 20, spin: 0, tilt: 0, mark: [0, 0, 1, 0],
-  effects: Object.fromEntries(EFFECTS.map((name) => [name, 0])), danger: 0, wave: 0, waveAt: [0, 2, 16], morph: 0, whole: 0, seeThrough: false,
+  effects: Object.fromEntries(EFFECTS.map((name) => [name, 0])), danger: 0, wave: 0, waveAt: [0, 2, 16], morph: 0, whole: 0, form: 0, seeThrough: false,
 };
 
 /**
@@ -193,6 +198,7 @@ export async function createWarden(container, {
   let chapter = "idle";
   let over = null; // set by something more important than the place on the page
   const whole = new Spring(4);
+  const form = new Spring(2.4);
   const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 5.2 : 5.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
@@ -201,11 +207,11 @@ export async function createWarden(container, {
   let shape = "idle";
   function change() {
     const name = moodName();
-    if (clothes) clothes.hidden = name === "earth";
+    if (clothes) clothes.hidden = GONE.includes(name);
     if (name !== "earth" && planet.held) dropPlanet(false);
     stage.classList.toggle("is-earth", name === "earth" && Boolean(view));
-    // The Earth has its own way of coming and going.
-    if (name !== shape && name !== "earth" && shape !== "earth" && !still.matches) morph = performance.now();
+    // The Earth and the loose grains have their own way of coming and going.
+    if (name !== shape && !GONE.includes(name) && !GONE.includes(shape) && !still.matches) morph = performance.now();
     if (name === "earth" && shape !== "earth") planet.begin();
     shape = name;
     wake();
@@ -316,7 +322,7 @@ export async function createWarden(container, {
     const minds = quiet ? 0 : since * since * (3 - 2 * since); // without movement he looks straight ahead
     const mix = ({ x, y }) => (mood.look ? { x: mood.look[0], y: mood.look[1] } : { x: x * minds, y: y * minds });
     const earth = moodName() === "earth";
-    if (quiet || earth) pokes.stop();
+    if (quiet || GONE.includes(moodName())) pokes.stop();
     const poke = pokes.at(time);
     let changing = false;
     const doing = {};
@@ -333,6 +339,10 @@ export async function createWarden(container, {
     if (quiet) Object.assign(whole, { value: complete, speed: 0 });
     whole.step(complete, seconds);
     changing ||= whole.moving(complete);
+    const wantedForm = mood.form ?? form.value; // it changes only while they are loose
+    if (quiet || doing.dust < 0.02) Object.assign(form, { value: wantedForm, speed: 0 });
+    form.step(wantedForm, seconds);
+    changing ||= form.moving(wantedForm);
 
     if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
     const now = mix(trailAt(time));
@@ -399,6 +409,7 @@ export async function createWarden(container, {
       wave,
       waveAt,
       whole: clamp(whole.value, 0, 1),
+      form: clamp(form.value, 0, 1),
       morph: morph === null ? (poke?.morph ?? 0) : clamp(morphed, 0.001, 1),
     };
     // The Earth wears no hat, and it must not slide while it goes. Nor under something that is in the hand.
@@ -432,7 +443,7 @@ export async function createWarden(container, {
   /** Two presses in a row, three, more: he shakes, and what drifts by flies away from there. Many: see pokes.js. */
   function startle(x, y, count) {
     const strength = SHIVER[Math.min(count, SHIVER.length) - 1];
-    if (!strength || still.matches || flat || !view || moodName() === "earth") return;
+    if (!strength || still.matches || flat || !view || GONE.includes(moodName())) return;
     const way = wayOfPress();
     clothes.push(x, y, way === "pull" ? -strength : strength);
     pokes.press(count, performance.now(), way);
@@ -464,7 +475,7 @@ export async function createWarden(container, {
     const head = headArea();
     const dx = (x - head.x) / head.radius;
     const dy = (head.y - y) / head.radius;
-    if (Math.hypot(dx, dy / 1.25) > 1 || moodName() === "earth") return;
+    if (Math.hypot(dx, dy / 1.25) > 1 || GONE.includes(moodName())) return;
     waveAt = [dx * 15, 5 + dy * 15, 14];
     react("tap");
     if (!hasSecret()) return;
@@ -639,7 +650,7 @@ export async function createWarden(container, {
     react,
     /** One of POKES happens to him now. */
     poke(name) {
-      if (still.matches || flat || !view || moodName() === "earth") return;
+      if (still.matches || flat || !view || GONE.includes(moodName())) return;
       pokes.begin(name, performance.now());
       wake();
     },

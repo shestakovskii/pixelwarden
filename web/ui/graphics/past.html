@@ -1,0 +1,83 @@
+<div class="g-past">
+  <div class="g-past-stage">
+    <div class="g-past-zone g-past-coins">
+      <p class="g-past-zone-tag" data-i18n="g.past.coins">Coins</p>
+      <div class="g-past-entry g-past-paid">
+        <div class="g-past-vis">
+          <svg class="g-past-mint" viewBox="0 0 88 88" width="88" height="88" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Pixel coin stack + minted (+) marker, distinctly NOT on the USD area scale -->
+            <rect x="8" y="64" width="44" height="8" fill="var(--line)" />
+            <rect x="12" y="52" width="44" height="8" fill="var(--soft)" />
+            <rect x="8" y="40" width="44" height="8" fill="var(--line)" />
+            <rect x="16" y="28" width="44" height="8" fill="var(--ink)" />
+            <!-- Plus made of squares: minted out of nothing -->
+            <rect x="64" y="16" width="16" height="4" fill="var(--danger)" />
+            <rect x="70" y="10" width="4" height="16" fill="var(--danger)" />
+            <rect x="52" y="8" width="4" height="4" fill="var(--danger)" />
+            <rect x="76" y="34" width="4" height="4" fill="var(--danger)" />
+          </svg>
+        </div>
+        <div class="g-past-tick" aria-hidden="true"></div>
+        <div class="g-past-meta">
+          <p class="g-past-year" data-i18n="g.past.paidYear">2021</p>
+          <p class="g-past-name" data-i18n="g.past.paidName">PAID Network</p>
+          <p class="g-past-sum" data-i18n="g.past.paidSum">59,471,745 PAID</p>
+          <p class="g-past-fact">
+            <span data-i18n="g.past.paidFact">Made out of nothing</span>
+            <a class="g-past-src" href="https://www.certik.com/blog/paid-network-post-mortem" target="_blank" rel="noopener" data-i18n="g.past.paidSrc">CertiK</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="g-past-zone g-past-usd">
+      <p class="g-past-zone-tag" data-i18n="g.past.usd">USD scale</p>
+      <div class="g-past-usd-pair">
+        <div class="g-past-entry g-past-ankr">
+          <div class="g-past-vis">
+            <svg class="g-past-ankr-sq" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="0" y="0" width="12" height="12" fill="var(--danger)" />
+            </svg>
+          </div>
+          <div class="g-past-tick" aria-hidden="true"></div>
+          <div class="g-past-meta">
+            <p class="g-past-year" data-i18n="g.past.ankrYear">2022</p>
+            <p class="g-past-name" data-i18n="g.past.ankrName">Ankr</p>
+            <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.ankrSum">≈ $5 million</p>
+            <p class="g-past-fact">
+              <span data-i18n="g.past.ankrFact">Own estimate</span>
+              <a class="g-past-src" href="https://www.ankr.com/blog/the-abnbc-token-report/" target="_blank" rel="noopener" data-i18n="g.past.ankrSrc">Ankr</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="g-past-entry g-past-bybit">
+          <div class="g-past-vis">
+            <!-- Exact 292 squares (17 x 17 + 3), each 12x12 matching Ankr's 1 square -->
+            <svg class="g-past-bybit-sq" viewBox="0 0 236 250" width="236" height="250" shape-rendering="crispEdges" aria-hidden="true">
+              <defs>
+                <pattern id="g-past-unit" width="14" height="14" patternUnits="userSpaceOnUse">
+                  <rect width="12" height="12" fill="var(--danger)" />
+                </pattern>
+              </defs>
+              <rect class="g-past-crest" x="0" y="0" width="40" height="12" fill="url(#g-past-unit)" />
+              <rect x="0" y="14" width="236" height="236" fill="url(#g-past-unit)" />
+            </svg>
+          </div>
+          <div class="g-past-tick" aria-hidden="true"></div>
+          <div class="g-past-meta">
+            <p class="g-past-year" data-i18n="g.past.bybitYear">2025</p>
+            <p class="g-past-name" data-i18n="g.past.bybitName">Bybit</p>
+            <p class="g-past-sum g-past-sum-danger" data-i18n="g.past.bybitSum">≈ $1.46 billion</p>
+            <p class="g-past-fact">
+              <span data-i18n="g.past.bybitFact">Stolen</span>
+              <a class="g-past-src" href="https://www.certik.com/blog/bybit-incident-technical-analysis" target="_blank" rel="noopener" data-i18n="g.past.bybitSrc">CertiK</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="g-past-honest" data-i18n="g.past.honest">It cannot save money already inside a contract, and it did not exist yet then.</p>
+</div>

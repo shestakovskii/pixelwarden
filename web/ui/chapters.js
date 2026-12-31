@@ -10,7 +10,6 @@ export function createChapters({ onChapter }) {
   const marks = chapters.filter((chapter) => !("secret" in chapter.dataset)).map((chapter) => {
     const title = chapter.querySelector("h1, h2");
     const link = element("a", "", { href: `#${chapter.id === "hero" ? "top" : chapter.id}`, "aria-labelledby": title.id });
-    link.classList.toggle("is-part", Boolean(chapter.dataset.partOf)); // the second half of the one before
     rail.append(link);
     return link;
   });

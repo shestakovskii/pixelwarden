@@ -57,6 +57,9 @@ const FIELDS = {
   },
 };
 
+/** (columns, rows, cell) => (x, y) => how light this background is there. */
+export const fieldOf = (name) => FIELDS[name];
+
 /** A background as a small sign of nine by nine squares. */
 const SIGNS = {
   flowers: ["...o.....", "..o#o....", "...o...o.", "...|..o#o", ".o.|...o.", "o#o|...|.", ".o.|.|.|.", ".|.||..|.", ".|.|...|."],

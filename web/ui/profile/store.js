@@ -14,6 +14,7 @@ const HEADING = /^[a-z]{1,20}\.title\d?$/;
 const FILE = 1; // the version of the file format
 export const KEY = "pixelwarden.profile";
 const FIRST_COLOUR = Object.keys(COLOURS)[0];
+const BACKDROP = "grid"; // on the first day
 const empty = () => ({
   since: null, // the day the warden was set up
   contracts: [],
@@ -23,7 +24,7 @@ const empty = () => ({
   country: "",
   outfit: whole(),
   colour: FIRST_COLOUR, // of the light on him
-  backdrop: BACKDROPS[0], // behind him and behind the page
+  backdrop: BACKDROP, // behind him and behind the page
   locked: false, // his clothes stay as they are
   outline: true, // the thing in the hand shows where on him it belongs
   own: null, // { outfit, colour }: his usual look
@@ -175,7 +176,7 @@ export class ProfileStore extends EventTarget {
 
   /** Name, look and headings as on the first day. What was won stays his. */
   resetWarden() {
-    this.update({ plate: "", company: "", country: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROPS[0], locked: false, outline: true, own: null, words: {} });
+    this.update({ plate: "", company: "", country: "", outfit: whole(), colour: FIRST_COLOUR, backdrop: BACKDROP, locked: false, outline: true, own: null, words: {} });
   }
 
   /** name: a thing like "hat.cap", or null to take it off this heading. */

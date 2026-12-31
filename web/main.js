@@ -7,6 +7,8 @@ import { startBackdrop } from "./ui/backdrop/backdrop.js";
 import { startGarden } from "./ui/backdrop/garden.js";
 import { createSprouts } from "./ui/sprouts.js";
 import { createChapters } from "./ui/chapters.js";
+import { placeGraphics } from "./ui/graphics/graphics.js";
+import { createWordmark } from "./ui/wordmark.js";
 import { startDither } from "./ui/dither.js";
 import { startCopying } from "./ui/copy.js";
 import { $ } from "./ui/dom.js";
@@ -99,6 +101,8 @@ function plateSigns(signs, ms) {
 }
 
 function tellWarden() {
+  const loose = !task() && ["dust", "stream"].includes(mood);
+  document.documentElement.toggleAttribute("data-loose", loose);
   warden?.setMood(mood);
   warden?.setTask(task());
   // In the garden there are only flowers, unless he is being dressed there.
@@ -128,6 +132,7 @@ function translatePage(map) {
   $("map-you").hidden = !map?.ways; // some time zones name no place
 }
 
+placeGraphics();
 await initLocale();
 initSettings();
 $("version").textContent = `v${version}`;
@@ -137,6 +142,7 @@ createProve({ server: testnet.server, known: { tripwire, wasmHash, steps: RECORD
 startCopying();
 createChip($("wallet-chip"), () => registeredHere(browserStorage()));
 createLedgerLine($("ledger"), testnet.server);
+decorate("The name at the end", () => createWordmark($("wordmark"), store));
 
 // First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
 store.addEventListener("change", dressWarden);
@@ -157,11 +163,6 @@ $("profile-open").addEventListener("click", () => {
   if ($("profile").open) $("profile").close();
   else if (store.started) profile.open();
   else welcome.open();
-});
-$("start").addEventListener("click", (event) => {
-  if (store.started) return; // he is set up already, so this leads to the story
-  event.preventDefault();
-  welcome.open();
 });
 function offer(key, name) {
   const [slot, value] = name.split(".");
@@ -207,6 +208,7 @@ for (const create of [createStory, createRules]) {
     onRun: (now) => {
       running += now ? 1 : -1;
       if (own) lever.hold(now);
+      else if (now) $("rules-record").open = true;
       tellWarden();
     },
   });
@@ -255,6 +257,7 @@ createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
     mood = chapter.dataset.mood;
+    document.documentElement.dataset.chapter = chapter.id;
     tellWarden();
     if (dir > 0) warden?.fallThrough();
     if ("secret" in chapter.dataset && !store.data.deeds.garden) store.deed("garden");

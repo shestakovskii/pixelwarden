@@ -66,9 +66,11 @@
         </svg>
         <span>PixelWarden</span>
       </a>
+      <span class="net" data-i18n="nav.testnet">Testnet</span>
 
       <!-- One element: an inline row on wide screens, a native popover on narrow ones. -->
       <nav id="menu" popover data-i18n-attr="aria-label:nav.menu" aria-label="Menu">
+        <div class="menus">
         <div class="drop">
           <button class="tool opener" type="button" aria-controls="product-menu" aria-expanded="false" data-i18n="nav.product">Product</button>
           <div class="panel" id="product-menu" hidden>
@@ -138,13 +140,17 @@
               <b aria-hidden="true">08</b>
               <span><span data-i18n="nav.us">About us</span><small data-i18n="nav.us.note">What it was made for, and what it is built on</small></span>
             </a>
-            <a href="#contact">
+            <a href="#faq">
               <b aria-hidden="true">09</b>
+              <span><span data-i18n="faq.title">Questions</span><small data-i18n="nav.faq.note">Six short answers</small></span>
+            </a>
+            <a href="#contact">
+              <b aria-hidden="true">10</b>
               <span><span data-i18n="footer.legal">Support and legal</span><small data-i18n="nav.legal.note">Questions, privacy, terms, licenses</small></span>
             </a>
           </div>
         </div>
-        <a id="wallet-chip" class="tool chip" href="./wallet.html">Wallet</a>
+        </div>
         <span class="gap"></span>
         <button id="motion-toggle" class="tool" type="button" title="Animations on or off" data-i18n-attr="title:nav.motion">
           <svg class="play" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H2z" /></svg>
@@ -162,7 +168,7 @@
         </div>
       </nav>
 
-      <a id="start" class="metal small" href="#story"><span data-i18n="nav.start">Start free</span></a>
+      <a id="wallet-chip" class="metal small chip" href="./wallet.html"><span>Wallet</span></a>
       <button id="profile-open" type="button" aria-haspopup="dialog" title="Profile" data-i18n-attr="title:nav.profile;aria-label:nav.profile">
         <svg viewBox="-1 -1 10 10" aria-hidden="true"><path fill="currentColor" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z" /></svg>
       </button>
@@ -174,24 +180,28 @@
     <nav id="rail" data-i18n-attr="aria-label:nav.product" aria-label="Product"></nav>
 
     <main id="top">
-      <section class="hero" id="hero" data-mood="idle">
-        <div class="hero-copy">
-          <p class="badge" data-i18n="badge.testnet">Stellar testnet prototype, not audited</p>
-          <h1 id="hero-title">
-            <span data-i18n="hero.title1">They swapped the code.</span>
-            <span data-i18n="hero.title2">Your money stayed put.</span>
-          </h1>
-          <p class="lead" data-i18n="hero.lead">On Stellar you pay into contracts: small programs. The owner can swap the code behind the same address. Approve the code once: if it changes, PixelWarden refuses your payment.</p>
-          <a class="hero-past" href="#past" data-i18n="hero.past">In 2025, attackers swapped the code behind Bybit's wallet and stole ≈ $1.46 billion.</a>
-          <div class="actions">
-            <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
-            <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
-          </div>
+      <!-- Only he. -->
+      <section class="hero" id="hero" data-mood="idle" aria-labelledby="hero-name">
+        <h2 class="sr-only" id="hero-name">PixelWarden</h2>
+        <a class="scroll-sign" href="#intro"><span data-i18n="hero.scroll">Scroll</span><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z" /></svg></a>
+      </section>
+
+      <!-- data-mood "dust" and "stream": he is not on this page, his grains are all over it, see warden.js. -->
+      <section class="chapter is-wide is-middle" data-mood="dust" id="intro" aria-labelledby="hero-title">
+        <h1 id="hero-title">
+          <span data-i18n="hero.title1">They swapped the code.</span>
+          <span data-i18n="hero.title2">Your money stayed put.</span>
+        </h1>
+        <p class="lead" data-i18n="intro.lead">PixelWarden is a guard for payments on Stellar: it refuses to pay a contract whose code was swapped.</p>
+        <div class="graphic" data-graphic="intro"></div>
+        <div class="actions">
+          <a class="metal" href="#story"><span data-i18n="hero.start">See it live, free</span></a>
+          <a class="quiet" href="#check-contract" data-i18n="hero.check">Check a contract</a>
         </div>
       </section>
 
       <section class="chapter" data-mood="listening" id="story" aria-labelledby="story-title">
-        <p class="mark" aria-hidden="true"><b>01</b><i>/ 09</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <div class="section-head">
           <h2 id="story-title" data-i18n="story.title">See it happen</h2>
           <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
@@ -236,14 +246,14 @@
       </section>
 
       <!-- The second half of the story: the same number, one turn of the page further. -->
-      <section class="chapter" data-mood="reading" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
-        <p class="mark" aria-hidden="true"><b>01</b><i>/ 09</i> <span data-i18n="story.title">See it happen</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
+      <section class="chapter is-wide" data-mood="stream" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
+        <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="story.title">See it happen</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
         <ol class="run-steps" id="steps"></ol>
       </section>
 
       <section class="chapter" data-mood="scanning" id="check-contract" aria-labelledby="check-title">
-        <p class="mark" aria-hidden="true"><b>02</b><i>/ 09</i> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>02</b><i>/ 10</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
         <p class="note" data-i18n="check.note">Paste a contract on testnet or the public network to see its code, who seems able to swap it and recent swaps. Paste an account to see which contracts it called. Nothing is paid.</p>
         <form id="check" novalidate>
@@ -293,45 +303,31 @@
         <div id="passport" aria-live="polite"></div>
       </section>
 
-      <section class="chapter" data-mood="guarding" id="product" aria-labelledby="product-title">
-        <p class="mark" aria-hidden="true"><b>03</b><i>/ 09</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
+      <section class="chapter is-wide" data-mood="dust" id="product" aria-labelledby="product-title">
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="product-title" data-i18n="product.title">How the check works</h2>
-        <ol class="ways">
-          <li data-dither>
-            <h3 data-i18n="product.1.title">Approve once</h3>
-            <p data-i18n="product.1.text">Review the code a contract runs and approve it once. PixelWarden saves its exact fingerprint on Stellar.</p>
-            <p class="fact"><b>≈120</b> <span data-i18n="product.1.fact">days an approval is kept after its last use</span></p>
-          </li>
-          <li data-dither>
-            <h3 data-i18n="product.2.title">Pay through PixelWarden</h3>
-            <p data-i18n="product.2.text">It compares the fingerprint before every transfer. Tokens go straight from you to the contract; PixelWarden never holds them.</p>
-            <p class="fact"><b>0</b> <span data-i18n="product.2.fact">tokens held by our contract, at any moment</span></p>
-          </li>
-          <li data-dither>
-            <h3 data-i18n="product.3.title">Stopped on a swap</h3>
-            <p data-i18n="product.3.text">If the code has changed, the transfer fails and your tokens stay put. You decide whether to approve the new code.</p>
-            <p class="fact"><b>0</b> <span data-i18n="product.3.fact">admin keys: nobody can change our contract, us included</span></p>
-          </li>
-        </ol>
-        <a class="quiet onward" href="#rules" data-i18n="product.more">Next: set your own rules</a>
+        <div class="graphic" data-graphic="product"></div>
       </section>
 
       <!-- The second half of "How the check works": the same number, one turn of the page further. -->
-      <section class="chapter" data-mood="reading" data-part-of="product" id="rules" aria-labelledby="rules-title">
-        <p class="mark" aria-hidden="true"><b>03</b><i>/ 09</i> <span data-i18n="product.title">How the check works</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
+      <section class="chapter is-wide" data-mood="stream" data-part-of="product" id="rules" aria-labelledby="rules-title">
+        <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="product.title">How the check works</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <div class="section-head">
           <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
           <button id="rules-play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
-        <p data-i18n="rules.lead">Cap each payment and each day, guard calls such as vault deposits, and accept an announced update early, so that it does not stop your payments. Here is a recorded testnet run.</p>
+        <div class="graphic" data-graphic="rules"></div>
         <span class="neon-line" aria-hidden="true"></span>
-        <ol class="run-steps compact" id="rules-steps"></ol>
+        <details class="record" id="rules-record">
+          <summary data-i18n="rules.record">The recorded run, step by step</summary>
+          <ol class="run-steps compact" id="rules-steps"></ol>
+          <p class="note" id="rules-note"></p>
+        </details>
         <p class="statuses" id="rules-status"></p>
-        <p class="note" id="rules-note"></p>
       </section>
 
       <section class="chapter" data-mood="earth" id="network" aria-labelledby="map-title">
-        <p class="mark" aria-hidden="true"><b>04</b><i>/ 09</i> <span data-i18n="nav.product">Product</span></p>
+        <p class="mark" aria-hidden="true"><b>04</b><i>/ 10</i> <span data-i18n="nav.product">Product</span></p>
         <p class="ledger" id="ledger"></p>
         <h2 id="map-title" data-i18n="map.title">Checked by Stellar, not by our server</h2>
         <p data-i18n="map.lead">Each lit square is a place with computers that run the public Stellar network. The network compares the code itself: there is no server of ours to trust or to break.</p>
@@ -348,46 +344,21 @@
         </div>
       </section>
 
-      <section class="chapter" data-mood="fading" id="limits" aria-labelledby="limits-title">
-        <p class="mark" aria-hidden="true"><b>05</b><i>/ 09</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
+      <section class="chapter is-wide" data-mood="dust" id="limits" aria-labelledby="limits-title">
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
-        <ul class="limits">
-          <li data-dither><span data-i18n="limits.1">It checks only transfers and calls sent through PixelWarden. A direct transfer goes past it.</span></li>
-          <li data-dither><span data-i18n="limits.2">Unchanged code can still be unsafe. You decide what to approve.</span></li>
-          <li data-dither><span data-i18n="limits.3">It does not bring back money you sent before the swap.</span></li>
-          <li data-dither><span data-i18n="limits.4">It compares code, not stored settings. An admin can still change whatever the code allows.</span></li>
-          <li data-dither><span data-i18n="limits.5">It pays on testnet only, with play money. On the Wallet page you can approve and pay any testnet contract, in XLM.</span></li>
-        </ul>
-        <a class="quiet onward" href="#past" data-i18n="limits.more">Has this ever happened?</a>
+        <div class="graphic" data-graphic="limits"></div>
       </section>
 
       <!-- The second half of page 05: why anyone should care. Each number is from the source it links. -->
-      <section class="chapter" data-mood="reading" data-part-of="limits" id="past" aria-labelledby="past-title">
-        <p class="mark" aria-hidden="true"><b>05</b><i>/ 09</i> <span data-i18n="limits.title">What it does not do</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
+      <section class="chapter is-wide" data-mood="stream" data-part-of="limits" id="past" aria-labelledby="past-title">
+        <p class="mark" aria-hidden="true"><b>05</b><i>/ 10</i> <span data-i18n="limits.title">What it does not do</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="past-title" data-i18n="past.title">It has happened before</h2>
-        <p data-i18n="past.lead">These three happened on other networks, with the same trick: new code behind a trusted address.</p>
-        <ul class="ways past">
-          <li data-dither>
-            <h3 data-i18n="past.1.title">Bybit, 21 February 2025</h3>
-            <p><span data-i18n="past.1.text">The code behind the exchange's wallet was replaced, and the new code sent everything away.</span> <a href="https://www.certik.com/blog/bybit-incident-technical-analysis" target="_blank" rel="noopener">CertiK</a></p>
-            <p class="fact"><b data-i18n="past.1.sum">≈ $1.46 billion</b> <span data-i18n="past.1.fact">stolen</span></p>
-          </li>
-          <li data-dither>
-            <h3 data-i18n="past.2.title">PAID Network, 5 March 2021</h3>
-            <p><span data-i18n="past.2.text">With the owner's key the code of the token was swapped, and some of the new coins were sold.</span> <a href="https://www.certik.com/blog/paid-network-post-mortem" target="_blank" rel="noopener">CertiK</a></p>
-            <p class="fact"><b data-i18n="past.2.sum">59,471,745</b> <span data-i18n="past.2.fact">PAID made out of nothing</span></p>
-          </li>
-          <li data-dither>
-            <h3 data-i18n="past.3.title">Ankr, 1 December 2022</h3>
-            <p><span data-i18n="past.3.text">A stolen key put in new code that made coins without asking for permission.</span> <a href="https://www.ankr.com/blog/the-abnbc-token-report/" target="_blank" rel="noopener">Ankr</a></p>
-            <p class="fact"><b data-i18n="past.3.sum">≈ $5 million</b> <span data-i18n="past.3.fact">of damage, by Ankr's own estimate</span></p>
-          </li>
-        </ul>
-        <p class="note" data-i18n="past.honest">PixelWarden stops new payments to swapped code. It cannot save money that is already inside a contract, and it did not exist yet in these three cases.</p>
+        <div class="graphic" data-graphic="past"></div>
       </section>
 
-      <section class="chapter" data-mood="scanning" id="prove" aria-labelledby="prove-title">
-        <p class="mark" aria-hidden="true"><b>06</b><i>/ 09</i> <span data-i18n="nav.resources">Resources</span></p>
+      <section class="chapter" data-mood="guarding" id="prove" aria-labelledby="prove-title">
+        <p class="mark" aria-hidden="true"><b>06</b><i>/ 10</i> <span data-i18n="nav.resources">Resources</span></p>
         <h2 id="prove-title" data-i18n="prove.title">Check it yourself in five minutes</h2>
         <p data-i18n="prove.lead">You do not have to believe this page. Your own computer can ask the Stellar network.</p>
         <!-- copy.js: one press takes the command along. -->
@@ -422,8 +393,8 @@ npm ci</pre>
         <a class="quiet onward" href="https://github.com/shestakovskii/pixelwarden/blob/main/JUDGES.md" target="_blank" rel="noopener" data-i18n="prove.more">Where to check each claim, for judges</a>
       </section>
 
-      <section class="chapter" data-mood="reading" id="resources" aria-labelledby="resources-title">
-        <p class="mark" aria-hidden="true"><b>07</b><i>/ 09</i> <span data-i18n="nav.resources">Resources</span></p>
+      <section class="chapter is-wide" data-mood="dust" id="resources" aria-labelledby="resources-title">
+        <p class="mark" aria-hidden="true"><b>07</b><i>/ 10</i> <span data-i18n="nav.resources">Resources</span></p>
         <h2 id="resources-title" data-i18n="resources.title">Resources</h2>
         <ul class="ways links">
           <li data-dither><a href="https://github.com/shestakovskii/pixelwarden" target="_blank" rel="noopener" data-i18n="resources.source">Source code and instructions</a><small data-i18n="nav.source.note">The contract, this page and their tests on GitHub</small></li>
@@ -433,38 +404,23 @@ npm ci</pre>
         </ul>
       </section>
 
-      <section class="chapter" data-mood="speaking" id="about" aria-labelledby="about-title">
-        <p class="mark" aria-hidden="true"><b>08</b><i>/ 09</i> <span data-i18n="nav.about">About</span></p>
-        <h2 id="about-title" data-i18n="about.title">About</h2>
-        <p data-i18n="about.why">People look at a contract once, then trust its address for years. But the program behind that address can be swapped on any day. PixelWarden notices the swap and refuses the payment before any money leaves.</p>
-        <p data-i18n="about.text">PixelWarden was built for Stellar Hacks: Full Orbit in December 2026. It is free and open source. The code, texts and translations were written with Claude (Anthropic), directed by the author.</p>
-        <h3 class="built-title" data-i18n="numbers.title">In numbers</h3>
-        <!-- test/numbers.test.js counts them again. -->
-        <ul class="numbers">
-          <li class="fact"><b>540</b> <span data-i18n="numbers.lines">lines: the whole contract, in one file</span></li>
-          <li class="fact"><b>33</b> <span data-i18n="numbers.tests">tests of the contract; those about a swap replace real code</span></li>
-          <li class="fact"><b>15</b> <span data-i18n="numbers.transactions">recorded transactions on testnet that anyone can open</span></li>
-        </ul>
-        <h3 class="built-title" data-i18n="missing.title">Missing before real money</h3>
-        <ul class="limits">
-          <li data-i18n="missing.1">An audit by somebody from outside.</li>
-          <li data-i18n="missing.2">Payments on the public network. So far you can only look there: payments run on testnet.</li>
-          <li data-i18n="missing.3">Trials with vaults and shops that are not our own.</li>
-        </ul>
-        <h3 class="built-title" data-i18n="builton.title">Built on</h3>
-        <ul class="built">
-          <li>Stellar</li>
-          <li>Soroban</li>
-          <li>three.js</li>
-          <li>Paper Shaders</li>
-        </ul>
+      <section class="chapter is-wide" data-mood="stream" id="about" aria-labelledby="about-title">
+        <p class="mark" aria-hidden="true"><b>08</b><i>/ 10</i> <span data-i18n="nav.about">About</span></p>
+        <h2 id="about-title" data-i18n="numbers.title">In numbers</h2>
+        <div class="graphic" data-graphic="about"></div>
+        <p class="note" data-i18n="about.text">PixelWarden was built for Stellar Hacks: Full Orbit in December 2026. It is free and open source. The code, texts and translations were written with Claude (Anthropic), directed by the author.</p>
+      </section>
+
+      <section class="chapter is-wide" data-mood="dust" id="faq" aria-labelledby="faq-title">
+        <p class="mark" aria-hidden="true"><b>09</b><i>/ 10</i> <span data-i18n="nav.about">About</span></p>
+        <div class="graphic" data-graphic="faq"></div>
       </section>
     </main>
 
     <footer>
-      <section class="chapter" data-mood="speaking" id="contact" aria-labelledby="footer-title">
+      <section class="chapter" data-mood="stream" id="contact" aria-labelledby="footer-title">
         <div class="foot">
-          <p class="mark" aria-hidden="true"><b>09</b><i>/ 09</i> <span>PixelWarden</span></p>
+          <p class="mark" aria-hidden="true"><b>10</b><i>/ 10</i> <span>PixelWarden</span></p>
           <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>
           <p data-i18n="footer.lead">New here? Watch a code swap get stopped, then check the contract you are about to pay. Both are free and need no account.</p>
           <div class="actions">
@@ -508,10 +464,12 @@ npm ci</pre>
           <span data-i18n="badge.testnet">Stellar testnet prototype, not audited</span>
         </div>
         </div>
+        <!-- wordmark.js: the name in the letters of the background he stands before. -->
+        <canvas id="wordmark" aria-hidden="true"></canvas>
       </section>
       <!-- A secret: nothing leads here but going on where the page ends, see pages.js. Only the garden; he is gone from here. -->
       <section class="chapter" data-mood="garden" data-secret id="garden-page" aria-labelledby="garden-title" hidden>
-        <p class="mark" aria-hidden="true"><b>??</b><i>/ 09</i> <span data-i18n="garden.mark">Secret garden</span></p>
+        <p class="mark" aria-hidden="true"><b>??</b><i>/ 10</i> <span data-i18n="garden.mark">Secret garden</span></p>
         <h2 id="garden-title" data-i18n="garden.title">Approve once. PixelWarden keeps watch.</h2>
         <p data-i18n="garden.note">You went on where the page ends. Take a flower for your warden: it is in his wardrobe now.</p>
         <a class="quiet" href="#top"><span data-i18n="footer.up">Back to top</span> <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1H6v5H3V4H1V3h1V2h1V1h1z" /></svg></a>
