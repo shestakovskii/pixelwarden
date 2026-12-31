@@ -647,7 +647,7 @@ details[open] > form {
     border: 3px solid;
   }
 }
-/* Up to 1400 px the menus are in the row already, see style.css: a shift would push them over the tools. */
+/* Up to 1400 px the menus are in the row already, see styles/narrow.css: a shift would push them over the tools. */
 @media (min-width: 1401px) and (max-width: 1500px) {
   .top:has(.chip.is-mine) .menus {
     left: 43%;

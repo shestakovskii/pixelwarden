@@ -66,7 +66,7 @@
 }
 .g-scene-logo {
   width: 100%;
-  --lit: white; /* see #shield in style.css */
+  --lit: white; /* see #shield in styles/header.css */
   height: 100%;
 }
 .g-scene-one.is-shop > svg {
