@@ -28,7 +28,7 @@ export function createQuestionsView() {
     const item = element("li", "", { class: { no: "held", unasked: "unasked" }[answer] ?? "" });
     const more = element("details");
     more.open = answer === "no";
-    more.append(element("summary", `${number}. ${t(`decide.q.${id}`)}`), element("p", t("decide.ifNot")), ...stops.map(meaning));
+    more.append(element("summary", `${number}. ${t(`decide.q.${id}`)}`), ...(answer === "no" ? [] : [element("p", t("decide.ifNot"))]), ...(answer === "no" ? [verdict.reason] : stops).map(meaning)); // of a refusal only the one that happened
     item.append(more);
     if (answer) item.append(status(SIGNS[answer], "", t(`decide.${answer}`)));
     return item;

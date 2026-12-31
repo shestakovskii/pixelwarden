@@ -154,6 +154,9 @@
       </nav>
 
       <a id="wallet-chip" class="metal small chip" href="#wallet" aria-current="page"><span>Wallet</span></a>
+      <button id="profile-open" type="button" aria-haspopup="dialog" title="Profile" data-i18n-attr="title:nav.profile;aria-label:nav.profile">
+        <svg viewBox="-1 -1 10 10" aria-hidden="true"><path fill="currentColor" d="M2 0h4v1h1v4H6v1h1v1h1v1H0V7h1V6h1V5H1V1h1z" /></svg>
+      </button>
       <button id="menu-button" class="tool" type="button" popovertarget="menu">
         <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z" /></svg>
         <span class="sr-only" data-i18n="nav.menu">Menu</span>
@@ -225,7 +228,7 @@
               <ul class="lanes" id="dash-tiles"></ul>
               <section class="choice" data-dither aria-labelledby="dash-title">
                 <h3 id="dash-title" data-i18n="dash.title">Contracts you approved</h3>
-                <ul class="rows" id="dash-list"></ul>
+                <ul class="rows" id="dash-list" data-scrolls></ul>
                 <p id="dash-empty" data-i18n="dash.empty"></p>
                 <p class="note" id="dash-more"></p>
                 <p class="row"><button id="dash-again" class="quiet" type="button" data-i18n="dash.again">Look again</button> <span id="dash-note" role="status"></span></p>
@@ -249,31 +252,37 @@
         </div>
       </section>
 
-      <section class="chapter" data-mood="guarding" id="trick" data-needs-wallet aria-labelledby="trick-title">
+      <section class="chapter is-wide" data-mood="none" id="trick" data-needs-wallet aria-labelledby="trick-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="trick-title" data-i18n="trick.title">Trick it yourself</h2>
         <p data-i18n="trick.lead">Pick an attack. We open a shop on testnet, and your wallet really tries to pay it. The first takes about a minute.</p>
-        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
-        <div id="tricks"></div>
-        <span class="neon-line" aria-hidden="true"></span>
-        <ul class="lanes" id="tally"></ul>
-        <p id="outcome" class="outcome" role="status" hidden></p>
-        <a id="decide-see" class="quiet" href="#decide" data-i18n="decide.see" hidden></a>
-        <p class="note" id="trick-note" role="status"></p>
-        <ol class="run-steps" id="trick-steps"></ol>
-        <form id="attack" novalidate>
-          <h3 data-i18n="trick.own.title">Your own attack</h3>
-          <p class="note" data-i18n="trick.own.note"></p>
-          <div class="field">
-            <label>
-              <span data-i18n="trick.own.amount"></span>
-              <input name="amount" inputmode="decimal" autocomplete="off" value="100" aria-describedby="attack-error" />
-            </label>
-            <p class="field-error error" id="attack-error" aria-live="polite"></p>
+        <p class="need"><span data-i18n="wallet.needed"></span> <a class="metal" href="#wallet"><span data-i18n="wallet.title"></span></a></p>
+        <div class="halves">
+          <div>
+            <div id="tricks"></div>
+            <form id="attack" novalidate>
+              <h3 data-i18n="trick.own.title">Your own attack</h3>
+              <p class="note" data-i18n="trick.own.note"></p>
+              <div class="field">
+                <label>
+                  <span data-i18n="trick.own.amount"></span>
+                  <input name="amount" inputmode="decimal" autocomplete="off" value="100" aria-describedby="attack-error" />
+                </label>
+                <p class="field-error error" id="attack-error" aria-live="polite"></p>
+              </div>
+              <label class="switch"><input name="swap" type="checkbox" /> <span data-i18n="trick.own.swap"></span></label>
+              <button type="submit" data-i18n="trick.own.go">Attack</button>
+            </form>
           </div>
-          <label class="switch"><input name="swap" type="checkbox" /> <span data-i18n="trick.own.swap"></span></label>
-          <button type="submit" data-i18n="trick.own.go">Attack</button>
-        </form>
+          <div class="result">
+            <span class="neon-line" aria-hidden="true"></span>
+            <ul class="lanes" id="tally"></ul>
+            <p id="outcome" class="outcome" role="status" hidden></p>
+            <a id="decide-see" class="quiet" href="#decide" data-i18n="decide.see" hidden></a>
+            <p class="note" id="trick-note" role="status"></p>
+            <ol class="run-steps" id="trick-steps"></ol>
+          </div>
+        </div>
       </section>
 
       <section class="chapter" data-mood="scanning" id="decide" aria-labelledby="decide-title">
@@ -289,79 +298,90 @@
         </details>
       </section>
 
-      <section class="chapter" data-mood="scanning" id="pay" data-needs-wallet aria-labelledby="pay-title">
+      <section class="chapter is-wide" data-mood="none" id="pay" data-needs-wallet aria-labelledby="pay-title">
         <p class="mark" aria-hidden="true"><b>04</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="pay-title" data-i18n="pay.title">Pay a contract</h2>
         <p data-i18n="pay.lead"></p>
-        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
-        <form id="find" novalidate>
-          <div class="field">
-            <label>
-              <span data-i18n="check.contract">Contract address</span>
-              <input name="contract" aria-describedby="find-error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
-            </label>
-            <p class="field-error error" id="find-error" aria-live="polite"></p>
-          </div>
-          <div class="row">
-            <button class="metal" type="submit"><span data-i18n="pay.look">Check it</span></button>
-            <button id="demo-shop" class="quiet" type="button" data-i18n="pay.demo">Use a demo shop</button>
-          </div>
-        </form>
-        <span class="neon-line" aria-hidden="true"></span>
-        <p class="note" id="pay-note" role="status"></p>
-        <p id="pay-outcome" class="outcome" role="status" hidden></p>
-        <div id="target" hidden>
-          <h3 id="target-title"></h3>
-          <p class="statuses" id="target-status"></p>
-          <dl>
-            <dt data-i18n="passport.contract">Contract</dt>
-            <dd id="target-address"></dd>
-            <dt data-i18n="passport.now">Code running now</dt>
-            <dd><code id="target-code"></code></dd>
-            <dt data-i18n="pay.limits">Your limits</dt>
-            <dd id="target-limits"></dd>
-          </dl>
-          <div id="approve-box">
-            <p class="note" data-i18n="pay.approve.note"></p>
-            <p class="note" id="approve-limits"></p>
-            <button id="approve" class="metal" type="button"><span data-i18n="pay.approve">Approve this code</span></button>
-          </div>
-          <form id="pay-form" novalidate>
-            <div class="field">
-              <label>
-                <span data-i18n="pay.amount">Amount in XLM</span>
-                <input name="amount" inputmode="decimal" autocomplete="off" aria-describedby="pay-error" />
-              </label>
-              <p class="field-error error" id="pay-error" aria-live="polite"></p>
-            </div>
-            <button class="metal" type="submit"><span data-i18n="pay.go">Pay through PixelWarden</span></button>
-          </form>
-          <details>
-            <summary data-i18n="pay.limits.change">Change your limits</summary>
-            <form id="limits-form" novalidate>
-              <div class="pair">
-                <label><span data-i18n="pay.perPayment">Most per payment, XLM</span> <input name="perPayment" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
-                <label><span data-i18n="pay.perDay">Most per day, XLM</span> <input name="perDay" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+        <p class="need"><span data-i18n="wallet.needed"></span> <a class="metal" href="#wallet"><span data-i18n="wallet.title"></span></a></p>
+        <div class="halves">
+          <div>
+            <form id="find" novalidate>
+              <div class="field">
+                <label>
+                  <span data-i18n="check.contract">Contract address</span>
+                  <input name="contract" aria-describedby="find-error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="C..." />
+                </label>
+                <p class="field-error error" id="find-error" aria-live="polite"></p>
               </div>
-              <p class="field-error error" id="limits-error" aria-live="polite"></p>
               <div class="row">
-                <button type="submit" data-i18n="pay.limits.save">Set limits</button>
-                <button id="limits-lift" class="quiet" type="button" data-i18n="pay.limits.lift">Remove limits</button>
+                <button class="metal" type="submit"><span data-i18n="pay.look">Check it</span></button>
+                <button id="demo-shop" class="quiet" type="button" data-i18n="pay.demo">Use a demo shop</button>
               </div>
             </form>
-          </details>
-        </div>
-        <div id="history" hidden>
-          <h3 data-i18n="pay.history">What this wallet did here</h3>
-          <ul class="changes" id="history-list"></ul>
+            <div id="history" hidden>
+              <h3 data-i18n="pay.history">What this wallet did here</h3>
+              <ul class="changes" id="history-list" data-scrolls></ul>
+            </div>
+          </div>
+          <div class="result">
+            <span class="neon-line" aria-hidden="true"></span>
+            <ol id="pay-way">
+              <li data-i18n="pay.look">Check it</li>
+              <li data-i18n="pay.approve">Approve this code</li>
+              <li data-i18n="pay.go">Pay through PixelWarden</li>
+            </ol>
+            <p class="note" id="pay-note" role="status"></p>
+            <p id="pay-outcome" class="outcome" role="status" hidden></p>
+            <div id="target" hidden>
+              <h3 id="target-title"></h3>
+              <p class="statuses" id="target-status"></p>
+              <dl>
+                <dt data-i18n="passport.contract">Contract</dt>
+                <dd id="target-address"></dd>
+                <dt data-i18n="passport.now">Code running now</dt>
+                <dd><code id="target-code"></code></dd>
+                <dt data-i18n="pay.limits">Your limits</dt>
+                <dd id="target-limits"></dd>
+              </dl>
+              <div id="approve-box">
+                <p class="note" data-i18n="pay.approve.note"></p>
+                <p class="note" id="approve-limits"></p>
+                <button id="approve" class="metal" type="button"><span data-i18n="pay.approve">Approve this code</span></button>
+              </div>
+              <form id="pay-form" novalidate>
+                <div class="field">
+                  <label>
+                    <span data-i18n="pay.amount">Amount in XLM</span>
+                    <input name="amount" inputmode="decimal" autocomplete="off" aria-describedby="pay-error" />
+                  </label>
+                  <p class="field-error error" id="pay-error" aria-live="polite"></p>
+                </div>
+                <button class="metal" type="submit"><span data-i18n="pay.go">Pay through PixelWarden</span></button>
+              </form>
+              <details>
+                <summary data-i18n="pay.limits.change">Change your limits</summary>
+                <form id="limits-form" novalidate>
+                  <div class="pair">
+                    <label><span data-i18n="pay.perPayment">Most per payment, XLM</span> <input name="perPayment" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+                    <label><span data-i18n="pay.perDay">Most per day, XLM</span> <input name="perDay" inputmode="decimal" autocomplete="off" aria-describedby="limits-error" /></label>
+                  </div>
+                  <p class="field-error error" id="limits-error" aria-live="polite"></p>
+                  <div class="row">
+                    <button type="submit" data-i18n="pay.limits.save">Set limits</button>
+                    <button id="limits-lift" class="quiet" type="button" data-i18n="pay.limits.lift">Remove limits</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="chapter" data-mood="guarding" id="rights" data-needs-wallet aria-labelledby="rights-title">
         <p class="mark" aria-hidden="true"><b>05</b><i>/ 05</i> <span data-i18n="nav.wallet">Wallet</span></p>
         <h2 id="rights-title" data-i18n="rights.title">Who can still take?</h2>
-        <p class="need"><a href="#wallet" data-i18n="wallet.needed"></a></p>
         <p data-i18n="rights.lead">Some contracts may take coins later without asking again, even after a code swap. PixelWarden cannot stop that. Here you find these rights and close them.</p>
+        <p class="need"><span data-i18n="wallet.needed"></span> <a class="metal" href="#wallet"><span data-i18n="wallet.title"></span></a></p>
         <section class="choice" data-dither aria-labelledby="rights-title">
           <p class="fact"><b id="rights-sum"></b></p>
           <ul class="rows" id="rights-list"></ul>
@@ -385,6 +405,10 @@
         </div>
       </div>
     </footer>
+
+    <dialog id="profile" class="sheet" data-i18n-attr="aria-label:profile.title" aria-label="Your profile"></dialog>
+    <dialog id="card" class="sheet" aria-labelledby="card-name"></dialog>
+    <dialog id="welcome" class="sheet" aria-labelledby="welcome-title"></dialog>
     <script type="module" src="./wallet.js"></script>
   </body>
 </html>

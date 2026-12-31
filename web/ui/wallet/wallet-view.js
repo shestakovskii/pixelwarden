@@ -9,6 +9,12 @@ import { DECIMALS, plain, trouble } from "./words.js";
 const SURE = 5000; // ms the second press may take
 const STAGES = ["wallet", "limits", "ready"];
 
+/** Without a wallet a page shows what it is for, but nothing on it can be used. */
+function lock(section, isLocked) {
+  section.classList.toggle("is-locked", isLocked);
+  for (const part of section.querySelectorAll(":scope > :not(.mark, h2, .need)")) part.inert = isLocked;
+}
+
 /** session: see session.js. press: see signing.js. */
 export function createWalletView({ session, press }) {
   const who = $("register");
@@ -39,7 +45,7 @@ export function createWalletView({ session, press }) {
       else item.removeAttribute("aria-current");
     });
     $("wallet-title").textContent = card ? card.name || t("wallet.name.usual") : t(stage === "limits" ? "wallet.limits" : "wallet.title");
-    for (const section of document.querySelectorAll("[data-needs-wallet]")) section.classList.toggle("is-locked", !card);
+    for (const section of document.querySelectorAll("[data-needs-wallet]")) lock(section, !card);
     for (const button of document.querySelectorAll("#wallet :is(form, #wallet-details) button")) button.disabled = waits || session.busy;
     $("register-kind-note").textContent = t(kindOf() === "practice" ? "wallet.practice.text" : `wallet.${kindOf()}.text`);
     $("register-back").textContent = t(card ? "wallet.cancel" : isPractice ? "wallet.forget" : "wallet.leave");

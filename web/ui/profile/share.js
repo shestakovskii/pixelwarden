@@ -80,7 +80,7 @@ export function createShare({ store, onOpen, onGuest, draw, paintFigure }) {
   });
 
   const copy = button("share.copy", async () => {
-    link.value = location.href.split("#")[0] + writeCard(cardOf(store.data));
+    link.value = new URL("./", location.href).href + writeCard(cardOf(store.data));
     try {
       await navigator.clipboard.writeText(link.value);
       link.hidden = true;

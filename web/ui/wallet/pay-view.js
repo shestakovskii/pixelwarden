@@ -68,6 +68,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     }
 
     $("target").hidden = !seen;
+    $("pay-way").hidden = Boolean(seen || note || answer);
     if (seen) {
       const { look, sign } = STATUS[seen.status];
       $("target").className = look;

@@ -8,6 +8,7 @@ import { createCalendar } from "./calendar.js";
 import { PLATE_LIMIT } from "./card.js";
 import { dayOf } from "./store.js";
 import { keyOfLook, lookNamed } from "./things.js";
+import { createTools } from "./tools.js";
 
 const ROUND = 30_000;
 const PATIENCE = 20_000; // ms for one answer; after that nobody knows which code runs there
@@ -61,11 +62,14 @@ function countCard(key) {
   return { card, number };
 }
 
+/** Here he is dressed or shown, so he stands beside the window. The other tabs have the whole page. */
+const WITH_HIM = ["wardrobe", "share"];
+
 /**
  * Fills the profile dialog and keeps watching the saved contracts while the page is open.
- * onOpen(open): the profile was opened or closed.
+ * tools: see createTools. onOpen(open): the profile was opened or closed, or shows another tab.
  */
-export function createProfile({ store, readCode, onOpen }) {
+export function createProfile({ store, readCode, tools, onOpen }) {
   const dialog = $("profile");
 
   // --- Who he is ---
@@ -127,18 +131,31 @@ export function createProfile({ store, readCode, onOpen }) {
   events.append(eventsHead, eventsBody);
 
   // --- The useful things first, his clothes in a tab of their own ---
+  const sideBySide = (...sides) => {
+    const node = element("div", "", { class: "columns" });
+    node.append(...sides.map((parts) => {
+      const side = element("section");
+      side.append(...parts);
+      return side;
+    }));
+    return node;
+  };
   const pages = {
     overview: [
-      plateLabel,
-      cards,
-      labelled("profile.contracts", {}, "h3"),
-      contracts,
-      basis,
-      alertsLabel,
-      labelled("profile.notifyHint", { class: "note" }, "p"),
-      blocked,
+      sideBySide(
+        [
+          labelled("profile.contracts", {}, "h3"),
+          contracts,
+          basis,
+          alertsLabel,
+          labelled("profile.notifyHint", { class: "note" }, "p"),
+          blocked,
+        ],
+        [cards, plateLabel],
+      ),
     ],
-    history: [labelled("history.title", {}, "h3"), calendar.node, events],
+    tools: [createTools({ ...tools, close: () => dialog.close() })],
+    history: [sideBySide([labelled("history.title", {}, "h3"), calendar.node], [events])],
     wardrobe: [wardrobe],
     share: [share],
   };
@@ -150,7 +167,11 @@ export function createProfile({ store, readCode, onOpen }) {
   let sawClothes = false;
   const { list, show, tabs } = createTabs(Object.fromEntries(panels), {
     label: "profile.title",
-    onShow: (page) => (sawClothes ||= page === "wardrobe"),
+    onShow: (page) => {
+      sawClothes ||= page === "wardrobe";
+      dialog.classList.toggle("is-full", !WITH_HIM.includes(page));
+      if (dialog.open) onOpen(true);
+    },
   });
   list.classList.add("pages");
   tabs.wardrobe.hidden = true;
@@ -231,5 +252,10 @@ export function createProfile({ store, readCode, onOpen }) {
   window.addEventListener("pw:locale", render);
   render();
   watchForever();
-  return { open, openAt, portrait, wardrobeTab: tabs.wardrobe };
+  return {
+    open, openAt, portrait, wardrobeTab: tabs.wardrobe,
+    get isFull() {
+      return dialog.open && dialog.classList.contains("is-full");
+    },
+  };
 }

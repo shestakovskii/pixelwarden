@@ -1,5 +1,4 @@
 import { TESTNET, Testnet } from "../src/network.js";
-import { readCode } from "../src/passport.js";
 import { tripwire, wasmHash } from "../deployments.json";
 import { version } from "../package.json";
 import { createCheck } from "./ui/check-view.js";
@@ -29,23 +28,18 @@ import { createWire } from "./ui/wire.js";
 import { createMap } from "./ui/map/map.js";
 import zones from "./ui/map/zones.json";
 import { still } from "./ui/motion.js";
-import { notify, settleNotices } from "./ui/notices.js";
+import { notify } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
 import { createLedgerLine } from "./ui/ledger-line.js";
 import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
 import { createChip, registeredHere } from "./ui/wallet/chip.js";
 import { createSample } from "./ui/wallet/sample.js";
 import { createPages } from "./ui/pages.js";
-import { createProfile } from "./ui/profile/profile.js";
-import { KEY, ProfileStore } from "./ui/profile/store.js";
-import { createShare } from "./ui/profile/share.js";
-import { drawSign } from "./ui/profile/scenery.js";
+import { createHis } from "./ui/profile/his.js";
+import { ProfileStore } from "./ui/profile/store.js";
 import { COLOURS, SLOTS, lookNamed, often, openThings, rarityOf } from "./ui/profile/things.js";
-import { createWardrobe } from "./ui/profile/wardrobe.js";
 import { startWaves } from "./ui/wave.js";
-import { createWelcome } from "./ui/profile/welcome.js";
 import { choices, inStudio } from "./ui/choices.js";
-import { tintPage } from "./ui/tint.js";
 import { reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
 import { createProve } from "./ui/prove-view.js";
@@ -63,25 +57,12 @@ let showBackdrop = null;
 let pages = null;
 let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
-let guest = null; // the card of another warden that is open now: ours shows how that one looks
+let look = store.data; // his own, or that of the card of another warden that is open now
 
 const ELSEWHERE = ["earth", "none", "dust", "stream"]; // pages without him
 /** What he does because of something that matters more than the place on the page. */
 const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && !ELSEWHERE.includes(mood) ? "working" : null);
-const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : (guest ?? store.data).plate || "PixelWarden");
-
-function dressWarden() {
-  setLetters($("plate"), nameOnPlate());
-  const { outfit, colour } = guest ?? store.data;
-  warden?.setOutfit(outfit);
-  warden?.setColour(colour);
-  const locked = store.data.locked || Boolean(guest);
-  warden?.setLocked(locked);
-  warden?.setOutlined(store.data.outline);
-  document.documentElement.toggleAttribute("data-locked", locked);
-  tintPage(colour);
-  showBackdrop?.(store.data.backdrop);
-}
+const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : look.plate || "PixelWarden");
 
 const plateFrom = 100; // px: under the bar and the hint
 // Whoever keeps touching him sees the plate count down to the secret.
@@ -110,8 +91,8 @@ function tellWarden() {
   document.documentElement.toggleAttribute("data-loose", loose);
   warden?.setMood(mood);
   warden?.setTask(task());
-  // Unless he is being dressed there.
-  const away = ["none", "garden"].includes(mood) && !task();
+  // Unless he is being dressed there. The profile may need the whole page for itself.
+  const away = his.isFull || (["none", "garden"].includes(mood) && !task());
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setAway(away);
   const earth = !task() && mood === "earth";
@@ -121,13 +102,6 @@ function tellWarden() {
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
   decode($("plate"));
-}
-
-/** Both dialogs stand where the words are, so the words step back and he stays in sight. */
-function onDialog() {
-  document.documentElement.classList.toggle("is-profile", Boolean(document.querySelector("dialog[open]")));
-  settleNotices();
-  tellWarden();
 }
 
 function translatePage(map) {
@@ -151,52 +125,20 @@ decorate("The name at the end", () => createWordmark($("wordmark"), store));
 decorate("The name behind him", () => createWordmark($("hero-word"), store));
 decorate("The shield behind him", drawShield);
 
-// First of all who listen: he changes, then the profile and the wardrobe draw him as he is.
-store.addEventListener("change", dressWarden);
-const readRunning = (id) => readCode(testnet.server, id);
-const profile = createProfile({ store, readCode: readRunning, onOpen: onDialog });
-const welcome = createWelcome({ store, readCode: readRunning, openProfile: profile.open, onOpen: onDialog });
-const share = createShare({
+const his = createHis({
   store,
-  onOpen: onDialog,
-  onGuest: (card) => {
-    guest = card;
-    dressWarden();
+  server: testnet.server,
+  tools: {
+    page: "main",
+    check: (address) => check.open(address, false),
+    runs: { live: () => $("rules-open").click() },
   },
-  draw: (canvas, outfit, colour) => warden?.drawPortrait(canvas, outfit, colour),
-  paintFigure: (canvas, outfit, colour) => (warden ? warden.paintPicture(canvas, outfit, colour) : false),
-});
-$("profile-open").addEventListener("click", () => {
-  if ($("profile").open) $("profile").close();
-  else if (store.started) profile.open();
-  else welcome.open();
-});
-function offer(key, name) {
-  const [slot, value] = name.split(".");
-  if (slot === "backdrop") {
-    const show = { label: "wardrobe.show", run: () => store.update({ backdrop: value }) };
-    notify("ok", () => t("wardrobe.wonBackdrop", { thing: t(`wardrobe.${name}`) }), show, pictureOf(name));
-    return;
-  }
-  const wear = { label: "wardrobe.wear", run: () => store.wear(slot, value) };
-  notify("ok", () => t(key, { thing: t(`wardrobe.${name}`) }), store.data.locked ? null : wear, pictureOf(name));
-}
-/** For a message about a thing. Without the warden there is nobody to draw clothes. */
-function pictureOf(name) {
-  const [slot, value] = name.split(".");
-  return (warden || slot === "backdrop") && { rarity: rarityOf(name), turns: slot !== "backdrop", draw: (canvas, turn) => drawAny(canvas, slot, value, turn) };
-}
-const drawAny = (canvas, slot, value, turn) => (slot === "backdrop" ? drawSign(canvas, value) : warden.drawIcon(canvas, slot, value, turn));
-let lastWorn = () => {};
-/** He has something new on. Only the newest of these messages stays. */
-function tellWorn(name) {
-  lastWorn();
-  const words = () => t("wardrobe.worn", { thing: `${t(`wardrobe.${name}`)}, ${t(`wardrobe.rarity.${rarityOf(name)}`)}` });
-  lastWorn = notify("ok", words, null, pictureOf(name));
-}
-store.addEventListener("won", ({ detail }) => detail.forEach((name) => offer("wardrobe.won", name)));
-window.addEventListener("storage", ({ key }) => {
-  if (key === (inStudio ? STUDIO_KEY : KEY) || key === null) store.reload();
+  onDress: (now) => {
+    look = now;
+    setLetters($("plate"), nameOnPlate());
+    showBackdrop?.(store.data.backdrop);
+  },
+  onDialog: tellWarden,
 });
 const wire = createWire();
 let lever = null;
@@ -235,7 +177,7 @@ const check = createCheck({
   onRead: () => store.deed("checked"),
   onAnswer: () => pages?.open($("check-answer")),
   onNothing: () => pages?.close($("check-answer")),
-  onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: profile.open }),
+  onWatch: () => notify("ok", ["check.saved"], { label: "notice.profile", run: his.profile.open }),
 });
 // The run of the rules has a page of its own. Whoever asks for the live one gets it at once.
 const showRun = () => pages.open($("rules-run"));
@@ -269,7 +211,7 @@ createChapters({
     tellWarden();
   },
 });
-const legal = createLegal({ onOpen: onDialog });
+const legal = createLegal({ onOpen: his.told });
 pages = createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
@@ -294,7 +236,7 @@ if (map && warden?.hasPlanet) {
     },
     keys: { earth: map.canvas },
     onStop: openCatch,
-    drawIcon: drawAny,
+    drawIcon: his.drawAny,
   });
   if (map.ways) {
     // His place on the page and a little more: a bow may rise over the edge of the globe.
@@ -305,13 +247,13 @@ if (map && warden?.hasPlanet) {
     ways = createWays({ host: $("stage"), area, spot: warden.earthSpot, ...map.ways });
   }
 }
-dressWarden();
+his.dress();
 tellWarden();
-share.openLink();
+his.share.openLink();
 legal.openLink();
 decode($("plate"));
 if (inStudio) {
-  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, tellWorn, openProfile: profile.openAt, copy: STUDIO_KEY }));
+  decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, tellWorn: his.tellWorn, openProfile: his.profile.openAt, copy: STUDIO_KEY }));
 }
 setInterval(() => {
   if (!document.hidden && !still.matches) decode($("plate"));
@@ -324,7 +266,7 @@ function openCatch(kind) {
   const { deeds, outfit } = store.data;
   const others = openThings(deeds).filter((name) => !Object.entries(outfit).some((worn) => worn.join(".") === name));
   const name = others[Math.floor(Math.random() * others.length)];
-  offer(kind === "sign" ? "map.sign" : "map.stopped", name);
+  his.offer(kind === "sign" ? "map.sign" : "map.stopped", name);
   return name.split(".");
 }
 
@@ -348,7 +290,7 @@ async function startWarden() {
     },
     onWear: (slot, value) => {
       store.wear(slot, value);
-      if (value) tellWorn(`${slot}.${value}`);
+      if (value) his.tellWorn(`${slot}.${value}`);
     },
     onDrop: (...drop) => Boolean(headings?.take(...drop)),
     seek: (...thing) => headings?.seek(...thing) ?? null,
@@ -364,13 +306,10 @@ async function startWarden() {
     },
   });
   warden = created;
-  dressWarden();
   if (created.hasPlanet) map?.setSteer(created.turnTo);
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
-  createWardrobe({ store, warden: created, portrait: profile.portrait, entrance: profile.wardrobeTab, headings: headings.keys });
-  welcome.setWarden(created);
+  his.setWarden(created, headings.keys);
   createFigures({ store, warden: created });
-  share.render(); // now the kept cards can be drawn
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);
     store.deed("secret");

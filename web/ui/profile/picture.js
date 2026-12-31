@@ -57,8 +57,9 @@ const lampOf = (card) => COLOURS[card.colour][isLight() ? 1 : 0];
 
 /** Where the QR code of a card leads. A page on this computer is no place for a phone, so there it is the public one. */
 function addressOf(card) {
-  const here = ["localhost", "127.0.0.1"].includes(location.hostname) ? document.querySelector('meta[property="og:url"]').content : location.origin + location.pathname;
-  return here + packCard(card);
+  const main = new URL("./", location.href).href; // a card opens on the main page, also when it was made on the page Wallet
+  const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+  return ((isLocal && document.querySelector('meta[property="og:url"]')?.content) || main) + packCard(card);
 }
 
 /** The QR code alone, as large as its canvas. */

@@ -17,12 +17,13 @@ import { applyI18n, initLocale, t } from "./ui/i18n/i18n.js";
 import { decode, setLetters } from "./ui/letters.js";
 import mapData from "./ui/map/data.json";
 import { STUDIO_KEY, browserStorage, decorate, profileStorage } from "./ui/page.js";
+import { createPages } from "./ui/pages.js";
+import { createHis } from "./ui/profile/his.js";
 import { ProfileStore } from "./ui/profile/store.js";
 import { COLOURS, lookNamed, often, rarityOf } from "./ui/profile/things.js";
 import { fetchBytes, reactionTo } from "./ui/run-view.js";
 import { initSettings } from "./ui/settings.js";
 import { keepAbove } from "./ui/strip.js";
-import { tintPage } from "./ui/tint.js";
 import { createPayView } from "./ui/wallet/pay-view.js";
 import { createQuestionsView, verdictOf } from "./ui/wallet/questions-view.js";
 import { Session } from "./ui/wallet/session.js";
@@ -44,6 +45,8 @@ const testnet = new Testnet();
 const session = new Session({ testnet, tripwire, storage });
 let warden = null;
 let showBackdrop = null;
+let pages = null;
+let mood = "none";
 
 /** All demo shops of a visit have one owner, so the second one opens faster. */
 let shops = null;
@@ -73,8 +76,27 @@ if (window.top !== window.self) {
 window.addEventListener("pw:locale", translatePage);
 $("version").textContent = `v${version}`;
 startCopying();
-setLetters($("plate"), store.data.plate || "PixelWarden");
-tintPage(store.data.colour);
+
+/** What he does on this page. "none": he is not here, and nor is his name. In the profile he is dressed, unless it has the whole page. */
+function tellWarden() {
+  const inWindow = document.querySelector("dialog[open]");
+  const away = his.isFull || (mood === "none" && !inWindow);
+  document.documentElement.toggleAttribute("data-away", away);
+  warden?.setMood(mood);
+  warden?.setTask(inWindow ? "portrait" : session.busy ? "working" : null);
+  warden?.setAway(away);
+}
+const his = createHis({
+  store,
+  server: testnet.server,
+  tools: { page: "wallet", check: (address) => location.assign(`./?contract=${address}`) },
+  onDress: ({ plate }) => {
+    setLetters($("plate"), plate || "PixelWarden");
+    showBackdrop?.(store.data.backdrop);
+  },
+  onDialog: tellWarden,
+});
+his.dress();
 
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 createWalletView({ session, press: createSigning() });
@@ -97,7 +119,7 @@ const pay = createPayView({
   },
 });
 const overview = new Overview(session);
-const showPay = () => $("pay").scrollIntoView({ block: "start" });
+const showPay = () => (pages ? pages.open($("pay")) : $("pay").scrollIntoView({ block: "start" }));
 createDashboard({
   session,
   overview,
@@ -117,7 +139,7 @@ const showChip = createChip($("wallet-chip"), () => session.card && { address: s
 let asked = new URLSearchParams(location.search).get("contract");
 session.addEventListener("change", () => {
   showChip();
-  warden?.setTask(session.busy ? "working" : null);
+  tellWarden();
   if (!asked || !session.card || session.busy) return;
   const target = asked.slice(0, 80);
   asked = null;
@@ -133,16 +155,16 @@ decorate("The flowers", async () => {
   showBackdrop = await startBackdrop($("backdrop"), store.data.backdrop);
   showBackdrop?.(store.data.backdrop);
 });
-/** What he does on this page. "none": he is not here, and nor is his name. */
-function showMood(mood) {
-  document.documentElement.toggleAttribute("data-away", mood === "none");
-  warden?.setMood(mood);
-  warden?.setAway(mood === "none");
-}
-createChapters({
-  onChapter: (chapter) => {
-    document.documentElement.dataset.chapter = chapter.id;
-    showMood(chapter.dataset.mood);
+const enter = (chapter) => {
+  mood = chapter.dataset.mood;
+  document.documentElement.dataset.chapter = chapter.id;
+  tellWarden();
+};
+createChapters({ onChapter: enter });
+pages = createPages({
+  onTurn: (chapter, dir) => {
+    enter(chapter);
+    if (dir > 0) warden?.fallThrough();
   },
 });
 await decorate("The warden", async () => {
@@ -156,25 +178,19 @@ await decorate("The warden", async () => {
     often,
     rarityOf,
     floor: keepAbove(document.querySelector(".strip"), $("stage")),
-    onWear: (slot, value) => store.wear(slot, value),
+    onWear: (slot, value) => {
+      store.wear(slot, value);
+      if (value) his.tellWorn(`${slot}.${value}`);
+    },
     onPop: burst,
     isWhole: (outfit) => Boolean(lookNamed(outfit)),
     hasSecret: () => false,
     wayOfPress,
   });
-  warden.setOutfit(store.data.outfit);
-  warden.setColour(store.data.colour);
-  warden.setLocked(store.data.locked);
-  warden.setOutlined(store.data.outline);
-  showMood(document.querySelector(`#${document.documentElement.dataset.chapter}`)?.dataset.mood ?? "listening");
-  warden.setTask(session.busy ? "working" : null);
+  his.setWarden(warden);
+  tellWarden();
 });
-store.addEventListener("change", () => {
-  warden?.setOutfit(store.data.outfit);
-  warden?.setColour(store.data.colour);
-  tintPage(store.data.colour);
-  showBackdrop?.(store.data.backdrop);
-});
+his.share.openLink();
 decode($("plate"));
 if (inStudio) {
   decorate("The studio", async () => (await import("./ui/studio.js")).createStudio({ choices, store, warden, copy: STUDIO_KEY }));

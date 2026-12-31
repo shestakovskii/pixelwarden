@@ -130,7 +130,12 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
   }
   const atTheEnd = () => scrollY >= root.scrollHeight - innerHeight - 2;
 
-  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio");
+  /** A long list with a scroll of its own; a short one belongs to the page. */
+  const inList = (target) => {
+    const list = target.closest?.("[data-scrolls]");
+    return list && list.scrollHeight > list.clientHeight + 1;
+  };
+  const elsewhere = (target) => document.querySelector("dialog[open], #menu:popover-open") || target.closest?.(".panel, #notices, #studio") || inList(target);
 
   // Without movement the page scrolls as any page does. With it again, no chapter is left standing half in the window.
   still.addEventListener("change", () => {

@@ -113,6 +113,7 @@ export function createWardrobe({ store, warden, portrait: big, entrance, heading
     const hatFor = (key, i) => [key, nameOf("hat", hats[i % hats.length])];
     store.update({ words: Object.keys(store.data.words).length ? {} : Object.fromEntries(headings.map(hatFor)) });
   }, { class: "quiet" });
+  words.hidden = !headings.length;
   const foot = element("div", "", { class: "wardrobe-foot" });
   foot.append(keep, back, words, reset);
   root.replaceChildren(
