@@ -1245,10 +1245,6 @@ h1 > span + span {
   gap: 0 16px;
   margin: 0;
 }
-#lever-play {
-  padding: 4px 0;
-  font-size: 15px;
-}
 /* Three lines, however many the sentence needs: nothing jumps while it plays. */
 #lever-text {
   min-height: calc(3 * 1.4em);
@@ -1347,7 +1343,7 @@ html {
   content: "";
   flex: 1;
   height: 4px;
-  margin-bottom: calc(0.5ex - 2px); /* it stands on the line of the letters: the middle of the small ones */
+  margin-bottom: calc(0.36em - 2px); /* it stands on the line of the letters: the middle of the large ones */
   background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 12px 4px;
   mask: linear-gradient(90deg, #000, transparent);
 }

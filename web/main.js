@@ -59,7 +59,7 @@ let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
 let look = store.data; // his own, or that of the card of another warden that is open now
 
-const ELSEWHERE = ["earth", "none", "dust", "stream"]; // pages without him
+const ELSEWHERE = ["earth", "dust", "stream", "veil"]; // pages without him
 /** What he does because of something that matters more than the place on the page. */
 const task = () => (document.querySelector("dialog[open]") ? "portrait" : running && !ELSEWHERE.includes(mood) ? "working" : null);
 const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "PixelWorld" : look.plate || "PixelWarden");
@@ -86,13 +86,23 @@ function plateSigns(signs, ms) {
   decode($("plate"), 420);
 }
 
+/** He comes back from the loose grains right where he belongs now, not from the place he had before. */
+function leap(isLoose) {
+  const root = document.documentElement;
+  if (isLoose || !root.hasAttribute("data-loose")) return;
+  $("warden").style.transition = "none";
+  getComputedStyle($("warden")).translate; // the browser takes the new place over without a way to it
+  requestAnimationFrame(() => ($("warden").style.transition = ""));
+}
+
 function tellWarden() {
-  const loose = !task() && ["dust", "stream"].includes(mood);
+  const loose = !task() && ["dust", "stream", "veil"].includes(mood);
+  leap(loose);
   document.documentElement.toggleAttribute("data-loose", loose);
   warden?.setMood(mood);
   warden?.setTask(task());
   // Unless he is being dressed there. The profile may need the whole page for itself.
-  const away = his.isFull || (["none", "garden"].includes(mood) && !task());
+  const away = his.isFull || (mood === "garden" && !task());
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setAway(away);
   const earth = !task() && mood === "earth";

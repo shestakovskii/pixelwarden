@@ -23,6 +23,7 @@ const code = (id) => step(id).wasmHash.slice(0, 8);
 export function createLever({ wire, onStep, onSwap }) {
   const lever = $("lever");
   const play = $("lever-play");
+  const caption = play.querySelector("[data-i18n]");
   let shown = null; // the recorded step on the page; null: the lever waits for a hand
   let playing = false;
   let timer = 0;
@@ -53,9 +54,9 @@ export function createLever({ wire, onStep, onSwap }) {
           : [t("story.preparing")]),
     );
     $("lever-text").classList.toggle("error", now === "plain");
-    const caption = playing ? "hero.play.stop" : "hero.play";
-    play.dataset.i18n = caption;
-    play.textContent = t(caption);
+    caption.dataset.i18n = playing ? "hero.play.stop" : "hero.play";
+    caption.textContent = t(caption.dataset.i18n);
+    play.classList.toggle("is-playing", playing);
     const word = down ? "hero.lever.back" : "hero.lever";
     $("lever-word").dataset.i18n = word;
     $("lever-word").textContent = t(word);

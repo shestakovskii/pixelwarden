@@ -59,7 +59,7 @@ const poseShader = /* glsl */ `
 const dustVertex = /* glsl */ `
   attribute vec3 aSeed;
   attribute vec4 aSpot; // the same grain on the globe, and what it is there
-  uniform float uWave, uSpin, uTilt, uMorph, uClear, uWhole, uForm;
+  uniform float uWave, uSpin, uTilt, uMorph, uClear, uWhole, uForm, uVeil;
   uniform vec2 uAir, uTall; // the ends of the window in his world: left and right, low and high
   uniform vec4 uMark; // the chosen place on the globe, and how bright it is
   uniform vec3 uWaveAt, uLamp;
@@ -210,14 +210,15 @@ const dustVertex = /* glsl */ `
       float thick = aSeed.z - 0.5;
       float line = mix(sea + thick * abs(thick) * 0.2, river + thick * abs(thick) * 0.42, uForm);
       float stray = step(0.86, fract(aSeed.z * 31.7)); // the others are anywhere
-      line = mix(line, fract(aSeed.y * 17.9 + sin(uTime * 0.05 + aSeed.x * 40.) * 0.012), stray);
+      // A veil: all of them are anywhere, thin and even, so the words of a full page stay readable.
+      line = mix(line, fract(aSeed.y * 17.9 + sin(uTime * 0.05 + aSeed.x * 40.) * 0.012), max(stray, smoothstep(0., 1., clamp(uVeil * 1.5 - aSeed.y * 0.5, 0., 1.))));
       vec3 spread = vec3(uAir.x + wide * (drift * 1.04 - 0.02), uTall.x + high * line, -20.);
       float lift = sin(loose * 3.14159);
       vec3 swing = vec3(cos(aSeed.y * 6.28), sin(aSeed.z * 6.28), 0.) * lift * 12.;
       world = mix(world, spread, loose) + swing;
       float soft = 0.5 * (0.1 + 0.62 * pow(aSeed.x, 3.)) * (0.72 + 0.28 * sin(at * 5. - uTime * 0.6 + layer)) * twinkle;
       // Under the words in the middle it is quieter.
-      soft *= mix(1., 0.6, uForm) * mix(1., 0.55, stray);
+      soft *= mix(1., 0.6, uForm) * mix(1., 0.55, stray) * mix(1., 0.5, uVeil);
       glow = mix(glow, soft + uLight * 0.1, loose);
       blue = mix(blue, 0.35 + 0.65 * step(1.5, layer), loose);
       fade = mix(fade, 1., loose);
@@ -603,6 +604,7 @@ export function createScene(canvas, tones, world) {
     uAir: { value: new Vector2(-75, 75) },
     uTall: { value: new Vector2(-52, 40) },
     uForm: { value: 0 },
+    uVeil: { value: 0 },
     uKind: { value: new Vector4(1, 1, 1, 1) },
     uPulse: { value: new Vector2() },
     uRainbow: { value: 0 },
@@ -840,6 +842,7 @@ export function createScene(canvas, tones, world) {
     uniforms.uMorph.value = pose.morph;
     uniforms.uWhole.value = pose.whole;
     uniforms.uForm.value = pose.form;
+    uniforms.uVeil.value = pose.veil;
     uniforms.uWaveAt.value.set(...pose.waveAt);
     uniforms.uLamp.value.set(...pose.lamp).normalize();
     uniforms.uRing.value = ring ? 1 : 0;

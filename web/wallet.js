@@ -77,10 +77,22 @@ window.addEventListener("pw:locale", translatePage);
 $("version").textContent = `v${version}`;
 startCopying();
 
-/** What he does on this page. "none": he is not here, and nor is his name. In the profile he is dressed, unless it has the whole page. */
+/** He comes back from the loose grains right where he belongs now, not from the place he had before. */
+function leap(isLoose) {
+  const root = document.documentElement;
+  if (isLoose || !root.hasAttribute("data-loose")) return;
+  $("warden").style.transition = "none";
+  getComputedStyle($("warden")).translate; // the browser takes the new place over without a way to it
+  requestAnimationFrame(() => ($("warden").style.transition = ""));
+}
+
+/** What he does on this page. "veil": only his grains are here, and nor is his name. In the profile he is dressed, unless it has the whole page. */
 function tellWarden() {
   const inWindow = document.querySelector("dialog[open]");
-  const away = his.isFull || (mood === "none" && !inWindow);
+  const away = his.isFull;
+  const loose = mood === "veil" && !inWindow;
+  leap(loose);
+  document.documentElement.toggleAttribute("data-loose", loose);
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setMood(mood);
   warden?.setTask(inWindow ? "portrait" : session.busy ? "working" : null);

@@ -9,6 +9,8 @@ const APART = 230; // ms between two large rings: each one can be told from the 
 export const RING_LIFE = 1.7; // seconds
 /** The share of its way that a ring has behind it after this share of its life; the same line is in backdrop.js. */
 const lifeAt = (way) => 1 - Math.sqrt(1 - way);
+/** The share of its way that a ring has behind it after so many ms; 1: it is over. */
+export const wayAfter = (ms) => (ms < RING_LIFE * 1000 ? 1 - (1 - Math.max(ms, 0) / (RING_LIFE * 1000)) ** 2 : 1);
 /** ms until a ring that runs `reach` px is this far. Infinity: it never gets there. */
 export const timeTo = (far, reach) => (far < reach ? RING_LIFE * 1000 * lifeAt(far / reach) : Infinity);
 

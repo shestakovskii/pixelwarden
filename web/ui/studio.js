@@ -92,7 +92,7 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
       document.querySelector("dialog[open]")?.close();
       $("story").scrollIntoView({ behavior: "instant" });
       const play = $("lever-play");
-      if (play.dataset.i18n === "hero.play.stop") play.click();
+      if (play.classList.contains("is-playing")) play.click();
       play.click();
     },
   };

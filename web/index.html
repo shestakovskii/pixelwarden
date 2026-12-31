@@ -200,8 +200,8 @@
         <a class="scroll-sign" href="#intro"><span data-i18n="hero.scroll">Scroll</span><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z" /></svg></a>
       </section>
 
-      <!-- data-mood "dust" and "stream": he is not on this page, his grains are all over it, see warden.js. -->
-      <section class="chapter is-wide is-middle" data-mood="none" id="intro" aria-labelledby="hero-title">
+      <!-- data-mood "dust", "stream" and "veil": he is not on this page, his grains are all over it, see warden.js. -->
+      <section class="chapter is-wide is-middle" data-mood="veil" id="intro" aria-labelledby="hero-title">
         <h1 id="hero-title">
           <span data-i18n="hero.title1">They swapped the code.</span>
           <span data-i18n="hero.title2">Your money stayed put.</span>
@@ -214,7 +214,7 @@
         </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="none" id="story" aria-labelledby="story-title">
+      <section class="chapter is-wide" data-mood="veil" id="story" aria-labelledby="story-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <div class="section-head">
           <h2 id="story-title" data-i18n="story.title">See it happen</h2>
@@ -240,12 +240,12 @@
           <!-- lever.js: recorded transactions, played back by the visitor's hand. -->
           <div id="swap">
             <div class="lever-row">
+              <button id="lever-play" class="metal" type="button"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h2v1h1v1h2v1h1v1H8v1H6v1H5v1H3v1H1z" /></svg> <span data-i18n="hero.play">Play it all</span></button>
               <button id="lever" type="button" role="switch" aria-checked="false">
                 <!-- levers.js paints it. -->
                 <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
                 <span id="lever-word" data-i18n="hero.lever">Swap the shop's code</span>
               </button>
-              <button id="lever-play" class="quiet" type="button" data-i18n="hero.play">Play it all</button>
             </div>
             <p class="lever-head"><span id="lever-code"></span></p>
             <p id="lever-text" role="status"></p>
@@ -261,7 +261,7 @@
       </section>
 
       <!-- The second half of the story: the same number, one turn of the page further. -->
-      <section class="chapter is-wide" data-mood="none" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
+      <section class="chapter is-wide" data-mood="veil" data-part-of="story" id="story-steps" aria-labelledby="steps-title">
         <p class="mark" aria-hidden="true"><b>01</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="steps-title" data-i18n="steps.title">Step by step</h2>
         <div class="path">
@@ -273,7 +273,7 @@
         </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="none" id="check-contract" aria-labelledby="check-title">
+      <section class="chapter is-wide" data-mood="veil" id="check-contract" aria-labelledby="check-title">
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 10</i> <span data-i18n="nav.product">Product</span></p>
         <h2 id="check-title" data-i18n="check.title">Check a contract</h2>
         <p class="note" data-i18n="check.note">Paste a contract to see its code, who seems able to swap it and recent swaps. Paste an account to see which contracts it called. Nothing is paid.</p>
@@ -328,7 +328,7 @@
       </section>
 
       <!-- data-made: this page exists only once there is something on it, see pages.js. -->
-      <section class="chapter is-wide" data-mood="none" data-part-of="check-contract" data-made id="check-answer" aria-labelledby="answer-title" hidden>
+      <section class="chapter is-wide" data-mood="veil" data-part-of="check-contract" data-made id="check-answer" aria-labelledby="answer-title" hidden>
         <p class="mark" aria-hidden="true"><b>02</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="2" data-i18n="mark.answer">the answer</em></p>
         <div class="section-head">
           <h2 id="answer-title" data-i18n="check.answer">The answer</h2>
@@ -337,7 +337,7 @@
         <div id="passport" aria-live="polite"></div>
       </section>
 
-      <section class="chapter is-wide" data-mood="none" id="your-wallet" aria-labelledby="ad-title">
+      <section class="chapter is-wide" data-mood="veil" id="your-wallet" aria-labelledby="ad-title">
         <p class="mark" aria-hidden="true"><b>03</b><i>/ 10</i> <span data-i18n="nav.product">Product</span></p>
         <div class="offer">
           <!-- ui/wallet/sample.js paints its pattern. -->
@@ -364,14 +364,14 @@
         </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="none" id="product" aria-labelledby="product-title">
+      <section class="chapter is-wide" data-mood="veil" id="product" aria-labelledby="product-title">
         <p class="mark" aria-hidden="true"><b>04</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="product-title" data-i18n="product.title">How the check works</h2>
         <div class="graphic" data-graphic="product"></div>
       </section>
 
       <!-- The second half of "How the check works": the same number, one turn of the page further. -->
-      <section class="chapter is-wide" data-mood="none" data-part-of="product" id="rules" aria-labelledby="rules-title">
+      <section class="chapter is-wide" data-mood="veil" data-part-of="product" id="rules" aria-labelledby="rules-title">
         <p class="mark" aria-hidden="true"><b>04</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <div class="section-head">
           <h2 id="rules-title" data-i18n="rules.title">Your own rules</h2>
@@ -410,14 +410,14 @@
         </div>
       </section>
 
-      <section class="chapter is-wide" data-mood="none" id="limits" aria-labelledby="limits-title">
+      <section class="chapter is-wide" data-mood="veil" id="limits" aria-labelledby="limits-title">
         <p class="mark" aria-hidden="true"><b>06</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="1" data-i18n="mark.part1">part 1 of 2</em></p>
         <h2 id="limits-title" data-i18n="limits.title">What it does not do</h2>
         <div class="graphic" data-graphic="limits"></div>
       </section>
 
       <!-- The second half of page 05: why anyone should care. Each number is from the source it links. -->
-      <section class="chapter is-wide" data-mood="none" data-part-of="limits" id="past" aria-labelledby="past-title">
+      <section class="chapter is-wide" data-mood="veil" data-part-of="limits" id="past" aria-labelledby="past-title">
         <p class="mark" aria-hidden="true"><b>06</b><i>/ 10</i> <span data-i18n="nav.product">Product</span> <em class="part" data-part="2" data-i18n="mark.part2">part 2 of 2</em></p>
         <h2 id="past-title" data-i18n="past.title">It has happened before</h2>
         <div class="graphic" data-graphic="past"></div>
@@ -473,7 +473,7 @@ npm ci</pre>
     </main>
 
     <footer>
-      <section class="chapter" data-mood="none" id="contact" aria-labelledby="footer-title">
+      <section class="chapter" data-mood="veil" id="contact" aria-labelledby="footer-title">
         <div class="foot">
           <p class="mark" aria-hidden="true"><b>10</b><i>/ 10</i> <span data-i18n="nav.about">About</span></p>
           <h2 id="footer-title" data-i18n="footer.title">Look before you pay.</h2>

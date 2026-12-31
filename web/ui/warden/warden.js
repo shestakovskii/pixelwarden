@@ -1,5 +1,6 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
 import { TURN, createPace, still } from "../motion.js";
+import { ringOfNow, wayAfter } from "../presses.js";
 import { EFFECTS } from "./figure.js";
 import { createFlat, iconSize, paintIcon } from "./flat.js";
 import { loadModel, RING, SLOTS, UNDER_RING } from "./model.js";
@@ -22,9 +23,12 @@ const NOTICE = 1800; // ...and then takes up the pointer slowly
 const DEAD = 14; // px: a hand that rests on the mouse trembles, that is no reason to turn
 const MORPH = TURN + 60; // ms: he comes apart and together again while the page turns
 const COLOURS = 9; // per second, how fast new colours come
-const REACTION = { tap: 700, ok: 950, held: 1100, refused: 1100, harm: 1100 };
+const REACTION = { ok: 950, held: 1100, refused: 1100, harm: 1100 };
 const ROW = 700; // ms from one press to the next that still belong together
-const SHIVER = [0, 0.35, 1]; // by the presses in a row: one does nothing, two a little, three and more shake him
+const STARTLE = [0, 0.35, 1]; // by the presses in a row: so strongly what drifts by flies away from there
+const BAND = 75; // so far a band of light runs over him, as in scene.js
+const FACE = { y: 5, radius: 15 }; // his outline, roughly: a head...
+const CHEST = { side: 27, top: -22, low: -60 }; // ...and shoulders
 const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #studio, #map";
 const WORD = "warden";
 const TAPS = 5;
@@ -54,10 +58,12 @@ const MOODS = {
   // He is not on this page: his grains are strewn over all of it, in one of two shapes.
   dust: { dust: 1, form: 0 },
   stream: { dust: 1, form: 1 },
+  // The same, thin and even over the whole window: for the pages that are full of something else.
+  veil: { dust: 1, veil: 1 },
   // Not here at all: the page lets him fade out where he stands, see setAway.
   none: {},
 };
-const LOOSE = ["dust", "stream"];
+const LOOSE = ["dust", "stream", "veil"];
 const GONE = ["earth", "none", ...LOOSE]; // nobody to dress or to touch
 const NARROW = 860; // px: here he stands behind the words, except on the first page and while he is dressed
 const FADE = 240; // ms: as #stage in style.css
@@ -92,7 +98,7 @@ function addCanvas(parent, style) {
 /** How he stands in a picture. */
 const STILL = {
   head: [-0.3, -0.04, 0.03], body: [-0.12, 0, 0], lamp: [-0.5, 0.35, 0.7], breath: 0, time: 20, spin: 0, tilt: 0, mark: [0, 0, 1, 0],
-  effects: Object.fromEntries(EFFECTS.map((name) => [name, 0])), danger: 0, wave: 0, waveAt: [0, 2, 16], morph: 0, whole: 0, form: 0, seeThrough: false,
+  effects: Object.fromEntries(EFFECTS.map((name) => [name, 0])), danger: 0, wave: 0, waveAt: [0, 2, 16], morph: 0, whole: 0, form: 0, veil: 0, seeThrough: false,
 };
 
 /**
@@ -202,6 +208,7 @@ export async function createWarden(container, {
   let over = null; // set by something more important than the place on the page
   const whole = new Spring(4);
   const form = new Spring(2.4);
+  const veil = new Spring(2.4);
   const effects = Object.fromEntries(EFFECTS.map((name) => [name, new Spring(name === "globe" ? 5.2 : 5.5)]));
   const asleep = () => !still.matches && !over && chapter === "idle" && performance.now() - lastSign > SLEEPY;
   const moodName = () => over ?? (asleep() ? "asleep" : chapter);
@@ -230,7 +237,6 @@ export async function createWarden(container, {
   const opened = lastPointer;
   let noticed = null; // when he first took notice of the visitor
   let row = { count: 0, time: 0 }; // presses that follow each other quickly
-  let shiver = 0; // 0 to 1: somebody presses again and again
   const pokes = createPokes(onPoke); // and what comes of it
   let away = false; // he is not on this page
   let lately = MOODS.idle; // what he did when he was last seen: he fades out as he was
@@ -295,6 +301,19 @@ export async function createWarden(container, {
   // --- Reactions ---
   let reaction = null;
   let waveAt = [0, 2, 16];
+  let bands = []; // { at, gap, size, reach, start }: the rings of the presses, on their way to him or over him; newest last
+  /** The newest ring that has got to him: how far it is over him, 0 to 1. */
+  function bandAt(time) {
+    let now = 0;
+    bands = bands.filter(({ at, gap, size, reach, start }) => {
+      const way = wayAfter(time - start);
+      const over = (reach * way - gap) / size / BAND;
+      if (way === 1 || over >= 1) return false;
+      if (over > 0) [now, waveAt] = [over, at];
+      return true;
+    });
+    return now;
+  }
   function react(kind) {
     if (!(kind in REACTION)) return;
     reaction = { kind, start: performance.now() };
@@ -351,6 +370,10 @@ export async function createWarden(container, {
     if (sudden || doing.dust < 0.02) Object.assign(form, { value: wantedForm, speed: 0 });
     form.step(wantedForm, seconds);
     changing ||= form.moving(wantedForm);
+    const wantedVeil = doing.dust < 0.02 && !mood.dust ? 0 : mood.dust ? (mood.veil ?? 0) : veil.value;
+    if (sudden || doing.dust < 0.02) Object.assign(veil, { value: wantedVeil, speed: 0 });
+    veil.step(wantedVeil, seconds);
+    changing ||= veil.moving(wantedVeil);
 
     if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
     const now = mix(trailAt(time));
@@ -373,13 +396,14 @@ export async function createWarden(container, {
         const fade = Math.sin(Math.PI * share);
         if (["refused", "harm"].includes(reaction.kind)) danger = fade;
         if (!quiet) {
-          if (reaction.kind === "tap") wave = Math.max(share, 0.001);
           if (reaction.kind === "ok") nod = Math.sin(share * Math.PI * 4) * fade * 0.2;
           if (["refused", "held"].includes(reaction.kind)) shake = Math.sin(share * Math.PI * 6) * fade * 0.3;
         }
       }
     }
 
+    if (quiet) bands = [];
+    wave = bandAt(time);
     if (poke) {
       danger = Math.max(danger, poke.danger);
       wave ||= poke.wave;
@@ -394,16 +418,14 @@ export async function createWarden(container, {
       onTurn(...planet.facing, quiet || planet.led);
     }
 
-    shiver = quiet || shiver < 0.01 ? 0 : shiver * Math.exp(-3 * seconds);
-    const [side, roll] = [Math.sin(clock * 47), Math.sin(clock * 59 + 1)].map((value) => value * shiver * 0.07);
     const added = (turns, extra) => (extra ? turns.map((turn, i) => turn + extra[i]) : turns);
     const pose = {
       head: added([
-        clamp(headX * YAW + shake + side, -0.85, 0.85),
+        clamp(headX * YAW + shake, -0.85, 0.85),
         clamp(-headY * (headY > 0 ? PITCH_UP : PITCH_DOWN) + nod + doing.sleep * 0.12, -0.42, 0.4),
-        -headX * LEAN + doing.sleep * 0.1 + roll,
+        -headX * LEAN + doing.sleep * 0.1,
       ], poke?.head),
-      body: added([bodyX * 0.24, 0, roll * 0.4], poke?.body),
+      body: added([bodyX * 0.24, 0, 0], poke?.body),
       lamp: [lampX * 1.1, lampY * 0.9, 0.7], // he has no eyes: a soft light on him follows the pointer
       breath: quiet ? 0 : Math.sin(clock / 1.5) * 0.45 + (poke?.lift ?? 0),
       time: clock,
@@ -418,6 +440,7 @@ export async function createWarden(container, {
       waveAt,
       whole: clamp(whole.value, 0, 1),
       form: clamp(form.value, 0, 1),
+      veil: clamp(veil.value, 0, 1),
       morph: morph === null ? (poke?.morph ?? 0) : clamp(morphed, 0.001, 1),
     };
     // The Earth wears no hat, and it must not slide while it goes. Nor under something that is in the hand.
@@ -431,11 +454,11 @@ export async function createWarden(container, {
     view.draw(pose, clothes.ring);
 
     const busy =
-      reaction || poke || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
+      reaction || poke || bands.length || morph !== null || fading || changing || (earth && planet.moving) || clothes.moving || crown.moving(room) || trail.at(-1).time > time - BODY_DELAY ||
       lamp.x.moving(now.x) || lamp.y.moving(now.y) ||
       head.x.moving(forHead.x) || head.y.moving(forHead.y) || body.x.moving(forBody.x);
     // Something in this frame may have asked for the next one already. Two of them would draw him twice from then on.
-    const calm = !reaction && !poke && !shiver && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
+    const calm = !reaction && !poke && !bands.length && morph === null && !changing && !clothes.moving && !planet.held && time - lastSign > CALM_AFTER;
     if (!pace.waiting && (!quiet || busy)) pace.next(tick, calm ? CALM : QUICK, time);
   }
 
@@ -448,14 +471,27 @@ export async function createWarden(container, {
     highest = top;
     onTop(top);
   }
-  /** Two presses in a row, three, more: he shakes, and what drifts by flies away from there. Many: see pokes.js. */
+  /** A press anywhere on the page: when the ring of the backdrop gets to him, it goes on over him as a band of light. */
+  function ripple(x, y) {
+    const ring = ringOfNow();
+    if (!ring || still.matches || flat || !view || GONE.includes(moodName())) return;
+    const { size, x: middle, y: high } = view.toPage({ x: 0, y: FACE.y, z: 0 });
+    const [atX, atY] = [(x - middle) / size, FACE.y - (y - high) / size];
+    const part = Math.min(FACE.radius / Math.max(Math.hypot(atX, atY - FACE.y), 0.01), 1);
+    const onHead = [atX * part, FACE.y + (atY - FACE.y) * part];
+    const onChest = [clamp(atX, -CHEST.side, CHEST.side), clamp(atY, CHEST.low, CHEST.top)];
+    const [far, spot] = [onHead, onChest].map((near) => [Math.hypot(atX - near[0], atY - near[1]), near]).sort((a, b) => a[0] - b[0])[0];
+    if (far * size >= ring.reach) return; // it does not get to him
+    bands = [...bands, { at: [...spot, 14], gap: far * size, size, reach: ring.reach, start: performance.now() }].slice(-4);
+    wake();
+  }
+  /** Two presses in a row, three, more: what drifts by flies away from there. Many: see pokes.js. */
   function startle(x, y, count) {
-    const strength = SHIVER[Math.min(count, SHIVER.length) - 1];
+    const strength = STARTLE[Math.min(count, STARTLE.length) - 1];
     if (!strength || still.matches || flat || !view || GONE.includes(moodName())) return;
     const way = wayOfPress();
     clothes.push(x, y, way === "pull" ? -strength : strength);
     pokes.press(count, performance.now(), way);
-    if (!pokes.acting) shiver = Math.max(shiver, strength);
     wake();
   }
 
@@ -464,7 +500,9 @@ export async function createWarden(container, {
     if (event.pointerType !== "touch") lookAt(event.clientX, event.clientY);
   }, { passive: true });
   const press = ({ button, target, clientX, clientY }) => {
-    if (button || target.closest?.(CONTROLS)) return;
+    if (button) return;
+    ripple(clientX, clientY);
+    if (target.closest?.(CONTROLS)) return;
     const time = performance.now();
     row = { count: time - row.time < ROW ? row.count + 1 : 1, time };
     if (!clothes?.held) startle(clientX, clientY, row.count);
@@ -484,8 +522,6 @@ export async function createWarden(container, {
     const dx = (x - head.x) / head.radius;
     const dy = (head.y - y) / head.radius;
     if (Math.hypot(dx, dy / 1.25) > 1 || GONE.includes(moodName())) return;
-    waveAt = [dx * 15, 5 + dy * 15, 14];
-    react("tap");
     if (!hasSecret()) return;
     const time = performance.now();
     taps = [...taps.filter((tap) => time - tap < 3000), time];
