@@ -1,390 +1,90 @@
-.g-past {
-  --g-past-dark: var(--bg);
-  --g-past-light: var(--ink);
-  --g-past-coin-edge: color-mix(in srgb, var(--danger) 55%, var(--bg));
-  --g-past-coin-face: color-mix(in srgb, var(--danger) 55%, var(--ink));
-  display: flex;
-  flex-direction: column;
-  gap: clamp(8px, 1vw, 14px);
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-}
+/* It has happened before: three broken shields. */
 
-[data-theme="light"] .g-past {
-  --g-past-dark: var(--ink);
-  --g-past-light: var(--bg);
-  --g-past-coin-edge: color-mix(in srgb, var(--danger) 68%, var(--ink));
-  --g-past-coin-face: color-mix(in srgb, var(--danger) 32%, var(--bg));
-}
-
-/* Shared USD scale panel (single metal frame, no nested borders inside) */
-.g-past-scale-box {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(5px, 0.6vw, 8px);
-  padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1.2vw, 18px);
-  background: var(--surface);
-  border: 2px solid var(--rim);
-}
-
-.g-past-scale-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-}
-
-.g-past-legend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.g-past-unit-ico {
-  display: block;
-  flex: 0 0 14px;
-  width: 14px;
-  height: 14px;
-}
-
-.g-past-scale-label {
-  margin: 0;
-  font-family: var(--font);
-  font-size: clamp(14px, 1vw, 16px);
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.g-past-scale-tag {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.g-past-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.g-past-bar-row {
+.g-broken {
   display: grid;
-  grid-template-columns: clamp(114px, 9.5vw, 142px) minmax(0, 1fr);
+  gap: clamp(12px, 2.4svh, 28px);
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.g-broken p {
+  max-width: none;
+  margin: 0;
+}
+.g-broken-scale {
+  display: flex;
   align-items: center;
   gap: 10px;
+  font-size: 16px;
 }
-
-.g-past-bar-name {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
+.g-broken-scale > i {
+  width: 12px;
+  height: 12px;
+  background: var(--danger);
 }
-
-.g-past-track {
-  min-width: 0;
-  padding: 4px 6px;
-  background: var(--bg);
-}
-
-.g-past-grid {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Three equally rich metal-framed case cards */
-.g-past-cards {
+.g-broken-three {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1.1vw, 16px);
-  align-items: stretch;
+  gap: clamp(20px, 3vw, 56px);
 }
-
-.g-past-card {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(6px, 0.7vw, 10px);
-  min-width: 0;
-  padding: clamp(8px, 0.85vw, 12px) clamp(12px, 1.15vw, 16px);
-  background: var(--surface);
-  border: 2px solid var(--rim);
+.g-broken article {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
 }
-
-.g-past-card-top {
+.g-broken article > svg {
+  width: 100%;
+  height: clamp(150px, 34svh, 400px);
+  margin-bottom: 8px;
+}
+.g-broken h3 {
+  margin: 0;
+  font: 700 clamp(19px, 2.8svh, 26px) / 1.2 var(--text-font);
+}
+.g-broken h3 small {
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 400;
+}
+.g-broken strong {
+  color: var(--danger);
+  font-size: clamp(18px, 2.7svh, 25px);
+  line-height: 1.2;
+}
+.g-broken article > p {
+  color: var(--soft);
+  font-size: 15px;
+}
+/* One thing led to the next. */
+.g-broken ol {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.g-past-badge {
+  justify-content: center;
+  gap: 2px 8px;
   margin: 0;
-  padding: 2px 8px;
-  background: var(--bg);
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--ink);
-}
-
-/* Single glow element in past */
-.g-past-badge-coins {
-  color: var(--blue);
-  text-shadow: var(--neon);
-}
-
-.g-past-badge-usd {
-  color: var(--danger);
-}
-
-.g-past-year {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--soft);
-}
-
-.g-past-src {
-  margin-left: auto;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.g-past-card-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.g-past-name {
-  margin: 0;
-  font-family: var(--pixel-font);
-  font-size: clamp(22px, 1.7vw, 27px);
-  font-weight: 500;
-  line-height: 1.08;
-  color: var(--ink);
-}
-
-.g-past-sum {
-  margin: 2px 0 0;
-  font-family: var(--font);
-  font-size: clamp(19px, 1.45vw, 24px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.g-past-sum-danger {
-  color: var(--danger);
-}
-
-.g-past-sub {
-  margin: 2px 0 0;
-  font-family: var(--text-font, var(--font));
-  font-size: 14px;
-  line-height: 1.25;
-  color: var(--soft);
-}
-
-.g-past-sub-empty {
-  user-select: none;
-}
-
-/* Full-width hero illustration strip (no nested box border) */
-.g-past-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: 6px;
-  background: var(--bg);
-}
-
-.g-past-coin-tone {
-  fill: var(--danger);
-}
-
-.g-past-coin-edge {
-  fill: var(--g-past-coin-edge);
-}
-
-.g-past-coin-face {
-  fill: var(--g-past-coin-face);
-}
-
-.g-past-coin-shine {
-  fill: var(--g-past-light);
-}
-
-.g-past-coin-mark {
-  fill: var(--g-past-dark);
-}
-
-/* Three step pictograms: 24x24 squares displayed at 38px */
-.g-past-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: auto 0 0;
-  padding: 10px 0 0;
-  list-style: none;
-  border-top: 2px solid var(--line);
-}
-
-.g-past-step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-}
-
-.g-past-step-ico {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  display: block;
-}
-
-.g-past-step-label {
-  font-family: var(--text-font, var(--font));
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--ink);
-  overflow-wrap: break-word;
-}
-
-/* Honest note footer (clean text, no box-in-box) */
-.g-past-honest {
-  margin: 0;
-  padding: 4px 2px 0;
-  font-family: var(--text-font, var(--font));
-  font-size: clamp(14px, 1vw, 15px);
+  padding: 0;
+  font-size: 15px;
   line-height: 1.35;
+  list-style: none;
+}
+.g-broken li:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  margin-inline-start: 8px;
+  background: var(--danger);
+  mask: var(--chevron) center / contain no-repeat;
+}
+.g-broken-note.g-broken-note {
   color: var(--soft);
+  font-size: 15px;
+  text-align: center;
 }
-
-/* One quiet movement under data-motion="on": press stamps gently, nothing blinks */
-@keyframes g-past-stamp {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(4px);
-  }
-}
-
-[data-motion="on"] .g-past .g-past-press {
-  animation: g-past-stamp 2.8s steps(2, end) infinite;
-}
-
-/* Compact desktop (1366 x 650): at most 450px tall */
-@media (max-height: 700px) and (min-width: 961px) {
-  .g-past {
-    gap: 5px;
-  }
-
-  .g-past-scale-box {
-    gap: 3px;
-    padding: 5px 10px;
-  }
-
-  .g-past-bars {
-    gap: 3px;
-  }
-
-  .g-past-track {
-    padding: 2px 5px;
-  }
-
-  .g-past-cards {
-    gap: 8px;
-  }
-
-  .g-past-card {
-    gap: 4px;
-    padding: 6px 10px;
-  }
-
-  .g-past-name {
-    font-size: 20px;
-  }
-
-  .g-past-sum {
-    font-size: 17px;
-  }
-
-  .g-past-art {
-    padding: 2px 4px;
-    max-height: 78px;
-  }
-
-  .g-past-steps {
-    padding-top: 5px;
-    gap: 5px;
-  }
-
-  .g-past-step {
-    gap: 3px;
-  }
-
-  .g-past-step-ico {
-    flex: 0 0 36px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .g-past-honest {
-    padding: 1px 2px 0;
-  }
-}
-
-/* Stacked mobile (390px) */
-@media (max-width: 960px) {
-  .g-past {
-    gap: 10px;
-  }
-
-  .g-past-bar-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-
-  .g-past-cards {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .g-past-sub-empty {
-    display: none;
-  }
-}
-
-@media (max-width: 520px) {
-  .g-past-steps {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .g-past-step {
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
+@media (max-width: 860px) {
+  .g-broken-three {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

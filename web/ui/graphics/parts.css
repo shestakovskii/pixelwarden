@@ -1,0 +1,66 @@
+/* What more than one drawing uses, see parts.html: the coin, the shop, and one of several cases to choose. */
+
+.g-scene,
+.g-broken {
+  --stripe: var(--ink);
+  --coin-tone: var(--blue);
+  --coin-edge: var(--lamp-deep);
+  --coin-face: var(--rim);
+  --coin-shine: var(--ink);
+  --coin-mark: var(--bg);
+}
+[data-theme="light"] :is(.g-scene, .g-broken) {
+  --stripe: var(--bg);
+  --coin-edge: color-mix(in srgb, var(--blue) 68%, var(--ink));
+  --coin-shine: var(--bg);
+  --coin-mark: var(--ink);
+}
+.g-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--soft);
+  font: 600 16px/1.25 var(--text-font);
+  text-align: start;
+  cursor: pointer;
+}
+.g-pick.g-pick > input {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+.g-pick > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--line);
+}
+.g-pick:hover {
+  color: var(--ink);
+}
+.g-pick:has(:checked) {
+  border-image: var(--metal) 1;
+  color: var(--ink);
+}
+.g-pick:has(:checked) > i {
+  background: var(--blue);
+  box-shadow: var(--neon);
+}
+.g-pick:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.p-coin {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

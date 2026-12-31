@@ -152,11 +152,6 @@ const his = createHis({
   onDialog: tellWarden,
 });
 onCase((kind) => warden?.react(kind));
-// Another drawing of page 06 may need him, or need him gone.
-addEventListener("pw:graphics", () => {
-  mood = $(document.documentElement.dataset.chapter)?.dataset.mood ?? mood;
-  tellWarden();
-});
 const wire = createWire();
 let lever = null;
 for (const create of [createStory, createRules]) {

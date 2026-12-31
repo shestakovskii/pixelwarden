@@ -12,11 +12,6 @@ const WALK = 1400; // ms for one thing
 const NAMES = {
   shield: ["Щит за ним (первая страница)", { metal: "Рамка из металла", lines: "Три тонкие линии, по ним бежит свет", letters: "Из знаков, как надпись", squares: "Прежние квадраты", none: "Выключить" }],
   name: ["Надпись PixelWarden (первая страница)", { line: "Одна строка внизу", tall: "Растянута на всю страницу", two: "Две строки на всю страницу", none: "Выключить" }],
-  intro: ["Схема на странице «Intro»", { scene: "Один путь: он, щит, магазин", pair: "Он между двумя магазинами", lanes: "Прежняя, исправленная" }],
-  rules: ["Лимиты (страница 04, часть 2)", { coins: "Монеты", meter: "Тонкая полоса", squares: "Прежние квадраты, меньше" }],
-  limits: ["Чего он не делает (страница 06, часть 1)", { guard: "Он сам отвечает", shield: "Большой щит", wall: "Прежняя стена" }],
-  past: ["Прошлые кражи (страница 06, часть 2)", { shields: "Разбитые щиты", wall: "Прежние карточки" }],
-  picker: ["Цвет и узор карты", { fitting: "Как в гардеробе", chips: "Кнопки, выбранная из металла", rings: "Кружки с кольцом" }],
   turn: ["Как листается страница", {
     wipe: "Линия стирает", gate: "Ворота", blinds: "Жалюзи", stairs: "Лестница", pixels: "Квадратики", slide: "Сдвиг вверх", sideways: "Сдвиг вбок",
     colour: "У каждого цвета своё",
@@ -81,11 +76,6 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     turn,
     shield: goTo("hero"),
     name: goTo("hero"),
-    intro: goTo("intro"),
-    rules: goTo("rules"),
-    limits: goTo("limits"),
-    past: goTo("past"),
-    picker: goTo("wallet"),
     menu() {
       const opener = document.querySelector("#menu .opener");
       document.querySelector("dialog[open]")?.close();
@@ -125,9 +115,8 @@ export function createStudio({ choices, store, warden, tellWorn, openProfile, co
     dispatchEvent(new Event("pw:theme")); // for whoever paints on a canvas
     line.textContent = `Стиль: ${LOOKS[name].title}. Цвет, фон и остальное можно менять ниже.`;
   }
-  // The card with its colours is on the page Wallet, everything else on the main page.
-  const here = Boolean(openProfile);
-  const looks = Object.entries(NAMES).filter(([name]) => (name === "picker") !== here).map(([name, [title, names]]) =>
+  const here = Boolean(openProfile); // the main page has all these parts, the page Wallet only the colours
+  const looks = Object.entries(here ? NAMES : {}).map(([name, [title, names]]) =>
     oneOf(title, names, () => choices[name], (value) => {
       choices.choose(name, value);
       show[name]();

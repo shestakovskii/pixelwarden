@@ -1,334 +1,38 @@
+<!-- He stands beside it himself and answers to each case, see graphics.js. What becomes of it stands behind every one. -->
 <div class="g-limits">
-  <fieldset class="g-limits-cases">
-    <legend class="g-limits-sr" data-i18n="g.limits.choose">Choose a case to test</legend>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="swap" checked />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.caseSwap">Code swapped</span>
+  <fieldset class="g-guard-cases">
+    <legend class="sr-only" data-i18n="g.limits.choose">Choose a case to test</legend>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="swap" checked />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.caseSwap">Code swapped</span><em class="is-ok" data-i18n="g.limits.vStopped">Stopped</em>
     </label>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="direct" />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.direct">Direct transfer</span>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="direct" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.direct">Direct transfer</span><em data-i18n="g.limits.vNotStopped">Not stopped</em>
     </label>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="unsafe" />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.unsafe">Unsafe from start</span>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="unsafe" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.unsafe">Unsafe from start</span><em data-i18n="g.limits.vNotStopped">Not stopped</em>
     </label>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="before" />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.before">Sent before swap</span>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="before" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.before">Sent before swap</span><em data-i18n="g.limits.vNotStopped">Not stopped</em>
     </label>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="admin" />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.settings">Admin settings</span>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="admin" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.settings">Admin settings</span><em data-i18n="g.limits.vNotStopped">Not stopped</em>
     </label>
-
-    <label class="g-limits-btn">
-      <input class="g-limits-radio" type="radio" name="g-limits-case" value="real" />
-      <span class="g-limits-dot" aria-hidden="true"></span>
-      <span class="g-limits-btn-label" data-i18n="g.limits.real">Real money</span>
+    <label class="g-pick">
+      <input type="radio" name="g-limits-case" value="real" />
+      <i aria-hidden="true"></i> <span data-i18n="g.limits.real">Real money</span><em data-i18n="g.limits.vNotPossible">Not possible</em>
     </label>
   </fieldset>
-
-  <div class="g-limits-stage" data-metal>
-    <svg class="g-limits-scene" viewBox="0 0 360 92" width="1080" height="276" shape-rendering="crispEdges" aria-hidden="true">
-      <!-- Ground baseline left and right of the fortress wall -->
-      <rect x="6" y="82" width="146" height="2" fill="var(--line)" />
-      <rect x="208" y="82" width="146" height="2" fill="var(--line)" />
-      <rect x="14" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="52" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="94" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="134" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="218" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="260" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="302" y="86" width="8" height="2" fill="var(--line)" />
-      <rect x="338" y="86" width="8" height="2" fill="var(--line)" />
-
-      <!-- LEFT ACTOR: Payer bust (32x32, no arm) -->
-      <g class="g-limits-payer">
-        <svg x="16" y="34" width="48" height="48" viewBox="0 0 32 32" shape-rendering="crispEdges">
-          <path fill="var(--bg)" d="M13 3h6v1h2v1h1v1h1v6h-1v2h-1v1h-1v1h-1v3h3v1h3v1h2v1h1v1h1v2h1v5H2v-5h1v-2h1v-1h1v-1h2v-1h3v-1h3v-3h-1v-1h-1v-1h-1v-2H9V6h1V5h1V4h2z" />
-          <path fill="var(--soft)" d="M13 3h2v1h-2z M11 5h1v1h-1z M9 7h1v2H9z M9 11h1v1H9z M11 13h1v1h-1z M13 17h1v1h-1z M10 20h1v1h-1z M7 21h1v1H7z M4 23h1v2H4z M3 27h1v2H3z M12 19h1v1h-1z M13 21h1v1h-1z M14 25h1v1h-1z M7 27h1v1H7z" />
-          <path fill="var(--rim)" d="M17 3h2v1h-2z M20 5h1v1h-1z M22 7h1v2h-1z M22 11h1v1h-1z M20 13h1v1h-1z M18 17h1v1h-1z M21 20h1v1h-1z M24 21h1v1h-1z M27 23h1v2h-1z M28 27h1v2h-1z M19 19h1v1h-1z M18 21h1v1h-1z M17 25h1v1h-1z M24 27h1v1h-1z" />
-          <path fill="var(--ink)" d="M13 2h3v1h-3z M11 3h2v1h-2z M10 4h1v1h-1z M9 5h1v1h-1z M8 6h1v6H8z M7 8h1v1H7z M7 10h1v1H7z M9 12h1v2H9z M10 14h1v1h-1z M11 15h1v1h-1z M12 16h1v3h-1z M9 18h3v1H9z M6 19h3v1H6z M4 20h2v1H4z M3 21h1v1H3z M2 22h1v2H2z M1 24h1v6H1z M2 30h14v1H2z M12 4h1v1h-1z M10 7h1v1h-1z M10 10h1v1h-1z M13 13h1v1h-1z M8 22h1v1H8z M5 25h1v1H5z M11 26h1v1h-1z M14 23h1v1h-1z M12 8h1v1h-1z" />
-          <path fill="var(--blue)" d="M16 2h3v1h-3z M19 3h2v1h-2z M21 4h1v1h-1z M22 5h1v1h-1z M23 6h1v6h-1z M24 8h1v1h-1z M24 10h1v1h-1z M22 12h1v2h-1z M21 14h1v1h-1z M20 15h1v1h-1z M19 16h1v3h-1z M20 18h3v1h-3z M23 19h3v1h-3z M26 20h2v1h-2z M28 21h1v1h-1z M29 22h1v2h-1z M30 24h1v6h-1z M16 30h14v1H16z M19 4h1v1h-1z M21 7h1v1h-1z M21 10h1v1h-1z M18 13h1v1h-1z M23 22h1v1h-1z M26 25h1v1h-1z M20 26h1v1h-1z M17 23h1v1h-1z M19 8h1v1h-1z" />
-        </svg>
-      </g>
-
-      <!-- CENTER: Tall fortress wall with open archway and logo shield -->
-      <g class="g-limits-wall">
-        <rect x="160" y="16" width="8" height="4" fill="var(--soft)" />
-        <rect x="174" y="16" width="12" height="4" fill="var(--soft)" />
-        <rect x="192" y="16" width="8" height="4" fill="var(--soft)" />
-
-        <rect x="160" y="20" width="12" height="4" fill="var(--line)" />
-        <rect x="174" y="20" width="12" height="4" fill="var(--soft)" />
-        <rect x="188" y="20" width="12" height="4" fill="var(--line)" />
-
-        <rect x="160" y="24" width="6" height="4" fill="var(--soft)" />
-        <rect x="168" y="24" width="24" height="4" fill="var(--line)" />
-        <rect x="194" y="24" width="6" height="4" fill="var(--soft)" />
-
-        <rect x="160" y="28" width="12" height="4" fill="var(--soft)" />
-        <rect x="174" y="28" width="12" height="2" fill="var(--line)" />
-        <rect x="188" y="28" width="12" height="4" fill="var(--soft)" />
-        <rect x="160" y="32" width="4" height="4" fill="var(--line)" />
-        <rect x="196" y="32" width="4" height="4" fill="var(--line)" />
-
-        <rect x="160" y="60" width="4" height="4" fill="var(--line)" />
-        <rect x="196" y="60" width="4" height="4" fill="var(--line)" />
-        <rect x="160" y="64" width="12" height="4" fill="var(--soft)" />
-        <rect x="174" y="66" width="12" height="2" fill="var(--line)" />
-        <rect x="188" y="64" width="12" height="4" fill="var(--soft)" />
-
-        <rect x="160" y="68" width="6" height="4" fill="var(--soft)" />
-        <rect x="168" y="68" width="24" height="4" fill="var(--line)" />
-        <rect x="194" y="68" width="6" height="4" fill="var(--soft)" />
-
-        <rect x="160" y="72" width="12" height="4" fill="var(--line)" />
-        <rect x="174" y="72" width="12" height="4" fill="var(--soft)" />
-        <rect x="188" y="72" width="12" height="4" fill="var(--line)" />
-
-        <rect x="160" y="76" width="18" height="4" fill="var(--soft)" />
-        <rect x="180" y="76" width="20" height="4" fill="var(--line)" />
-
-        <rect x="156" y="80" width="48" height="4" fill="var(--soft)" />
-        <rect x="152" y="84" width="56" height="4" fill="var(--line)" />
-      </g>
-
-      <!-- PixelWarden logo shield centered inside the open archway -->
-      <svg class="g-limits-shield" x="164" y="32" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
-        <path d="M15 2h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm1 0h4v1h-4zm5 0h1v1h-1zm2 0h1v1h-1zm-8 1h4v1h-4zm5 0h1v1h-1zm-5 1h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
-        <path d="M14 2h1v1h-1zm2 0h2v1h-2zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h3v1h-3zm-9 1h1v1h-1zm2 0h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-12 1h1v1h-1zm2 0h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-14 1h1v1h-1zm2 0h8v1h-8zm9 0h1v1h-1zm-12 1h1v1h-1zm2 0h1v1h-1zm2 0h3v1h-3zm7 0h1v1h-1zm2 0h1v1h-1zm-16 1h1v1h-1zm2 0h1v1h-1zm2 0h5v1h-5zm-3 1h1v1h-1zm2 0h5v1h-5zm-3 1h1v1h-1zm2 0h6v1h-6zm-1 1h6v1h-6zm-1 1h4v1h-4zm5 0h1v1h-1zm-5 1h5v1h-5zm6 0h1v1h-1zm-6 1h2v1h-2zm3 0h1v1h-1zm2 0h1v1h-1zm-5 1h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
-        <path d="M20 4h1v1h-1zm2 0h2v1h-2zm-1 1h1v1h-1zm2 0h5v1h-5zm-5 1h1v1h-1zm2 0h6v1h-6zm7 0h1v1h-1zm-8 1h1v1h-1zm2 0h7v1h-7zm-2 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h5v1h-5zm6 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 1h2v1h-2zm3 0h3v1h-3zm-16 1h1v1h-1zm2 0h1v1h-1zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h1v1h-1zm9 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-20 1h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm9 0h3v1h-3zm4 0h1v1h-1zm2 0h1v1h-1zm-22 1h1v1h-1zm2 0h1v1h-1zm2 0h4v1h-4zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-18 1h1v1h-1zm2 0h6v1h-6zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-22 1h1v1h-1zm2 0h4v1h-4zm5 0h1v1h-1zm2 0h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm4 0h1v1h-1zm-20 1h8v1h-8zm15 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-21 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-4 1h4v1h-4zm21 0h1v1h-1zm-19 1h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm16 0h1v1h-1zm-17 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm12 0h1v1h-1zm-13 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 2h1v1h-1zm4 0h1v1h-1z" />
-        <path d="M26 6h1v1h-1zm-6 2h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm4 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-5 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h2v1h-2zm-3 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-15 1h1v1h-1zm8 0h1v1h-1zm2 0h1v1h-1zm3 0h1v1h-1zm2 0h1v1h-1zm-14 1h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-17 1h1v1h-1zm2 0h1v1h-1zm6 0h1v1h-1zm2 0h1v1h-1zm3 0h2v1h-2zm4 0h1v1h-1zm-8 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-19 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm11 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-2 1h2v1h-2zm-17 1h1v1h-1zm19 0h1v1h-1zm-18 1h1v1h-1zm16 0h1v1h-1zm2 0h1v1h-1zm-17 1h1v1h-1zm15 0h1v1h-1zm-14 1h1v1h-1zm1 1h1v1h-1zm2 0h1v1h-1zm7 0h1v1h-1zm2 0h1v1h-1zm-10 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm4 0h1v1h-1zm-8 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-6 1h1v1h-1zm2 0h2v1h-2zm0 1h1v1h-1z" />
-        <path d="M24 16h1v1h-1zm2 0h1v1h-1zm-4 2h1v1h-1zm4 0h1v1h-1zm-4 2h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1zm-2 2h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm-7 1h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1z" />
-      </svg>
-
-      <!-- RIGHT ACTOR: Detailed Shop building (36x32) -->
-      <g class="g-limits-shop">
-        <svg x="292" y="34" width="54" height="48" viewBox="0 0 36 32" shape-rendering="crispEdges">
-          <!-- Building wall & step -->
-          <path fill="var(--bg)" d="M4 12h28v17H4z" />
-          <path fill="var(--line)" d="M5 6h26v1H5z M4 13h28v1H4z M5 27h3v1H5z M18 27h2v1h-2z M20 15h1v2h-1z M20 20h1v2h-1z M3 30h30v1H3z" />
-          <path fill="var(--ink)" d="M4 6h28v1H4z M4 12h1v17H4z M31 12h1v17h-1z M5 26h16v1H5z M21 29h10v1H21z" />
-          <path fill="var(--soft)" d="M10 6h1v1h-1z M25 6h1v1h-1z M6 15h14v1H6z M6 25h14v1H6z M6 15h1v11H6z M19 15h1v11h-1z M22 15h8v1h-8z M22 15h1v14h-1z M29 15h1v14h-1z M20 30h12v1H20z M2 31h32v1H2z" />
-          <!-- Signboard -->
-          <path fill="var(--surface)" d="M9 1h18v4H9z" />
-          <path class="g-limits-shop-accent" d="M8 0h20v1H8z M8 5h20v1H8z M8 1h1v4H8z M27 1h1v4h-1z" />
-          <path class="g-limits-shop-sign-ok" fill="var(--ink)" d="M11 2h3v2h-3z M15 2h2v2h-2z M18 2h3v2h-3z M22 2h3v2h-3z" />
-          <path class="g-limits-shop-sign-bad" fill="var(--danger)" d="M10 2h4v1h-4z M16 3h3v1h-3z M21 2h4v2h-4z M11 3h2v1h-2z" />
-          <!-- Striped awning -->
-          <path class="g-limits-shop-accent" d="M2 7h4v5H2z M3 12h2v1H3z M10 7h4v5h-4z M11 12h2v1h-2z M18 7h4v5h-4z M19 12h2v1h-2z M26 7h4v5h-4z M27 12h2v1h-2z" />
-          <path class="g-limits-shop-stripe" d="M6 7h4v5H6z M7 12h2v1H7z M14 7h4v5h-4z M15 12h2v1h-2z M22 7h4v5h-4z M23 12h2v1h-2z M30 7h4v5h-4z M31 12h2v1h-2z" />
-          <!-- Window interior -->
-          <path fill="var(--surface)" d="M7 16h12v9H7z" />
-          <!-- Normal goods inside window -->
-          <g class="g-limits-shop-goods-ok">
-            <path fill="var(--line)" d="M7 20h12v1H7z M8 17h2v1H8z M8 18h1v1H8z" />
-            <path fill="var(--blue)" d="M8 18h3v2H8z M12 17h2v1h-2z M8 22h4v3H8z M13 22h5v1h-5z" />
-            <path fill="var(--ink)" d="M12 18h2v2h-2z M9 23h2v1H9z M16 21h1v1h-1z" />
-            <path fill="var(--rim)" d="M8 18h2v1H8z M15 18h3v2h-3z M13 21h3v1h-3z" />
-            <path fill="var(--soft)" d="M13 23h5v2h-5z" />
-          </g>
-          <!-- Scrambled red code inside window (swap / before) -->
-          <g class="g-limits-shop-goods-bad">
-            <path fill="var(--danger)" d="M8 17h5v1H8z M15 17h3v1h-3z M11 18h4v1h-4z M13 19h5v1h-5z M9 20h5v1H9z M8 21h2v1H8z M12 21h5v1h-5z M15 22h3v1h-3z M8 23h6v1H8z" />
-            <path fill="var(--soft)" d="M8 19h3v1H8z M10 22h3v1h-3z M16 23h2v1h-2z" />
-          </g>
-          <!-- Door with glass pane & handle -->
-          <path fill="var(--surface)" d="M23 16h6v13h-6z" />
-          <path fill="var(--bg)" d="M24 17h4v4h-4z" />
-          <path fill="var(--soft)" d="M24 17h1v1h-1z" />
-          <path fill="var(--line)" d="M24 24h4v4h-4z" />
-          <path fill="var(--ink)" d="M23 22h2v2h-2z" />
-          <path class="g-limits-shop-accent" d="M24 22h1v1h-1z" />
-        </svg>
-      </g>
-
-      <!-- CASE 1: SWAP (code swapped -> closed portcullis gate, coin stops on the way & returns) -->
-      <g class="g-limits-s g-limits-s-swap">
-        <!-- Closed gate bars at left entrance -->
-        <rect x="148" y="30" width="4" height="36" fill="var(--blue)" />
-        <rect x="154" y="34" width="4" height="28" fill="var(--blue)" />
-        <rect x="144" y="40" width="14" height="2" fill="var(--ink)" />
-        <rect x="144" y="54" width="14" height="2" fill="var(--ink)" />
-        <!-- Swap arrows above shop (danger) -->
-        <path fill="var(--danger)" d="M308 14h22v2h-22z M324 12h4v2h-4z M324 16h4v2h-4z M322 10h2v2h-2z M322 18h2v2h-2z M314 22h22v2h-22z M316 20h4v2h-4z M316 24h4v2h-4z M320 18h2v2h-2z M320 26h2v2h-2z" />
-        <!-- Outgoing chevrons on the way up to gate -->
-        <path fill="var(--soft)" d="M108 43h2v2h-2z M110 45h2v2h-2z M108 47h2v2h-2z M120 43h2v2h-2z M122 45h2v2h-2z M120 47h2v2h-2z M132 43h2v2h-2z M134 45h2v2h-2z M132 47h2v2h-2z" />
-        <!-- Bounce-back arrow keeping coin with payer -->
-        <path fill="var(--blue)" d="M106 58h34v2h-34z M102 58h4v2h-4z M106 56h4v2h-4z M106 60h4v2h-4z M110 54h4v2h-4z M110 62h4v2h-4z" />
-        <!-- Safe 18x18 XLM coin standing on the way -->
-        <g class="g-limits-mover g-limits-coin-blue">
-          <svg x="74" y="40" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-        <!-- Empty right lane -->
-        <rect x="218" y="52" width="8" height="2" fill="var(--line)" />
-        <rect x="236" y="52" width="8" height="2" fill="var(--line)" />
-        <rect x="254" y="52" width="8" height="2" fill="var(--line)" />
-        <rect x="272" y="52" width="8" height="2" fill="var(--line)" />
-      </g>
-
-      <!-- CASE 2: DIRECT (goes completely over the wall, bypasses gate) -->
-      <g class="g-limits-s g-limits-s-direct">
-        <path fill="var(--ink)" d="M76 40h2v10h-2z M76 24h2v10h-2z M76 8h2v10h-2z M78 6h14v2H78z M98 6h14v2H98z M118 6h14v2h-14z M138 6h14v2h-14z M158 6h14v2h-14z M178 6h14v2h-14z M198 6h14v2h-14z M218 6h14v2h-14z M238 6h14v2h-14z M258 6h14v2h-14z M270 8h2v12h-2z M270 24h2v8h-2z M266 30h10v2h-10z M268 32h6v2h-6z M270 34h2v2h-2z" />
-        <!-- 18x18 XLM coin standing on the way at Shop -->
-        <g class="g-limits-mover g-limits-coin-neutral">
-          <svg x="258" y="40" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-      </g>
-
-      <!-- CASE 3: UNSAFE (unsafe from start, code unchanged -> passes through open gate) -->
-      <g class="g-limits-s g-limits-s-unsafe">
-        <!-- Equal sign above wall -->
-        <rect x="174" y="6" width="12" height="2" fill="var(--soft)" />
-        <rect x="174" y="10" width="12" height="2" fill="var(--soft)" />
-        <!-- Warning X above shop (neutral ink, not red: code was never swapped) -->
-        <path fill="var(--ink)" d="M312 12h4v4h-4z M324 12h4v4h-4z M316 16h8v4h-8z M312 20h4v4h-4z M324 20h4v4h-4z" />
-        <!-- Chevrons straight through open archway -->
-        <path fill="var(--ink)" d="M76 49h2v2h-2z M78 51h2v2h-2z M76 53h2v2h-2z M94 49h2v2h-2z M96 51h2v2h-2z M94 53h2v2h-2z M112 49h2v2h-2z M114 51h2v2h-2z M112 53h2v2h-2z M130 49h2v2h-2z M132 51h2v2h-2z M130 53h2v2h-2z M146 49h2v2h-2z M148 51h2v2h-2z M146 53h2v2h-2z M210 49h2v2h-2z M212 51h2v2h-2z M210 53h2v2h-2z M226 49h2v2h-2z M228 51h2v2h-2z M226 53h2v2h-2z M242 49h2v2h-2z M244 51h2v2h-2z M242 53h2v2h-2z" />
-        <!-- 18x18 XLM coin standing on the way at Shop -->
-        <g class="g-limits-mover g-limits-coin-neutral">
-          <svg x="258" y="40" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-      </g>
-
-      <!-- CASE 4: BEFORE (coin already sent before swap -> cannot come back) -->
-      <g class="g-limits-s g-limits-s-before">
-        <!-- Closed gate bars now -->
-        <rect x="148" y="30" width="4" height="36" fill="var(--blue)" />
-        <rect x="208" y="30" width="4" height="36" fill="var(--blue)" />
-        <!-- Swap arrows above shop (danger) -->
-        <path fill="var(--danger)" d="M308 14h22v2h-22z M324 12h4v2h-4z M324 16h4v2h-4z M322 10h2v2h-2z M322 18h2v2h-2z M314 22h22v2h-22z M316 20h4v2h-4z M316 24h4v2h-4z M320 18h2v2h-2z M320 26h2v2h-2z" />
-        <!-- Faint old path from before -->
-        <rect x="74" y="42" width="12" height="2" fill="var(--line)" />
-        <rect x="96" y="42" width="12" height="2" fill="var(--line)" />
-        <rect x="118" y="42" width="12" height="2" fill="var(--line)" />
-        <!-- Exposed 18x18 XLM coin already at Shop (danger) -->
-        <g class="g-limits-mover g-limits-coin-danger">
-          <svg x="258" y="38" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-        <!-- Blocked return arrow hitting right stop bar -->
-        <path fill="var(--soft)" d="M226 66h34v2h-34z M226 64h4v2h-4z M226 68h4v2h-4z M230 62h4v2h-4z M230 70h4v2h-4z" />
-        <rect x="218" y="58" width="2" height="16" fill="var(--ink)" />
-      </g>
-
-      <!-- CASE 5: ADMIN (stored settings changed, code unchanged -> passes) -->
-      <g class="g-limits-s g-limits-s-admin">
-        <!-- Equal sign above wall -->
-        <rect x="174" y="6" width="12" height="2" fill="var(--soft)" />
-        <rect x="174" y="10" width="12" height="2" fill="var(--soft)" />
-        <!-- Three pixel slider tracks above shop -->
-        <rect x="300" y="12" width="40" height="2" fill="var(--soft)" />
-        <rect x="328" y="10" width="6" height="6" fill="var(--ink)" />
-        <rect x="300" y="18" width="40" height="2" fill="var(--soft)" />
-        <rect x="308" y="16" width="6" height="6" fill="var(--ink)" />
-        <rect x="300" y="24" width="40" height="2" fill="var(--soft)" />
-        <rect x="324" y="22" width="6" height="6" fill="var(--ink)" />
-        <!-- Chevrons straight through open archway -->
-        <path fill="var(--ink)" d="M76 49h2v2h-2z M78 51h2v2h-2z M76 53h2v2h-2z M94 49h2v2h-2z M96 51h2v2h-2z M94 53h2v2h-2z M112 49h2v2h-2z M114 51h2v2h-2z M112 53h2v2h-2z M130 49h2v2h-2z M132 51h2v2h-2z M130 53h2v2h-2z M146 49h2v2h-2z M148 51h2v2h-2z M146 53h2v2h-2z M210 49h2v2h-2z M212 51h2v2h-2z M210 53h2v2h-2z M226 49h2v2h-2z M228 51h2v2h-2z M226 53h2v2h-2z M242 49h2v2h-2z M244 51h2v2h-2z M242 53h2v2h-2z" />
-        <!-- 18x18 XLM coin standing on the way at Shop -->
-        <g class="g-limits-mover g-limits-coin-neutral">
-          <svg x="258" y="40" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-      </g>
-
-      <!-- CASE 6: REAL (testnet only, no real money) -->
-      <g class="g-limits-s g-limits-s-real">
-        <!-- Crossed-out 18x18 XLM coin standing on the way -->
-        <g class="g-limits-mover g-limits-coin-muted">
-          <svg x="74" y="40" width="24" height="24" viewBox="0 0 18 18" shape-rendering="crispEdges">
-            <path class="g-limits-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-limits-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-limits-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-limits-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-limits-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </g>
-        <!-- Crisp diagonal pixel slash over the coin -->
-        <path fill="var(--ink)" d="M74 40h4v4h-4z M78 44h4v4h-4z M82 48h4v4h-4z M86 52h4v4h-4z M90 56h4v4h-4z M94 60h4v4h-4z" />
-        <!-- Hard stop bar: never reaches gate -->
-        <rect x="104" y="52" width="12" height="2" fill="var(--line)" />
-        <rect x="120" y="38" width="4" height="28" fill="var(--ink)" />
-      </g>
-    </svg>
-
-    <div class="g-limits-actors">
-      <p class="g-limits-actor g-limits-actor-left" data-i18n="g.limits.payer">Payer</p>
-      <p class="g-limits-actor g-limits-actor-mid" data-i18n="g.limits.gate">Code check only</p>
-      <p class="g-limits-actor g-limits-actor-right" data-i18n="g.limits.shop">Shop</p>
-    </div>
-  </div>
-
-  <div class="g-limits-result">
-    <div class="g-limits-ans g-limits-ans-swap">
-      <span class="g-limits-verdict g-limits-verdict-stop" data-i18n="g.limits.vStopped">Stopped</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansSwap">Code changed after approval. Transfer refused, your money stays.</p>
-    </div>
-
-    <div class="g-limits-ans g-limits-ans-direct">
-      <span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansDirect">A transfer not sent through PixelWarden goes straight past it.</p>
-    </div>
-
-    <div class="g-limits-ans g-limits-ans-unsafe">
-      <span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansUnsafe">Unsafe code that never changed still passes. You choose what to approve.</p>
-    </div>
-
-    <div class="g-limits-ans g-limits-ans-before">
-      <span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansBefore">Money sent before the swap is not brought back.</p>
-    </div>
-
-    <div class="g-limits-ans g-limits-ans-admin">
-      <span class="g-limits-verdict" data-i18n="g.limits.vNotStopped">Not stopped</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansAdmin">Admin changed stored settings, not the code. The transfer passes.</p>
-    </div>
-
-    <div class="g-limits-ans g-limits-ans-real">
-      <span class="g-limits-verdict g-limits-verdict-none" data-i18n="g.limits.vNotPossible">Not possible</span>
-      <p class="g-limits-text" data-i18n="g.limits.ansReal">It pays on testnet only, with no real money.</p>
-    </div>
+  <div class="g-limits-result" aria-live="polite">
+    <p class="is-swap" data-i18n="g.limits.ansSwap">Code changed after approval. Transfer refused, your money stays.</p>
+    <p class="is-direct" data-i18n="g.limits.ansDirect">A transfer not sent through PixelWarden goes straight past it.</p>
+    <p class="is-unsafe" data-i18n="g.limits.ansUnsafe">Unsafe code that never changed still passes. You choose what to approve.</p>
+    <p class="is-before" data-i18n="g.limits.ansBefore">Money sent before the swap is not brought back.</p>
+    <p class="is-admin" data-i18n="g.limits.ansAdmin">Admin changed stored settings, not the code. The transfer passes.</p>
+    <p class="is-real" data-i18n="g.limits.ansReal">It pays on testnet only, with no real money.</p>
   </div>
 </div>

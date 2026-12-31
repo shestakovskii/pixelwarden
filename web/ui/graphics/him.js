@@ -57,7 +57,6 @@ export function createHim({ store, warden }) {
   });
   still.addEventListener("change", step);
   addEventListener("pw:theme", redraw);
-  addEventListener("pw:graphics", show); // another drawing has been put there
   drawn = store.data.colour;
   redraw();
 }

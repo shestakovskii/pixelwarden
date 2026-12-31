@@ -42,22 +42,13 @@ export function createFace({ session, store, storage }) {
     render();
     paint();
   }
-  function choices(box, names, title, onPick, fill) {
-    return names.map((name) => {
-      const press = element("button", "", { type: "button" });
-      press.append(fill(name));
-      press.addEventListener("click", () => onPick(name));
-      box.append(press);
-      return { name, press, title };
-    });
-  }
   const swatch = (name) => {
     const node = element("i", "", { "aria-hidden": "true" });
     node.style.background = `linear-gradient(135deg, ${COLOURS[name][0]} 50%, ${COLOURS[name][1]} 0)`;
     return node;
   };
   const sign = () => element("canvas", "", { class: "sign", "aria-hidden": "true", width: SIGN, height: SIGN });
-  /** The same as one row of the fitting room: back, the picture, its name, on. Which of them is seen, see choices.js. */
+  /** The same as one row of the fitting room: back, the picture, its name, on. */
   function row(box, names, part, title, fill, key) {
     const picture = element("span", "", { class: "face-fit-picture" });
     const [name, place] = [element("b", "", { "aria-live": "polite" }), element("small")];
@@ -70,9 +61,7 @@ export function createFace({ session, store, storage }) {
       return press;
     };
     const arrows = [arrow(-1, LEFT), arrow(1, RIGHT)];
-    const node = element("div", "", { class: "face-fit", role: "group", "aria-labelledby": box.getAttribute("aria-labelledby") });
-    node.append(arrows[0], picture, words, arrows[1]);
-    box.after(node);
+    box.append(arrows[0], picture, words, arrows[1]);
     return () => {
       const now = look()[part];
       name.textContent = t(`${title}.${now}`);
@@ -88,10 +77,6 @@ export function createFace({ session, store, storage }) {
     row($("face-colours"), Object.keys(COLOURS), "colour", "wardrobe.colour", swatch, "face.colour"),
     row($("face-scenes"), scenes, "scene", "wardrobe.backdrop", sign, "face.pattern"),
   ];
-  const presses = [
-    ...choices($("face-colours"), Object.keys(COLOURS), "wardrobe.colour", (colour) => choose({ colour }), swatch),
-    ...choices($("face-scenes"), scenes, "wardrobe.backdrop", (scene) => choose({ scene }), sign),
-  ];
 
   /** What is being written counts already; what is no amount is simply not shown. */
   function limitsNow() {
@@ -101,7 +86,7 @@ export function createFace({ session, store, storage }) {
   }
   function render() {
     const { payer, balance } = session;
-    const { colour, scene } = look();
+    const { colour } = look();
     const [light, deep] = COLOURS[colour];
     card.style.setProperty("--card", light);
     card.style.setProperty("--card-deep", deep);
@@ -112,15 +97,6 @@ export function createFace({ session, store, storage }) {
     const words = [perPayment && t("dash.once", { once: plain(perPayment) }), perDay && t("dash.day", { day: plain(perDay) })].filter(Boolean);
     $("face-limits").textContent = payer ? words.join(", ") || t("dash.noLimits") : t("dash.play");
     for (const write of rows) write();
-    for (const { name, press, title } of presses) {
-      press.setAttribute("aria-pressed", String(name === (title.endsWith("colour") ? colour : scene)));
-      press.title = t(`${title}.${name}`);
-      press.setAttribute("aria-label", press.title);
-      const picture = press.querySelector(".sign"); // the metal of a button is a canvas too
-      if (!picture) continue;
-      picture.getContext("2d").clearRect(0, 0, SIGN, SIGN);
-      drawSign(picture, name);
-    }
   }
   function paint() {
     const { clientWidth: width, clientHeight: height } = card;

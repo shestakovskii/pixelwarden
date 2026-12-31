@@ -11,11 +11,6 @@ const CHOICES = {
   lever: ["arm", "slot", "knife", "wall"],
   rows: ["strip", "track", "count"],
   press: ["glitch", "mix", "hop", "blast", "pull"],
-  intro: ["scene", "pair", "lanes"],
-  rules: ["coins", "meter", "squares"],
-  limits: ["guard", "shield", "wall"],
-  past: ["shields", "wall"],
-  picker: ["fitting", "chips", "rings"],
   shield: ["metal", "lines", "letters", "squares", "none"],
   name: ["line", "tall", "two", "none"],
 };

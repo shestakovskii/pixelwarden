@@ -1,231 +1,29 @@
-<div class="g-intro">
-  <div class="g-intro-head">
-    <span class="g-intro-col-payer" data-i18n="g.intro.you">You</span>
-    <span class="g-intro-col-shield" data-i18n="g.intro.warden">PixelWarden</span>
-    <div class="g-intro-col-shop">
-      <span data-i18n="g.intro.shop">Shop</span>
-      <span class="g-intro-addr" data-i18n="g.intro.sameAddr">Same address</span>
-    </div>
+<!-- One way with him, the shield and the shop. Both cases by turns, see graphics.js; the labels hold one of them. -->
+<div class="g-scene" data-plays>
+  <div class="g-scene-stage">
+    <div class="g-scene-one"><canvas data-him width="456" height="552" aria-hidden="true"></canvas><b data-i18n="g.intro.you">You</b></div>
+    <span class="g-scene-way is-in"><span class="is-bad" data-i18n="g.intro.stays">5 XLM stays</span></span>
+    <div class="g-scene-one is-gate"><svg class="g-scene-logo" viewBox="2 2 28 29" shape-rendering="crispEdges" aria-hidden="true"><use href="#shield" /></svg><b data-i18n="g.intro.warden">PixelWarden</b></div>
+    <span class="g-scene-way is-out"><span class="is-ok" data-i18n="g.intro.arrives">5 XLM arrives</span><span class="is-bad" data-i18n="g.intro.noTransfer">Nothing sent</span></span>
+    <div class="g-scene-one is-shop"><svg class="is-ok" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop" /></svg><svg class="is-bad" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-shop-bad" /></svg><b data-i18n="g.intro.shop">Shop</b><small data-i18n="g.intro.sameAddr">Same address</small></div>
+    <span class="g-scene-run" aria-hidden="true"><i data-run><svg class="p-coin" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-coin" /></svg></i></span>
   </div>
-
-  <div class="g-intro-stage">
-    <!-- Lane 1: Approved code -> 5 XLM arrives -->
-    <div class="g-intro-lane g-intro-lane-ok">
-      <div class="g-intro-flight" aria-hidden="true">
-        <span class="g-intro-coin g-intro-coin-ok">
-          <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
-            <path class="g-intro-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-            <path class="g-intro-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-            <path class="g-intro-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-            <path class="g-intro-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-            <path class="g-intro-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-          </svg>
-        </span>
-      </div>
-
-      <div class="g-intro-party g-intro-party-left">
-        <div class="g-intro-frame" data-metal>
-          <canvas class="g-intro-payer" data-him width="456" height="552" aria-hidden="true"></canvas>
-        </div>
-        <span class="g-intro-port g-intro-port-out" aria-hidden="true"></span>
-      </div>
-
-      <div class="g-intro-track g-intro-track-in">
-        <span class="g-intro-label g-intro-label-ok" data-i18n="g.intro.approved">Approved code</span>
-        <div class="g-intro-rail">
-          <svg class="g-intro-chevrons" width="100%" height="16" shape-rendering="crispEdges" aria-hidden="true">
-            <defs>
-              <pattern id="g-intro-chev-ok-in" width="20" height="16" patternUnits="userSpaceOnUse">
-                <path fill="var(--blue)" d="M4 3h2v2H4z M6 5h2v2H6z M8 7h2v2H8z M6 9h2v2H6z M4 11h2v2H4z" />
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="100%" height="16" fill="url(#g-intro-chev-ok-in)" />
-          </svg>
-          <span class="g-intro-coin g-intro-coin-ok-m" aria-hidden="true">
-            <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
-              <path class="g-intro-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-              <path class="g-intro-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-              <path class="g-intro-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-              <path class="g-intro-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-              <path class="g-intro-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-            </svg>
-          </span>
-        </div>
-        <span class="g-intro-spacer" aria-hidden="true"></span>
-      </div>
-
-      <div class="g-intro-shield g-intro-shield-top">
-        <svg class="g-intro-shield-svg" viewBox="0 0 66 38" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Shield top silhouette -->
-          <path fill="var(--surface)" d="M7 2h52v2h2v34H5V4h2z" />
-          <path class="g-intro-shield-rim" d="M7 0h52v2H7z M5 2h2v2H5z M59 2h2v2h-2z M3 4h2v34H3z M61 4h2v34h-2z" />
-          <!-- Open pass-through port cutouts on left and right edges -->
-          <path fill="var(--surface)" d="M3 11h2v10H3z M61 11h2v10h-2z" />
-          <path fill="var(--blue)" d="M1 9h6v2H1z M1 21h6v2H1z M59 9h6v2h-6z M59 21h6v2h-6z" />
-          <!-- Pattern A (approved) -->
-          <rect x="11" y="9" width="14" height="14" fill="var(--line)" />
-          <path fill="var(--blue)" d="M12 10h4v4h-4z M20 10h4v4h-4z M16 14h4v4h-4z M12 18h4v4h-4z M20 18h4v4h-4z" />
-          <!-- Equals -->
-          <path fill="var(--ink)" d="M30 13h6v2h-6z M30 17h6v2h-6z" />
-          <!-- Pattern A (match) -->
-          <rect x="41" y="9" width="14" height="14" fill="var(--line)" />
-          <path fill="var(--blue)" d="M42 10h4v4h-4z M50 10h4v4h-4z M46 14h4v4h-4z M42 18h4v4h-4z M50 18h4v4h-4z" />
-          <!-- Divider -->
-          <rect x="7" y="36" width="52" height="2" fill="var(--line)" />
-        </svg>
-        <span class="g-intro-verdict g-intro-verdict-ok" data-i18n="g.intro.match">Match</span>
-      </div>
-
-      <div class="g-intro-track g-intro-track-out">
-        <span class="g-intro-outcome g-intro-outcome-ok" data-i18n="g.intro.arrives">5 XLM arrives</span>
-        <div class="g-intro-rail">
-          <svg class="g-intro-chevrons" width="100%" height="16" shape-rendering="crispEdges" aria-hidden="true">
-            <defs>
-              <pattern id="g-intro-chev-ok-out" width="20" height="16" patternUnits="userSpaceOnUse">
-                <path fill="var(--blue)" d="M4 3h2v2H4z M6 5h2v2H6z M8 7h2v2H8z M6 9h2v2H6z M4 11h2v2H4z" />
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="100%" height="16" fill="url(#g-intro-chev-ok-out)" />
-          </svg>
-        </div>
-        <span class="g-intro-spacer" aria-hidden="true"></span>
-      </div>
-
-      <div class="g-intro-party g-intro-party-right">
-        <span class="g-intro-port g-intro-port-in" aria-hidden="true"></span>
-        <div class="g-intro-frame" data-metal>
-          <svg class="g-intro-shop" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true">
-            <!-- Building wall & step -->
-            <path fill="var(--surface)" d="M4 12h28v17H4z" />
-            <path fill="var(--line)" d="M5 6h26v1H5z M4 13h28v1H4z M5 27h3v1H5z M18 27h2v1h-2z M20 15h1v2h-1z M20 20h1v2h-1z M3 30h30v1H3z" />
-            <path fill="var(--ink)" d="M4 6h28v1H4z M4 12h1v17H4z M31 12h1v17h-1z M5 26h16v1H5z M21 29h10v1H21z" />
-            <path fill="var(--soft)" d="M10 6h1v1h-1z M25 6h1v1h-1z M6 15h14v1H6z M6 25h14v1H6z M6 15h1v11H6z M19 15h1v11h-1z M22 15h8v1h-8z M22 15h1v14h-1z M29 15h1v14h-1z M20 30h12v1H20z M2 31h32v1H2z" />
-            <!-- Signboard -->
-            <path fill="var(--bg)" d="M9 1h18v4H9z" />
-            <path fill="var(--blue)" d="M8 0h20v1H8z M8 5h20v1H8z M8 1h1v4H8z M27 1h1v4h-1z" />
-            <path fill="var(--ink)" d="M11 2h3v2h-3z M15 2h2v2h-2z M18 2h3v2h-3z M22 2h3v2h-3z" />
-            <!-- Striped awning -->
-            <path fill="var(--blue)" d="M2 7h4v5H2z M3 12h2v1H3z M10 7h4v5h-4z M11 12h2v1h-2z M18 7h4v5h-4z M19 12h2v1h-2z M26 7h4v5h-4z M27 12h2v1h-2z" />
-            <path class="g-intro-shop-stripe" d="M6 7h4v5H6z M7 12h2v1H7z M14 7h4v5h-4z M15 12h2v1h-2z M22 7h4v5h-4z M23 12h2v1h-2z M30 7h4v5h-4z M31 12h2v1h-2z" />
-            <!-- Window interior & goods -->
-            <path fill="var(--bg)" d="M7 16h12v9H7z" />
-            <path fill="var(--line)" d="M7 20h12v1H7z M8 17h2v1H8z M8 18h1v1H8z" />
-            <path fill="var(--blue)" d="M8 18h3v2H8z M12 17h2v1h-2z M8 22h4v3H8z M13 22h5v1h-5z" />
-            <path fill="var(--ink)" d="M12 18h2v2h-2z M9 23h2v1H9z M16 21h1v1h-1z" />
-            <path fill="var(--rim)" d="M8 18h2v1H8z M15 18h3v2h-3z M13 21h3v1h-3z" />
-            <path fill="var(--soft)" d="M13 23h5v2h-5z" />
-            <!-- Door with glass pane & handle -->
-            <path fill="var(--bg)" d="M23 16h6v13h-6z" />
-            <path fill="var(--surface)" d="M24 17h4v4h-4z" />
-            <path fill="var(--soft)" d="M24 17h1v1h-1z" />
-            <path fill="var(--line)" d="M24 24h4v4h-4z" />
-            <path fill="var(--ink)" d="M23 22h2v2h-2z" />
-            <path fill="var(--blue)" d="M24 22h1v1h-1z" />
-          </svg>
-        </div>
-      </div>
-    </div>
-
-    <!-- Lane 2: Swapped code -> 5 XLM stops before closed gate and turns back -->
-    <div class="g-intro-lane g-intro-lane-stop">
-      <div class="g-intro-party g-intro-party-left">
-        <div class="g-intro-frame" data-metal>
-          <canvas class="g-intro-payer" data-him width="456" height="552" aria-hidden="true"></canvas>
-        </div>
-        <span class="g-intro-port g-intro-port-out" aria-hidden="true"></span>
-      </div>
-
-      <div class="g-intro-track g-intro-track-in">
-        <span class="g-intro-label g-intro-label-stop" data-i18n="g.intro.swapped">Swapped code</span>
-        <div class="g-intro-rail g-intro-rail-stop">
-          <div class="g-intro-rail-span">
-            <svg class="g-intro-chevrons" width="100%" height="16" shape-rendering="crispEdges" aria-hidden="true">
-              <defs>
-                <pattern id="g-intro-chev-stop" width="20" height="16" patternUnits="userSpaceOnUse">
-                  <path fill="var(--soft)" d="M4 3h2v2H4z M6 5h2v2H6z M8 7h2v2H8z M6 9h2v2H6z M4 11h2v2H4z" />
-                </pattern>
-              </defs>
-              <rect x="0" y="0" width="100%" height="16" fill="url(#g-intro-chev-stop)" />
-            </svg>
-            <span class="g-intro-coin g-intro-coin-stop" aria-hidden="true">
-              <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
-                <path class="g-intro-coin-tone" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z" />
-                <path class="g-intro-coin-edge" d="M17 8h1v5h-1z M16 13h1v2h-1z M15 15h1v1h-1z M13 16h2v1h-2z M6 17h7v1H6z M16 11h1v2h-1z M14 14h2v1h-2z M11 15h3v1h-3z M7 16h4v1H7z" />
-                <path class="g-intro-coin-face" d="M5 2h8v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
-                <path class="g-intro-coin-shine" d="M5 1h4v1H5z M4 2h3v1H4z M3 3h2v1H3z M3 4h1v2H3z M2 5h1v3H2z" />
-                <path class="g-intro-coin-mark" d="M12 4h3v2h-3z M9 5h3v2H9z M6 7h3v2H6z M3 8h3v2H3z M12 8h3v2h-3z M9 9h3v2H9z M6 11h3v2H6z M4 12h2v2H4z" />
-              </svg>
-            </span>
-          </div>
-        </div>
-        <span class="g-intro-outcome g-intro-outcome-kept" data-i18n="g.intro.stays">5 XLM stays</span>
-      </div>
-
-      <div class="g-intro-shield g-intro-shield-bot">
-        <svg class="g-intro-shield-svg" viewBox="0 0 66 46" shape-rendering="crispEdges" aria-hidden="true">
-          <path fill="var(--surface)" d="M5 0h56v26h-4v6h-6v4h-6v4h-6v4H27v-4h-6v-4h-6v-4H9v-6H5z" />
-          <path class="g-intro-shield-rim" d="M3 0h2v26H3z M61 0h2v26h-2z M5 26h4v2H5z M57 26h4v2h-4z M9 28h2v4H9z M55 28h2v4h-2z M11 32h4v2h-4z M51 32h4v2h-4z M15 34h2v2h-2z M49 34h2v2h-2z M17 36h4v2h-4z M45 36h4v2h-4z M21 38h4v2h-4z M41 38h4v2h-4z M25 40h4v2h-4z M37 40h4v2h-4z M29 42h8v2h-8z M31 44h4v2h-4z" />
-          <!-- The same entrance, barred -->
-          <path fill="var(--bg)" d="M3 11h2v10H3z" />
-          <path fill="var(--danger)" d="M1 9h6v2H1z M1 21h6v2H1z M3 12h2v2H3z M3 15h2v2H3z M3 18h2v2H3z" />
-          <!-- Pattern A (approved) -->
-          <rect x="11" y="9" width="14" height="14" fill="var(--line)" />
-          <path fill="var(--blue)" d="M12 10h4v4h-4z M20 10h4v4h-4z M16 14h4v4h-4z M12 18h4v4h-4z M20 18h4v4h-4z" />
-          <!-- Not-equals -->
-          <path fill="var(--danger)" d="M30 13h6v2h-6z M30 17h6v2h-6z M34 11h2v2h-2z M32 15h2v2h-2z M30 19h2v2h-2z" />
-          <!-- Pattern B (swapped, red) -->
-          <rect x="41" y="9" width="14" height="14" fill="var(--line)" />
-          <path fill="var(--danger)" d="M42 10h8v3h-8z M50 13h4v4h-4z M42 15h5v3h-5z M46 19h8v3h-8z" />
-        </svg>
-        <span class="g-intro-verdict g-intro-verdict-stop" data-i18n="g.intro.stopped">Stopped</span>
-      </div>
-
-      <div class="g-intro-track g-intro-track-out">
-        <span class="g-intro-outcome g-intro-outcome-none" data-i18n="g.intro.noTransfer">Nothing sent</span>
-        <div class="g-intro-rail">
-          <svg class="g-intro-chevrons" width="100%" height="16" shape-rendering="crispEdges" aria-hidden="true">
-            <defs>
-              <pattern id="g-intro-chev-none" width="24" height="16" patternUnits="userSpaceOnUse">
-                <path fill="var(--line)" d="M6 5h2v2H6z M8 7h2v2H8z M6 9h2v2H6z" />
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="100%" height="16" fill="url(#g-intro-chev-none)" />
-          </svg>
-        </div>
-        <span class="g-intro-spacer" aria-hidden="true"></span>
-      </div>
-
-      <div class="g-intro-party g-intro-party-right g-intro-party-swapped">
-        <span class="g-intro-port g-intro-port-in" aria-hidden="true"></span>
-        <div class="g-intro-frame" data-metal>
-          <svg class="g-intro-shop" viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true">
-            <!-- Building wall & step -->
-            <path fill="var(--surface)" d="M4 12h28v17H4z" />
-            <path fill="var(--line)" d="M5 6h26v1H5z M4 13h28v1H4z M5 27h3v1H5z M18 27h2v1h-2z M20 15h1v2h-1z M20 20h1v2h-1z M3 30h30v1H3z" />
-            <path fill="var(--ink)" d="M4 6h28v1H4z M4 12h1v17H4z M31 12h1v17h-1z M5 26h16v1H5z M21 29h10v1H21z" />
-            <path fill="var(--soft)" d="M10 6h1v1h-1z M25 6h1v1h-1z M6 15h14v1H6z M6 25h14v1H6z M6 15h1v11H6z M19 15h1v11h-1z M22 15h8v1h-8z M22 15h1v14h-1z M29 15h1v14h-1z M20 30h12v1H20z M2 31h32v1H2z" />
-            <!-- Signboard (danger) -->
-            <path fill="var(--bg)" d="M9 1h18v4H9z" />
-            <path fill="var(--danger)" d="M8 0h20v1H8z M8 5h20v1H8z M8 1h1v4H8z M27 1h1v4h-1z M10 2h4v1h-4z M16 3h3v1h-3z M21 2h4v2h-4z M11 3h2v1h-2z" />
-            <!-- Striped awning (danger) -->
-            <path fill="var(--danger)" d="M2 7h4v5H2z M3 12h2v1H3z M10 7h4v5h-4z M11 12h2v1h-2z M18 7h4v5h-4z M19 12h2v1h-2z M26 7h4v5h-4z M27 12h2v1h-2z" />
-            <path class="g-intro-shop-stripe" d="M6 7h4v5H6z M7 12h2v1H7z M14 7h4v5h-4z M15 12h2v1h-2z M22 7h4v5h-4z M23 12h2v1h-2z M30 7h4v5h-4z M31 12h2v1h-2z" />
-            <!-- Window with scrambled code (danger) -->
-            <path fill="var(--bg)" d="M7 16h12v9H7z" />
-            <path fill="var(--danger)" d="M8 17h5v1H8z M15 17h3v1h-3z M11 18h4v1h-4z M13 19h5v1h-5z M9 20h5v1H9z M8 21h2v1H8z M12 21h5v1h-5z M15 22h3v1h-3z M8 23h6v1H8z" />
-            <path fill="var(--soft)" d="M8 19h3v1H8z M10 22h3v1h-3z M16 23h2v1h-2z" />
-            <!-- Door with glass pane & handle -->
-            <path fill="var(--bg)" d="M23 16h6v13h-6z" />
-            <path fill="var(--surface)" d="M24 17h4v4h-4z" />
-            <path fill="var(--soft)" d="M24 17h1v1h-1z" />
-            <path fill="var(--line)" d="M24 24h4v4h-4z" />
-            <path fill="var(--ink)" d="M23 22h2v2h-2z" />
-            <path fill="var(--danger)" d="M24 22h1v1h-1z" />
-          </svg>
-        </div>
-      </div>
-    </div>
+  <fieldset class="g-scene-cases">
+    <legend class="sr-only" data-i18n="g.limits.choose">Choose a case to test</legend>
+    <label class="g-pick">
+      <input type="radio" name="g-scene-case" value="ok" checked />
+      <i aria-hidden="true"></i> <span data-i18n="g.intro.approved">Approved code</span>
+    </label>
+  <div class="g-scene-check">
+    <svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code" /></svg>
+    <svg class="is-ok" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-same" /></svg><svg class="is-bad" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-other" /></svg>
+    <svg class="is-ok" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code" /></svg><svg class="is-bad" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><use href="#p-code-bad" /></svg>
+    <b class="is-ok" data-i18n="g.intro.match">Match</b><b class="is-bad" data-i18n="g.intro.stopped">Stopped</b>
   </div>
-
-  <p class="g-intro-foot" data-i18n="g.intro.testnet">Stellar testnet, not audited</p>
+    <label class="g-pick">
+      <input type="radio" name="g-scene-case" value="swap" />
+      <i aria-hidden="true"></i> <span data-i18n="g.intro.swapped">Swapped code</span>
+    </label>
+  </fieldset>
+  <p class="g-scene-foot" data-i18n="g.intro.testnet">Stellar testnet, not audited</p>
 </div>
