@@ -8,6 +8,12 @@ const SUN = [-0.72, 0.5, 0.52].map((value) => value / Math.hypot(0.72, 0.5, 0.52
 const css = (rgb) => `rgb(${rgb.map((value) => Math.round(Math.min(value, 1) * 255)).join(" ")})`;
 const between = (from, to, share) => from.map((value, i) => value + (to[i] - value) * share);
 
+/** How far he himself comes to the front at this place. What lies behind it, such as the back of a hat, he covers. */
+function faceOf(x, y) {
+  const { wide, deep, centre } = slice(y);
+  return y <= 23 && Math.abs(x) < wide ? centre + deep * Math.sqrt(1 - (x / wide) ** 2) : -Infinity;
+}
+
 const fronts = new WeakMap();
 /** Of the cubes behind each other only the first one is seen. */
 function frontOf(cubes) {
@@ -17,7 +23,7 @@ function frontOf(cubes) {
       const key = `${cube.x}:${cube.y}`;
       if (!(nearest.get(key)?.z > cube.z)) nearest.set(key, cube);
     }
-    fronts.set(cubes, [...nearest.values()]);
+    fronts.set(cubes, [...nearest.values()].filter(({ x, y, z }) => z > faceOf(x, y) - 1.5));
   }
   return fronts.get(cubes);
 }

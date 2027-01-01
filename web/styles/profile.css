@@ -377,6 +377,11 @@
   outline: none;
   color: var(--ink);
 }
+/* No silver behind it: that would fill the whole card and hide the picture. */
+#share .looks button::after,
+#welcome .looks button::after {
+  content: none;
+}
 #share .looks button::before,
 #welcome .looks button::before {
   z-index: 0;
