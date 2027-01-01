@@ -49,6 +49,7 @@ import { createWays } from "./ui/ways.js";
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
+let hasFigures = false; // in the story, see figures.js
 let transfers = null;
 let ways = null;
 let headings = null;
@@ -99,13 +100,13 @@ function tellWarden(isPassing = false) {
   const loose = !task() && ["dust", "stream", "veil"].includes(mood);
   leap(loose, isPassing);
   document.documentElement.toggleAttribute("data-loose", loose);
-  warden?.setMood(mood);
-  warden?.setTask(task());
   // Unless he is being dressed there. The profile may need the whole page for itself.
   const away = his.isFull || (mood === "garden" && !task()) || Boolean(passing);
   document.documentElement.toggleAttribute("data-away", away);
-  warden?.setAway(away);
-  const earth = !task() && mood === "earth";
+  warden?.setAway(away); // first of all: whoever comes back is at once what he is there
+  warden?.setMood(mood);
+  warden?.setTask(task());
+  const earth = !task() && !away && mood === "earth"; // its lines are measured where it stands
   transfers?.setActive(earth ? "earth" : null);
   ways?.setActive(earth);
   if ($("plate").dataset.text === nameOnPlate()) return;
@@ -116,6 +117,7 @@ function tellWarden(isPassing = false) {
 
 /** The first page and the Earth are far apart: the one fades out before the other is there, else both are seen at once. */
 function pass(from, to) {
+  if (passing && from === to) return; // the same link once more
   clearTimeout(passing);
   passing = 0;
   if (still.matches || !warden?.hasPlanet || ![from, to].includes("hero") || ![from, to].includes("network")) return;
@@ -124,6 +126,12 @@ function pass(from, to) {
     tellWarden(true);
   }, 280); // a little more than #stage takes to fade, see styles/warden.css
 }
+still.addEventListener("change", () => {
+  if (!passing) return;
+  clearTimeout(passing);
+  passing = 0;
+  tellWarden(true);
+});
 
 function translatePage(map) {
   document.title = t("meta.title");
@@ -253,7 +261,7 @@ showPage();
 if (sent.has("contract")) pages.open($($("passport").childElementCount ? "check-answer" : "check-contract"));
 
 await decorate("The warden", startWarden);
-if (!warden) $("wire").classList.remove("has-figures");
+if (!hasFigures) $("wire").classList.remove("has-figures");
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.
 if (map && warden?.hasPlanet) {
   const places = landOf(mapData.grid);
@@ -334,6 +342,7 @@ async function startWarden() {
   headings = createHeadings({ store, sizeOf: created.sizeOf, drawIcon: created.drawIcon });
   his.setWarden(created, headings.keys);
   createFigures({ store, warden: created });
+  hasFigures = true;
   createHim({ store, warden: created });
   created.onSecret(() => {
     notify("info", ["wardrobe.found"]);

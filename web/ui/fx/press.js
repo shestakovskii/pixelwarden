@@ -29,8 +29,24 @@ let timer = 0;
 let until = 0;
 
 const seen = (box) => box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+let countsZoom = null;
+/** Safari has no currentCSSZoom, but its widths count the zoom. Those of an old Chrome do not. */
+function isZoomCounted() {
+  const probe = document.createElement("i");
+  probe.style.cssText = "position: absolute; width: 10px; zoom: 2";
+  document.body.append(probe);
+  const { width } = probe.getBoundingClientRect();
+  probe.remove();
+  return width > 15;
+}
 /** A width that was measured counts the zoom of the drawings in slides.css, one that is set does not. */
-const zoomOf = (node) => node.currentCSSZoom ?? 1;
+function zoomOf(node) {
+  if (node.currentCSSZoom) return node.currentCSSZoom;
+  if (!(countsZoom ??= isZoomCounted())) return 1;
+  let zoom = 1;
+  for (let at = node; at; at = at.parentElement) zoom *= Number(getComputedStyle(at).zoom) || 1;
+  return zoom;
+}
 const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2];
 
 /** The words of a text and where they are. A word that goes over two lines, as a long hash or an address does, is one for each line. */

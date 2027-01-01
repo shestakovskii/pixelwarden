@@ -70,6 +70,7 @@ translatePage();
 if (window.top !== window.self) {
   const link = element("a", t("nav.wallet"), { class: "metal", href: location.href, target: "_blank", rel: "noopener" });
   document.querySelector("main").replaceChildren(link);
+  showPage();
   throw new Error("This page works only in a window of its own");
 }
 window.addEventListener("pw:locale", translatePage);
@@ -93,9 +94,9 @@ function tellWarden() {
   leap(loose);
   document.documentElement.toggleAttribute("data-loose", loose);
   document.documentElement.toggleAttribute("data-away", away);
+  warden?.setAway(away); // first of all: whoever comes back is at once what he is there
   warden?.setMood(mood);
   warden?.setTask(inWindow ? "portrait" : session.busy ? "working" : null);
-  warden?.setAway(away);
 }
 const his = createHis({
   store,

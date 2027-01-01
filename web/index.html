@@ -39,10 +39,11 @@
           // No profile yet: the blue of the page.
         }
         // Somebody comes back to a page further down: nothing of the first one is seen before pages.js has put him there.
+        if (location.hash.length > 1) document.documentElement.dataset.coming = "";
         try {
           const [id] = JSON.parse(sessionStorage.getItem("pixelwarden.place")) ?? [];
           const { type } = performance.getEntriesByType("navigation")[0] ?? {};
-          if ((id && id !== "hero" && ["reload", "back_forward"].includes(type)) || location.hash.length > 1) document.documentElement.dataset.coming = "";
+          if (id && id !== "hero" && ["reload", "back_forward"].includes(type)) document.documentElement.dataset.coming = "";
         } catch {
           // No storage: it begins at the top.
         }
@@ -226,7 +227,7 @@
           <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
         <div class="wire has-figures" id="wire" data-state="idle">
-          <!-- Their frames are here from the start, so that nothing jumps when figures.js draws them. Without a warden main.js takes them away, and the names stand at the ends of the line. -->
+          <!-- Their frames are here from the start, so that nothing jumps when figures.js draws them. If nobody draws them main.js takes them away, and the names stand at the ends of the line. -->
           <span class="figure" id="figure-you" aria-hidden="true"><canvas width="456" height="552"></canvas></span>
           <span class="party">
             <span class="post" data-i18n="story.you">You</span>

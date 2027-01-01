@@ -28,7 +28,12 @@
   font-size: 25px;
   font-weight: 500;
   line-height: 1.2;
+  font-variant-ligatures: none; /* its "fi" reads as an A, see styles/base.css */
   color: var(--ink);
+}
+
+.g-faq-q:focus-visible {
+  outline-offset: -3px;
 }
 
 .g-faq-item[open] .g-faq-q {
