@@ -73,6 +73,7 @@ const nameOnPlate = () => (mood === "earth" && !task() && warden?.hasPlanet ? "P
 const plateFrom = 100; // px: under the bar and the hint
 // Whoever keeps touching him sees the plate count down to the secret.
 let plateTimer;
+let countedUntil = 0; // so long the count stays on the plate, whatever else happens to him
 function nameAfter(ms) {
   clearTimeout(plateTimer);
   plateTimer = setTimeout(() => {
@@ -82,11 +83,13 @@ function nameAfter(ms) {
 }
 function countDown(left) {
   if (left > 3) return;
+  countedUntil = performance.now() + 1600;
   nameAfter(1600);
   setLetters($("plate"), left ? `${left}...` : "!");
 }
 /** Something happens to him, and the plate says it in signs. */
 function plateSigns(signs, ms) {
+  if (performance.now() < countedUntil) return;
   nameAfter(ms);
   setLetters($("plate"), signs);
   decode($("plate"), 420);

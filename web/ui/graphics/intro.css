@@ -171,10 +171,9 @@
 /* Both alike, and on one line with the squares between them. */
 .g-scene-cases > .g-pick {
   box-sizing: border-box;
-  min-width: 190px;
-  min-height: 0;
-  height: var(--square);
-  padding-block: 0;
+  min-width: min(190px, 100%);
+  min-height: var(--square);
+  padding-block: 4px;
 }
 .g-scene-cases > .g-pick:first-of-type {
   justify-self: end;

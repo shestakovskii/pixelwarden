@@ -99,14 +99,14 @@ cowboy_band = cowboy_top & ~cowboy_brim & (y <= 15.5 + 0.1 * z)
 cowboy_tone = painted("shirt", (cowboy_band, "hatBand"), (cowboy_band & (z > 8) & (ax <= 2), "gold"))
 
 # A beret, pulled to one side.
-beret = blob(-4, 19.5, -2, 21, 6.2, 19.5, 2.3) & (y > 11 + 0.2 * z - x * 0.05) | (grow(cranium, 1.8) & hat_line & (y < 20))
+beret = blob(-4, 19.5, -2, 21, 6.2, 19.5, 2.3) & (y > 11 + 0.2 * z - x * 0.05) | cover
 stalk = rod((-4, 25, -2), (-3, 29, -2), 1.2, 0.9)
 beret_band = grow(cranium, 2.6) & hat_line & (y <= 13 + 0.2 * z)
 beret |= stalk | beret_band
 beret_tone = painted("scarf", (stalk | beret_band, "hat"))
 
 # A chef's hat.
-chef_band = ((x / 16) ** 2 + ((z + 1) / 17.4) ** 2 <= 1) & hat_line & (y <= 22)
+chef_band = ((x / 16) ** 2 + ((z + 1) / 17.4) ** 2 <= 1) & hat_line & (y <= 22) | (cover & (y <= 22))
 puff = blob(0, 29, -1, 15, 8, 15, 2.4)
 for k in range(8):
     a = k * np.pi / 4 + 0.2
