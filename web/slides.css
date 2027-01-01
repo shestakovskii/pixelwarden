@@ -17,13 +17,20 @@
 [data-motion="on"] #hero-back {
   transition: opacity 0.4s, visibility 0.4s;
 }
-html[data-chapter="hero"]:not(.is-profile) #hero-back {
+html[data-met][data-chapter="hero"]:not(.is-profile) #hero-back {
   visibility: visible;
   opacity: 1;
 }
 /* Not before the page that was there has gone. */
-[data-motion="on"][data-chapter="hero"]:not(.is-profile) #hero-back {
+[data-motion="on"][data-met=""][data-chapter="hero"]:not(.is-profile) #hero-back {
   transition-delay: 0.24s;
+}
+/* When the site opens, the shield waits for him and both come at once: see meet() in main.js. */
+html:not([data-met]) #stage {
+  opacity: 0;
+}
+[data-motion="on"][data-met="now"] :is(#stage, #hero-back) {
+  transition: opacity 0.6s, visibility 0.6s;
 }
 /* The canvas is larger than the shield, see ROOM in hero.js. */
 #hero-shield {

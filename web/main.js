@@ -46,6 +46,9 @@ import { RECORDED, createRules, createStory } from "./ui/story-view.js";
 import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
 
+// Asked for now, so he is here sooner. Whether that fails is told where he starts, see startWarden().
+for (const part of [import("./ui/warden/warden.js"), import("./ui/warden/scene.js"), import("./ui/warden/clothes.js")]) part.catch(() => {});
+
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
 let warden = null;
@@ -132,6 +135,16 @@ still.addEventListener("change", () => {
   passing = 0;
   tellWarden(true);
 });
+
+/** He and the shield behind him come into sight together; without him the shield comes alone. */
+function meet() {
+  const { dataset } = document.documentElement;
+  // One picture later he is drawn.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    dataset.met = "now";
+    setTimeout(() => (dataset.met = ""), 700); // a little more than they take, see slides.css
+  }));
+}
 
 function translatePage(map) {
   document.title = t("meta.title");
@@ -261,6 +274,7 @@ showPage();
 if (sent.has("contract")) pages.open($($("passport").childElementCount ? "check-answer" : "check-contract"));
 
 await decorate("The warden", startWarden);
+meet();
 if (!hasFigures) $("wire").classList.remove("has-figures");
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.
 if (map && warden?.hasPlanet) {
