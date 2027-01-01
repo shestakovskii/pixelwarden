@@ -1,5 +1,7 @@
 # Changes
 
+0.0.9 is the first version that goes online since 28 December 2026. The pages of those before it were never published on their own.
+
 ## 0.0.9 (1 January 2027)
 
 The page only, the contract is the same:
@@ -13,6 +15,8 @@ The page only, the contract is the same:
 - One turn of the wheel turns one page. A sign at the bottom says that there is another one.
 - The last line of the page has the terms, the privacy note and the brand policy.
 - The colours of words were measured against WCAG 2 AA and APCA, in the dark and in the light theme.
+- Nothing flashes any more when the page opens, is loaded anew or turns from the Earth to the first page. The questions stand
+  on plates of their own, and the letters of the large drawings move with all others when you press many times.
 - If your system asks for less movement, the page stands still from the start. The button in the header still decides.
 - For whoever reads the code: ESLint with no findings, also at every push, and the styles in a file for each part of the
   page instead of one of 4,500 lines. The panel for trying looks, the looks nobody chose and 53 texts that were never

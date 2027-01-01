@@ -21,6 +21,10 @@ html[data-chapter="hero"]:not(.is-profile) #hero-back {
   visibility: visible;
   opacity: 1;
 }
+/* Not before the page that was there has gone. */
+[data-motion="on"][data-chapter="hero"]:not(.is-profile) #hero-back {
+  transition-delay: 0.24s;
+}
 /* The canvas is larger than the shield, see ROOM in hero.js. */
 #hero-shield {
   --wide: 102svh;

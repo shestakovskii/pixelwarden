@@ -22,6 +22,20 @@ html[data-away] #stage {
   opacity: 0;
   pointer-events: none;
 }
+/* While he fades out he stays where he is. */
+html[data-away] #warden {
+  transition-delay: 0.3s;
+}
+/* See the script in the head of the page. Should no other script run, the page is there after a while all the same. */
+html[data-coming] :is(main, footer) {
+  visibility: hidden;
+  animation: coming 0s 4s forwards;
+}
+@keyframes coming {
+  to {
+    visibility: visible;
+  }
+}
 #stage.is-near {
   cursor: var(--cursor-grab, grab);
 }

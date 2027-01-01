@@ -29,6 +29,8 @@ let timer = 0;
 let until = 0;
 
 const seen = (box) => box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+/** A width that was measured counts the zoom of the drawings in slides.css, one that is set does not. */
+const zoomOf = (node) => node.currentCSSZoom ?? 1;
 const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2];
 
 /** The words of a text and where they are. A word that goes over two lines, as a long hash or an address does, is one for each line. */
@@ -93,6 +95,7 @@ function widthsOf(text, { from, end, box }) {
 /** Puts every word of a text into a box, and every letter of the near ones. The boxes have names of their own: no rule for a span meets them. */
 function loosen({ text, words }) {
   const box = document.createElement("pw-text");
+  const zoom = zoomOf(text.parentElement);
   let at = 0;
   if (/^\S/.test(text.data) && text.previousSibling) box.append(JOINER);
   for (const word of words) {
@@ -105,7 +108,7 @@ function loosen({ text, words }) {
       for (const letter of letters) {
         const part = document.createElement("pw-letter");
         part.textContent = letter;
-        part.style.width = `${word.widths[i]}px`;
+        part.style.width = `${word.widths[i] / zoom}px`;
         i += letter.length;
         word.node.append(part);
       }
@@ -204,7 +207,7 @@ export function jolt({ x, y, strength, colour, delayAt }) {
     moving.set(node, running + 1);
     node.animate(shake(force), { duration: LASTS, delay, composite: "add" })
       .onfinish = () => moving.set(node, moving.get(node) - 1);
-    if (own && !disguised.has(node) && Math.random() < 0.3 + force) disguise(node, box.width, delay);
+    if (own && !disguised.has(node) && Math.random() < 0.3 + force) disguise(node, box.width / zoomOf(node), delay);
     until = Math.max(until, performance.now() + delay + LASTS);
   }
   for (const { node, box } of flashes) {

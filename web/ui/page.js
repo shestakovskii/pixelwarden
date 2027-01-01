@@ -17,3 +17,8 @@ export async function decorate(name, start) {
     return null;
   }
 }
+
+/** The visitor is where he belongs, see the script in the head: one picture later also the chapter knows it. */
+export function showPage() {
+  requestAnimationFrame(() => requestAnimationFrame(() => delete document.documentElement.dataset.coming));
+}

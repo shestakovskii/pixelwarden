@@ -31,7 +31,7 @@ import { still } from "./ui/motion.js";
 import { notify } from "./ui/notices.js";
 import { keepAbove } from "./ui/strip.js";
 import { createLedgerLine } from "./ui/ledger-line.js";
-import { browserStorage, decorate } from "./ui/page.js";
+import { browserStorage, decorate, showPage } from "./ui/page.js";
 import { createChip, registeredHere } from "./ui/wallet/chip.js";
 import { createSample } from "./ui/wallet/sample.js";
 import { createPages } from "./ui/pages.js";
@@ -56,6 +56,7 @@ let showBackdrop = null;
 let pages = null;
 let running = 0; // live runs: the story and the rules may play at once
 let mood = "idle";
+let passing = 0; // the timer while he and the Earth change places between the first page and that of the network, see pass()
 let look = store.data; // his own, or that of the card of another warden that is open now
 
 const ELSEWHERE = ["earth", "dust", "stream", "veil"]; // pages without him
@@ -85,23 +86,23 @@ function plateSigns(signs, ms) {
   decode($("plate"), 420);
 }
 
-/** He comes back from the loose grains right where he belongs now, not from the place he had before. */
-function leap(isLoose) {
+/** He comes back from the loose grains, or from the other end of the page, right where he belongs now, not from the place he had before. */
+function leap(isLoose, isPassing) {
   const root = document.documentElement;
-  if (isLoose || !root.hasAttribute("data-loose")) return;
+  if (!isPassing && (isLoose || !root.hasAttribute("data-loose"))) return;
   $("warden").style.transition = "none";
   getComputedStyle($("warden")).translate; // the browser takes the new place over without a way to it
   requestAnimationFrame(() => ($("warden").style.transition = ""));
 }
 
-function tellWarden() {
+function tellWarden(isPassing = false) {
   const loose = !task() && ["dust", "stream", "veil"].includes(mood);
-  leap(loose);
+  leap(loose, isPassing);
   document.documentElement.toggleAttribute("data-loose", loose);
   warden?.setMood(mood);
   warden?.setTask(task());
   // Unless he is being dressed there. The profile may need the whole page for itself.
-  const away = his.isFull || (mood === "garden" && !task());
+  const away = his.isFull || (mood === "garden" && !task()) || Boolean(passing);
   document.documentElement.toggleAttribute("data-away", away);
   warden?.setAway(away);
   const earth = !task() && mood === "earth";
@@ -111,6 +112,17 @@ function tellWarden() {
   clearTimeout(plateTimer);
   setLetters($("plate"), nameOnPlate());
   decode($("plate"));
+}
+
+/** The first page and the Earth are far apart: the one fades out before the other is there, else both are seen at once. */
+function pass(from, to) {
+  clearTimeout(passing);
+  passing = 0;
+  if (still.matches || !warden?.hasPlanet || ![from, to].includes("hero") || ![from, to].includes("network")) return;
+  passing = setTimeout(() => {
+    passing = 0;
+    tellWarden(true);
+  }, 280); // a little more than #stage takes to fade, see styles/warden.css
 }
 
 function translatePage(map) {
@@ -145,7 +157,7 @@ const his = createHis({
     setLetters($("plate"), nameOnPlate());
     showBackdrop?.(store.data.backdrop);
   },
-  onDialog: tellWarden,
+  onDialog: () => tellWarden(),
 });
 onCase((kind) => warden?.react(kind));
 const wire = createWire();
@@ -227,6 +239,7 @@ pages = createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
     mood = chapter.dataset.mood;
+    pass(document.documentElement.dataset.chapter, chapter.id);
     document.documentElement.dataset.chapter = chapter.id;
     tellWarden();
     if (dir > 0) warden?.fallThrough();
@@ -235,6 +248,7 @@ pages = createPages({
   onPush: createSprouts($("sprouts")),
 });
 createOnward(pages);
+showPage();
 // An address that is none has no answer: its field says so.
 if (sent.has("contract")) pages.open($($("passport").childElementCount ? "check-answer" : "check-contract"));
 

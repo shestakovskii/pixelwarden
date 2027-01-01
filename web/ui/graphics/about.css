@@ -106,7 +106,7 @@
   margin: 0;
   font-family: "Pixelify Sans", system-ui, sans-serif;
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   color: var(--ink);
 }
@@ -140,7 +140,7 @@
 
 .g-about-check-lbl {
   margin: 0;
-  font-family: var(--pixel-font);
+  font-family: "Pixelify Sans", system-ui, sans-serif; /* as its title: there are no numbers in it */
   font-size: 24px;
   font-weight: 500;
   line-height: 1.15;

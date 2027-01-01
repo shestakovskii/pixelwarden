@@ -24,6 +24,14 @@
         } catch {
           // No profile yet: the blue of the page.
         }
+        // Somebody comes back to a page further down: nothing of the first one is seen before pages.js has put him there.
+        try {
+          const [id] = JSON.parse(sessionStorage.getItem("pixelwarden.place")) ?? [];
+          const { type } = performance.getEntriesByType("navigation")[0] ?? {};
+          if ((id && id !== "wallet" && ["reload", "back_forward"].includes(type)) || location.hash.length > 1) document.documentElement.dataset.coming = "";
+        } catch {
+          // No storage: it begins at the top.
+        }
       }
     </script>
     <link rel="stylesheet" href="./style.css" />

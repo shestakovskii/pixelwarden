@@ -5,7 +5,8 @@ html[data-chapter="hero"]:not(.is-profile) #backdrop {
   opacity: 0.22;
 }
 html[data-chapter="hero"]:not(.is-profile) #plate,
-html:is([data-loose], [data-away]) #plate {
+html:is([data-loose], [data-away]) #plate,
+html:not([data-warden]) #plate {
   opacity: 0;
 }
 @media (min-width: 861px) {
@@ -17,8 +18,15 @@ html:is([data-loose], [data-away]) #plate {
 [data-motion="on"] #warden {
   transition: translate 0.7s cubic-bezier(0.4, 0, 0.2, 1), top 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
-[data-motion="on"] :is(#backdrop, #plate) {
+[data-motion="on"] #backdrop {
   transition: opacity 0.6s;
+}
+/* The name comes after him and goes before him. */
+[data-motion="on"] #plate {
+  transition: opacity 0.35s 0.25s;
+}
+[data-motion="on"]:is([data-chapter="hero"]:not(.is-profile), [data-loose], [data-away], :not([data-warden])) #plate {
+  transition: opacity 0.1s;
 }
 .scroll-sign {
   display: grid;

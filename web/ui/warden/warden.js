@@ -223,7 +223,7 @@ export async function createWarden(container, {
     if (name !== "earth" && planet.held) dropPlanet(false);
     stage.classList.toggle("is-earth", name === "earth" && Boolean(view));
     // The Earth and the loose grains have their own way of coming and going.
-    if (name !== shape && !GONE.includes(name) && !GONE.includes(shape) && !still.matches) morph = performance.now();
+    if (name !== shape && !GONE.includes(name) && !GONE.includes(shape) && !still.matches && !appears) morph = performance.now();
     if (name === "earth" && shape !== "earth") planet.begin();
     shape = name;
     wake();
@@ -242,7 +242,7 @@ export async function createWarden(container, {
   const pokes = createPokes(onPoke); // and what comes of it
   let away = false; // he is not on this page
   let lately = MOODS.idle; // what he did when he was last seen: he fades out as he was
-  let appears = false; // he comes back on a page where he was not: there he is at once what he is there
+  let appears = true; // he is new here, or comes back on a page where he was not: there he is at once what he is there
   let awaySince = 0;
   let highest = 0; // see onTop
   let nextGlance = 0;
@@ -796,6 +796,7 @@ export async function createWarden(container, {
   dress();
   measure();
   if (clothes) prepareClothes();
+  document.documentElement.toggleAttribute("data-warden", true); // now there is somebody under the name plate
   return warden;
 
   /** One thing at a time while the page has nothing else to do. */

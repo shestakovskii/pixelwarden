@@ -1,22 +1,19 @@
 .g-faq {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   width: 100%;
 }
 
+/* Each on a plate of its own, so nothing behind it gets between the words. */
 .g-faq-item {
-  background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-  background-size: 100% 4px;
-  background-repeat: no-repeat;
-  background-position: bottom left;
+  border: 2px solid var(--line);
+  background: var(--surface);
 }
 
-.g-faq-item:first-child {
-  background-image:
-    repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px),
-    repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-  background-size: 100% 4px, 100% 4px;
-  background-position: top left, bottom left;
+.g-faq-item:hover,
+.g-faq-item[open] {
+  border-color: var(--blue);
 }
 
 .g-faq-q {
@@ -24,14 +21,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 20px 0;
+  padding: 14px 20px;
   cursor: pointer;
   list-style: none;
   font-family: var(--pixel-font);
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 500;
   line-height: 1.2;
   color: var(--ink);
+}
+
+.g-faq-item[open] .g-faq-q {
+  color: var(--say);
 }
 
 .g-faq-q::-webkit-details-marker {
@@ -63,12 +64,12 @@
 
 .g-faq-a {
   margin: 0;
-  padding: 0 44px 22px 0;
+  padding: 0 64px 16px 20px;
   font-family: var(--text-font);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--soft);
-  max-width: 68ch;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 86ch;
 }
 
 [data-motion="on"] .g-faq .g-faq-vert {
@@ -77,24 +78,28 @@
 
 /* A low window: all questions on one page. */
 @media (min-width: 861px) and (max-height: 700px) {
+  .g-faq {
+    gap: 5px;
+  }
   .g-faq-q {
-    padding: 14px 0;
-    font-size: 20px;
+    padding: 9px 18px;
+    font-size: 22px;
   }
   .g-faq-a {
-    padding-bottom: 14px;
+    padding: 0 60px 10px 18px;
+    font-size: 16px;
   }
 }
 
 @media (max-width: 860px) {
   .g-faq-q {
-    font-size: 19px;
-    padding: 16px 0;
-    gap: 16px;
+    font-size: 21px;
+    padding: 14px 14px;
+    gap: 14px;
   }
 
   .g-faq-a {
-    padding: 0 0 18px;
-    font-size: 15px;
+    padding: 0 14px 16px;
+    font-size: 16px;
   }
 }
