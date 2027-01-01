@@ -29,7 +29,8 @@ html[data-met][data-chapter="hero"]:not(.is-profile) #hero-back {
 html:not([data-met]) #stage {
   opacity: 0;
 }
-[data-motion="on"][data-met="now"] :is(#stage, #hero-back) {
+[data-motion="on"][data-met="now"]:not([data-away]) #stage,
+[data-motion="on"][data-met="now"] #hero-back {
   transition: opacity 0.6s, visibility 0.6s;
 }
 /* The canvas is larger than the shield, see ROOM in hero.js. */

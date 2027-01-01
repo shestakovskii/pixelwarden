@@ -47,7 +47,9 @@ import { createTransfers } from "./ui/transfers.js";
 import { createWays } from "./ui/ways.js";
 
 // Asked for now, so he is here sooner. Whether that fails is told where he starts, see startWarden().
-for (const part of [import("./ui/warden/warden.js"), import("./ui/warden/scene.js"), import("./ui/warden/clothes.js")]) part.catch(() => {});
+const early = [import("./ui/warden/warden.js")];
+if (window.WebGL2RenderingContext) early.push(import("./ui/warden/scene.js"), import("./ui/warden/clothes.js"));
+for (const part of early) part.catch(() => {});
 
 const testnet = new Testnet();
 const store = new ProfileStore(browserStorage());
@@ -259,6 +261,7 @@ const legal = createLegal({ onOpen: his.told });
 pages = createPages({
   // He changes while the page turns, not after it.
   onTurn: (chapter, dir) => {
+    if (document.documentElement.dataset.met) document.documentElement.dataset.met = ""; // whoever goes on at once sees the usual turn
     mood = chapter.dataset.mood;
     pass(document.documentElement.dataset.chapter, chapter.id);
     document.documentElement.dataset.chapter = chapter.id;
