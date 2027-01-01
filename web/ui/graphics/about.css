@@ -1,35 +1,59 @@
+/* Two equal halves with the line in the middle, in the same three rows: title by title, and what is missing by the numbers. */
 .g-about {
+  --half-gap: 44px;
+  --row-gap: 28px;
+  --half: calc(50cqw - var(--half-gap));
+  container-type: inline-size;
+  --pixel: "Pixelify Sans", system-ui, sans-serif;
   display: grid;
-  grid-template-columns: 572px minmax(0, 1fr);
-  gap: 64px;
-  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  row-gap: var(--row-gap);
   width: 100%;
-  max-width: 1240px;
   padding-top: 8px;
+  font-variant-ligatures: none; /* the "fi" of the pixel font reads as an A */
 }
 
-.g-about-numbers {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.g-about-numbers,
+.g-about-missing {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
   min-width: 0;
+}
+.g-about-numbers {
+  margin-right: var(--half-gap);
+}
+/* From one square to the next, in whole pixels, so that all squares are alike: 36 of them fill the width. */
+.g-about-numbers > * {
+  --step: min(16px, var(--half) / 35.75);
+}
+@supports (width: round(down, 9px, 1px)) {
+  .g-about-numbers > * {
+    --step: min(16px, round(down, var(--half) / 35.75, 1px));
+  }
 }
 
 .g-about-legend {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .g-about-key {
-  display: block;
-  flex: 0 0 12px;
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
-.g-about-legend-text {
-  font-family: var(--text-font);
-  font-size: 15px;
-  color: var(--soft);
+.g-about-legend-text,
+.g-about-missing-title {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
 .g-about-group {
@@ -42,24 +66,26 @@
 .g-about-head {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 14px;
 }
 
 .g-about-num {
-  font-family: var(--font);
-  font-size: 38px;
+  font-family: var(--font); /* as the number of the page: the 5 of the pixel font reads as an S */
+  font-size: 36px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--say);
 }
 
-.g-about-lbl {
-  font-family: var(--text-font);
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--soft);
+.g-about-lbl,
+.g-about-check-lbl {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
 .g-about-grid {
@@ -68,62 +94,57 @@
 }
 
 .g-about-grid-540 {
-  width: 572px;
-  max-width: 100%;
+  width: calc(35.75 * var(--step));
 }
 
 .g-about-grid-33 {
-  width: 172px;
-  max-width: 100%;
+  width: calc(10.75 * var(--step));
 }
 
 .g-about-grid-15 {
-  width: 76px;
-  max-width: 100%;
+  width: calc(4.75 * var(--step));
 }
 
+/* The second begins under the middle of the large field. */
 .g-about-pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 56px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: calc(18 * var(--step)) minmax(0, 1fr);
+}
+.g-about-pair .g-about-group {
+  justify-content: space-between;
+}
+.g-about-tests {
+  padding-right: 16px;
 }
 
 .g-about-missing {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding-left: 52px;
-  padding-top: 34px;
-  min-width: 0;
-  background-image: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 10px);
-  background-size: 4px 100%;
-  background-repeat: no-repeat;
-  background-position: left top;
-}
-
-.g-about-missing-title {
-  margin: 0;
-  font-family: "Pixelify Sans", system-ui, sans-serif;
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--ink);
+  padding-left: var(--half-gap);
+  background: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 10px) left top / 4px 100% no-repeat;
 }
 
 .g-about-checks {
-  list-style: none;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  list-style: none;
 }
 
 .g-about-check {
   display: flex;
   align-items: flex-start;
   gap: 18px;
+  padding-top: 13px; /* its words stand on the line of the number */
+}
+/* Halfway between the first and the last. */
+.g-about-check:nth-child(-n + 2) {
+  grid-area: 1 / 1;
+}
+.g-about-check:nth-child(2) {
+  align-self: end;
+  box-sizing: border-box;
+  height: calc(50% - var(--row-gap) / 2);
 }
 
 .g-about-wait {
@@ -136,15 +157,6 @@
 
 .g-about-check-copy {
   min-width: 0;
-}
-
-.g-about-check-lbl {
-  margin: 0;
-  font-family: "Pixelify Sans", system-ui, sans-serif; /* as its title: there are no numbers in it */
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--ink);
 }
 
 .g-about-check-sub {
@@ -168,43 +180,78 @@
   animation: g-about-pulse 2.6s steps(2, end) infinite;
 }
 
+/* A low window: all of it on one page, in every language. */
+@media (min-width: 1081px) and (max-height: 700px) {
+  .g-about {
+    --row-gap: 14px;
+  }
+
+  .g-about-lbl,
+  .g-about-check-lbl {
+    font-size: 19px;
+  }
+
+  .g-about-legend-text,
+  .g-about-missing-title {
+    font-size: 27px;
+  }
+}
+
 @media (max-width: 1080px) {
   .g-about {
-    grid-template-columns: 1fr;
-    gap: 36px;
+    --half: 100cqw;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 36px;
+  }
+
+  .g-about-numbers,
+  .g-about-missing {
+    grid-template-rows: none;
+    grid-row: auto;
+    gap: 28px;
+  }
+
+  .g-about-numbers {
+    margin-right: 0;
   }
 
   .g-about-missing {
     padding-left: 0;
-    padding-top: 28px;
-    background-image: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-    background-size: 100% 4px;
-    background-position: top left;
+    padding-top: 32px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 10px) left top / 100% 4px no-repeat;
+  }
+
+  .g-about-checks {
+    grid-template-rows: none;
+    grid-row: auto;
+    gap: 20px;
+  }
+
+  .g-about-check:nth-child(n) {
+    grid-area: auto;
+    height: auto;
+    padding-top: 0;
   }
 }
 
 @media (max-width: 620px) {
-  /* Keep 1 square identical across 540 (572px), 33 (172px = 30.07%), and 15 (76px = 13.29%) */
-  .g-about-grid-540 {
-    width: 100%;
-  }
-
-  .g-about-grid-33 {
-    width: 30.07%;
-    min-width: 96px;
-  }
-
-  .g-about-grid-15 {
-    width: 13.29%;
-    min-width: 42px;
-  }
-
-  .g-about-pair {
-    flex-direction: column;
-    gap: 24px;
+  .g-about-legend-text,
+  .g-about-missing-title {
+    font-size: 25px;
   }
 
   .g-about-num {
     font-size: 32px;
+  }
+
+  .g-about-lbl,
+  .g-about-check-lbl {
+    font-size: 20px;
+  }
+
+  .g-about-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 }
