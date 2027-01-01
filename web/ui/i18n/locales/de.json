@@ -798,6 +798,7 @@
   "rights.status.Unchanged": "Code wie von dir freigegeben.",
   "rights.status.NextAccepted": "Die akzeptierte nächste Version.",
   "rights.status.Changed": "Code wurde getauscht.",
+  "rights.status.Unknown": "Sein Code war nicht lesbar.",
   "rights.status.Account": "Ein Konto, kein Vertrag.",
   "rights.close": "Schließen",
   "rights.closed": "Geschlossen. Er kann nichts mehr nehmen.",

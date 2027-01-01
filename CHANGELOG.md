@@ -4,7 +4,7 @@
 
 ## 0.0.9 (1 January 2027)
 
-The page only, the contract is the same:
+The page, and two refusals of `npm run pay`. The contract is the same:
 
 - A new look: every page is one slide that fits in the window, most with a drawing that explains it, a new text font, and
   menus in the middle of the header. The first page has only the warden and a shield of three lines. It falls apart
@@ -19,6 +19,7 @@ The page only, the contract is the same:
   on plates of their own, and the letters of the large drawings move with all others when you press many times.
 - The first page shows the warden and his shield at the same moment. The card of the wallet turns to a pointer that rests, too.
 - If your system asks for less movement, the page stands still from the start. The button in the header still decides.
+- `npm run pay` offers no command to approve code that was swapped, and a payment does not open limits that have come to an end.
 - For whoever reads the code: ESLint with no findings, also at every push, and the styles in a file for each part of the
   page instead of one of 4,500 lines. The panel for trying looks, the looks nobody chose and 53 texts that were never
   shown are gone.

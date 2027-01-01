@@ -9,7 +9,7 @@ import { tell, trouble } from "./words.js";
 const EXAMPLE = 400_000_000n; // 40 XLM
 const DAY = 17_280; // ledgers, one in about 5 seconds
 const worth = ({ amount, decimals, symbol }) => `${formatAmount(amount, decimals)} ${symbol}`;
-const STATES = ["Unchanged", "NextAccepted", "Changed", "Account"];
+const STATES = ["Unchanged", "NextAccepted", "Changed", "Unknown", "Account"];
 
 /** openShop: gives a demo shop for the example. onClosed(): a right is gone. */
 export function createRightsView({ session, overview, openShop, onClosed }) {

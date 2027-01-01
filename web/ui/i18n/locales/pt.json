@@ -798,6 +798,7 @@
   "rights.status.Unchanged": "O mesmo código que autorizou.",
   "rights.status.NextAccepted": "A próxima versão que aceitou.",
   "rights.status.Changed": "O código foi trocado.",
+  "rights.status.Unknown": "Não foi possível ler o seu código.",
   "rights.status.Account": "Uma conta, não um contrato.",
   "rights.close": "Fechar",
   "rights.closed": "Fechada. Já não pode tirar nada.",

@@ -256,8 +256,8 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
     const watch = element("button", t(watched ? "check.saved" : "check.save"), { type: "button" });
     watch.disabled = watched;
     watch.addEventListener("click", () => {
-      // The payer approved other code: he must not hear "Same code" about the one that replaced it.
-      store.watch(passport.contractId, passport.wasmHash, approval?.accepted ?? undefined);
+      // The payer approved other code: he must not hear "Same code" about the one that replaced it. A stranger's approval is not his.
+      store.watch(passport.contractId, passport.wasmHash, shown.from ? undefined : (approval?.accepted ?? undefined));
       onWatch();
     });
     const trial = element("a", t("check.trial"), { class: "quiet", href: `./wallet.html?contract=${passport.contractId}#pay` });

@@ -798,6 +798,7 @@
   "rights.status.Unchanged": "Same code as you approved.",
   "rights.status.NextAccepted": "The next version you accepted.",
   "rights.status.Changed": "Its code was swapped.",
+  "rights.status.Unknown": "Its code could not be read.",
   "rights.status.Account": "An account, not a contract.",
   "rights.close": "Close",
   "rights.closed": "Closed. It can take nothing now.",

@@ -41,6 +41,7 @@ test("nothing is paid before the whole hash was approved, and again after a swap
   await shop.swap();
   assert.equal(await pay({ amount: "5" }), REFUSED);
   assert.match(said.join("\n"), /REFUSED: CodeChanged/);
+  assert.doesNotMatch(said.join("\n"), /--approve/); // no ready command for code that was swapped
   assert.equal(await received(), 5n * UNITS);
 });
 
@@ -113,6 +114,17 @@ test("an end time that has passed does not stand in the way of new limits, and t
   await pay({ perPayment: "3" });
   assert.equal(network.limits.get(shop.address).until, ahead);
   assert.doesNotMatch(said.join("\n"), /end time/);
+});
+
+test("new limits and a payment in one command do not open limits that have come to an end", async () => {
+  const over = { token: XLM, per_payment: 5n * UNITS, per_day: 8n * UNITS, until: 9n };
+  const { network, shop, pay, said, received } = await begin();
+  await pay({ approve: "aa".repeat(32) });
+  network.limits.set(shop.address, over);
+  assert.equal(await pay({ amount: "1", perDay: "20" }), REFUSED);
+  assert.match(said.join("\n"), /REFUSED: Expired/);
+  assert.deepEqual(network.limits.get(shop.address), over);
+  assert.equal(await received(), 0n);
 });
 
 test("whoever does not agree to lose the end time signs nothing", async () => {

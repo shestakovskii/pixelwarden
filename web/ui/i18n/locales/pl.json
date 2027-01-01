@@ -798,6 +798,7 @@
   "rights.status.Unchanged": "Ten sam zatwierdzony kod.",
   "rights.status.NextAccepted": "Zaakceptowana następna wersja.",
   "rights.status.Changed": "Jego kod podmieniono.",
+  "rights.status.Unknown": "Nie udało się odczytać jego kodu.",
   "rights.status.Account": "Konto, nie kontrakt.",
   "rights.close": "Zamknij",
   "rights.closed": "Zamknięte. Nic już nie może zabrać.",
