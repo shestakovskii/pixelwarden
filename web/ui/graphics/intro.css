@@ -159,13 +159,22 @@
   41% { translate: 3px; filter: drop-shadow(0 0 10px var(--danger)); }
 }
 .g-scene-cases {
+  --square: clamp(34px, 5svh, 48px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 12px clamp(16px, 3vw, 44px);
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* Both alike, and on one line with the squares between them. */
+.g-scene-cases > .g-pick {
+  box-sizing: border-box;
+  min-width: 190px;
+  min-height: 0;
+  height: var(--square);
+  padding-block: 0;
 }
 .g-scene-cases > .g-pick:first-of-type {
   justify-self: end;
@@ -182,7 +191,7 @@
   gap: 4px 10px;
 }
 .g-scene-check > svg {
-  width: clamp(30px, 5svh, 48px);
+  width: var(--square);
 }
 .g-scene-check > svg:nth-of-type(1) { grid-area: 1 / 1; }
 .g-scene-check > svg:is(:nth-of-type(2), :nth-of-type(3)) { grid-area: 1 / 2; }
@@ -225,7 +234,10 @@
   }
   .g-scene-cases > .g-pick.g-pick {
     justify-self: stretch;
-    padding-inline: 10px;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 10px;
     font-size: 15px;
   }
   .g-scene-check {

@@ -64,26 +64,29 @@ function sparks({ dot }, x, y, share, tone, count = 14, wide = 1) {
 }
 
 /** Where coin number i is after this share of its way: { x, y, angle, speed }. */
-function flight(i, own, { wide, middle, wall }, passes) {
+function flight(i, own, { wide, middle, wall, half }, passes) {
+  // All of it is still behind the picture of the payer when it sets out.
+  const along = (share, end) => share * (end + half) - half;
   if (passes) {
-    const x = thrown(own) * wide;
+    const x = along(thrown(own), wide);
     return { x, y: middle + Math.sin(own * Math.PI) * HIGH[i], angle: own * TURNS * 2 * Math.PI, speed: Math.cos(own * 2 * Math.PI) };
   }
   if (own < HIT) {
     const share = own / HIT;
-    return { x: wall * share ** 1.4, y: middle + Math.sin(share * Math.PI) * HIGH[i] * 0.6, angle: share * TURNS * 2 * Math.PI, speed: share };
+    return { x: along(share ** 1.4, wall), y: middle + Math.sin(share * Math.PI) * HIGH[i] * 0.6, angle: share * TURNS * 2 * Math.PI, speed: share };
   }
   // Off the shield and home in three hops, each lower than the one before.
   const share = (own - HIT) / (1 - HIT);
   const hop = Math.abs(Math.sin(share * Math.PI * 3)) * (1 - share) * (11 + (i % 3) * 2);
-  return { x: wall * (1 - smooth(share)), y: middle + 5 * smooth(share) - hop, angle: -share * TURNS * 3 * Math.PI, speed: 0 };
+  return { x: along(1 - smooth(share), wall), y: middle + 5 * smooth(share) - hop, angle: -share * TURNS * 3 * Math.PI, speed: 0 };
 }
 
 /** One moment. way: 0 to 1 until the outcome is known; after: the same for what follows. Gives back how many coins have got there. */
 function draw(board, rows, { way, after, passes }) {
   const { wide, middle, picture, dot, tone } = board;
   const gap = wide / 2 - 9; // where the line is broken
-  const place = { wide, middle, wall: gap - rows[0].length / 2 };
+  const half = rows[0].length / 2;
+  const place = { wide, middle, wall: gap - half, half };
   let there = 0;
   const total = way + (after * AFTER) / WAY;
   for (let i = 0; i < COUNT; i++) {
@@ -194,8 +197,12 @@ export function createMoney() {
         const time = Math.max(at - start, 0);
         context.clearRect(0, 0, canvas.width, canvas.height);
         const there = draw(now.place, rows, { way: clamp(time / WAY), after: clamp((time - WAY) / AFTER), passes });
-        // Each coin that arrives gives the picture of the shop a small push.
-        if (passes && there > landed) shop.animate([{ translate: "0" }, { translate: "5px 0" }, { translate: "0" }], { duration: 170, easing: "steps(4)" });
+        // Each coin that arrives gives the picture of the shop a small push, and the mouth at its edge goes with it.
+        if (passes && there > landed) {
+          const push = (node, high, more) => node.animate(["0", "5px", "0"].map((far) => ({ translate: `${far} ${high}` })), { duration: 170, easing: "steps(4)", ...more });
+          push(shop, "0");
+          push(beam, "-50%", { pseudoElement: "::after" });
+        }
         landed = there;
         // A payment that is refused is over in the middle of the way.
         if (time > (passes ? WAY : WAY * 0.62)) say(ENDS[end]);

@@ -34,7 +34,8 @@ const HEART = [0, -34, 14]; // the middle of his chest
 const CHEST = { side: 27, top: -22, low: -60 }; // ...and shoulders
 const CONTROLS = "a, button, input, textarea, summary, label, [role=button], [role=tab], dialog, .panel, #notices, #map";
 const WORD = "warden";
-const TAPS = 5;
+const TAPS = 20; // touches of him until the secret...
+const TAP_GAP = 1500; // ...and ms from one to the next that still belong together
 const QUICK = 10; // ms between two pictures of him at least: more than 60 to 80 a second nobody sees...
 const CALM = 28; // ...and while he only breathes, 30 are enough
 const CALM_AFTER = 3000; // ms without a pointer, a key or a scroll
@@ -525,7 +526,7 @@ export async function createWarden(container, {
     if (event.pointerType === "touch") press(event);
   }, { passive: true });
 
-  let taps = [];
+  let taps = { count: 0, time: 0 };
   function tapAt(x, y) {
     const area = headArea();
     const dx = (x - area.x) / area.radius;
@@ -533,10 +534,10 @@ export async function createWarden(container, {
     if (Math.hypot(dx, dy / 1.25) > 1 || GONE.includes(moodName())) return;
     if (!hasSecret()) return;
     const time = performance.now();
-    taps = [...taps.filter((tap) => time - tap < 3000), time];
-    onTaps(TAPS - taps.length);
-    if (taps.length < TAPS) return;
-    taps = [];
+    taps = { count: time - taps.time < TAP_GAP ? taps.count + 1 : 1, time };
+    onTaps(TAPS - taps.count);
+    if (taps.count < TAPS) return;
+    taps.count = 0;
     onSecret?.();
   }
 

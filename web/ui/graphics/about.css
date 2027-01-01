@@ -123,8 +123,9 @@
 }
 
 .g-about-checks {
-  display: grid;
-  grid-template-rows: subgrid;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
   grid-row: span 2;
   margin: 0;
   padding: 0;
@@ -135,16 +136,9 @@
   display: flex;
   align-items: flex-start;
   gap: 18px;
+}
+.g-about-check:first-child {
   padding-top: 13px; /* its words stand on the line of the number */
-}
-/* Halfway between the first and the last. */
-.g-about-check:nth-child(-n + 2) {
-  grid-area: 1 / 1;
-}
-.g-about-check:nth-child(2) {
-  align-self: end;
-  box-sizing: border-box;
-  height: calc(50% - var(--row-gap) / 2);
 }
 
 .g-about-wait {
@@ -223,14 +217,10 @@
   }
 
   .g-about-checks {
-    grid-template-rows: none;
-    grid-row: auto;
     gap: 20px;
   }
 
-  .g-about-check:nth-child(n) {
-    grid-area: auto;
-    height: auto;
+  .g-about-check:first-child {
     padding-top: 0;
   }
 }

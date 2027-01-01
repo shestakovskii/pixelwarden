@@ -4,6 +4,7 @@ from base import *
 # --- Hats ----------------------------------------------------------------
 skull = grow(cranium, 3) | grow(head, 2)  # no top of the head shows through a hat
 cap = skull & hat_line
+cover = (grow(cranium, 1.8) | grow(head, 1.6)) & hat_line  # the least a hat has to have all over his head
 brim_y = np.round(12.4 - (x / 13) ** 2 * 2.6 - np.clip(z - 18, 0, 20) * 0.12)
 brim = ((x / 14) ** 2 + ((z - 13) / 15) ** 2 <= 1) & (z > 9) & ((y == brim_y) | (y == brim_y + 1))
 cap_badge = grow(cap, 1) & (np.abs(x) + np.abs(y - 17) <= 3) & (z > 8)
@@ -14,7 +15,7 @@ cap_tone[brim | button] = T["hatBand"]
 cap_tone[cap_badge] = T["badge"]
 
 crown = ((x / (15.4 + np.clip(y - 26, 0, 20) * 0.14)) ** 2 + ((z + 1) / 17) ** 2 <= 1) & hat_line & (y <= 38)
-crown |= grow(cranium, 1.8) & hat_line & (y < 20)
+crown |= cover
 wide = (x / 23) ** 2 + ((z + 1) / 23) ** 2
 top_brim_y = np.round(10 + 0.18 * z + np.clip(ax - 17, 0, 9) * 0.45)
 top_brim = (wide <= 1) & ((y == top_brim_y) | (y == top_brim_y + 1))
@@ -57,7 +58,7 @@ bend = 9 * rise ** 2.2
 radius = 17.6 * (1 - rise) ** 0.85 + 0.6
 folds = 0.8 * np.sin(y * 0.9 + x * 0.12)
 cone = ((x - bend) ** 2 + ((z + 1) * 0.94) ** 2 <= np.clip(radius + folds, 0, 99) ** 2) & hat_line & (y <= 46)
-cone |= grow(cranium, 1.8) & hat_line & (y < 18)
+cone |= cover
 wizard = cone | ((wide <= 1.18) & ((y == top_brim_y) | (y == top_brim_y + 1)))
 wizard_tone = np.full(x.shape, T["scarf"])
 wizard_tone[cone & (y <= 15 + 0.18 * z)] = T["gold"]
@@ -80,7 +81,7 @@ phones_tone[glow] = T["badge"]
 
 # A bucket hat: soft, with a brim that hangs down.
 far = np.sqrt(x ** 2 + ((z + 1) * 0.95) ** 2)
-bucket_top = (far <= 17.4 - np.clip(y - 13, 0, 20) * 0.16) & hat_line & (y <= 25) | (grow(cranium, 1.8) & hat_line & (y < 24))
+bucket_top = (far <= 17.4 - np.clip(y - 13, 0, 20) * 0.16) & hat_line & (y <= 25) | cover
 bucket_brim = (far >= 15) & (far <= 24) & (np.abs(y - 14 + (far - 16) * 0.85 - 0.18 * z) <= 1.1)
 bucket = bucket_top | bucket_brim
 bucket_tone = painted("scarf", (bucket_brim & (far > 22.4), "scarfStripe"), (bucket_top & (np.abs(y - 16 - 0.18 * z) <= 0.6), "scarfStripe"),
@@ -90,7 +91,7 @@ bucket_tone = painted("scarf", (bucket_brim & (far > 22.4), "scarfStripe"), (buc
 pinch = 33 - 6 * np.exp(-(x / 4.5) ** 2) - 0.10 * np.clip(-z, 0, 20)
 narrow = np.clip(y - 18, 0, 20)
 cowboy_top = ((x / (15.6 - narrow * 0.22)) ** 2 + ((z + 1) / (17 - narrow * 0.12)) ** 2 <= 1) & hat_line & (y <= pinch)
-cowboy_top |= grow(cranium, 1.8) & hat_line & (y < 20)
+cowboy_top |= cover
 curl = np.round(10 + 0.10 * z + np.clip(ax - 15, 0, 14) ** 1.75 * 0.16)
 cowboy_brim = ((x / 28) ** 2 + ((z + 1) / 25) ** 2 <= 1) & (y >= curl) & (y <= curl + 1 + (ax > 21))
 cowboy = cowboy_top | cowboy_brim
@@ -114,7 +115,7 @@ chef = chef_band | puff
 chef_tone = painted("shirt", (chef_band & (np.round(angle * 10) % 4 == 0), "metal"), (chef_band & (y <= 12.6 + 0.2 * z), "badge"))
 
 # A hat for the New Year.
-santa_cone = grow(cranium, 2.4) & hat_line
+santa_cone = (grow(cranium, 2.4) & hat_line) | cover
 for a, b, r0, r1 in (((0, 16, -1), (4, 28, -1), 15, 9), ((4, 28, -1), (14, 34, 0), 9, 5), ((14, 34, 0), (23, 26, 2), 5, 2.6)):
     santa_cone |= rod(a, b, r0, r1) & hat_line
 fluff = noise > 0.35
@@ -137,7 +138,7 @@ horns = np.zeros(x.shape, bool)
 for a, b, r0, r1 in (((16, 16, -1), (25, 19, -1), 4, 3.4), ((25, 19, -1), (29, 27, -1), 3.4, 2.2), ((29, 27, -1), (28, 35, -1), 2.2, 0.7)):
     horns |= rod(a, b, r0, r1, mirror=True)
 cuffs = rod((16, 16, -1), (19, 17, -1), 4.9, 4.7, mirror=True)
-viking = (grow(cranium, 2.8) & hat_line) | helmet_band | rivets | horns | cuffs
+viking = (grow(cranium, 2.8) & hat_line) | cover | helmet_band | rivets | horns | cuffs
 viking_tone = painted("metal", (horns, "shirt"), (cuffs | helmet_band, "gold"), (rivets, "badge"))
 
 # Ears on a band.
