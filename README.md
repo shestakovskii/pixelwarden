@@ -1,80 +1,56 @@
-# PixelWarden
+<h1 align="center">PixelWarden</h1>
+
+<p align="center"><b>Approve a Stellar contract once. If its code changes behind the same address, PixelWarden refuses your payment.</b></p>
+
+<p align="center">
+  <a href="https://shestakovskii.github.io/pixelwarden/"><b>Open the page</b></a> ·
+  <a href="https://shestakovskii.github.io/pixelwarden/wallet.html"><b>Try to trick it</b></a> ·
+  <a href="JUDGES.md"><b>Check every claim in five minutes</b></a>
+</p>
 
 [![Tests](https://github.com/shestakovskii/pixelwarden/actions/workflows/tests.yml/badge.svg)](https://github.com/shestakovskii/pixelwarden/actions/workflows/tests.yml) [![Ledger check](https://github.com/shestakovskii/pixelwarden/actions/workflows/ledger.yml/badge.svg)](https://github.com/shestakovskii/pixelwarden/actions/workflows/ledger.yml)
 
-**Approve a Stellar contract once. If its code changes behind the same address, PixelWarden refuses your payment.**
+![The page: the shop runs swapped code, so PixelWarden stops the coin and 5 XLM stay with you, under the words "They swapped the code. Your money stayed put."](docs/page.png)
 
-You look at a contract once and then pay its address for months. On Stellar, the admin of an upgradeable
-contract can replace its code on any day while the address stays the same. The people who pay into it are
-not asked and usually do not notice.
+## Why
+
+You look at a contract once and then pay its address for months. On Stellar, the admin of an upgradeable contract can
+replace its code on any day while the address stays the same. Nobody asks the people who pay into it.
 
 PixelWarden is a small contract that remembers which code you approved. Every transfer or call you send through it
-compares the code first, inside the same transaction, and fails if the code is different: your money stays with you, even
-if you signed the payment before the swap. PixelWarden has no admin, cannot be upgraded and never holds tokens. In the
-code it is called `tripwire`.
+compares the code first, inside the same transaction. If the code is different, the payment fails and your money stays
+with you, even if you signed it before the swap.
 
-It is for people and scripts that pay the same contract again and again without controlling it: a shop, an
-escrow, a vault. It works with ordinary accounts, and the receiving contract does not have to cooperate.
+- **No admin, no upgrades.** Nobody can replace PixelWarden itself, and it never holds tokens.
+- **For ordinary accounts.** The contract you pay does not have to cooperate.
+- **For repeated payments** to something you do not control: a shop, an escrow, a vault.
 
 Testnet prototype, not audited. Built for Stellar Hacks: Full Orbit, December 2026. Everything here was made after the
-hackathon opened on 14 December; there is no earlier version of it. Libraries and data of others are listed under
-[Credits](#credits).
-
-**[Open the page](https://shestakovskii.github.io/pixelwarden/)**, scroll down once, press "See it live, free", then
-"Run it live on testnet": about a minute, no wallet.
-Then open **Wallet** in its header, register a practice wallet there and try to get at its money yourself.
-In a hurry? [JUDGES.md](JUDGES.md) says how to check every claim in five minutes.
-
-![The page: a coin on its way from you through PixelWarden to a shop, under the words "They swapped the code. Your money stayed put."](docs/page.png)
+hackathon opened on 14 December; there is no earlier version of it.
 
 **The same 5 XLM after the swap: kept with PixelWarden, gone without it.**
 
 ![The recorded run: the payment after the swap is refused](docs/refused.png)
 
-## How to run
+## What it can do
 
-It takes about five minutes. You need Node 22.12 or newer. No wallet, no keys, no Rust.
+| Feature | What it does | Try it |
+|---|---|---|
+| **Guarded payments** | A transfer goes through only while the contract runs the code you approved | [Run it live](https://shestakovskii.github.io/pixelwarden/#story), no wallet |
+| **Guarded calls** | The same check before a call, for example a deposit into a vault | `npm run demo:vault` |
+| **Your own limits** | The most in one payment and in one day, one token, an end time | [Your own rules](https://shestakovskii.github.io/pixelwarden/#rules) |
+| **Announced updates** | Accept the next version in advance, so that a planned update does not stop payments | `npm run demo:rules` |
+| **Check a contract** | Which code runs at an address, who seems able to replace it, what a swap changed | [Check a contract](https://shestakovskii.github.io/pixelwarden/#check-contract) |
+| **Wallet** | Approve and pay any testnet contract, with a practice wallet or your own (Varial, Albedo) | [Wallet](https://shestakovskii.github.io/pixelwarden/wallet.html) |
+| **Trick it yourself** | Seven ways to get at your money, and one of your own, played against the deployed contract | [Wallet](https://shestakovskii.github.io/pixelwarden/wallet.html), after registering |
+| **Who can still take?** | Finds open rights to take your coins and closes them | [Wallet](https://shestakovskii.github.io/pixelwarden/wallet.html), last page |
+| **Warden** | Watches contracts while the page is open and raises an alarm when code changes | The round picture in the header |
+| **Terminal, AI agents, webhook** | Pay with one command, let an agent pay within a daily limit, get told about a swap | [Pay through it](#pay-through-it) |
 
-```sh
-npm ci
-npm run verify   # compares the records below with the ledger, sends nothing
-npm run demo     # plays the whole story
-```
+![The dashboard of a wallet: one approved contract runs swapped code now](docs/wallet.png)
 
-The demo creates throwaway testnet accounts and takes about a minute. Every transaction is
-printed with a link. You should see:
-
-1. A payer approves a shop contract and pays it 5 XLM. The payment arrives.
-2. The shop's admin swaps the code.
-3. A payment that was signed before the swap reaches the ledger and **fails** with `CodeChanged`.
-   A new payment is refused before it is sent. The shop's balance does not change.
-4. The same 5 XLM sent without PixelWarden go through to the swapped code.
-5. The payer approves the new code, and payments work again.
-
-The script checks balances and the exact error code, and stops with an error if anything differs.
-
-Some contracts, such as vaults, credit only money that comes through their own function. The second
-script makes a guarded deposit into a demo vault, swaps the vault's code and shows that the next
-deposit is refused:
-
-```sh
-npm run demo:vault
-```
-
-The third one shows the payer's own rules: a limit for one payment and one for a day, and the next
-version of the code accepted before it is there, so that an announced update does not stop payments:
-
-```sh
-npm run demo:rules
-```
-
-The first story also runs in the browser:
-
-```sh
-npm run web    # then open the address it prints
-```
-
-The page can also
+<details>
+<summary><b>Everything the page can do, in detail</b></summary>
 
 - **check any testnet contract**: which code runs there now, and whether it is the code a payer approved;
 - **look at contracts of the public network**, read only: who seems able to replace the code of Blend, Soroswap or
@@ -103,15 +79,63 @@ The page can also
   stays in that browser. To take it to another one, save the profile as a picture and load it there: the data is
   inside the PNG, with a checksum against damage. The checksum does not prove who made the picture.
 
-![The dashboard of a wallet: one approved contract runs swapped code now](docs/wallet.png)
-
-![A payment over the payer's own limit: the page marks the sixth question, the one that refused it](docs/decides.png)
-
 The passport of a contract also shows whether its code can be replaced at all, who seems to be able to ask for it (a hint
 from the names in its storage, not a proof), and earlier changes of code as far as the server remembers them (about a
 week).
 
+![A payment over the payer's own limit: the page marks the sixth question, the one that refused it](docs/decides.png)
+
 ![The profile, filled with example data: two watched contracts, one with changed code](docs/profile.png)
+
+</details>
+
+## How to run
+
+It takes about five minutes. You need Node 22.12 or newer. No wallet, no keys, no Rust.
+
+```sh
+npm ci
+npm run verify   # compares the records below with the ledger, sends nothing
+npm run demo     # plays the whole story
+```
+
+The demo creates throwaway testnet accounts and takes about a minute. Every transaction is
+printed with a link. You should see:
+
+1. A payer approves a shop contract and pays it 5 XLM. The payment arrives.
+2. The shop's admin swaps the code.
+3. A payment that was signed before the swap reaches the ledger and **fails** with `CodeChanged`.
+   A new payment is refused before it is sent. The shop's balance does not change.
+4. The same 5 XLM sent without PixelWarden go through to the swapped code.
+5. The payer approves the new code, and payments work again.
+
+The script checks balances and the exact error code, and stops with an error if anything differs.
+
+<details>
+<summary><b>Two more demos: a vault, and your own rules</b></summary>
+
+Some contracts, such as vaults, credit only money that comes through their own function. The second
+script makes a guarded deposit into a demo vault, swaps the vault's code and shows that the next
+deposit is refused:
+
+```sh
+npm run demo:vault
+```
+
+The third one shows the payer's own rules: a limit for one payment and one for a day, and the next
+version of the code accepted before it is there, so that an announced update does not stop payments:
+
+```sh
+npm run demo:rules
+```
+
+The first story also runs in the browser:
+
+```sh
+npm run web    # then open the address it prints
+```
+
+</details>
 
 ## On testnet
 
@@ -141,6 +165,11 @@ The current hash comes from `Address::executable()` (CAP-68), so the network ans
 a contract takes its code from another contract by reference (CAP-85), the resolved hash is compared,
 so a change made for a whole fleet at once is caught too. There is a test for this.
 
+In the code the contract is called `tripwire`.
+
+<details>
+<summary><b>The functions of the contract</b></summary>
+
 | Function | What it does |
 |---|---|
 | `approve(owner, target, reviewed_hash)` | Stores the code hash the payer reviewed. Refuses if the contract runs anything else at that moment. |
@@ -153,7 +182,12 @@ so a change made for a whole fleet at once is caught too. There is a test for th
 | `terms(owner, target)` | Returns the limits, what counts against today's limit, and the next version. Free to call. |
 | `revoke(owner, target)` | Forgets the approval, its limits and the next version. |
 
+</details>
+
 ### What its errors mean
+
+<details>
+<summary><b>All 14 errors, and what to do</b></summary>
 
 A payment is asked these questions in this order, and the first no refuses it: is the amount above zero (5), is the
 contract approved (1), does it run the approved code or an accepted next version (2, 11), and, if you set limits, is their
@@ -176,6 +210,8 @@ other errors come from approving, setting limits and guarded calls.
 | 12 | `InvalidLimits` | A limit is zero or less, or its end time has passed. | Enter limits above zero and an end time in the future. |
 | 13 | `NoNext` | No next version was accepted in advance. | Nothing to do: there is no version to take back. |
 | 14 | `AllowanceGrew` | The call tried to let the contract take more later. | Do not repeat it. The contract wanted the right to take more later: ask its owner why. |
+
+</details>
 
 ### Pay through it
 
@@ -207,7 +243,8 @@ npm run pay -- <contract you pay> --per-payment 5 --per-day 20
 
 "Check a contract" on the page has a button that copies the command which approves the code it shows.
 
-### Let an AI agent pay
+<details>
+<summary><b>Let an AI agent pay</b></summary>
 
 `npm run agent` is an [MCP](https://modelcontextprotocol.io) server on standard input and output, with three tools: `look`,
 `check` and `pay`. It uses the test wallet of `npm run pay`. No tool approves code or sets limits: a person does that, and
@@ -220,7 +257,10 @@ an agent pays only a contract with a daily limit. Every answer is searched for t
 What this does not stop: an agent that may also read files or run commands on the same computer can read the key in `.env`
 and do with it whatever you can. Give it only these three tools, or run the server under another user.
 
-### Get told about a swap
+</details>
+
+<details>
+<summary><b>Get told about a swap</b></summary>
 
 ```sh
 npm run watch -- <contract id> --webhook https://your-webhook
@@ -229,15 +269,24 @@ npm run watch -- <contract id> --webhook https://your-webhook
 The watcher asks for the hash every 10 seconds, prints a line when it changes and posts JSON to the
 webhook. If the webhook fails, it tries again on the next round. It remembers hashes only while it runs.
 
+</details>
+
 ## Limits
 
 Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.md). What is not protected:
 
 - Only transfers and calls sent through PixelWarden are protected. A direct one is not checked.
-- Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
-  both runs with throwaway accounts. "Wallet" pays with your wallet, but has no guarded calls.
 - "Wallet" pays in XLM and on testnet only. The key of a practice wallet lies unprotected in the storage of that
   browser. Our tests of Varial and Albedo use stand-ins for them.
+- The same hash does not mean the code is safe, and says nothing about the contract's stored data. An
+  admin can still change settings that the approved code allows.
+- Nobody outside this project uses it yet.
+
+<details>
+<summary><b>All other limits</b></summary>
+
+- Guarded calls work in the contract, in `npm run demo:vault` and in the live run "Your own rules" of the page. The page plays
+  both runs with throwaway accounts. "Wallet" pays with your wallet, but has no guarded calls.
 - A day of a limit begins with its first payment and ends 24 hours later. Two payments around its end can
   together be more than the limit.
 - With limits, a guarded call is measured by the payer's balance of the named token, and may not raise the
@@ -254,8 +303,6 @@ Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.
   page, so an older approval may be missing. It looks at 24 contracts, shows eight and counts the others.
 - Anyone can make PixelWarden call a target they approved. Never send tokens to PixelWarden itself or
   give it rights in another contract.
-- The same hash does not mean the code is safe, and says nothing about the contract's stored data. An
-  admin can still change settings that the approved code allows.
 - The hash is read during your transfer. If the target itself is higher up in the same call, it can
   still change its code after the check. Start guarded transfers from your own account.
 - The token contract is not checked. PixelWarden looks only at the receiver.
@@ -263,7 +310,6 @@ Which attack is stopped by what, and where the keys are: [SECURITY.md](SECURITY.
   signature.
 - An approval is kept for about 120 days after it was last used. After that the network archives it,
   and the next transaction has to restore it.
-- Nobody outside this project uses it yet.
 
 About the page:
 
@@ -277,6 +323,8 @@ About the page:
   on testnet. Your region is guessed from the browser's time zone, which stays in the browser.
 - The page has six languages. The translations were made by AI, and native speakers have not checked them.
 
+</details>
+
 ### Before real money
 
 - An audit by somebody from outside.
@@ -284,6 +332,9 @@ About the page:
 - Trials with vaults and shops that are not our own.
 
 ## Similar work
+
+<details>
+<summary><b>Other projects that care about the code behind an address</b></summary>
 
 Others, most of them built in the same weeks, also care about the code behind an address:
 
@@ -300,6 +351,8 @@ Others, most of them built in the same weeks, also care about the code behind an
 
 PixelWarden keeps a standing approval for someone with an ordinary account: approve the code once, and every
 later payment is compared with it until you approve another. No code was taken from these projects.
+
+</details>
 
 ## Develop
 
@@ -326,6 +379,9 @@ npm run deploy                             # puts a new contract on testnet, upd
 
 ## Credits
 
+<details>
+<summary><b>Libraries, fonts and data of others, with their licenses</b></summary>
+
 | What | License |
 |---|---|
 | [soroban-sdk](https://github.com/stellar/rs-soroban-sdk), [stellar-sdk](https://github.com/stellar/js-stellar-sdk) | Apache-2.0 |
@@ -348,6 +404,10 @@ The full license texts are published with the page: [third-party.txt](web/public
 
 The figure, its clothes and the page design were made for this project. The code, texts and
 translations were written with Claude (Anthropic), directed by the author.
+
+</details>
+
+The code, texts and translations were written with Claude (Anthropic), directed by the author.
 
 ## License
 
