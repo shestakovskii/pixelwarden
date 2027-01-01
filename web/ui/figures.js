@@ -118,7 +118,6 @@ export function createFigures({ store, warden }) {
   window.addEventListener("pw:theme", redraw);
   redraw();
   loadScenery().then(redraw);
-  $("wire").classList.add("has-figures");
   const watcher = new MutationObserver(lookThere);
   watcher.observe($("wire"), { attributeFilter: ["data-state"] });
   watcher.observe($("story"), { attributeFilter: ["class"] });

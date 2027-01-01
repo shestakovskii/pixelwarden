@@ -173,6 +173,10 @@
   overflow-wrap: anywhere;
   text-align: center;
 }
+/* The name comes with him: until then an empty line keeps its place. */
+.has-figures .party-note:empty::before {
+  content: "\200b";
+}
 /* Where there is room the names stand beside the figures, and the line runs above them. */
 @media (min-width: 861px) {
   .has-figures .post {

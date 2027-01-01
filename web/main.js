@@ -253,6 +253,7 @@ showPage();
 if (sent.has("contract")) pages.open($($("passport").childElementCount ? "check-answer" : "check-contract"));
 
 await decorate("The warden", startWarden);
+if (!warden) $("wire").classList.remove("has-figures");
 // Without the big Earth there is no hint under the map that they are a drawing, and no key to stop them.
 if (map && warden?.hasPlanet) {
   const places = landOf(mapData.grid);

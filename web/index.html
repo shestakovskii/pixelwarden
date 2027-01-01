@@ -225,8 +225,8 @@
           <h2 id="story-title" data-i18n="story.title">See it happen</h2>
           <button id="play" class="metal" type="button"><span data-i18n="story.run">Run it live on testnet</span></button>
         </div>
-        <div class="wire" id="wire" data-state="idle">
-          <!-- figures.js draws them once there is a warden; without him the names stand at the ends of the line. -->
+        <div class="wire has-figures" id="wire" data-state="idle">
+          <!-- Their frames are here from the start, so that nothing jumps when figures.js draws them. Without a warden main.js takes them away, and the names stand at the ends of the line. -->
           <span class="figure" id="figure-you" aria-hidden="true"><canvas width="456" height="552"></canvas></span>
           <span class="party">
             <span class="post" data-i18n="story.you">You</span>
