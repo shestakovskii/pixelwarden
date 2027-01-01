@@ -17,6 +17,7 @@ The page only, the contract is the same:
 - The colours of words were measured against WCAG 2 AA and APCA, in the dark and in the light theme.
 - Nothing flashes any more when the page opens, is loaded anew or turns from the Earth to the first page. The questions stand
   on plates of their own, and the letters of the large drawings move with all others when you press many times.
+- The first page shows the warden and his shield at the same moment. The card of the wallet turns to a pointer that rests, too.
 - If your system asks for less movement, the page stands still from the start. The button in the header still decides.
 - For whoever reads the code: ESLint with no findings, also at every push, and the styles in a file for each part of the
   page instead of one of 4,500 lines. The panel for trying looks, the looks nobody chose and 53 texts that were never
