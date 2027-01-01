@@ -2,6 +2,7 @@
 import { $ } from "./dom.js";
 
 const openers = new WeakMap(); // window -> what had the focus before
+const forPage = new WeakSet(); // windows somebody has left for a page: the focus goes there, not back
 const openOne = () => document.querySelector("dialog[open]");
 /** A menu of the header lies over the window: Escape or a press next to it closes the menu, not the window. */
 const menuOpen = () => Boolean(document.querySelector(".opener[aria-expanded='true'], #menu:popover-open"));
@@ -12,8 +13,10 @@ const rest = (resting) => {
 function prepare(dialog) {
   dialog.tabIndex = -1;
   dialog.addEventListener("close", () => {
+    const isLeft = forPage.delete(dialog);
     if (openOne()) return; // another has taken its place
     rest(false);
+    if (isLeft) return;
     const now = document.activeElement;
     if (now && now !== document.body && !dialog.contains(now)) return; // he has gone on already
     const opener = openers.get(dialog);
@@ -37,7 +40,10 @@ export function showBeside(dialog) {
 
 /** For whoever goes on to a page: that page is awake at once, not only when the window has told that it is closed. */
 export function leaveBeside(dialog) {
+  const hadFocus = dialog.contains(document.activeElement);
+  forPage.add(dialog);
   dialog.close();
+  if (hadFocus) document.activeElement.blur(); // the browser puts it back on what had opened the window
   if (!openOne()) rest(false);
 }
 

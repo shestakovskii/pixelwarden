@@ -1,4 +1,5 @@
 // The card of a warden as a picture: who he is, what he has done, the code that leads to him, he himself and what stands behind him.
+import { drawing } from "../dom.js";
 import { getLocale, t } from "../i18n/i18n.js";
 import { daysOnDuty, packCard } from "./card.js";
 import { loadCode, modulesOf, paintCode, paintLogo } from "./code.js";
@@ -91,7 +92,7 @@ export function createPicture(paintFigure, { whole = false } = {}) {
   Object.assign(canvas, { width: WIDTH, height: HEIGHT, className: "card-picture" });
   canvas.setAttribute("role", "img");
   const context = canvas.getContext("2d");
-  const figure = new OffscreenCanvas(FIGURE.width, FIGURE.height);
+  const figure = drawing(FIGURE.width, FIGURE.height);
   let painted = ""; // the look that is on `figure`
   let wanted = null;
 

@@ -1,6 +1,7 @@
 // What stands behind him on a picture: the same as behind the page (backdrop/backdrop.js), painted once and at rest.
 import flowersUrl from "../backdrop/flowers.webp";
 import { LETTERS, loadPicture } from "../backdrop/glyphs.js";
+import { drawing } from "../dom.js";
 
 let flowers = null;
 let loading = null;
@@ -22,7 +23,7 @@ function flowerField(columns, rows, [wide, high]) {
   const { naturalWidth: width, naturalHeight: height } = flowers;
   const share = Math.max((columns * wide) / width, (rows * high) / height);
   const [w, h] = [(columns * wide) / share, (rows * high) / share];
-  const context = new OffscreenCanvas(columns, rows).getContext("2d");
+  const context = drawing(columns, rows).getContext("2d");
   context.imageSmoothingQuality = "high";
   context.drawImage(flowers, (width - w) / 2, (height - h) / 2, w, h, 0, 0, columns, rows);
   const { data } = context.getImageData(0, 0, columns, rows);

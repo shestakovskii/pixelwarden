@@ -4,7 +4,7 @@ import { $, short } from "../dom.js";
 import { t } from "../i18n/i18n.js";
 import { explorerLink } from "../run-view.js";
 import { WALLETS, connect } from "./own-wallet.js";
-import { DECIMALS, plain, trouble } from "./words.js";
+import { DECIMALS, plain, say, trouble } from "./words.js";
 
 const SURE = 5000; // ms the second press may take
 const STAGES = ["wallet", "limits", "ready"];
@@ -49,7 +49,7 @@ export function createWalletView({ session, press }) {
     for (const button of document.querySelectorAll("#wallet :is(form, #wallet-details) button")) button.disabled = waits || session.busy;
     $("register-kind-note").textContent = t(kindOf() === "practice" ? "wallet.practice.text" : `wallet.${kindOf()}.text`);
     $("register-back").textContent = t(card ? "wallet.cancel" : isPractice ? "wallet.forget" : "wallet.leave");
-    $("wallet-note").textContent = note ? t(...note) : "";
+    say($("wallet-note"), note ? t(...note) : "");
     $("wallet-note").classList.toggle("error", failed);
     $("wallet-note").classList.toggle("shimmer", waits);
     if (!payer) return;

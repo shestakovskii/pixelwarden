@@ -1,4 +1,5 @@
 // PixelWarden: a faceless guard made of dust who watches the pointer and acts out what the page tells.
+import { drawing } from "../dom.js";
 import { TURN, createPace, still } from "../motion.js";
 import { ringOfNow, timeTo, wayAfter } from "../presses.js";
 import { EFFECTS } from "./figure.js";
@@ -365,13 +366,13 @@ export async function createWarden(container, {
   }
 
   /** Where he looks. The light on him goes first, then the head turns, then the body. */
-  function looking(mix, time, seconds) {
+  function looking(mix, time, seconds, quiet) {
     const now = mix(trailAt(time));
     const forHead = mix(trailAt(time - HEAD_DELAY));
     const forBody = mix(trailAt(time - BODY_DELAY));
     const turns = [[lamp.x, now.x], [lamp.y, now.y], [head.x, forHead.x], [head.y, forHead.y], [body.x, forBody.x]];
     const [lampX, lampY, headX, headY, bodyX] = turns.map(([spring, goal]) => spring.step(goal, seconds));
-    const moving = trail.at(-1).time > time - BODY_DELAY || turns.some(([spring, goal]) => spring.moving(goal));
+    const moving = (!quiet && trail.at(-1).time > time - BODY_DELAY) || turns.some(([spring, goal]) => spring.moving(goal));
     return { lampX, lampY, headX, headY, bodyX, moving };
   }
 
@@ -413,7 +414,7 @@ export async function createWarden(container, {
     const [doing, changing] = becoming(mood, poke, seconds, sudden);
 
     if (!quiet && mood !== MOODS.asleep && time - lastPointer > REST) lookAround(time);
-    const look = looking(mix, time, seconds);
+    const look = looking(mix, time, seconds, quiet);
     const signs = reacting(time, quiet);
 
     if (quiet) bands = [];
@@ -630,7 +631,7 @@ export async function createWarden(container, {
   let typed = "";
   listen(window, "scroll", () => {
     lastSign = performance.now();
-    wake();
+    if (!still.matches) wake();
   }, { passive: true });
   listen(window, "keydown", (event) => {
     lastSign = performance.now();
@@ -773,7 +774,7 @@ export async function createWarden(container, {
         view.picture(context, things, { palette: paletteOf(light), pose: { ...STILL, ...gaze, whole: isWhole(look) ? 1 : 0 }, highest: top, ring: model.trimmed(look.suit, look.scarf) });
         return;
       }
-      const small = new OffscreenCanvas(100, Math.round((100 * target.height) / width));
+      const small = drawing(100, Math.round((100 * target.height) / width));
       this.drawPortrait(small, look, light);
       context.imageSmoothingEnabled = false;
       context.drawImage(small, 0, 0, target.width, target.height);

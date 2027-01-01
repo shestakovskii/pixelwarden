@@ -171,7 +171,7 @@
   color: color-mix(in srgb, var(--kind) 65%, var(--ink));
 }
 [data-theme="light"] .thing[data-rarity]:not([data-rarity="common"]) .thing-line {
-  color: color-mix(in srgb, var(--kind) 55%, var(--ink));
+  color: color-mix(in srgb, var(--kind) 45%, var(--ink));
 }
 .thing[data-rarity]:not([data-rarity="common"]):hover {
   border-color: var(--kind);

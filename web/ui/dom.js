@@ -26,6 +26,12 @@ export function metalButton(key, onClick, attributes = {}) {
   return node;
 }
 
+/** A canvas that is not on the page. Older Safari has no OffscreenCanvas. */
+export function drawing(width, height) {
+  if (globalThis.OffscreenCanvas) return new OffscreenCanvas(width, height);
+  return Object.assign(document.createElement("canvas"), { width, height });
+}
+
 /** A flag as it is: stars and stripes made of squares would run together at this size. */
 export const flagOf = (url) => element("img", "", { class: "flag", src: url, alt: "", width: 24, height: 18, loading: "lazy" });
 

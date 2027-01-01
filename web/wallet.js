@@ -112,7 +112,7 @@ his.dress();
 for (const link of document.querySelectorAll("[data-contract]")) link.href = `${TESTNET.explorer}/contract/${tripwire}`;
 createWalletView({ session, press: createSigning() });
 createFace({ session, store, storage });
-const questions = createQuestionsView();
+const questions = createQuestionsView({ session });
 createTricksView({
   session,
   openShop,

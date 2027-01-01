@@ -195,7 +195,10 @@ $("rules-open").addEventListener("click", () => {
   showRun();
 });
 const sent = new URLSearchParams(location.search);
-if (sent.has("contract")) check.open(sent.get("contract").slice(0, 80), sent.get("net") === "public");
+if (sent.has("contract")) {
+  $("check-contract").scrollIntoView({ behavior: "instant" }); // else the focus in a wrong field scrolls there smoothly, and ends on another page
+  check.open(sent.get("contract").slice(0, 80), sent.get("net") === "public");
+}
 
 const map = await decorate("The map", () =>
   createMap($("map")),

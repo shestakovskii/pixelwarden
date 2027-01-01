@@ -1,4 +1,5 @@
 // His real picture in the drawings, without clothes and in the visitor's colour; his head follows the pointer, as on page 01.
+import { drawing } from "../dom.js";
 import { createPace, still } from "../motion.js";
 import { paintWhenSeen } from "../seen.js";
 
@@ -16,7 +17,7 @@ export function createHim({ store, warden }) {
 
   function picture(number, { width, height }) {
     if (!poses[number]) {
-      poses[number] = new OffscreenCanvas(width, height);
+      poses[number] = drawing(width, height);
       warden.paintPicture(poses[number], {}, store.data.colour, (TURN * number) / POSES);
     }
     return poses[number];

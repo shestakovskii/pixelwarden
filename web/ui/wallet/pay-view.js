@@ -119,12 +119,16 @@ export function createPayView({ session, openShop, onOutcome }) {
     seen = { wasmHash, status: approval, limits: terms.limits };
   }
 
-  function lookUp() {
-    const address = find.elements.contract.value.trim();
+  /** Is it the address of a contract? If not, the field says so. */
+  function judge(address) {
     const isGood = isContract(address);
     $("find-error").textContent = isGood ? "" : t(address ? "check.badContract" : "check.noContract");
     find.elements.contract.setAttribute("aria-invalid", String(!isGood));
-    if (!isGood) return find.elements.contract.focus();
+    return isGood;
+  }
+  function lookUp() {
+    const address = find.elements.contract.value.trim();
+    if (!judge(address)) return find.elements.contract.focus();
     seen = answer = null;
     isWarned = false;
     target = address;
@@ -239,7 +243,7 @@ export function createPayView({ session, openShop, onOutcome }) {
     /** The address of this page may name a contract: the passport of the main page leads here with one. */
     fill(address) {
       find.elements.contract.value = address;
-      if (session.payer && isContract(address)) lookUp();
+      if (session.payer && judge(address)) lookUp();
     },
   };
 }

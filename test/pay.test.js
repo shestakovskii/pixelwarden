@@ -139,6 +139,8 @@ test("an error of the coin is not told as a refusal of the contract", async () =
   assert.equal((await payer.payPlain(shop.address, 1n)).reason, "NotEnough");
   answers(2);
   assert.equal((await payer.pay(shop.address, 1n)).reason, "CodeChanged");
+  answers(11);
+  assert.equal((await payer.pay(shop.address, 1n)).reason, "NextTooEarly");
 });
 
 test("limits refused on the ledger are not sent a second time without a word", async () => {

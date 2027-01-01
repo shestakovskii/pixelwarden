@@ -87,8 +87,8 @@ export function createWelcome({ store, readCode, openProfile, onOpen }) {
   const back = button("welcome.back", () => go(step - 1), { class: "quiet" });
   const next = labelled("welcome.next", { type: "submit" }, "button");
   const profile = button("notice.profile", () => {
+    openProfile(); // first: it takes over where the focus goes back to
     dialog.close();
-    openProfile();
   }, { class: "quiet" });
   const foot = element("div", "", { class: "submit" });
   foot.append(next, back, profile);

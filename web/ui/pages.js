@@ -303,8 +303,12 @@ export function createPages({ onTurn = () => {}, onPush = () => {} } = {}) {
     open(page) {
       put(page, false);
       const top = page.getBoundingClientRect().top;
-      if (Math.abs(top) < innerHeight / 2) return; // he is there already
-      turn(Math.sign(top), page, () => page.scrollIntoView({ behavior: "instant" }));
+      const isLost = document.activeElement === document.body; // what was pressed is gone, such as a window that led here
+      if (Math.abs(top) < innerHeight / 2) return isLost && enter(page); // he is there already
+      turn(Math.sign(top), page, () => {
+        page.scrollIntoView({ behavior: "instant" });
+        if (isLost) enter(page);
+      });
     },
     /** Nothing is on it any more. */
     close(page) {

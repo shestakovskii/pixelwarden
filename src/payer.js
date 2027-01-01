@@ -7,7 +7,7 @@ export const XLM = Asset.native().contractId(TESTNET.passphrase);
 export const isContract = (address) => StrKey.isValidContract(address);
 
 /** What the coin itself may answer to a payment: guarded_transfer has none of these errors. */
-const OF_THE_COIN = ["TargetFailed", "NextTooEarly", "InvalidLimits", "NoNext", "AllowanceGrew"];
+const OF_THE_COIN = ["TargetFailed", "InvalidLimits", "NoNext", "AllowanceGrew"];
 
 const call = (contractId, method, ...params) => new Contract(contractId).call(method, ...params);
 
@@ -126,6 +126,8 @@ export class Payer {
    */
   async #explain(outcome, target, token) {
     if (OF_THE_COIN.includes(outcome.reason)) return { ...outcome, reason: token === XLM ? "NotEnough" : "TargetFailed" };
+    // 11 is ours before the agreed time. XLM never answers it, another coin does for a frozen balance.
+    if (outcome.reason === "NextTooEarly" && token !== XLM && (await this.look(target)).status === "Unchanged") return { ...outcome, reason: "TargetFailed" };
     if (outcome.reason !== "OtherToken") return outcome;
     const { limits } = await this.terms(target);
     return limits && limits.token !== token ? outcome : { ...outcome, reason: "NotEnough" };

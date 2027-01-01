@@ -4,7 +4,7 @@ import { hasEnded, toMoment } from "../../../src/terms.js";
 import { $, button, element } from "../dom.js";
 import { applyI18n, t } from "../i18n/i18n.js";
 import { nameOf } from "./names.js";
-import { about, plain, xlm } from "./words.js";
+import { about, plain, say, xlm } from "./words.js";
 
 const LOOK = { Unchanged: "ok", NextAccepted: "ok", Changed: "bad", Unknown: "" };
 
@@ -65,7 +65,7 @@ export function createDashboard({ session, overview, onOpen, onRevoke }) {
     $("dash-list").replaceChildren(...contracts.map(row));
     $("dash-empty").hidden = !data || contracts.length + data.moreContracts > 0;
     $("dash-more").textContent = data?.moreContracts ? t("dash.more", { count: data.moreContracts }) : "";
-    $("dash-note").textContent = state ? t(`dash.${state}`) : "";
+    say($("dash-note"), state ? t(`dash.${state}`) : "");
     $("dash-note").classList.toggle("shimmer", state === "reading");
     $("dash-note").classList.toggle("error", state === "failed");
     $("dash-again").disabled = state === "reading" || session.busy;

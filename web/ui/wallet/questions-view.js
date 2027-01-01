@@ -13,7 +13,9 @@ export function verdictOf({ id, reason }) {
   return ["plain", "swept"].includes(id) ? { past: true } : null;
 }
 
-export function createQuestionsView() {
+/** session: see session.js. */
+export function createQuestionsView({ session }) {
+  let owner = session.payer?.address ?? null;
   let verdict = null; // { reason, limited } of the last payment, or { past: true } when it went past PixelWarden
 
   /** An error: its name, what it means and what to do. */
@@ -55,6 +57,13 @@ export function createQuestionsView() {
     $("decide-see").hidden = !verdict;
   }
 
+  session.addEventListener("change", () => {
+    const address = session.payer?.address ?? null;
+    if (address === owner) return;
+    owner = address;
+    verdict = null; // it was about a payment of another wallet
+    render();
+  });
   window.addEventListener("pw:locale", render);
   render();
   return {

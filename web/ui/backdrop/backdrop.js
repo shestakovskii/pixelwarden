@@ -1,6 +1,7 @@
 // What is behind the page, drawn as letters that shimmer: flowers (a small grey picture, tools/flowers/build.py) or one of the
 // others, which are only worked out.
 import { colourOf } from "../colour.js";
+import { drawing } from "../dom.js";
 import { createPace, still } from "../motion.js";
 import { RING_LIFE, ringOfNow } from "../presses.js";
 import { BACKDROPS } from "../profile/things.js";
@@ -123,7 +124,11 @@ void main() {
 export async function startBackdrop(canvas, first) {
   const gl = openGl(canvas);
   if (!gl) return null;
-  const flowers = await loadPicture(flowersUrl);
+  // The other backdrops need no picture: without it only the flowers are missing.
+  const flowers = await loadPicture(flowersUrl).catch((error) => {
+    console.warn(`The flowers are off: ${error.message}`);
+    return drawing(1, 1);
+  });
 
   let at = {};
   let ratio = 1;

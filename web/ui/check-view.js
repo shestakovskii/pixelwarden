@@ -184,7 +184,7 @@ export function createCheck({ testnet, tripwire, store, onRead, onAnswer = () =>
   /** The answer in a few words, for whoever hears the page. The same words again would be read again. */
   function speak() {
     const { reading, error, account } = shown;
-    const words = reading ? [["check.reading"]] : error ? [error] : account ? [[account.contracts.length ? "account.title" : "account.empty"]] : [[verdict().title], [advice()]];
+    const words = reading ? [["check.reading"]] : error ? [error] : account ? [[account.contracts.length ? "account.title" : "account.empty"]] : [[verdict().title], ...(shown.passport.wasmHash ? [[advice()]] : [])];
     const text = words.map((one) => t(...one)).join(" ");
     if ($("check-says").textContent !== text) $("check-says").textContent = text;
   }

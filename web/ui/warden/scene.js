@@ -3,6 +3,7 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, InstancedBufferAttribute, InstancedMesh,
   LinearSRGBColorSpace, Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
+import { drawing } from "../dom.js";
 import { EFFECTS, dice, dust, globe, solid } from "./figure.js";
 
 const FOV = 24;
@@ -867,7 +868,7 @@ export function createScene(canvas, tones, world) {
       if (alpha === 0 || alpha === 255) continue;
       for (let i = at - 3; i < at; i++) data[i] = (data[i] * 255) / alpha;
     }
-    const sheet = new OffscreenCanvas(width, height);
+    const sheet = drawing(width, height);
     sheet.getContext("2d").putImageData(image, 0, 0);
     return sheet;
   }
